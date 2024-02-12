@@ -34,10 +34,30 @@ void PhysicsSystem::step(float elapsed_ms)
 	for(uint i = 0; i< motion_registry.size(); i++)
 	{
 		// !!! TODO A1: update motion.position based on step_seconds and motion.velocity
-		//Motion& motion = motion_registry.components[i];
-		//Entity entity = motion_registry.entities[i];
-		//float step_seconds = elapsed_ms / 1000.f;
+		Motion& motion = motion_registry.components[i];
+
+		Entity entity = motion_registry.entities[i];
+		float step_seconds = elapsed_ms / 1000.f;
+
+		// store current actual moving velocity, and accelerate to our target velocity
+		motion.curVelocity += 0.02f * (motion.velocity - motion.curVelocity);
+
+		motion.position += step_seconds * motion.curVelocity;
 		(void)elapsed_ms; // placeholder to silence unused warning until implemented
+	}
+
+	// gravity registry
+	auto& gravity_registry = registry.gravityEntities;
+	for (uint i = 0; i < gravity_registry.size(); i++) {
+		// TODO: ADD CHECK FOR COLLISIONS
+		float step_seconds = elapsed_ms / 1000.f;
+		Motion& motion = motion_registry.components[i];
+		Gravity& grav = gravity_registry.components[i];
+
+		Entity entity = motion_registry.entities[i];
+
+		// make velocity relative to direction of entity
+		motion.velocity.y += step_seconds * grav.grav;
 	}
 
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
