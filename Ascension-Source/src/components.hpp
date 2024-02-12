@@ -25,7 +25,7 @@ struct Eatable
 // all things that the player can platform with or collide on
 struct Solid
 {
-	//
+	vec2 position = { 0, 0 };
 };
 
 // All elements with gravity will fall

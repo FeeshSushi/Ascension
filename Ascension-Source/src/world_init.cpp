@@ -54,6 +54,34 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	return entity;
 }
 
+Entity createSolid(RenderSystem* renderer, vec2 position) {
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	auto& motion = registry.motions.emplace(entity);
+	auto& solid = registry.solids.emplace_with_duplicates(entity);
+	solid.position = position;
+
+	// TODO: REMOVE POSITION DEPENDENCE AND USE SOLIDS TO RENDER POSITION
+	motion.position = position;
+	motion.angle = 0.0f;
+	motion.velocity = { 0.f, 0.f };
+	motion.scale = { WALL_TILE_SIZE, WALL_TILE_SIZE };
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::SOLID,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+
+	return entity;
+}
+
 Entity createBug(RenderSystem* renderer, vec2 position)
 {
 	// Reserve en entity
@@ -95,7 +123,7 @@ Entity createEagle(RenderSystem* renderer, vec2 position)
 	auto& motion = registry.motions.emplace(entity);
 	auto& grav = registry.gravityEntities.emplace(entity);
 	motion.angle = 0.f;
-	motion.velocity = { 0.f, 0.f };
+	motion.curVelocity = { 0.f, -100.f };
 	motion.position = position;
 
 	// Setting initial values, scale is negative to make it face the opposite way
