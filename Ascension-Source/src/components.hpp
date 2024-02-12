@@ -22,6 +22,23 @@ struct Eatable
 
 };
 
+// all things that the player can platform with or collide on
+struct Solid
+{
+	//
+};
+
+// All elements with gravity will fall
+struct Gravity {
+	float grav = 0.2;
+};
+
+// Define animator parameters
+struct Animation {
+	int numFrames;
+	float frameSpeed;
+};
+
 // All data relevant to the shape and motion of entities
 struct Motion {
 	vec2 position = { 0, 0 };
@@ -113,7 +130,10 @@ struct Mesh
 enum class TEXTURE_ASSET_ID {
 	BUG = 0,
 	EAGLE = BUG + 1,
-	TEXTURE_COUNT = EAGLE + 1
+	PLAYER = EAGLE + 1,
+	ENEMY = PLAYER + 1,
+	SOLID = ENEMY + 1,
+	TEXTURE_COUNT = SOLID + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 

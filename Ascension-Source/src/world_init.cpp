@@ -28,6 +28,32 @@ Entity createChicken(RenderSystem* renderer, vec2 pos)
 	return entity;
 }
 
+Entity createPlayer(RenderSystem* renderer, vec2 pos)
+{
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	auto& motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.angle = 0.0f;
+	motion.velocity = { 0.f, 0.f };
+	motion.scale = { PLAYER_BB_SIZE, PLAYER_BB_SIZE };
+	registry.players.emplace(entity);
+	registry.gravityEntities.emplace(entity);
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::PLAYER,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+
+	return entity;
+}
+
 Entity createBug(RenderSystem* renderer, vec2 position)
 {
 	// Reserve en entity
