@@ -40,10 +40,52 @@ void PhysicsSystem::step(float elapsed_ms)
 		float step_seconds = elapsed_ms / 1000.f;
 
 		// store current actual moving velocity, and accelerate to our target velocity
-		motion.curVelocity += 0.02f * (motion.velocity - motion.curVelocity);
+		vec2 velToMove = motion.curVelocity + 0.3f * (motion.velocity - motion.curVelocity);
 
-		motion.position += step_seconds * motion.curVelocity;
-		(void)elapsed_ms; // placeholder to silence unused warning until implemented
+		vec2 positionBeforeMove = motion.position;
+
+		// check vertical collisions
+		motion.position += step_seconds * velToMove;
+
+		// check all other entities in motion registry
+		for (uint j = 0; j < motion_registry.components.size(); j++)
+		{
+			if (i == j) continue;
+			// get the motion component of other object
+			Motion& motion_j = motion_registry.components[j];
+			// if they're colliding at the incremented position:
+			if (collides(motion, motion_j))
+			{
+				// get the entity it's colliding with
+				Entity entity_j = motion_registry.entities[j];
+				if (registry.solids.has(entity_j)) {
+					// if it's a solid, reset to the previous position
+					motion.position = positionBeforeMove;
+
+					// while it's not touching the platform, move in the direction of motion towards the platform
+					while (!collides(motion, motion_j)) {
+						motion.position[1] += (int) velToMove[1] / abs(velToMove[1]);
+					}
+				}
+			}
+
+			// if they're colliding at the incremented position:
+			if (collides(motion, motion_j))
+			{
+				// get the entity it's colliding with
+				Entity entity_j = motion_registry.entities[j];
+				if (registry.solids.has(entity_j)) {
+					// if it's a solid, reset to the previous position
+					motion.position[0] = positionBeforeMove[0];
+
+					// while it's not touching the platform, move in the direction of motion towards the platform
+					while (!collides(motion, motion_j)) {
+						motion.position[0] += (int) velToMove[0] / abs(velToMove[0]);
+					}
+				}
+			}
+		}
+
 	}
 
 	// gravity registry
@@ -51,10 +93,10 @@ void PhysicsSystem::step(float elapsed_ms)
 	for (uint i = 0; i < gravity_registry.size(); i++) {
 		// TODO: ADD CHECK FOR COLLISIONS
 		float step_seconds = elapsed_ms / 1000.f;
-		Motion& motion = motion_registry.components[i];
+		Entity entity = gravity_registry.entities[i];
+		Motion& motion = motion_registry.get(entity);
 		Gravity& grav = gravity_registry.components[i];
 
-		Entity entity = motion_registry.entities[i];
 
 		// make velocity relative to direction of entity
 		motion.velocity.y += step_seconds * grav.grav;

@@ -61,14 +61,15 @@ Entity createSolid(RenderSystem* renderer, vec2 position) {
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	auto& motion = registry.motions.emplace(entity);
-	auto& solid = registry.solids.emplace_with_duplicates(entity);
+	auto& solid = registry.solids.emplace(entity);
 	solid.position = position;
 
 	// TODO: REMOVE POSITION DEPENDENCE AND USE SOLIDS TO RENDER POSITION
 	motion.position = position;
 	motion.angle = 0.0f;
 	motion.velocity = { 0.f, 0.f };
-	motion.scale = { WALL_TILE_SIZE, WALL_TILE_SIZE };
+	motion.curVelocity = { 0.f, 0.f };
+	motion.scale = vec2({ WALL_TILE_SIZE, WALL_TILE_SIZE });
 
 	registry.renderRequests.insert(
 		entity,

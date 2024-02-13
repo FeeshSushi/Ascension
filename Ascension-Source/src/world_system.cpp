@@ -197,6 +197,13 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	return true;
 }
 
+void WorldSystem::loadLevel() {
+	float y_coord = window_height_px - 2 * WALL_TILE_SIZE;
+	for (int i = 0; i < window_width_px; i += WALL_TILE_SIZE) {
+		createSolid(renderer, { i, y_coord });
+	}
+}
+
 // Reset the world state to its initial state
 void WorldSystem::restart_game() {
 	// Debugging for memory/component leaks
@@ -217,6 +224,10 @@ void WorldSystem::restart_game() {
 	// Create a new chicken
 	player = createPlayer(renderer, { window_width_px/2, window_height_px / 3 });
 	registry.colors.insert(player, {1, 0.8f, 0.8f});
+	
+
+	// load level
+	loadLevel();
 
 	// !! TODO A2: Enable static eggs on the ground, for reference
 	// Create eggs on the floor, use this for reference

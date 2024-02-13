@@ -17,7 +17,7 @@ Entity createChicken(RenderSystem* renderer, vec2 pos);
 Entity createPlayer(RenderSystem* renderer, vec2 pos);
 
 // level
-Entity createLevel(RenderSystem* renderer, vec2 pos);
+Entity createSolid(RenderSystem* renderer, vec2 pos);
 
 // the prey
 Entity createBug(RenderSystem* renderer, vec2 position);
