@@ -163,6 +163,23 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// !!!  TODO A1: Create new bug with createBug({0,0}), as for the Eagles above
 	}
 
+	// follow the player
+	for (Entity entity : registry.deadlys.entities) {
+		Motion& eMotion = registry.motions.get(entity);
+		Motion& pMotion = registry.motions.get(registry.players.entities[0]); // Assuming there is only one player
+
+
+		eMotion.direction.x = pMotion.position.x - eMotion.position.x;
+		eMotion.direction.y = pMotion.position.y - eMotion.position.y;
+
+		float hyp = sqrt(eMotion.direction.x * eMotion.direction.x + eMotion.position.y * eMotion.direction.y);
+		eMotion.direction.x /= hyp;
+		eMotion.direction.y /= hyp;
+
+		eMotion.position.x += eMotion.direction.x * 2;
+		eMotion.position.y += eMotion.direction.y * 2;
+	}
+
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	// TODO A2: HANDLE EGG SPAWN HERE
 	// DON'T WORRY ABOUT THIS UNTIL ASSIGNMENT 2
@@ -298,6 +315,68 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	// key is of 'type' GLFW_KEY_
 	// action can be GLFW_PRESS GLFW_RELEASE GLFW_REPEAT
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+	// From johnny's
+	if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			motion.position.x += -50;
+			motion.scale = abs(motion.scale) * -1.f;
+		}
+
+	}
+
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			//motion.velocity.x = 0;
+		}
+	}
+
+
+	if (action == GLFW_PRESS && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			motion.position.x += 50;
+			motion.scale = abs(motion.scale);
+		}
+	}
+
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			//motion.velocity.x = 0;
+		}
+	}
+
+	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			motion.position.y += -150;
+		}
+	}
+
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			//motion.velocity.y = 0;
+		}
+	}
+
+	if (action == GLFW_PRESS && (key == GLFW_KEY_DOWN || key == GLFW_KEY_S)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			motion.position.x += 50;
+		}
+	}
+
 
 	// Resetting game
 	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {
