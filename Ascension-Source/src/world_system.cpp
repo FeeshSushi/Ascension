@@ -5,8 +5,13 @@
 // stlib
 #include <cassert>
 #include <sstream>
+#include <fstream>		// for reading text files
+#include <iostream>
+#include <string>
 
 #include "physics_system.hpp"
+
+using namespace std;
 
 // Game configuration
 const size_t MAX_EAGLES = 15;
@@ -198,10 +203,29 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 }
 
 void WorldSystem::loadLevel() {
-	float y_coord = window_height_px - 2 * WALL_TILE_SIZE;
-	for (int i = 0; i < window_width_px; i += WALL_TILE_SIZE) {
-		createSolid(renderer, { i, y_coord });
+	// with the current window size, this function expects an 11 x 21 rectangle of 0s and 1s
+	string level_file = "../../../src/levels/level2.txt";
+	fstream file(level_file);
+
+	float starting_x_coord = 0.0;
+	int line_num = 0;
+
+	if (file.is_open()) {
+		string stringLine;
+		while (getline(file, stringLine)) {
+			//only expecting 0s and 1s
+			for (auto c : stringLine) {
+				if (c == '1') {
+					createSolid(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+				}
+				starting_x_coord += WALL_TILE_SIZE;
+			}
+			starting_x_coord = 0.0;
+			line_num++;
+		}
 	}
+
+	file.close();
 }
 
 // Reset the world state to its initial state
