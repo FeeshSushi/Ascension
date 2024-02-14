@@ -14,8 +14,8 @@
 using namespace std;
 
 // Game configuration
-const size_t MAX_EAGLES = 15;
-const size_t MAX_BUG = 5;
+const size_t MAX_EAGLES = 1;
+const size_t MAX_BUG = 05;
 const size_t EAGLE_DELAY_MS = 2000 * 3;
 const size_t BUG_DELAY_MS = 5000 * 3;
 
@@ -133,6 +133,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// Updating window title with points
 	std::stringstream title_ss;
 	title_ss << "Points: " << points;
+	//Entity& player = registry.players.entities[0];
+	//Motion& motion = registry.motions.get(player);
+	//title_ss << "Speed: " << motion.testVar;
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Remove debug info from the last step
@@ -153,6 +156,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	}
 
+	///////////////////////////////////////////////////////
+	// DISABLED FOR NOW
+	//////////////////////////////////////////////////////
+	/*
 	// Spawning new eagles
 	next_eagle_spawn -= elapsed_ms_since_last_update * current_speed;
 	if (registry.deadlys.components.size() <= MAX_EAGLES && next_eagle_spawn < 0.f) {
@@ -167,6 +174,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	if (registry.eatables.components.size() <= MAX_BUG && next_bug_spawn < 0.f) {
 		// !!!  TODO A1: Create new bug with createBug({0,0}), as for the Eagles above
 	}
+	*/
 
 	// follow the player
 	for (Entity entity : registry.deadlys.entities) {
@@ -188,7 +196,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// TODO A2: HANDLE EGG SPAWN HERE
 	// DON'T WORRY ABOUT THIS UNTIL ASSIGNMENT 2
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
+  
 	// Processing the chicken state
 	assert(registry.screenStates.components.size() <= 1);
     ScreenState &screen = registry.screenStates.components[0];
@@ -210,6 +218,26 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			return true;
 		}
 	}
+
+	////////////////////////////////////////////////////////////
+	// MOVEMENT SYSTEM
+	//////////////////////////////////////////////////////////////
+	for (Entity entity : registry.players.entities) {
+		Motion& motion = registry.motions.get(entity);
+		if (motion.dashLeftCounter_ms > 0) {
+			motion.dashLeftCounter_ms -= elapsed_ms_since_last_update;
+		}
+		else {
+			motion.dashLeftCounter_ms = 0;
+		}
+		if (motion.dashRightCounter_ms > 0) {
+			motion.dashRightCounter_ms -= elapsed_ms_since_last_update;
+		}
+		else {
+			motion.dashRightCounter_ms = 0;
+		}
+	};
+
 	// reduce window brightness if any of the present chickens is dying
 	screen.darken_screen_factor = 1 - min_counter_ms / 3000;
 
@@ -333,11 +361,114 @@ bool WorldSystem::is_over() const {
 
 // On key callback
 void WorldSystem::on_key(int key, int, int action, int mod) {
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	// TODO A1: HANDLE CHICKEN MOVEMENT HERE
-	// key is of 'type' GLFW_KEY_
-	// action can be GLFW_PRESS GLFW_RELEASE GLFW_REPEAT
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// Movement 
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			motion.velocity.x = -motion.speed;
+			motion.scale = abs(motion.scale) * -1.f;
+			motion.applyAirDrag = false;
+			motion.applyGroundDrag = false;
+			motion.moving = true;
+
+
+			if (motion.dashLeftCounter_ms > 0) {
+				motion.dashLeftTest = true;
+			}
+			else {
+				motion.dashLeftCounter_ms = 500.f;
+				motion.dashLeftTest = false;
+			}
+		}
+
+	}
+
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			motion.moving = false;
+
+			//if (motion.counter_ms <= 0) {
+				if (motion.inAir) {
+					motion.applyAirDrag = true;
+				}
+				else {
+					motion.applyGroundDrag = true;
+					motion.dashLeftTest = false;
+				}
+			//}
+		}
+	}
+
+	
+	if (action == GLFW_PRESS && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			motion.velocity.x = motion.speed;
+			motion.scale = abs(motion.scale);
+			motion.applyAirDrag = false;
+			motion.applyGroundDrag = false;
+			motion.moving = true;
+
+			if (motion.dashRightCounter_ms > 0) {
+				motion.dashRightTest = true;
+			}
+			else {
+				motion.dashRightCounter_ms = 500.f;
+				motion.dashRightTest = false;
+			}
+		}
+	}
+
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			motion.moving = false;
+			//if (motion.counter_ms <= 0) {
+				if (motion.inAir) {
+					motion.applyAirDrag = true;
+				}
+				else {
+					motion.applyGroundDrag = true;
+					motion.dashRightTest = false;
+				}
+			//}
+		}
+	}
+
+	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			motion.jumpHeld = true;
+			motion.handleJumps();
+		}
+	}
+
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			motion.jumpHeld = false;
+			motion.goingUp = false;
+		}
+	}
+
+	if (action == GLFW_PRESS && (key == GLFW_KEY_DOWN || key == GLFW_KEY_S)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			motion.fastFall = true;
+		}
+	}
+
+
 
 	// Modified johnny's
 	if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {

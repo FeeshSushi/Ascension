@@ -45,8 +45,51 @@ struct Motion {
 	float angle = 0;
 	vec2 velocity = { 0, 0 };
 	vec2 curVelocity = { 0, 0 };
+	vec2 direction = { 0, 0 };
 	vec2 scale = { 10, 10 };
-	vec2 direction = { 0, 0};
+  
+	float fastFallMultiplier = 600.f;
+	float fallMultiplier = 18.f;
+	float lowJumpMultiplier = 10.f;
+	float highJumpMultiplier = 7.f;
+	float xFloorDrag = 0.9f;
+	float xAirDrag = 0.99f; 
+	float dashMultiplier = 2.5f;
+	float speed = 1400.f;
+	float maxSpeed = 1200.f;
+
+	float dashLeftCounter_ms = 0.f;
+	float dashRightCounter_ms = 0.f;
+	
+	bool applyGroundDrag = false;
+	bool applyAirDrag = false;
+	bool goingUp = false;
+	bool fastFall = false;
+	bool dashLeftTest = false;
+	bool dashRightTest = false;
+	bool inAir = false;
+	bool moving = false;
+	bool jumpHeld = false;
+
+	float testVar = 0;
+
+	void resetOnStop() { //need to do something to stop velocity and stuff ONCE when contacting platform.
+		if (!moving) {
+			velocity = { 0 ,0 };
+			dashLeftTest = false;
+			dashRightTest = false;
+		}
+		inAir = false;
+	}
+
+	void handleJumps() { // Need its own function for holding jump button down
+		if (!inAir && jumpHeld) {
+			velocity.y = -4000;
+			fastFall = false;
+			goingUp = true;
+			inAir = true;
+		}
+	}
 };
 
 // Stucture to store collision information

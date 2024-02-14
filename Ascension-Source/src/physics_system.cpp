@@ -41,11 +41,52 @@ void PhysicsSystem::step(float elapsed_ms)
 
 		// store current actual moving velocity, and accelerate to our target velocity
 		vec2 velToMove = motion.curVelocity + 0.3f * (motion.velocity - motion.curVelocity);
+		if (registry.players.has(entity)){
+			if (motion.applyAirDrag) {
+				motion.velocity.x *= motion.xAirDrag;
+			}
+			if (motion.applyGroundDrag) {
+				motion.velocity.x *= motion.xFloorDrag;
+			}
+
+			if (motion.dashLeftTest) {
+				velToMove.x *= motion.dashMultiplier;
+			}
+			if (motion.dashRightTest) {
+				velToMove.x *= motion.dashMultiplier;
+			}
+
+
+			if (abs(velToMove.x) > motion.maxSpeed) { // To ensure we don't end up flying
+				if (velToMove.x > 0) {
+					velToMove.x = motion.maxSpeed;
+				}
+				else if (velToMove.x < 0) {
+					velToMove.x = motion.maxSpeed * -1.f;
+				}
+			}
+			motion.testVar = velToMove.x;
+		}
+		
 
 		vec2 positionBeforeMove = motion.position;
 
 		// check vertical collisions
 		motion.position += step_seconds * velToMove;
+
+		//////////////////////////////////////////////////
+		// TEMP platform test
+		//////////////////////////////////////////////////
+		if (motion.position.y > window_height_px / 2 && registry.players.has(entity)) {
+			motion.position.y = window_height_px / 2;
+			if (motion.inAir) {
+				motion.resetOnStop();
+			}
+			motion.inAir = false;
+			motion.handleJumps();
+		}
+
+		//////////////////////////////////////////////////
 
 		// check all other entities in motion registry
 		for (uint j = 0; j < motion_registry.components.size(); j++)
@@ -61,6 +102,9 @@ void PhysicsSystem::step(float elapsed_ms)
 				if (registry.solids.has(entity_j)) {
 					// if it's a solid, reset to the previous position
 					motion.position = positionBeforeMove;
+					if (motion.inAir) {
+						motion.resetOnStop();
+					}
 
 					// while it's not touching the platform, move in the direction of motion towards the platform
 					while (!collides(motion, motion_j)) {
@@ -99,13 +143,25 @@ void PhysicsSystem::step(float elapsed_ms)
 
 
 		// make velocity relative to direction of entity
-		motion.velocity.y += step_seconds * grav.grav;
+		if (registry.players.has(entity)) { // Increase gravity when falling to get rid of "floaty" feeling
+			if (motion.velocity.y > 0) {
+				motion.velocity.y += step_seconds * grav.grav * (motion.fallMultiplier);
+			} 
+			else if (motion.fastFall) {
+				motion.velocity.y += step_seconds * grav.grav * (motion.fastFallMultiplier);
+			}
+			else if (motion.velocity.y < 0 && !motion.goingUp) { // Input for short jump presses
+				motion.velocity.y += step_seconds * grav.grav * (motion.lowJumpMultiplier);
+			}
+			else { // Input for high jump presses
+				motion.velocity.y += step_seconds * grav.grav * (motion.highJumpMultiplier);
+			}
+		}
+		else {
+			motion.velocity.y += step_seconds * grav.grav;
+		}
 	}
 
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	// TODO A2: HANDLE EGG UPDATES HERE
-	// DON'T WORRY ABOUT THIS UNTIL ASSIGNMENT 2
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 	// Check for collisions between all moving entities
     ComponentContainer<Motion> &motion_container = registry.motions;
@@ -128,9 +184,4 @@ void PhysicsSystem::step(float elapsed_ms)
 			}
 		}
 	}
-
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	// TODO A2: HANDLE EGG collisions HERE
-	// DON'T WORRY ABOUT THIS UNTIL ASSIGNMENT 2
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 }
