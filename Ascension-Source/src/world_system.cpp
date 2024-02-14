@@ -469,69 +469,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 
-
-	// Modified johnny's
-	if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
-		Entity& player = registry.players.entities[0];
-		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
-			Motion& motion = registry.motions.get(player);
-			motion.position.x += -50;
-			motion.scale = abs(motion.scale) * -1.f;
-		}
-
-	}
-
-	if (action == GLFW_RELEASE && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
-		Entity& player = registry.players.entities[0];
-		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
-			Motion& motion = registry.motions.get(player);
-			//motion.velocity.x = 0;
-		}
-	}
-
-
-	if (action == GLFW_PRESS && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
-		Entity& player = registry.players.entities[0];
-		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
-			Motion& motion = registry.motions.get(player);
-			motion.position.x += 50;
-			motion.scale = abs(motion.scale);
-		}
-	}
-
-	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
-		Entity& player = registry.players.entities[0];
-		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
-			Motion& motion = registry.motions.get(player);
-			//motion.velocity.x = 0;
-		}
-	}
-
-	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
-		Entity& player = registry.players.entities[0];
-		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
-			Motion& motion = registry.motions.get(player);
-			motion.position.y += -150;
-		}
-	}
-
-	if (action == GLFW_RELEASE && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
-		Entity& player = registry.players.entities[0];
-		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
-			Motion& motion = registry.motions.get(player);
-			//motion.velocity.y = 0;
-		}
-	}
-
-	if (action == GLFW_PRESS && (key == GLFW_KEY_DOWN || key == GLFW_KEY_S)) {
-		Entity& player = registry.players.entities[0];
-		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
-			Motion& motion = registry.motions.get(player);
-			motion.position.x += 50;
-		}
-	}
-
-
 	// Resetting game
 	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {
 		int w, h;
