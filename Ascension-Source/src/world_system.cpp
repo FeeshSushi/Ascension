@@ -5,8 +5,13 @@
 // stlib
 #include <cassert>
 #include <sstream>
+#include <fstream>		// for reading text files
+#include <iostream>
+#include <string>
 
 #include "physics_system.hpp"
+
+using namespace std;
 
 // Game configuration
 const size_t MAX_EAGLES = 1;
@@ -161,7 +166,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// Reset timer
 		next_eagle_spawn = (EAGLE_DELAY_MS / 2) + uniform_dist(rng) * (EAGLE_DELAY_MS / 2);
 		// Create eagle with random initial position
-        createEagle(renderer, vec2(50.f + uniform_dist(rng) * (window_width_px - 100.f), 100.f));
+        createEnemy(renderer, vec2(50.f + uniform_dist(rng) * (window_width_px - 100.f), 100.f));
 	}
 
 	// Spawning new bug
@@ -171,7 +176,27 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 	*/
 
+	// follow the player
+	for (Entity entity : registry.deadlys.entities) {
+		Motion& eMotion = registry.motions.get(entity);
+		Motion& pMotion = registry.motions.get(registry.players.entities[0]); // Assuming there is only one player
 
+		eMotion.direction.x = pMotion.position.x - eMotion.position.x;
+		eMotion.direction.y = pMotion.position.y - eMotion.position.y;
+
+		float hyp = sqrt(eMotion.direction.x * eMotion.direction.x + eMotion.position.y * eMotion.direction.y);
+		eMotion.direction.x /= hyp;
+		eMotion.direction.y /= hyp;
+
+		eMotion.position.x += eMotion.direction.x * 2;
+		eMotion.position.y += eMotion.direction.y * 2;
+	}
+
+	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	// TODO A2: HANDLE EGG SPAWN HERE
+	// DON'T WORRY ABOUT THIS UNTIL ASSIGNMENT 2
+	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  
 	// Processing the chicken state
 	assert(registry.screenStates.components.size() <= 1);
     ScreenState &screen = registry.screenStates.components[0];
@@ -222,10 +247,29 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 }
 
 void WorldSystem::loadLevel() {
-	float y_coord = window_height_px - 2 * WALL_TILE_SIZE;
-	for (int i = 0; i < window_width_px; i += WALL_TILE_SIZE) {
-		createSolid(renderer, { i, y_coord });
+	// with the current window size, this function expects an 11 x 21 rectangle of 0s and 1s
+	string level_file = "../../../src/levels/level2.txt";
+	fstream file(level_file);
+
+	float starting_x_coord = 0.0;
+	int line_num = 0;
+
+	if (file.is_open()) {
+		string stringLine;
+		while (getline(file, stringLine)) {
+			//only expecting 0s and 1s
+			for (auto c : stringLine) {
+				if (c == '1') {
+					createSolid(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+				}
+				starting_x_coord += WALL_TILE_SIZE;
+			}
+			starting_x_coord = 0.0;
+			line_num++;
+		}
 	}
+
+	file.close();
 }
 
 // Reset the world state to its initial state
@@ -424,6 +468,68 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 	}
 
+
+
+	// Modified johnny's
+	if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			motion.position.x += -50;
+			motion.scale = abs(motion.scale) * -1.f;
+		}
+
+	}
+
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			//motion.velocity.x = 0;
+		}
+	}
+
+
+	if (action == GLFW_PRESS && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			motion.position.x += 50;
+			motion.scale = abs(motion.scale);
+		}
+	}
+
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			//motion.velocity.x = 0;
+		}
+	}
+
+	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			motion.position.y += -150;
+		}
+	}
+
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			//motion.velocity.y = 0;
+		}
+	}
+
+	if (action == GLFW_PRESS && (key == GLFW_KEY_DOWN || key == GLFW_KEY_S)) {
+		Entity& player = registry.players.entities[0];
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			motion.position.x += 50;
+		}
+	}
 
 
 	// Resetting game

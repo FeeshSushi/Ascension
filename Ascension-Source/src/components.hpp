@@ -45,11 +45,9 @@ struct Motion {
 	float angle = 0;
 	vec2 velocity = { 0, 0 };
 	vec2 curVelocity = { 0, 0 };
+	vec2 direction = { 0, 0 };
 	vec2 scale = { 10, 10 };
-
-	/////////////////////////
-	// Johnny's stuff
-	/////////////////////////
+  
 	float fastFallMultiplier = 600.f;
 	float fallMultiplier = 18.f;
 	float lowJumpMultiplier = 10.f;
