@@ -141,6 +141,33 @@ Entity createEagle(RenderSystem* renderer, vec2 position)
 	return entity;
 }
 
+Entity createEnemy(RenderSystem* renderer, vec2 pos)
+{
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	auto& motion = registry.motions.emplace(entity);
+	registry.gravityEntities.emplace(entity);
+	registry.deadlys.emplace(entity);
+
+	motion.angle = 0.f;
+	motion.curVelocity = { 0.f, -50.f };
+	motion.position = pos;
+	motion.scale = { PLAYER_BB_SIZE, PLAYER_BB_SIZE };
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::ENEMY,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+
+	return entity;
+}
+
 Entity createLine(vec2 position, vec2 scale)
 {
 	Entity entity = Entity();
