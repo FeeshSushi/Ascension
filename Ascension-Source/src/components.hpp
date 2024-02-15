@@ -76,6 +76,7 @@ struct Motion {
 	void resetOnStop() { //need to do something to stop velocity and stuff ONCE when contacting platform.
 		if (!moving) {
 			velocity = { 0 ,0 };
+			curVelocity = { 0, 0 };
 			dashLeftTest = false;
 			dashRightTest = false;
 		}

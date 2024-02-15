@@ -290,7 +290,7 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 
 	// Create a new chicken
-	player = createPlayer(renderer, { window_width_px/2, window_height_px / 3 });
+	player = createPlayer(renderer, { window_width_px/3, window_height_px / 3 });
 	registry.colors.insert(player, {1, 0.8f, 0.8f});
 	
 
