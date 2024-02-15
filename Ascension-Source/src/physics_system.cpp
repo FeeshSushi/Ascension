@@ -138,18 +138,6 @@ void PhysicsSystem::step(float elapsed_ms)
 		// motion.position += step_seconds * velToMove;
 
 		//////////////////////////////////////////////////
-		// TEMP platform test
-		//////////////////////////////////////////////////
-		if (motion.position.y > window_height_px / 2 && registry.players.has(entity)) {
-			motion.position.y = window_height_px / 2;
-			if (motion.inAir) {
-				motion.resetOnStop();
-			}
-			motion.inAir = false;
-			motion.handleJumps();
-		}
-
-		//////////////////////////////////////////////////
 
 		// check all other entities in motion registry
 		for (uint j = 0; j < motion_registry.components.size(); j++)
@@ -160,11 +148,11 @@ void PhysicsSystem::step(float elapsed_ms)
 			Entity entity_j = motion_registry.entities[j];
 			// check if the collision is not between solids
 			if (registry.solids.has(entity_j) && !registry.solids.has(entity)) {
-				if (collides(motion, motion_j, {motion.position[0], motion.position[1] + vsp}))
+				if (collides(motion, motion_j, { motion.position[0], motion.position[1] + vsp }))
 				{
 					// if it's a solid, reset to the previous position
 					motion.position = positionBeforeMove;
-					hsp = 0;
+					vsp = 0;
 
 					// handle reset player on y collision
 					if (motion.inAir) {
@@ -174,23 +162,26 @@ void PhysicsSystem::step(float elapsed_ms)
 					motion.handleJumps();
 
 					// while it's not touching the platform, move in the direction of motion towards the platform
-					while (!collides(motion, motion_j, { motion.position[0], motion.position[1] + svsp} )) {
+					while (!collides(motion, motion_j, { motion.position[0], motion.position[1] + svsp } )) {
 						motion.position[1] += (int) velToMove[1] / abs(velToMove[1]);
 					}
 				}
+				else {
+					motion.inAir = true;
+				}
 
 				// if they're colliding at the incremented position:
-				if (collides(motion, motion_j, { motion.position[0] + hsp, motion.position[1]}))
+				if (collides(motion, motion_j, { motion.position[0] + hsp, motion.position[1] }))
 				{
 					motion.position[0] = positionBeforeMove[0];
 					// get the entity it's colliding with
 					Entity entity_j = motion_registry.entities[j];
 					if (registry.solids.has(entity_j) && !registry.solids.has(entity)) {
 						// if it's a solid, reset to the previous position
-						vsp = 0;
+						hsp = 0;
 
 						// while it's not touching the platform, move in the direction of motion towards the platform
-						while (!collides(motion, motion_j, { motion.position[0] + shsp, motion.position[1]})) {
+						while (!collides(motion, motion_j, { motion.position[0] + shsp, motion.position[1] })) {
 							motion.position[0] += (int) velToMove[0] / abs(velToMove[0]);
 						}
 					}
