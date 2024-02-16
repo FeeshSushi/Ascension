@@ -9,7 +9,7 @@ const float BUG_BB_WIDTH = 0.6f * 165.f;
 const float BUG_BB_HEIGHT = 0.6f * 165.f;
 const float EAGLE_BB_WIDTH = 0.6f * 300.f;
 const float EAGLE_BB_HEIGHT = 0.6f * 202.f;
-const float PLAYER_BB_SIZE = 0.6f * 256.f;
+const float PLAYER_BB_SIZE = 64.f;
 const float WALL_TILE_SIZE = 64.f;
 
 // the player
@@ -18,11 +18,16 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos);
 
 // level
 Entity createSolid(RenderSystem* renderer, vec2 pos);
+Entity createGrass(RenderSystem* renderer, vec2 pos);
+
+// interactables
+Entity createItem(RenderSystem* renderer, vec2 pos, bool disappears, bool changes);
 
 // the prey
 Entity createBug(RenderSystem* renderer, vec2 position);
 // the enemy
 Entity createEagle(RenderSystem* renderer, vec2 position);
+Entity createEnemy(RenderSystem* renderer, vec2 pos);
 // a red line for debugging purposes
 Entity createLine(vec2 position, vec2 size);
 // a egg

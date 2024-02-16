@@ -1,6 +1,7 @@
 // internal
 #include "physics_system.hpp"
 #include "world_init.hpp"
+#include <iostream>
 
 // Returns the local bounding coordinates scaled by the current size of the entity
 vec2 get_bounding_box(const Motion& motion)
@@ -12,8 +13,33 @@ vec2 get_bounding_box(const Motion& motion)
 // This is a SUPER APPROXIMATE check that puts a circle around the bounding boxes and sees
 // if the center point of either object is inside the other's bounding-box-circle. You can
 // surely implement a more accurate detection
-bool collides(const Motion& motion1, const Motion& motion2)
+bool collides(const Motion& motion1, const Motion& motion2, vec2 at_pos)
 {
+	// new code
+	// center-align the bounding boxes
+	vec2 m2_pos = motion2.position;
+	vec2 m1_bb = get_bounding_box(motion1), m2_bb = get_bounding_box(motion2);
+
+	// idea: for both bounding boxes, check if any corner is within any of the other bounding boxes
+	int m1_minx = at_pos[0] - m1_bb[0] / 2;
+	int m1_miny = at_pos[1] - m1_bb[1] / 2;
+	int m1_maxx = at_pos[0] + m1_bb[0] / 2;
+	int m1_maxy = at_pos[1] + m1_bb[1] / 2;
+
+	int m2_minx = m2_pos[0] - m2_bb[0] / 2;
+	int m2_miny = m2_pos[1] - m2_bb[1] / 2;
+	int m2_maxx = m2_pos[0] + m2_bb[0] / 2;
+	int m2_maxy = m2_pos[1] + m2_bb[1] / 2;
+
+	return (
+		m1_minx <= m2_maxx &&
+		m1_maxx >= m2_minx &&
+		m1_miny <= m2_maxy &&
+		m1_maxy >= m2_miny
+	);
+
+	// old code
+	/*
 	vec2 dp = motion1.position - motion2.position;
 	float dist_squared = dot(dp,dp);
 	const vec2 other_bonding_box = get_bounding_box(motion1) / 2.f;
@@ -24,6 +50,7 @@ bool collides(const Motion& motion1, const Motion& motion2)
 	if (dist_squared < r_squared)
 		return true;
 	return false;
+	*/
 }
 
 void PhysicsSystem::step(float elapsed_ms)
@@ -31,6 +58,38 @@ void PhysicsSystem::step(float elapsed_ms)
 	// Move bug based on how much time has passed, this is to (partially) avoid
 	// having entities move at different speed based on the machine.
 	auto& motion_registry = registry.motions;
+	auto& gravity_registry = registry.gravityEntities;
+
+	// Handle gravity
+	for (uint i = 0; i < gravity_registry.size(); i++) {
+		// TODO: ADD CHECK FOR COLLISIONS
+		float step_seconds = elapsed_ms / 1000.f;
+		Entity entity = gravity_registry.entities[i];
+		Motion& motion = motion_registry.get(entity);
+		Gravity& grav = gravity_registry.components[i];
+
+
+		// make velocity relative to direction of entity
+		if (motion.inAir) {
+			if (registry.players.has(entity)) { // Increase gravity when falling to get rid of "floaty" feeling
+				if (motion.velocity.y > 0) {
+					motion.velocity.y += step_seconds * grav.grav * (motion.fallMultiplier);
+				}
+				else if (motion.fastFall) {
+					motion.velocity.y += step_seconds * grav.grav * (motion.fastFallMultiplier);
+				}
+				else if (motion.velocity.y < 0 && !motion.goingUp) { // Input for short jump presses
+					motion.velocity.y += step_seconds * grav.grav * (motion.lowJumpMultiplier);
+				}
+				else { // Input for high jump presses
+					motion.velocity.y += step_seconds * grav.grav * (motion.highJumpMultiplier);
+				}
+			}
+			else {
+				motion.velocity.y += step_seconds * grav.grav;
+			}
+		}
+	}
 	for(uint i = 0; i< motion_registry.size(); i++)
 	{
 		// !!! TODO A1: update motion.position based on step_seconds and motion.velocity
@@ -41,11 +100,44 @@ void PhysicsSystem::step(float elapsed_ms)
 
 		// store current actual moving velocity, and accelerate to our target velocity
 		vec2 velToMove = motion.curVelocity + 0.3f * (motion.velocity - motion.curVelocity);
+		if (registry.players.has(entity)){
+			if (motion.applyAirDrag) {
+				motion.velocity.x *= motion.xAirDrag;
+			}
+			if (motion.applyGroundDrag) {
+				motion.velocity.x *= motion.xFloorDrag;
+			}
+
+			if (motion.dashLeftTest) {
+				velToMove.x *= motion.dashMultiplier;
+			}
+			if (motion.dashRightTest) {
+				velToMove.x *= motion.dashMultiplier;
+			}
+
+
+			if (abs(velToMove.x) > motion.maxSpeed) { // To ensure we don't end up flying
+				if (velToMove.x > 0) {
+					velToMove.x = motion.maxSpeed;
+				}
+				else if (velToMove.x < 0) {
+					velToMove.x = motion.maxSpeed * -1.f;
+				}
+			}
+			motion.testVar = velToMove.x;
+		}
+		
 
 		vec2 positionBeforeMove = motion.position;
 
 		// check vertical collisions
-		motion.position += step_seconds * velToMove;
+		vec2 msp = step_seconds * velToMove;
+		int hsp = (int)msp[0], vsp = (int)msp[1];
+		int shsp = (hsp > 0) - (hsp < 0), svsp = (vsp > 0) - (vsp < 0);
+
+		// motion.position += step_seconds * velToMove;
+
+		//////////////////////////////////////////////////
 
 		// check all other entities in motion registry
 		for (uint j = 0; j < motion_registry.components.size(); j++)
@@ -53,59 +145,53 @@ void PhysicsSystem::step(float elapsed_ms)
 			if (i == j) continue;
 			// get the motion component of other object
 			Motion& motion_j = motion_registry.components[j];
-			// if they're colliding at the incremented position:
-			if (collides(motion, motion_j))
-			{
-				// get the entity it's colliding with
-				Entity entity_j = motion_registry.entities[j];
-				if (registry.solids.has(entity_j)) {
+			Entity entity_j = motion_registry.entities[j];
+			// check if the collision is not between solids
+			if (registry.solids.has(entity_j) && !registry.solids.has(entity)) {
+				if (collides(motion, motion_j, { motion.position[0], motion.position[1] + vsp }))
+				{
 					// if it's a solid, reset to the previous position
 					motion.position = positionBeforeMove;
+					vsp = 0;
+
+					// handle reset player on y collision
+					if (motion.inAir) {
+						motion.resetOnStop();
+					}
+					motion.inAir = false;
+					motion.handleJumps();
 
 					// while it's not touching the platform, move in the direction of motion towards the platform
-					while (!collides(motion, motion_j)) {
+					while (!collides(motion, motion_j, { motion.position[0], motion.position[1] + svsp } )) {
 						motion.position[1] += (int) velToMove[1] / abs(velToMove[1]);
 					}
 				}
-			}
+				else {
+					motion.inAir = true;
+				}
 
-			// if they're colliding at the incremented position:
-			if (collides(motion, motion_j))
-			{
-				// get the entity it's colliding with
-				Entity entity_j = motion_registry.entities[j];
-				if (registry.solids.has(entity_j)) {
-					// if it's a solid, reset to the previous position
+				// if they're colliding at the incremented position:
+				if (collides(motion, motion_j, { motion.position[0] + hsp, motion.position[1] }))
+				{
 					motion.position[0] = positionBeforeMove[0];
+					// get the entity it's colliding with
+					Entity entity_j = motion_registry.entities[j];
+					if (registry.solids.has(entity_j) && !registry.solids.has(entity)) {
+						// if it's a solid, reset to the previous position
+						hsp = 0;
 
-					// while it's not touching the platform, move in the direction of motion towards the platform
-					while (!collides(motion, motion_j)) {
-						motion.position[0] += (int) velToMove[0] / abs(velToMove[0]);
+						// while it's not touching the platform, move in the direction of motion towards the platform
+						while (!collides(motion, motion_j, { motion.position[0] + shsp, motion.position[1] })) {
+							motion.position[0] += (int) velToMove[0] / abs(velToMove[0]);
+						}
 					}
 				}
 			}
 		}
+		motion.position += vec2({hsp, vsp});
 
 	}
 
-	// gravity registry
-	auto& gravity_registry = registry.gravityEntities;
-	for (uint i = 0; i < gravity_registry.size(); i++) {
-		// TODO: ADD CHECK FOR COLLISIONS
-		float step_seconds = elapsed_ms / 1000.f;
-		Entity entity = gravity_registry.entities[i];
-		Motion& motion = motion_registry.get(entity);
-		Gravity& grav = gravity_registry.components[i];
-
-
-		// make velocity relative to direction of entity
-		motion.velocity.y += step_seconds * grav.grav;
-	}
-
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	// TODO A2: HANDLE EGG UPDATES HERE
-	// DON'T WORRY ABOUT THIS UNTIL ASSIGNMENT 2
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 	// Check for collisions between all moving entities
     ComponentContainer<Motion> &motion_container = registry.motions;
@@ -118,7 +204,7 @@ void PhysicsSystem::step(float elapsed_ms)
 		for(uint j = i+1; j<motion_container.components.size(); j++)
 		{
 			Motion& motion_j = motion_container.components[j];
-			if (collides(motion_i, motion_j))
+			if (collides(motion_i, motion_j, motion_i.position))
 			{
 				Entity entity_j = motion_container.entities[j];
 				// Create a collisions event
@@ -128,9 +214,4 @@ void PhysicsSystem::step(float elapsed_ms)
 			}
 		}
 	}
-
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	// TODO A2: HANDLE EGG collisions HERE
-	// DON'T WORRY ABOUT THIS UNTIL ASSIGNMENT 2
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 }

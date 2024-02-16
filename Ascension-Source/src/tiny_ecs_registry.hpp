@@ -25,6 +25,7 @@ public:
 	ComponentContainer<vec3> colors;
 	ComponentContainer<Gravity> gravityEntities;
 	ComponentContainer<Solid> solids;
+	ComponentContainer<Interactable> interactables;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -44,6 +45,7 @@ public:
 		registry_list.push_back(&colors);
 		registry_list.push_back(&gravityEntities);
 		registry_list.push_back(&solids);
+		registry_list.push_back(&interactables);
 	}
 
 	void clear_all_components() {

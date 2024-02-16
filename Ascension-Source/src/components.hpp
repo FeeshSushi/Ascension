@@ -28,9 +28,16 @@ struct Solid
 	vec2 position = { 0, 0 };
 };
 
+// things the player can interact with upon keypress
+struct Interactable {
+	vec2 position = { 0, 0 };
+	bool disappears = true;
+	bool changes = false;
+};
+
 // All elements with gravity will fall
 struct Gravity {
-	float grav = 9.8 * 128;
+	float grav = 9.8f * 128;
 };
 
 // Define animator parameters
@@ -45,7 +52,52 @@ struct Motion {
 	float angle = 0;
 	vec2 velocity = { 0, 0 };
 	vec2 curVelocity = { 0, 0 };
+	vec2 direction = { 0, 0 };
 	vec2 scale = { 10, 10 };
+  
+	float fastFallMultiplier = 600.f;
+	float fallMultiplier = 18.f;
+	float lowJumpMultiplier = 10.f;
+	float highJumpMultiplier = 7.f;
+	float xFloorDrag = 0.9f;
+	float xAirDrag = 0.99f; 
+	float dashMultiplier = 2.5f;
+	float speed = 1400.f;
+	float maxSpeed = 1200.f;
+
+	float dashLeftCounter_ms = 0.f;
+	float dashRightCounter_ms = 0.f;
+	
+	bool applyGroundDrag = false;
+	bool applyAirDrag = false;
+	bool goingUp = false;
+	bool fastFall = false;
+	bool dashLeftTest = false;
+	bool dashRightTest = false;
+	bool inAir = false;
+	bool moving = false;
+	bool jumpHeld = false;
+
+	float testVar = 0;
+
+	void resetOnStop() { //need to do something to stop velocity and stuff ONCE when contacting platform.
+		if (!moving) {
+			velocity = { 0 ,0 };
+			curVelocity = { 0, 0 };
+			dashLeftTest = false;
+			dashRightTest = false;
+		}
+		inAir = false;
+	}
+
+	void handleJumps() { // Need its own function for holding jump button down
+		if (!inAir && jumpHeld) {
+			velocity.y = -4000;
+			fastFall = false;
+			goingUp = true;
+			inAir = true;
+		}
+	}
 };
 
 // Stucture to store collision information
@@ -134,7 +186,9 @@ enum class TEXTURE_ASSET_ID {
 	PLAYER = EAGLE + 1,
 	ENEMY = PLAYER + 1,
 	SOLID = ENEMY + 1,
-	TEXTURE_COUNT = SOLID + 1,
+	GRASS = SOLID + 1,
+	ITEM = GRASS + 1,
+	TEXTURE_COUNT = ITEM + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -144,7 +198,8 @@ enum class EFFECT_ASSET_ID {
 	CHICKEN = EGG + 1,
 	TEXTURED = CHICKEN + 1,
 	WIND = TEXTURED + 1,
-	EFFECT_COUNT = WIND + 1
+	WIND_GRASS = WIND + 1,
+	EFFECT_COUNT = WIND_GRASS + 1
 };
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 
