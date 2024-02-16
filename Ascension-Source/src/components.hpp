@@ -28,9 +28,16 @@ struct Solid
 	vec2 position = { 0, 0 };
 };
 
+// things the player can interact with upon keypress
+struct Interactable {
+	vec2 position = { 0, 0 };
+	bool disappears = true;
+	bool changes = false;
+};
+
 // All elements with gravity will fall
 struct Gravity {
-	float grav = 9.8 * 128;
+	float grav = 9.8f * 128;
 };
 
 // Define animator parameters
@@ -180,7 +187,8 @@ enum class TEXTURE_ASSET_ID {
 	ENEMY = PLAYER + 1,
 	SOLID = ENEMY + 1,
 	GRASS = SOLID + 1,
-	TEXTURE_COUNT = GRASS + 1,
+	ITEM = GRASS + 1,
+	TEXTURE_COUNT = ITEM + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
