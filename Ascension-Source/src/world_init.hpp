@@ -19,6 +19,9 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos);
 // level
 Entity createSolid(RenderSystem* renderer, vec2 pos);
 
+// interactables
+Entity createItem(RenderSystem* renderer, vec2 pos, bool disappears, bool changes);
+
 // the prey
 Entity createBug(RenderSystem* renderer, vec2 position);
 // the enemy

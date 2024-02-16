@@ -249,6 +249,11 @@ void WorldSystem::restart_game() {
 	player = createPlayer(renderer, { window_width_px/2, window_height_px / 3 });
 	registry.colors.insert(player, {1, 0.8f, 0.8f});
 	
+	// Create a consumable item (disappears upon interaction)
+	consumable = createItem(renderer, { window_width_px / 2 - 80, window_height_px / 3 }, true, false);
+
+	// Create an item that changes upon interaction
+	changingItem = createItem(renderer, { window_width_px / 2 + 80, window_height_px / 3 }, false, true);
 
 	// load level
 	loadLevel();
@@ -280,6 +285,18 @@ void WorldSystem::handle_collisions() {
 		// For now, we are only interested in collisions that involve the chicken
 		if (registry.players.has(entity)) {
 			//Player& player = registry.players.get(entity);
+
+			if (registry.interactables.has(entity_other)) {
+				int state = glfwGetKey(window, GLFW_KEY_E);
+				if (state == GLFW_PRESS) {
+					if (registry.interactables.get(entity_other).disappears == true) {
+						registry.remove_all_components_of(entity_other); // does the entity need to be deleted somehow?
+					}
+					else if (registry.interactables.get(entity_other).changes == true) {
+						registry.motions.get(entity_other).scale = { 20, 20 };
+					}
+				}
+			}
 
 			// Checking Player - Deadly collisions
 			if (registry.deadlys.has(entity_other)) {
