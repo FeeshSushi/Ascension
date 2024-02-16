@@ -140,9 +140,9 @@ enum class TEXTURE_ASSET_ID {
 	EAGLE = BUG + 1,
 	PLAYER = EAGLE + 1,
 	ENEMY = PLAYER + 1,
-	SOLID = ENEMY + 1,
-	ITEM = SOLID + 1,
-	TEXTURE_COUNT = ITEM + 1,
+	SOLID = ENEMY + 1, 
+	// ITEM = SOLID + 1,
+	TEXTURE_COUNT = SOLID + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
