@@ -128,7 +128,7 @@ Entity createItem(RenderSystem* renderer, vec2 position, bool disappears, bool c
 	registry.renderRequests.insert(
 		entity,
 		{
-			TEXTURE_ASSET_ID::SOLID,
+			TEXTURE_ASSET_ID::ITEM,
 			EFFECT_ASSET_ID::TEXTURED,
 			GEOMETRY_BUFFER_ID::SPRITE
 		}
