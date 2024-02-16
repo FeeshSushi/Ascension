@@ -179,7 +179,8 @@ enum class TEXTURE_ASSET_ID {
 	PLAYER = EAGLE + 1,
 	ENEMY = PLAYER + 1,
 	SOLID = ENEMY + 1,
-	TEXTURE_COUNT = SOLID + 1,
+	GRASS = SOLID + 1,
+	TEXTURE_COUNT = GRASS + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -189,7 +190,8 @@ enum class EFFECT_ASSET_ID {
 	CHICKEN = EGG + 1,
 	TEXTURED = CHICKEN + 1,
 	WIND = TEXTURED + 1,
-	EFFECT_COUNT = WIND + 1
+	WIND_GRASS = WIND + 1,
+	EFFECT_COUNT = WIND_GRASS + 1
 };
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 

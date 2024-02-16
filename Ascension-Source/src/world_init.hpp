@@ -18,6 +18,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos);
 
 // level
 Entity createSolid(RenderSystem* renderer, vec2 pos);
+Entity createGrass(RenderSystem* renderer, vec2 pos);
 
 // the prey
 Entity createBug(RenderSystem* renderer, vec2 position);

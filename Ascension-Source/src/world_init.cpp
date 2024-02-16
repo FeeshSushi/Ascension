@@ -83,6 +83,33 @@ Entity createSolid(RenderSystem* renderer, vec2 position) {
 	return entity;
 }
 
+Entity createGrass(RenderSystem* renderer, vec2 position) {
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	auto& motion = registry.motions.emplace(entity);
+
+	// TODO: REMOVE POSITION DEPENDENCE AND USE SOLIDS TO RENDER POSITION
+	motion.position = position;
+	motion.angle = 0.0f;
+	motion.velocity = { 0.f, 0.f };
+	motion.curVelocity = { 0.f, 0.f };
+	motion.scale = vec2({ WALL_TILE_SIZE, WALL_TILE_SIZE });
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::GRASS,
+			EFFECT_ASSET_ID::WIND_GRASS,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+
+	return entity;
+}
+
 Entity createBug(RenderSystem* renderer, vec2 position)
 {
 	// Reserve en entity

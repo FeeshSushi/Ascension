@@ -262,6 +262,9 @@ void WorldSystem::loadLevel() {
 				if (c == '1') {
 					createSolid(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
 				}
+				if (c == '2') {
+					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
 			starting_x_coord = 0.0;

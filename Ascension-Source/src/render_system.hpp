@@ -34,7 +34,8 @@ class RenderSystem {
 			textures_path("eagle.png"),
 			textures_path("spr_player.png"),
 			textures_path("spr_enemy.png"),
-			textures_path("spr_greybox_solid.png")
+			textures_path("spr_greybox_solid.png"),
+			textures_path("grass.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -44,7 +45,8 @@ class RenderSystem {
 		shader_path("egg"),
 		shader_path("chicken"),
 		shader_path("textured"),
-		shader_path("wind") };
+		shader_path("wind"),
+		shader_path("wind_grass")};
 
 	std::array<GLuint, geometry_count> vertex_buffers;
 	std::array<GLuint, geometry_count> index_buffers;
