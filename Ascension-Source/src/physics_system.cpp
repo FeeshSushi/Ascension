@@ -156,10 +156,20 @@ void PhysicsSystem::step(float elapsed_ms)
 
 					// handle reset player on y collision
 					if (motion.inAir) {
-						motion.resetOnStop();
+						if (!motion.moving) {
+							motion.velocity = { 0 ,0 };
+							motion.curVelocity = { 0, 0 };
+							motion.dashLeftTest = false;
+							motion.dashRightTest = false;
+						}
+						motion.inAir = false;
 					}
-					motion.inAir = false;
-					motion.handleJumps();
+					if (!motion.inAir && motion.jumpHeld) {
+						motion.velocity.y = -4000;
+						motion.fastFall = false;
+						motion.goingUp = true;
+						motion.inAir = true;
+					}
 
 					// while it's not touching the platform, move in the direction of motion towards the platform
 					while (!collides(motion, motion_j, { motion.position[0], motion.position[1] + svsp } )) {

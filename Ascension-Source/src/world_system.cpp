@@ -467,7 +467,12 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			motion.jumpHeld = true;
-			motion.handleJumps();
+			if (!motion.inAir && motion.jumpHeld) {
+				motion.velocity.y = -4000;
+				motion.fastFall = false;
+				motion.goingUp = true;
+				motion.inAir = true;
+			}
 		}
 	}
 

@@ -80,24 +80,6 @@ struct Motion {
 
 	float testVar = 0;
 
-	void resetOnStop() { //need to do something to stop velocity and stuff ONCE when contacting platform.
-		if (!moving) {
-			velocity = { 0 ,0 };
-			curVelocity = { 0, 0 };
-			dashLeftTest = false;
-			dashRightTest = false;
-		}
-		inAir = false;
-	}
-
-	void handleJumps() { // Need its own function for holding jump button down
-		if (!inAir && jumpHeld) {
-			velocity.y = -4000;
-			fastFall = false;
-			goingUp = true;
-			inAir = true;
-		}
-	}
 };
 
 // Stucture to store collision information
