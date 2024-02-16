@@ -37,7 +37,7 @@ struct Interactable {
 
 // All elements with gravity will fall
 struct Gravity {
-	float grav = 9.8f * 128;
+	float grav = 9.8f * 256;
 };
 
 // Define animator parameters
@@ -62,8 +62,8 @@ struct Motion {
 	float xFloorDrag = 0.9f;
 	float xAirDrag = 0.99f; 
 	float dashMultiplier = 2.5f;
-	float speed = 1400.f;
-	float maxSpeed = 1200.f;
+	float speed = 512.f;
+	float maxSpeed = 512.f;
 
 	float dashLeftCounter_ms = 0.f;
 	float dashRightCounter_ms = 0.f;
@@ -79,7 +79,6 @@ struct Motion {
 	bool jumpHeld = false;
 
 	float testVar = 0;
-
 };
 
 // Stucture to store collision information
