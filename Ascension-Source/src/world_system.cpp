@@ -204,7 +204,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 void WorldSystem::loadLevel() {
 	// with the current window size, this function expects an 11 x 21 rectangle of 0s and 1s
-	string level_file = "../../../src/levels/level2.txt";
+	string level_file = "../../../src/levels/milestone1.txt";
 	fstream file(level_file);
 
 	float starting_x_coord = 0.0;
