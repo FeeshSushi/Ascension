@@ -125,6 +125,21 @@ void PhysicsSystem::step(float elapsed_ms)
 					motion.velocity.x = motion.maxSpeed * -1.f;
 				}
 			}
+
+			// CHECKING BOUNDS
+
+			if (motion.position.x <= 10.f && (motion.position.x + motion.velocity.x < 0.f)) {
+				// std::cout << "LEFT BOUNDARY: PHYSICS" << std::endl;
+				motion.velocity.x = 0;
+				motion.moving = false;
+			}
+
+			if (motion.position.x >= 1260.f && (motion.position.x + motion.velocity.x > 1270.f)) {
+				// std::cout << "RIGHT BOUNDARY: PHYSICS" << std::endl;
+				motion.velocity.x = 0;
+				motion.moving = false;
+			}
+
 			motion.testVar = motion.velocity.x;
 		}
 		

@@ -384,24 +384,15 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// Movement 
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
+	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
 		Entity& player = registry.players.entities[0];
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
-			if (motion.position.x + motion.velocity.x < 0.f) {
-				std::cout << "LEFT SIDE" << std::endl;
-				motion.velocity.x = 0;
-				motion.moving = false;
-			}
-			else {
-				motion.velocity.x = -motion.speed;
-				motion.scale = abs(motion.scale) * -1.f;
-				motion.applyAirDrag = false;
-				motion.applyGroundDrag = false;
-				motion.moving = true;
-			}
-
-
+			motion.velocity.x = -motion.speed;
+			motion.scale = abs(motion.scale) * -1.f;
+			motion.applyAirDrag = false;
+			motion.applyGroundDrag = false;
+			motion.moving = true;
 			if (motion.dashLeftCounter_ms > 0) {
 				motion.dashLeftTest = true;
 			}
@@ -441,7 +432,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			motion.applyAirDrag = false;
 			motion.applyGroundDrag = false;
 			motion.moving = true;
-
+		
 			if (motion.dashRightCounter_ms > 0) {
 				motion.dashRightTest = true;
 			}
