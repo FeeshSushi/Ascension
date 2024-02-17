@@ -7,7 +7,7 @@
 // Player component
 struct Player
 {
-
+	bool key_right, key_left, key_jump;
 };
 
 // Eagles have a hard shell

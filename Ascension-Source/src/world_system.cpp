@@ -386,6 +386,10 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
 		Entity& player = registry.players.entities[0];
+		Player& playerCt = registry.players.get(player);
+		playerCt.key_left = true;
+
+		/*
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			motion.velocity.x = -motion.speed;
@@ -401,11 +405,15 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				motion.dashLeftTest = false;
 			}
 		}
+		*/
 
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
 		Entity& player = registry.players.entities[0];
+		Player& playerCt = registry.players.get(player);
+		playerCt.key_left = false;
+		/*
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			motion.moving = false;
@@ -420,11 +428,15 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				}
 			//}
 		}
+		*/
 	}
 
 	
 	if (action == GLFW_PRESS && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
 		Entity& player = registry.players.entities[0];
+		Player& playerCt = registry.players.get(player);
+		playerCt.key_right = true;
+		/*
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			motion.velocity.x = motion.speed;
@@ -441,10 +453,14 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				motion.dashRightTest = false;
 			}
 		}
+		*/
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
 		Entity& player = registry.players.entities[0];
+		Player& playerCt = registry.players.get(player);
+		playerCt.key_right = false;
+		/*
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			motion.moving = false;
@@ -458,6 +474,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				}
 			//}
 		}
+		*/
 	}
 
 	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {

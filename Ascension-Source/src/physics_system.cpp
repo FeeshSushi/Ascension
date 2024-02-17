@@ -53,8 +53,35 @@ bool collides(const Motion& motion1, const Motion& motion2, vec2 at_pos)
 	*/
 }
 
+void stepPlayerMovement(float elapsed_ms) {
+	auto& player_registry = registry.players;
+	for (uint i = 0; i < player_registry.size(); i++) {
+		Entity playerEntity = player_registry.entities[i];
+		Player& player = player_registry.get(playerEntity);
+		int hdir = player.key_right - player.key_left;
+
+		if (registry.motions.has(playerEntity) && !registry.deathTimers.has(playerEntity)) {
+			Motion& motion = registry.motions.get(playerEntity);
+
+			if (motion.moving = hdir != 0.f) {
+				motion.velocity.x = hdir * motion.speed;
+				motion.scale[0] = abs(motion.scale[0]) * hdir;
+				motion.applyAirDrag = motion.applyGroundDrag = false;
+			}
+			else {
+				motion.applyAirDrag = motion.inAir;
+				motion.applyGroundDrag = !motion.inAir;
+				motion.dashLeftTest = false;
+				motion.dashRightTest = false;
+			}
+
+		}
+	}
+}
+
 void PhysicsSystem::step(float elapsed_ms)
 {
+	stepPlayerMovement(elapsed_ms);
 	// Move bug based on how much time has passed, this is to (partially) avoid
 	// having entities move at different speed based on the machine.
 	auto& motion_registry = registry.motions;
