@@ -388,11 +388,18 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		Entity& player = registry.players.entities[0];
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
-			motion.velocity.x = -motion.speed;
-			motion.scale = abs(motion.scale) * -1.f;
-			motion.applyAirDrag = false;
-			motion.applyGroundDrag = false;
-			motion.moving = true;
+			if (motion.position.x + motion.velocity.x < 0.f) {
+				std::cout << "LEFT SIDE" << std::endl;
+				motion.velocity.x = 0;
+				motion.moving = false;
+			}
+			else {
+				motion.velocity.x = -motion.speed;
+				motion.scale = abs(motion.scale) * -1.f;
+				motion.applyAirDrag = false;
+				motion.applyGroundDrag = false;
+				motion.moving = true;
+			}
 
 
 			if (motion.dashLeftCounter_ms > 0) {
