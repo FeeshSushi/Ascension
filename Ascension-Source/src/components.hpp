@@ -46,6 +46,12 @@ struct Animation {
 	float frameSpeed;
 };
 
+	vec2 position = { 0, 0 };
+	float startPosX = 0;
+	float endPosX = 0;
+};
+
+
 // All data relevant to the shape and motion of entities
 struct Motion {
 	vec2 position = { 0, 0 };

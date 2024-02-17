@@ -177,20 +177,48 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	*/
 
 	// follow the player
-	for (Entity entity : registry.deadlys.entities) {
+	if (registry.deadlys.entities.size() > 0) {
+		Entity entity = registry.deadlys.entities[0];
 		Motion& eMotion = registry.motions.get(entity);
 		Motion& pMotion = registry.motions.get(registry.players.entities[0]); // Assuming there is only one player
+		if (pMotion.position.x - eMotion.position.x > 0) {
+			eMotion.velocity.x = eMotion.speed;
+			eMotion.scale = abs(eMotion.scale);
+		}else if(pMotion.position.x - eMotion.position.x < 0){
+			eMotion.velocity.x = -eMotion.speed;
+			eMotion.scale = abs(eMotion.scale) * -1.f;
+		}
+		else {
+			eMotion.velocity.x = 0.f;
+		}
+	}
+	//for (Entity entity : registry.deadlys.entities) {
+	//	Motion& eMotion = registry.motions.get(entity);
+	//	Motion& pMotion = registry.motions.get(registry.players.entities[0]); // Assuming there is only one player
 
-		eMotion.direction.x = pMotion.position.x - eMotion.position.x;
+	//	if (pMotion.position.x - eMotion.position.x > 0) {
+	//		eMotion.velocity.x = eMotion.speed;
+	//		eMotion.scale = abs(eMotion.scale);
+	//	}else if(pMotion.position.x - eMotion.position.x < 0){
+	//		eMotion.velocity.x = -eMotion.speed;
+	//		//			motion.scale = abs(motion.scale) * -1.f;
+	//		eMotion.scale = abs(eMotion.scale) * -1.f;
+	//	}
+	//	else {
+	//		eMotion.velocity.x = 0.f;
+	//	}
+
+	/*	eMotion.direction.x = pMotion.position.x - eMotion.position.x;
 		eMotion.direction.y = pMotion.position.y - eMotion.position.y;
+		eMotion.
 
 		float hyp = sqrt(eMotion.direction.x * eMotion.direction.x + eMotion.position.y * eMotion.direction.y);
 		eMotion.direction.x /= hyp;
 		eMotion.direction.y /= hyp;
 
 		eMotion.position.x += eMotion.direction.x * 2;
-		eMotion.position.y += eMotion.direction.y * 2;
-	}
+		eMotion.position.y += eMotion.direction.y * 2;*/
+	//}
 
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	// TODO A2: HANDLE EGG SPAWN HERE
@@ -264,6 +292,9 @@ void WorldSystem::loadLevel() {
 				}
 				if (c == '2') {
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+				}
+				if (c == '3') {
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
 				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
