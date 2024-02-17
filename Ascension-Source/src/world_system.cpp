@@ -175,16 +175,24 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// !!!  TODO A1: Create new bug with createBug({0,0}), as for the Eagles above
 	}
 	*/
-
-	// follow the player
 	if (registry.deadlys.entities.size() > 0) {
-		Entity entity = registry.deadlys.entities[0];
+		Motion& motion = registry.motions.get(registry.deadlys.entities[0]);
+		if (motion.position.x < 32.f || motion.position.x > 380.f) { // Enemy spawn at (325, 550)
+	
+			motion.velocity.x = -motion.velocity.x;
+			motion.scale *= -1;
+		}
+	}
+
+	if (registry.deadlys.entities.size() > 0) {
+		Entity entity = registry.deadlys.entities[1];
 		Motion& eMotion = registry.motions.get(entity);
 		Motion& pMotion = registry.motions.get(registry.players.entities[0]); // Assuming there is only one player
-		if (pMotion.position.x - eMotion.position.x > 0) {
+		if (pMotion.position.x - eMotion.position.x > 1.f) {
 			eMotion.velocity.x = eMotion.speed;
 			eMotion.scale = abs(eMotion.scale);
-		}else if(pMotion.position.x - eMotion.position.x < 0){
+		}
+		else if (pMotion.position.x - eMotion.position.x <1.f) {
 			eMotion.velocity.x = -eMotion.speed;
 			eMotion.scale = abs(eMotion.scale) * -1.f;
 		}
@@ -192,33 +200,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			eMotion.velocity.x = 0.f;
 		}
 	}
-	//for (Entity entity : registry.deadlys.entities) {
-	//	Motion& eMotion = registry.motions.get(entity);
-	//	Motion& pMotion = registry.motions.get(registry.players.entities[0]); // Assuming there is only one player
-
-	//	if (pMotion.position.x - eMotion.position.x > 0) {
-	//		eMotion.velocity.x = eMotion.speed;
-	//		eMotion.scale = abs(eMotion.scale);
-	//	}else if(pMotion.position.x - eMotion.position.x < 0){
-	//		eMotion.velocity.x = -eMotion.speed;
-	//		//			motion.scale = abs(motion.scale) * -1.f;
-	//		eMotion.scale = abs(eMotion.scale) * -1.f;
-	//	}
-	//	else {
-	//		eMotion.velocity.x = 0.f;
-	//	}
-
-	/*	eMotion.direction.x = pMotion.position.x - eMotion.position.x;
-		eMotion.direction.y = pMotion.position.y - eMotion.position.y;
-		eMotion.
-
-		float hyp = sqrt(eMotion.direction.x * eMotion.direction.x + eMotion.position.y * eMotion.direction.y);
-		eMotion.direction.x /= hyp;
-		eMotion.direction.y /= hyp;
-
-		eMotion.position.x += eMotion.direction.x * 2;
-		eMotion.position.y += eMotion.direction.y * 2;*/
-	//}
 
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	// TODO A2: HANDLE EGG SPAWN HERE
@@ -324,8 +305,10 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 
 	// Create a new chicken
-	player = createPlayer(renderer, { window_width_px/3, window_height_px / 3 });
+	player = createPlayer(renderer, { window_width_px/2, window_height_px / 3 });
 	registry.colors.insert(player, {1, 0.8f, 0.8f});
+
+	createEnemy(renderer, vec2(325.f, 550.f));
 	
 	// Create a consumable item (disappears upon interaction)
 	consumable = createItem(renderer, { window_width_px / 2 - 80, window_height_px / 3 }, true, false);
@@ -415,7 +398,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// Movement 
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
+	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
 		Entity& player = registry.players.entities[0];
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
@@ -424,8 +407,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			motion.applyAirDrag = false;
 			motion.applyGroundDrag = false;
 			motion.moving = true;
-
-
 			if (motion.dashLeftCounter_ms > 0) {
 				motion.dashLeftTest = true;
 			}
@@ -465,7 +446,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			motion.applyAirDrag = false;
 			motion.applyGroundDrag = false;
 			motion.moving = true;
-
+		
 			if (motion.dashRightCounter_ms > 0) {
 				motion.dashRightTest = true;
 			}
