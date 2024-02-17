@@ -204,6 +204,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos)
 	registry.deadlys.emplace(entity);
 
 	motion.angle = 0.f;
+	motion.velocity = { 150.f, 0.f };
 	motion.position = pos;
 	motion.scale = { PLAYER_BB_SIZE, PLAYER_BB_SIZE };
 	registry.renderRequests.insert(

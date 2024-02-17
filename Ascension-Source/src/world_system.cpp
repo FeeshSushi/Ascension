@@ -176,21 +176,32 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 	*/
 
-	// follow the player
+	// Passive Enemy Movement
 	for (Entity entity : registry.deadlys.entities) {
-		Motion& eMotion = registry.motions.get(entity);
-		Motion& pMotion = registry.motions.get(registry.players.entities[0]); // Assuming there is only one player
+		Motion& motion = registry.motions.get(registry.deadlys.entities[0]);
 
-		eMotion.direction.x = pMotion.position.x - eMotion.position.x;
-		eMotion.direction.y = pMotion.position.y - eMotion.position.y;
-
-		float hyp = sqrt(eMotion.direction.x * eMotion.direction.x + eMotion.position.y * eMotion.direction.y);
-		eMotion.direction.x /= hyp;
-		eMotion.direction.y /= hyp;
-
-		eMotion.position.x += eMotion.direction.x * 2;
-		eMotion.position.y += eMotion.direction.y * 2;
+		if (motion.position.x < 32 || motion.position.x > 380) { // Enemy spawn at (325, 550)
+			motion.velocity.x = -motion.velocity.x;
+			motion.scale *= -1;
+		}
 	}
+
+
+	//// follow the player
+	//for (Entity entity : registry.deadlys.entities) {
+	//	Motion& eMotion = registry.motions.get(entity);
+	//	Motion& pMotion = registry.motions.get(registry.players.entities[0]); // Assuming there is only one player
+
+	//	eMotion.direction.x = pMotion.position.x - eMotion.position.x;
+	//	eMotion.direction.y = pMotion.position.y - eMotion.position.y;
+
+	//	float hyp = sqrt(eMotion.direction.x * eMotion.direction.x + eMotion.position.y * eMotion.direction.y);
+	//	eMotion.direction.x /= hyp;
+	//	eMotion.direction.y /= hyp;
+
+	//	eMotion.position.x += eMotion.direction.x * 2;
+	//	eMotion.position.y += eMotion.direction.y * 2;
+	//}
 
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	// TODO A2: HANDLE EGG SPAWN HERE
@@ -293,8 +304,10 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 
 	// Create a new chicken
-	player = createPlayer(renderer, { window_width_px/3, window_height_px / 3 });
+	player = createPlayer(renderer, { window_width_px/2, window_height_px / 3 });
 	registry.colors.insert(player, {1, 0.8f, 0.8f});
+
+	createEnemy(renderer, vec2(325.f, 550.f));
 	
 	// Create a consumable item (disappears upon interaction)
 	consumable = createItem(renderer, { window_width_px / 2 - 80, window_height_px / 3 }, true, false);
