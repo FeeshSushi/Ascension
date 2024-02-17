@@ -7,7 +7,7 @@
 // Player component
 struct Player
 {
-
+	bool key_right, key_left, key_jump;
 };
 
 // Eagles have a hard shell
@@ -61,7 +61,7 @@ struct Motion {
 	float lowJumpMultiplier = 10.f;
 	float highJumpMultiplier = 7.f;
 	float xFloorDrag = 0.9f;
-	float xAirDrag = 0.99f; 
+	float xAirDrag = 0.9f; 
 	float dashMultiplier = 2.5f;
 	float speed = 512.f;
 	float maxSpeed = 512.f;
