@@ -175,22 +175,47 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// !!!  TODO A1: Create new bug with createBug({0,0}), as for the Eagles above
 	}
 	*/
+	if (registry.deadlys.entities.size() > 0) {
+		Motion& motion = registry.motions.get(registry.deadlys.entities[0]);
+		if (motion.position.x < 32.f || motion.position.x > 380.f) { // Enemy spawn at (325, 550)
+	
+			motion.velocity.x = -motion.velocity.x;
+			motion.scale *= -1;
+		}
+	}
 
-	// follow the player
-	for (Entity entity : registry.deadlys.entities) {
+	if (registry.deadlys.entities.size() > 0) {
+		Entity entity = registry.deadlys.entities[1];
 		Motion& eMotion = registry.motions.get(entity);
 		Motion& pMotion = registry.motions.get(registry.players.entities[0]); // Assuming there is only one player
-
-		eMotion.direction.x = pMotion.position.x - eMotion.position.x;
-		eMotion.direction.y = pMotion.position.y - eMotion.position.y;
-
-		float hyp = sqrt(eMotion.direction.x * eMotion.direction.x + eMotion.position.y * eMotion.direction.y);
-		eMotion.direction.x /= hyp;
-		eMotion.direction.y /= hyp;
-
-		eMotion.position.x += eMotion.direction.x * 2;
-		eMotion.position.y += eMotion.direction.y * 2;
+		if (pMotion.position.x - eMotion.position.x > 1.f) {
+			eMotion.velocity.x = eMotion.speed;
+			eMotion.scale = abs(eMotion.scale);
+		}
+		else if (pMotion.position.x - eMotion.position.x < 1.f) {
+			eMotion.velocity.x = -eMotion.speed;
+			eMotion.scale = abs(eMotion.scale) * -1.f;
+		}
+		else {
+			eMotion.velocity.x = 0.f;
+		}
 	}
+
+	//// follow the player
+	//for (Entity entity : registry.deadlys.entities) {
+	//	Motion& eMotion = registry.motions.get(entity);
+	//	Motion& pMotion = registry.motions.get(registry.players.entities[0]); // Assuming there is only one player
+
+	//	eMotion.direction.x = pMotion.position.x - eMotion.position.x;
+	//	eMotion.direction.y = pMotion.position.y - eMotion.position.y;
+
+	//	float hyp = sqrt(eMotion.direction.x * eMotion.direction.x + eMotion.position.y * eMotion.direction.y);
+	//	eMotion.direction.x /= hyp;
+	//	eMotion.direction.y /= hyp;
+
+	//	eMotion.position.x += eMotion.direction.x * 2;
+	//	eMotion.position.y += eMotion.direction.y * 2;
+	//}
 
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	// TODO A2: HANDLE EGG SPAWN HERE
@@ -265,6 +290,9 @@ void WorldSystem::loadLevel() {
 				if (c == '2') {
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
 				}
+				if (c == '3') {
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
 			starting_x_coord = 0.0;
@@ -293,8 +321,10 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 
 	// Create a new chicken
-	player = createPlayer(renderer, { window_width_px/3, window_height_px / 3 });
+	player = createPlayer(renderer, { window_width_px/2, window_height_px / 3 });
 	registry.colors.insert(player, {1, 0.8f, 0.8f});
+
+	createEnemy(renderer, vec2(325.f, 550.f));
 	
 	// Create a consumable item (disappears upon interaction)
 	consumable = createItem(renderer, { window_width_px / 2 - 80, window_height_px / 3 }, true, false);
@@ -384,8 +414,12 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// Movement 
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	if (action == GLFW_PRESS && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
+	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
 		Entity& player = registry.players.entities[0];
+		Player& playerCt = registry.players.get(player);
+		playerCt.key_left = true;
+
+		/*
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			motion.velocity.x = -motion.speed;
@@ -393,8 +427,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			motion.applyAirDrag = false;
 			motion.applyGroundDrag = false;
 			motion.moving = true;
-
-
 			if (motion.dashLeftCounter_ms > 0) {
 				motion.dashLeftTest = true;
 			}
@@ -403,11 +435,15 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				motion.dashLeftTest = false;
 			}
 		}
+		*/
 
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
 		Entity& player = registry.players.entities[0];
+		Player& playerCt = registry.players.get(player);
+		playerCt.key_left = false;
+		/*
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			motion.moving = false;
@@ -422,11 +458,15 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				}
 			//}
 		}
+		*/
 	}
 
 	
 	if (action == GLFW_PRESS && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
 		Entity& player = registry.players.entities[0];
+		Player& playerCt = registry.players.get(player);
+		playerCt.key_right = true;
+		/*
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			motion.velocity.x = motion.speed;
@@ -434,7 +474,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			motion.applyAirDrag = false;
 			motion.applyGroundDrag = false;
 			motion.moving = true;
-
+		
 			if (motion.dashRightCounter_ms > 0) {
 				motion.dashRightTest = true;
 			}
@@ -443,10 +483,14 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				motion.dashRightTest = false;
 			}
 		}
+		*/
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
 		Entity& player = registry.players.entities[0];
+		Player& playerCt = registry.players.get(player);
+		playerCt.key_right = false;
+		/*
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			motion.moving = false;
@@ -460,6 +504,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				}
 			//}
 		}
+		*/
 	}
 
 	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {

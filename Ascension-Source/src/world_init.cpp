@@ -68,7 +68,6 @@ Entity createSolid(RenderSystem* renderer, vec2 position) {
 	motion.position = position;
 	motion.angle = 0.0f;
 	motion.velocity = { 0.f, 0.f };
-	motion.curVelocity = { 0.f, 0.f };
 	motion.scale = vec2({ WALL_TILE_SIZE, WALL_TILE_SIZE });
 
 	registry.renderRequests.insert(
@@ -95,7 +94,6 @@ Entity createGrass(RenderSystem* renderer, vec2 position) {
 	motion.position = position;
 	motion.angle = 0.0f;
 	motion.velocity = { 0.f, 0.f };
-	motion.curVelocity = { 0.f, 0.f };
 	motion.scale = vec2({ WALL_TILE_SIZE, WALL_TILE_SIZE });
 
 	registry.renderRequests.insert(
@@ -178,7 +176,6 @@ Entity createEagle(RenderSystem* renderer, vec2 position)
 	auto& motion = registry.motions.emplace(entity);
 	auto& grav = registry.gravityEntities.emplace(entity);
 	motion.angle = 0.f;
-	motion.curVelocity = { 0.f, -100.f };
 	motion.position = position;
 
 	// Setting initial values, scale is negative to make it face the opposite way
@@ -207,8 +204,9 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos)
 	registry.deadlys.emplace(entity);
 
 	motion.angle = 0.f;
-	motion.curVelocity = { 0.f, -50.f };
+	motion.velocity = { 150.f, 0.f };
 	motion.position = pos;
+	motion.speed = 150.f;
 	motion.scale = { PLAYER_BB_SIZE, PLAYER_BB_SIZE };
 	registry.renderRequests.insert(
 		entity,

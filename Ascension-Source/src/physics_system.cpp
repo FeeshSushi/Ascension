@@ -53,8 +53,35 @@ bool collides(const Motion& motion1, const Motion& motion2, vec2 at_pos)
 	*/
 }
 
+void stepPlayerMovement(float elapsed_ms) {
+	auto& player_registry = registry.players;
+	for (uint i = 0; i < player_registry.size(); i++) {
+		Entity playerEntity = player_registry.entities[i];
+		Player& player = player_registry.get(playerEntity);
+		int hdir = player.key_right - player.key_left;
+
+		if (registry.motions.has(playerEntity) && !registry.deathTimers.has(playerEntity)) {
+			Motion& motion = registry.motions.get(playerEntity);
+
+			if (motion.moving = hdir != 0.f) {
+				motion.velocity.x = hdir * motion.speed;
+				motion.scale[0] = abs(motion.scale[0]) * hdir;
+				motion.applyAirDrag = motion.applyGroundDrag = false;
+			}
+			else {
+				motion.applyAirDrag = motion.inAir;
+				motion.applyGroundDrag = !motion.inAir;
+				motion.dashLeftTest = false;
+				motion.dashRightTest = false;
+			}
+
+		}
+	}
+}
+
 void PhysicsSystem::step(float elapsed_ms)
 {
+	stepPlayerMovement(elapsed_ms);
 	// Move bug based on how much time has passed, this is to (partially) avoid
 	// having entities move at different speed based on the machine.
 	auto& motion_registry = registry.motions;
@@ -70,25 +97,26 @@ void PhysicsSystem::step(float elapsed_ms)
 
 
 		// make velocity relative to direction of entity
-		if (motion.inAir) {
-			if (registry.players.has(entity)) { // Increase gravity when falling to get rid of "floaty" feeling
-				if (motion.velocity.y > 0) {
-					motion.velocity.y += step_seconds * grav.grav * (motion.fallMultiplier);
-				}
-				else if (motion.fastFall) {
-					motion.velocity.y += step_seconds * grav.grav * (motion.fastFallMultiplier);
-				}
-				else if (motion.velocity.y < 0 && !motion.goingUp) { // Input for short jump presses
-					motion.velocity.y += step_seconds * grav.grav * (motion.lowJumpMultiplier);
-				}
-				else { // Input for high jump presses
-					motion.velocity.y += step_seconds * grav.grav * (motion.highJumpMultiplier);
-				}
+		/*
+		if (registry.players.has(entity)) { // Increase gravity when falling to get rid of "floaty" feeling
+			if (motion.velocity.y > 0) {
+				motion.velocity.y += step_seconds * grav.grav * (motion.fallMultiplier);
 			}
-			else {
-				motion.velocity.y += step_seconds * grav.grav;
+			else if (motion.fastFall) {
+				motion.velocity.y += step_seconds * grav.grav * (motion.fastFallMultiplier);
+			}
+			else if (motion.velocity.y < 0 && !motion.goingUp) { // Input for short jump presses
+				motion.velocity.y += step_seconds * grav.grav * (motion.lowJumpMultiplier);
+			}
+			else { // Input for high jump presses
+				motion.velocity.y += step_seconds * grav.grav * (motion.highJumpMultiplier);
 			}
 		}
+		else {
+			motion.velocity.y += step_seconds * grav.grav;
+		}
+		*/
+		motion.velocity.y += step_seconds * grav.grav;
 	}
 	for(uint i = 0; i< motion_registry.size(); i++)
 	{
@@ -99,7 +127,7 @@ void PhysicsSystem::step(float elapsed_ms)
 		float step_seconds = elapsed_ms / 1000.f;
 
 		// store current actual moving velocity, and accelerate to our target velocity
-		vec2 velToMove = motion.curVelocity + 0.3f * (motion.velocity - motion.curVelocity);
+		vec2 velToMove = motion.velocity;
 		if (registry.players.has(entity)){
 			if (motion.applyAirDrag) {
 				motion.velocity.x *= motion.xAirDrag;
@@ -109,29 +137,44 @@ void PhysicsSystem::step(float elapsed_ms)
 			}
 
 			if (motion.dashLeftTest) {
-				velToMove.x *= motion.dashMultiplier;
+				motion.velocity.x *= motion.dashMultiplier;
 			}
 			if (motion.dashRightTest) {
-				velToMove.x *= motion.dashMultiplier;
+				motion.velocity.x *= motion.dashMultiplier;
 			}
 
 
-			if (abs(velToMove.x) > motion.maxSpeed) { // To ensure we don't end up flying
-				if (velToMove.x > 0) {
-					velToMove.x = motion.maxSpeed;
+			if (abs(motion.velocity.x) > motion.maxSpeed) { // To ensure we don't end up flying
+				if (motion.velocity.x > 0) {
+					motion.velocity.x = motion.maxSpeed;
 				}
-				else if (velToMove.x < 0) {
-					velToMove.x = motion.maxSpeed * -1.f;
+				else if (motion.velocity.x < 0) {
+					motion.velocity.x = motion.maxSpeed * -1.f;
 				}
 			}
-			motion.testVar = velToMove.x;
+
+			// CHECKING BOUNDS
+
+			if (motion.position.x <= 10.f && (motion.position.x + motion.velocity.x < 0.f)) {
+				// std::cout << "LEFT BOUNDARY: PHYSICS" << std::endl;
+				motion.velocity.x = 0;
+				motion.moving = false;
+			}
+
+			if (motion.position.x >= 1260.f && (motion.position.x + motion.velocity.x > 1270.f)) {
+				// std::cout << "RIGHT BOUNDARY: PHYSICS" << std::endl;
+				motion.velocity.x = 0;
+				motion.moving = false;
+			}
+
+			motion.testVar = motion.velocity.x;
 		}
 		
 
 		vec2 positionBeforeMove = motion.position;
 
 		// check vertical collisions
-		vec2 msp = step_seconds * velToMove;
+		vec2 msp = step_seconds * motion.velocity;
 		int hsp = (int)msp[0], vsp = (int)msp[1];
 		int shsp = (hsp > 0) - (hsp < 0), svsp = (vsp > 0) - (vsp < 0);
 
@@ -148,24 +191,21 @@ void PhysicsSystem::step(float elapsed_ms)
 			Entity entity_j = motion_registry.entities[j];
 			// check if the collision is not between solids
 			if (registry.solids.has(entity_j) && !registry.solids.has(entity)) {
+				motion.inAir = !collides(motion, motion_j, { motion.position[0], motion.position[1] + 1 });
 				if (collides(motion, motion_j, { motion.position[0], motion.position[1] + vsp }))
 				{
 					// if it's a solid, reset to the previous position
 					motion.position = positionBeforeMove;
+					motion.velocity.y = 0;
 					vsp = 0;
 
 					// handle reset player on y collision
-					if (motion.inAir) {
-						if (!motion.moving) {
-							motion.velocity = { 0 ,0 };
-							motion.curVelocity = { 0, 0 };
-							motion.dashLeftTest = false;
-							motion.dashRightTest = false;
-						}
-						motion.inAir = false;
+					if (!motion.moving) {
+						motion.dashLeftTest = false;
+						motion.dashRightTest = false;
 					}
 					if (!motion.inAir && motion.jumpHeld) {
-						motion.velocity.y = -4000;
+						motion.velocity.y = -1200;
 						motion.fastFall = false;
 						motion.goingUp = true;
 						motion.inAir = true;
@@ -176,9 +216,6 @@ void PhysicsSystem::step(float elapsed_ms)
 						motion.position[1] += (int) velToMove[1] / abs(velToMove[1]);
 					}
 				}
-				else {
-					motion.inAir = true;
-				}
 
 				// if they're colliding at the incremented position:
 				if (collides(motion, motion_j, { motion.position[0] + hsp, motion.position[1] }))
@@ -188,6 +225,7 @@ void PhysicsSystem::step(float elapsed_ms)
 					Entity entity_j = motion_registry.entities[j];
 					if (registry.solids.has(entity_j) && !registry.solids.has(entity)) {
 						// if it's a solid, reset to the previous position
+						motion.velocity.x = 0;
 						hsp = 0;
 
 						// while it's not touching the platform, move in the direction of motion towards the platform

@@ -1,2 +1,2 @@
-./ext/project_path.hpp
-./ext/project_path.hpp.in
+**/project_path.hpp
+**/project_path.hpp.in
