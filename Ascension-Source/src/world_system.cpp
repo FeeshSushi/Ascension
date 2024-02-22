@@ -279,6 +279,20 @@ void WorldSystem::loadLevel() {
 	float starting_x_coord = 0.0;
 	int line_num = 0;
 
+	createBackground(renderer, vec2(640., 180.), TEXTURE_ASSET_ID::BACKGROUND, vec2(1920., 1080.));
+
+	// Create a new chicken
+	player = createPlayer(renderer, { window_width_px / 2, window_height_px / 3 });
+	registry.colors.insert(player, { 1, 0.8f, 0.8f });
+
+	createEnemy(renderer, vec2(325.f, 550.f));
+
+	// Create a consumable item (disappears upon interaction)
+	consumable = createItem(renderer, { window_width_px / 2 - 80, window_height_px / 3 }, true, false);
+
+	// Create an item that changes upon interaction
+	changingItem = createItem(renderer, { window_width_px / 2 + 80, window_height_px / 3 }, false, true);
+
 	if (file.is_open()) {
 		string stringLine;
 		while (getline(file, stringLine)) {
@@ -312,6 +326,7 @@ void WorldSystem::restart_game() {
 	// Reset the game speed
 	current_speed = 1.f;
 
+
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
 	while (registry.motions.entities.size() > 0)
@@ -319,18 +334,6 @@ void WorldSystem::restart_game() {
 
 	// Debugging for memory/component leaks
 	registry.list_all_components();
-
-	// Create a new chicken
-	player = createPlayer(renderer, { window_width_px/2, window_height_px / 3 });
-	registry.colors.insert(player, {1, 0.8f, 0.8f});
-
-	createEnemy(renderer, vec2(325.f, 550.f));
-	
-	// Create a consumable item (disappears upon interaction)
-	consumable = createItem(renderer, { window_width_px / 2 - 80, window_height_px / 3 }, true, false);
-
-	// Create an item that changes upon interaction
-	changingItem = createItem(renderer, { window_width_px / 2 + 80, window_height_px / 3 }, false, true);
 
 	// load level
 	loadLevel();

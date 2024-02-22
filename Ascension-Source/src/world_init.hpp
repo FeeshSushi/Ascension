@@ -17,6 +17,7 @@ Entity createChicken(RenderSystem* renderer, vec2 pos);
 Entity createPlayer(RenderSystem* renderer, vec2 pos);
 
 // level
+Entity createBackground(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID background_asset, vec2 background_scale);
 Entity createSolid(RenderSystem* renderer, vec2 pos);
 Entity createGrass(RenderSystem* renderer, vec2 pos);
 
