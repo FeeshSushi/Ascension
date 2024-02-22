@@ -124,6 +124,7 @@ void PhysicsSystem::step(float elapsed_ms)
 		Motion& motion = motion_registry.components[i];
 
 		Entity entity = motion_registry.entities[i];
+		if (registry.backgrounds.has(entity)) continue;
 		float step_seconds = elapsed_ms / 1000.f;
 
 		// store current actual moving velocity, and accelerate to our target velocity

@@ -54,6 +54,10 @@ struct Animation {
 	float frameSpeed;
 };
 
+struct Background {
+	vec2 initPos = { 0.f, 0.f };
+	float dist = 8.f;
+};
 
 // All data relevant to the shape and motion of entities
 struct Motion {

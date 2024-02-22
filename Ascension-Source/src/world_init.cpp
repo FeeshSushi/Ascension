@@ -19,6 +19,10 @@ Entity createBackground(RenderSystem* renderer,
 	motion.velocity = { 0.f, 0.f };
 	motion.scale = background_scale;
 
+	auto& background = registry.backgrounds.emplace(entity);
+
+	background.initPos = pos;
+
 	registry.renderRequests.insert(
 		entity,
 		{ background_asset, // TEXTURE_COUNT indicates that no txture is needed

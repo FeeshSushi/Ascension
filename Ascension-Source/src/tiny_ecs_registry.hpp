@@ -26,7 +26,9 @@ public:
 	ComponentContainer<Gravity> gravityEntities;
 	ComponentContainer<Solid> solids;
 	ComponentContainer<Interactable> interactables;
+
 	ComponentContainer<Camera> cameras;
+	ComponentContainer<Background> backgrounds;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -47,7 +49,9 @@ public:
 		registry_list.push_back(&gravityEntities);
 		registry_list.push_back(&solids);
 		registry_list.push_back(&interactables);
+
 		registry_list.push_back(&cameras);
+		registry_list.push_back(&backgrounds);
 	}
 
 	void clear_all_components() {

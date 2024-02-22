@@ -130,6 +130,9 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 
 // Update our game world
 bool WorldSystem::step(float elapsed_ms_since_last_update) {
+
+	stepBackgrounds();
+
 	// Updating window title with points
 	std::stringstream title_ss;
 	title_ss << "Points: " << points;
@@ -269,6 +272,22 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// !!! TODO A1: update LightUp timers and remove if time drops below zero, similar to the death counter
 
 	return true;
+}
+
+void WorldSystem::stepBackgrounds() {
+	auto& playerMotion = registry.motions.get(player);
+	auto& background_registry = registry.backgrounds;
+
+	for (uint i = 0; i < background_registry.size(); i++) {
+		Entity backgroundEntity = background_registry.entities[i];
+
+		Background& background = background_registry.get(backgroundEntity);
+		Motion& backgroundMotion = registry.motions.get(backgroundEntity);
+
+		backgroundMotion.position = background.initPos + (1 / background.dist * playerMotion.position);
+	}
+
+	return;
 }
 
 void WorldSystem::loadLevel() {
@@ -418,7 +437,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	// Movement 
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
-		Entity& player = registry.players.entities[0];
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_left = true;
 
@@ -443,7 +461,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
-		Entity& player = registry.players.entities[0];
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_left = false;
 		/*
@@ -466,7 +483,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	
 	if (action == GLFW_PRESS && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
-		Entity& player = registry.players.entities[0];
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_right = true;
 		/*
@@ -490,7 +506,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
-		Entity& player = registry.players.entities[0];
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_right = false;
 		/*
@@ -511,7 +526,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
-		Entity& player = registry.players.entities[0];
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			motion.jumpHeld = true;
@@ -525,7 +539,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
-		Entity& player = registry.players.entities[0];
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			motion.jumpHeld = false;
@@ -534,7 +547,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	if (action == GLFW_PRESS && (key == GLFW_KEY_DOWN || key == GLFW_KEY_S)) {
-		Entity& player = registry.players.entities[0];
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			motion.fastFall = true;
