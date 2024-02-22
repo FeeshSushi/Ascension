@@ -130,6 +130,9 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 
 // Update our game world
 bool WorldSystem::step(float elapsed_ms_since_last_update) {
+
+	stepBackgrounds();
+
 	// Updating window title with points
 	std::stringstream title_ss;
 	title_ss << "Points: " << points;
@@ -271,6 +274,22 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	return true;
 }
 
+void WorldSystem::stepBackgrounds() {
+	auto& playerCamera = registry.cameras.get(player);
+	auto& background_registry = registry.backgrounds;
+
+	for (uint i = 0; i < background_registry.size(); i++) {
+		Entity backgroundEntity = background_registry.entities[i];
+
+		Background& background = background_registry.get(backgroundEntity);
+		Motion& backgroundMotion = registry.motions.get(backgroundEntity);
+
+		backgroundMotion.position[0] = background.dist * (playerCamera.position[0] - background.initPos[0]);
+	}
+
+	return;
+}
+
 void WorldSystem::loadLevel() {
 	// with the current window size, this function expects an 11 x 21 rectangle of 0s and 1s
 	string level_file = "../../../src/levels/milestone1.txt";
@@ -279,7 +298,9 @@ void WorldSystem::loadLevel() {
 	float starting_x_coord = 0.0;
 	int line_num = 0;
 
-	createBackground(renderer, vec2(640., 180.), TEXTURE_ASSET_ID::BACKGROUND, vec2(1920., 1080.));
+	createBackground(renderer, vec2(-1080., 196.), TEXTURE_ASSET_ID::BG_FOREST_1_3, vec2(2550., 1100.), 0.8);
+	createBackground(renderer, vec2(-1080., 196.), TEXTURE_ASSET_ID::BG_FOREST_1_2, vec2(2550., 1100.), 0.5);
+	createBackground(renderer, vec2(-2560., 196.), TEXTURE_ASSET_ID::BG_FOREST_1_1, vec2(2550., 1100.), 0.2);
 
 	// Create a new chicken
 	player = createPlayer(renderer, { window_width_px / 2, window_height_px / 3 });
@@ -418,7 +439,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	// Movement 
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
-		Entity& player = registry.players.entities[0];
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_left = true;
 
@@ -443,7 +463,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
-		Entity& player = registry.players.entities[0];
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_left = false;
 		/*
@@ -466,7 +485,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	
 	if (action == GLFW_PRESS && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
-		Entity& player = registry.players.entities[0];
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_right = true;
 		/*
@@ -490,7 +508,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
-		Entity& player = registry.players.entities[0];
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_right = false;
 		/*
@@ -511,7 +528,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
-		Entity& player = registry.players.entities[0];
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			motion.jumpHeld = true;
@@ -525,7 +541,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
-		Entity& player = registry.players.entities[0];
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			motion.jumpHeld = false;
@@ -534,7 +549,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	if (action == GLFW_PRESS && (key == GLFW_KEY_DOWN || key == GLFW_KEY_S)) {
-		Entity& player = registry.players.entities[0];
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			motion.fastFall = true;

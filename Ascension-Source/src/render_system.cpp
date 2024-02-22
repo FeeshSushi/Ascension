@@ -276,6 +276,9 @@ mat3 RenderSystem::createProjectionMatrix()
 	camera.position += camera.interpSpeed * (camera.targetPosition - camera.position);
 
 	int halfWidth = window_width_px / 2, halfHeight = window_height_px / 2;
+
+	camera.position[1] = fmin(camera.position[1], halfHeight);
+
 	float left = camera.position[0] - halfWidth;
 	float top = camera.position[1] - halfHeight;
 
