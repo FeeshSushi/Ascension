@@ -275,7 +275,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 }
 
 void WorldSystem::stepBackgrounds() {
-	auto& playerMotion = registry.motions.get(player);
+	auto& playerCamera = registry.cameras.get(player);
 	auto& background_registry = registry.backgrounds;
 
 	for (uint i = 0; i < background_registry.size(); i++) {
@@ -284,7 +284,7 @@ void WorldSystem::stepBackgrounds() {
 		Background& background = background_registry.get(backgroundEntity);
 		Motion& backgroundMotion = registry.motions.get(backgroundEntity);
 
-		backgroundMotion.position = background.initPos + (1 / background.dist * playerMotion.position);
+		backgroundMotion.position[0] = background.dist * (playerCamera.position[0] - background.initPos[0]);
 	}
 
 	return;
@@ -298,7 +298,9 @@ void WorldSystem::loadLevel() {
 	float starting_x_coord = 0.0;
 	int line_num = 0;
 
-	createBackground(renderer, vec2(640., 180.), TEXTURE_ASSET_ID::BACKGROUND, vec2(1920., 1080.));
+	createBackground(renderer, vec2(-1080., 196.), TEXTURE_ASSET_ID::BG_FOREST_1_3, vec2(2550., 1100.), 0.8);
+	createBackground(renderer, vec2(-1080., 196.), TEXTURE_ASSET_ID::BG_FOREST_1_2, vec2(2550., 1100.), 0.5);
+	createBackground(renderer, vec2(-2560., 196.), TEXTURE_ASSET_ID::BG_FOREST_1_1, vec2(2550., 1100.), 0.2);
 
 	// Create a new chicken
 	player = createPlayer(renderer, { window_width_px / 2, window_height_px / 3 });

@@ -56,7 +56,7 @@ struct Animation {
 
 struct Background {
 	vec2 initPos = { 0.f, 0.f };
-	float dist = 8.f;
+	float dist = .9f;
 };
 
 // All data relevant to the shape and motion of entities
@@ -175,8 +175,11 @@ struct Mesh
  */
 
 enum class TEXTURE_ASSET_ID {
-	BACKGROUND = 0,
-	EAGLE = BACKGROUND + 1,
+	BG_FOREST_1_1 = 0,
+	BG_FOREST_1_2 = BG_FOREST_1_1 + 1,
+	BG_FOREST_1_3 = BG_FOREST_1_2 + 1,
+
+	EAGLE = BG_FOREST_1_3 + 1,
 	PLAYER = EAGLE + 1,
 	ENEMY = PLAYER + 1,
 	SOLID = ENEMY + 1,

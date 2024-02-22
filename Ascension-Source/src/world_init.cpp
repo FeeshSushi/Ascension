@@ -4,7 +4,8 @@
 Entity createBackground(RenderSystem* renderer, 
 	vec2 pos, 
 	TEXTURE_ASSET_ID background_asset, 
-	vec2 background_scale) 
+	vec2 background_scale,
+	float dist) 
 {
 	auto entity = Entity();
 
@@ -22,6 +23,7 @@ Entity createBackground(RenderSystem* renderer,
 	auto& background = registry.backgrounds.emplace(entity);
 
 	background.initPos = pos;
+	background.dist = dist;
 
 	registry.renderRequests.insert(
 		entity,
