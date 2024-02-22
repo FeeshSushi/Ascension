@@ -40,6 +40,11 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	motion.angle = 0.0f;
 	motion.velocity = { 0.f, 0.f };
 	motion.scale = { PLAYER_BB_SIZE, PLAYER_BB_SIZE };
+
+	auto& camera = registry.cameras.emplace(entity);
+	camera.position = pos;
+	camera.targetPosition = pos;
+
 	registry.players.emplace(entity);
 	registry.gravityEntities.emplace(entity);
 	registry.renderRequests.insert(
