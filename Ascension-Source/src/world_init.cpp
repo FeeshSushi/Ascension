@@ -1,29 +1,29 @@
 #include "world_init.hpp"
 #include "tiny_ecs_registry.hpp"
 
-Entity createChicken(RenderSystem* renderer, vec2 pos)
+Entity createBackground(RenderSystem* renderer, 
+	vec2 pos, 
+	TEXTURE_ASSET_ID background_asset, 
+	vec2 background_scale) 
 {
 	auto entity = Entity();
 
-	// Store a reference to the potentially re-used mesh object
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::CHICKEN);
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
-	// Setting initial motion values
-	Motion& motion = registry.motions.emplace(entity);
-	motion.position = pos;
-	motion.angle = 0.f;
-	motion.velocity = { 0.f, 0.f };
-	motion.scale = mesh.original_size * 300.f;
-	motion.scale.y *= -1; // point front to the right
+	auto& motion = registry.motions.emplace(entity);
 
-	// Create and (empty) Chicken component to be able to refer to all eagles
-	registry.players.emplace(entity);
+	// TODO: REMOVE POSITION DEPENDENCE AND USE SOLIDS TO RENDER POSITION
+	motion.position = pos;
+	motion.angle = 0.0f;
+	motion.velocity = { 0.f, 0.f };
+	motion.scale = background_scale;
+
 	registry.renderRequests.insert(
 		entity,
-		{ TEXTURE_ASSET_ID::TEXTURE_COUNT, // TEXTURE_COUNT indicates that no txture is needed
-			EFFECT_ASSET_ID::CHICKEN,
-			GEOMETRY_BUFFER_ID::CHICKEN });
+		{ background_asset, // TEXTURE_COUNT indicates that no txture is needed
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE });
 
 	return entity;
 }
@@ -140,6 +140,7 @@ Entity createItem(RenderSystem* renderer, vec2 position, bool disappears, bool c
 	return entity;
 }
 
+/*
 Entity createBug(RenderSystem* renderer, vec2 position)
 {
 	// Reserve en entity
@@ -168,6 +169,7 @@ Entity createBug(RenderSystem* renderer, vec2 position)
 
 	return entity;
 }
+*/
 
 Entity createEagle(RenderSystem* renderer, vec2 position)
 {
