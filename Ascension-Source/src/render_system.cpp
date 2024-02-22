@@ -267,12 +267,15 @@ void RenderSystem::draw()
 mat3 RenderSystem::createProjectionMatrix()
 {
 	// Fake projection matrix, scales with respect to window coordinates
-	float left = 0.f;
-	float top = 0.f;
+	Entity player = registry.players.entities[0];
+	auto& playerMotion = registry.motions.get(player);
+	int halfWidth = window_width_px / 2, halfHeight = window_height_px / 2;
+	float left = playerMotion.position[0] - halfWidth;
+	float top = playerMotion.position[1] - halfHeight;
 
 	gl_has_errors();
-	float right = (float) window_width_px;
-	float bottom = (float) window_height_px;
+	float right = (float) playerMotion.position[0] + halfWidth;
+	float bottom = (float) playerMotion.position[1] + halfHeight;
 
 	float sx = 2.f / (right - left);
 	float sy = 2.f / (top - bottom);
