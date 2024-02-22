@@ -22,6 +22,14 @@ struct Eatable
 
 };
 
+struct Camera
+{
+	vec2 targetPosition = { 0.f, 0.f };
+	vec2 position = { 0.f, 0.f };
+	float interpSpeed = 0.05;
+	float offsetDist = 64.f;
+};
+
 // all things that the player can platform with or collide on
 struct Solid
 {
