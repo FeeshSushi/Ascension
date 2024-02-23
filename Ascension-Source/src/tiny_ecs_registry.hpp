@@ -29,6 +29,7 @@ public:
 
 	ComponentContainer<Camera> cameras;
 	ComponentContainer<Background> backgrounds;
+	ComponentContainer<RunAnimation> runAnimations;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -52,6 +53,7 @@ public:
 
 		registry_list.push_back(&cameras);
 		registry_list.push_back(&backgrounds);
+		registry_list.push_back(&runAnimations);
 	}
 
 	void clear_all_components() {
