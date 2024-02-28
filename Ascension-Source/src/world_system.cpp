@@ -193,11 +193,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		Motion& pMotion = registry.motions.get(registry.players.entities[0]); // Assuming there is only one player
 		if (pMotion.position.x - eMotion.position.x > 1.f) {
 			eMotion.velocity.x = eMotion.speed;
-			eMotion.scale = abs(eMotion.scale);
+			eMotion.scale = vec2(abs(eMotion.scale.x)*-1.f, abs(eMotion.scale.y));
 		}
 		else if (pMotion.position.x - eMotion.position.x < 1.f) {
 			eMotion.velocity.x = -eMotion.speed;
-			eMotion.scale = abs(eMotion.scale) * -1.f;
+			eMotion.scale = abs(eMotion.scale);
 		}
 		else {
 			eMotion.velocity.x = 0.f;
@@ -265,6 +265,29 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			motion.dashRightCounter_ms = 0;
 		}
 	};
+
+	for (Entity entity : registry.deadlys.entities) {
+		if (registry.motions.has(entity)) {
+			Motion& motion = registry.motions.get(entity);
+			if (motion.velocity.x != 0) {
+				if (!registry.runAnimations.has(entity)) {
+					registry.runAnimations.insert(entity, RunAnimation(8, 1));
+				}
+			}
+			else {
+				registry.runAnimations.remove(entity);
+				registry.renderRequests.remove(entity);
+				registry.renderRequests.insert(
+					entity,
+					{
+						TEXTURE_ASSET_ID::ENEMY,
+						EFFECT_ASSET_ID::TEXTURED,
+						GEOMETRY_BUFFER_ID::SPRITE
+					}
+				);
+			}
+		}
+	}
 
 	// reduce window brightness if any of the present chickens is dying
 	screen.darken_screen_factor = 1 - min_counter_ms / 3000;
@@ -435,12 +458,30 @@ bool WorldSystem::is_over() const {
 
 // On key callback
 void WorldSystem::on_key(int key, int, int action, int mod) {
+
+	//if (((key == GLFW_KEY_A || key == GLFW_KEY_LEFT) && action == GLFW_RELEASE) || 
+	//	((key == GLFW_KEY_D || key == GLFW_KEY_RIGHT) && action == GLFW_RELEASE)) {
+	//	std::cout << "stopped" << std::endl;
+	//	registry.runAnimations.remove(player);
+	//	registry.renderRequests.remove(player);
+	//	registry.renderRequests.insert(
+	//		player,
+	//		{
+	//			TEXTURE_ASSET_ID::PLAYER,
+	//			EFFECT_ASSET_ID::TEXTURED,
+	//			GEOMETRY_BUFFER_ID::SPRITE
+	//		}
+	//	);
+	//}
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// Movement 
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_left = true;
+		if (!registry.runAnimations.has(player)) {
+			registry.runAnimations.insert(player, RunAnimation(10, 0));
+		}
 
 		/*
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
@@ -465,6 +506,17 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_left = false;
+		std::cout << "stopped" << std::endl;
+		registry.runAnimations.remove(player);
+		registry.renderRequests.remove(player);
+		registry.renderRequests.insert(
+			player,
+			{
+				TEXTURE_ASSET_ID::PLAYER,
+				EFFECT_ASSET_ID::TEXTURED,
+				GEOMETRY_BUFFER_ID::SPRITE
+			}
+		);
 		/*
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
@@ -487,6 +539,9 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_PRESS && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_right = true;
+		if (!registry.runAnimations.has(player)) {
+			registry.runAnimations.insert(player, RunAnimation(10, 0));
+		}
 		/*
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
@@ -510,6 +565,17 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_right = false;
+		std::cout << "stopped" << std::endl;
+		registry.runAnimations.remove(player);
+		registry.renderRequests.remove(player);
+		registry.renderRequests.insert(
+			player,
+			{
+				TEXTURE_ASSET_ID::PLAYER,
+				EFFECT_ASSET_ID::TEXTURED,
+				GEOMETRY_BUFFER_ID::SPRITE
+			}
+		);
 		/*
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
