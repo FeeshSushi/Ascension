@@ -33,6 +33,14 @@ int main()
 	renderer.init(window);
 	world.init(&renderer);
 
+
+	// matrix transformation
+	glm::mat4 trans = glm::mat4(1.0f);
+
+	// matrix rotation
+	trans = glm::rotate(trans, glm::radians(90.0f), glm::vec3(0.0, 0.0, 1.0));
+	trans = glm::scale(trans, glm::vec3(0.25, 0.25, 1.0));
+
 	// variable timestep loop
 	auto t = Clock::now();
 	while (!world.is_over()) {
@@ -50,6 +58,7 @@ int main()
 		world.handle_collisions();
 
 		renderer.draw();
+		renderer.renderText("TEST - text blablabla", window_width_px/2, window_height_px, 1.0f, glm::vec3(1.0f, 1.0f, 1.0f), trans);
 	}
 
 	return EXIT_SUCCESS;
