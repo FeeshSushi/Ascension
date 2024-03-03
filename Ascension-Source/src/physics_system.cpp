@@ -53,6 +53,112 @@ bool collides(const Motion& motion1, const Motion& motion2, vec2 at_pos)
 	*/
 }
 
+/*
+
+MESH COLLISION SYSTEM
+	- the hull is convex, and the vertices are in counter-clockwise order
+	- collisions will compose implicit equations based on this
+	- any object with motion must also have a collider component
+
+ASSUME ENTITIES BOTH HAVE COLLIDER AND MOTION COMPONENT
+
+*/
+
+std::vector<vec2> translateHull(Collider collider, Motion translatingMotion) {
+	std::vector<vec2> translatedHull;
+
+	for (vec2 point : collider.hull) {
+		translatedHull.push_back(apply_affine_transform(point, translatingMotion));
+	}
+
+	return translatedHull;
+}
+
+vec2 apply_affine_transform(vec2 point, Motion& motion) {
+	// scale
+	point = {
+		motion.scale[0] * point.x,
+		motion.scale[1] * point.y
+	};
+	// rotate
+	point = {
+		point.x * cos(motion.angle) - point.y * sin(motion.angle),
+		point.x * sin(motion.angle) + point.y * cos(motion.angle)
+	};
+	// translate
+	point += motion.position;
+	return point;
+}
+
+bool SATCollidesAt(Entity targetEntity, Entity otherEntity, vec2 collidingPosition) {
+
+	// get components
+	auto& collider_registry = registry.colliders;
+	auto& motion_registry = registry.motions;
+
+	Collider targetCollider = collider_registry.get(targetEntity);
+	Collider otherCollider = collider_registry.get(otherEntity);
+
+	Motion targetMotion = motion_registry.get(targetEntity);
+	Motion otherMotion = motion_registry.get(otherEntity);
+
+	// note: use -1 and handle the final face (n - 1, 0) separately
+
+	// check collisions for targetCollider
+	std::vector<vec2> targetHull = targetCollider.hull, otherHull = otherCollider.hull;
+
+	bool collides = true;
+
+	for (uint i = 0; i < targetHull.size(); i++) {
+		vec2 p1 = targetHull[i], p2;
+		if (i == targetHull.size() - 1) {
+			p2 = targetHull[0];
+		}
+		else {
+			p2 = targetHull[i + 1];
+		}
+
+		float dir;
+
+		bool lineDivides = true;
+
+		for (auto vertex : otherHull) {
+			float x = vertex[0], y = vertex[1];
+			dir = (p2[1] - p1[1]) * (x - p1[0]) - (p2[0] - p1[0]) * (y - p1[1]); // positive if there is separation
+			lineDivides = dir <= 0 ? false : lineDivides;
+		}
+
+		collides = lineDivides ? false : collides;
+	}
+
+	// check collisions for otherCollider
+
+	for (uint i = 0; i < otherHull.size() - 1; i++) {
+		vec2 p1 = otherHull[i], p2;
+		if (i == otherHull.size() - 1) {
+			p2 = otherHull[0];
+		}
+		else {
+			p2 = otherHull[i + 1];
+		}
+
+		float dir;
+
+		bool lineDivides = true;
+
+		for (auto vertex : targetHull) {
+			float x = vertex[0], y = vertex[1];
+			dir = (p2[1] - p1[1]) * (x - p1[0]) - (p2[0] - p1[0]) * (y - p1[1]); // positive if there is separation
+			lineDivides = dir <= 0 ? false : lineDivides;
+		}
+
+		collides = lineDivides ? false : collides;
+	}
+
+	return collides;
+
+}
+
 void stepPlayerMovement(float elapsed_ms) {
 	auto& player_registry = registry.players;
 	for (uint i = 0; i < player_registry.size(); i++) {

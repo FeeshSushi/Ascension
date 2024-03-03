@@ -157,6 +157,21 @@ struct Mesh
 	std::vector<uint16_t> vertex_indices;
 };
 
+struct Collider
+{
+	/*
+
+	NOTES ON THE COLLIDER:
+	- the hull is convex, and the vertices are in counter-clockwise order
+	- collisions will compose implicit equations based on this
+	- any object with motion must also have a collider component
+
+	*/
+	static std::vector<vec2> getConvexHull(Mesh mesh);
+	static std::vector<vec2> getSquareHull(Motion motion);
+	std::vector<vec2> hull; // this is the convex hull that constitutes the shape that the collider will interact with
+};
+
 /**
  * The following enumerators represent global identifiers refering to graphic
  * assets. For example TEXTURE_ASSET_ID are the identifiers of each texture

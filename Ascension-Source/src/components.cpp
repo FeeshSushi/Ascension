@@ -11,6 +11,25 @@
 Debug debugging;
 float death_timer_counter_ms = 3000;
 
+
+
+// convex hull algorithm
+std::vector<vec2> Collider::getConvexHull(Mesh mesh) {
+	// use Graham scan convex hull algorithm
+	
+	// TEMP: just return the vertices
+	std::vector<vec2> hull;
+
+	for (ColoredVertex v : mesh.vertices) {
+		hull.push_back({ v.position[0], v.position[1] });
+	}
+	return hull;
+}
+
+std::vector<vec2> Collider::getSquareHull(Motion motion) {
+	return { {1.0, 1.0}, {-1.0, 1.0}, {-1.0, -1.0}, {1.0, -1.0} };
+}
+
 // Very, VERY simple OBJ loader from https://github.com/opengl-tutorials/ogl tutorial 7
 // (modified to also read vertex color and omit uv and normals)
 bool Mesh::loadFromOBJFile(std::string obj_path, std::vector<ColoredVertex>& out_vertices, std::vector<uint16_t>& out_vertex_indices, vec2& out_size)
