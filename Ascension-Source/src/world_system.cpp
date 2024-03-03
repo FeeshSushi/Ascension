@@ -335,7 +335,7 @@ void WorldSystem::loadLevel() {
 	player = createPlayer(renderer, { window_width_px / 2, window_height_px / 3 });
 	registry.colors.insert(player, { 1, 0.8f, 0.8f });
 
-	createEnemy(renderer, vec2(325.f, 550.f));
+	//createEnemy(renderer, vec2(325.f, 550.f));
 
 	// Create a consumable item (disappears upon interaction)
 	consumable = createItem(renderer, { window_width_px / 2 - 80, window_height_px / 3 }, true, false);

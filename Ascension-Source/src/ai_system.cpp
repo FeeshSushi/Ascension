@@ -52,7 +52,6 @@ void AISystem::handleTreeAI(Entity& entity) {
 	vec2 distVector = motion.position - playerPos;
 	float dist = sqrt(distVector.x * distVector.x + distVector.y * distVector.y);
 	vec2 dir = glm::normalize(distVector);
-	std::cout << dir.x << std::endl;
 	if (mob.state == ENEMY_STATE_ID::IDLE) {
 		motion.velocity.x = 0;
 		if (mob.aggroDistance > dist) {
@@ -60,7 +59,7 @@ void AISystem::handleTreeAI(Entity& entity) {
 			mob.state = ENEMY_STATE_ID::CHASE;
 		}
 		else {
-			vec2 patrolVector = motion.position - mob.patrolPosition;
+			vec2 patrolVector = mob.patrolPosition - motion.position;
 			float dist2 = sqrt(patrolVector.x * patrolVector.x + patrolVector.y * patrolVector.y);
 			vec2 dir2 = glm::normalize(patrolVector);
 			motion.velocity.x = dir2.x * motion.speed;

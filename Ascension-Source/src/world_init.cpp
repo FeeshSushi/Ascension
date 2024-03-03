@@ -224,7 +224,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos)
 	motion.velocity = { 150.f, 0.f };
 	motion.position = pos;
 	motion.speed = 200.f;
-	motion.scale = { PLAYER_BB_SIZE, PLAYER_BB_SIZE };
+	motion.scale = { ENEMY_BB_SIZE, ENEMY_BB_SIZE };
 	registry.renderRequests.insert(
 		entity,
 		{
