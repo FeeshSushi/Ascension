@@ -10,9 +10,40 @@ vec2 get_bounding_box(const Motion& motion)
 	return { abs(motion.scale.x), abs(motion.scale.y) };
 }
 
-// This is a SUPER APPROXIMATE check that puts a circle around the bounding boxes and sees
-// if the center point of either object is inside the other's bounding-box-circle. You can
-// surely implement a more accurate detection
+void draw_hitbox(Entity e, vec2 bbox) {
+	Motion& motion = registry.motions.get(e);
+	vec2 topLeft = motion.position - bbox / 2.0f;
+	vec2 bottomRight = motion.position + bbox / 2.0f;
+	Entity l1 = createLine({ (topLeft.x + bottomRight.x) / 2, topLeft.y }, { bbox.x,-2 });
+	Entity l2 = createLine({ topLeft.x, (topLeft.y + bottomRight.y) / 2 }, { -2, bbox.y });
+	Entity l3 = createLine({ (topLeft.x + bottomRight.x) / 2, bottomRight.y }, { bbox.x,-2 });
+	Entity l4 = createLine({ bottomRight.x, (topLeft.y + bottomRight.y) / 2 }, { -2, bbox.y });
+	vec3 color = { 255.f, 255.f, 255.f };
+	if (registry.players.has(e)) { // Player hitbox: WHITE if on floor, YELLOW if in air.
+		if (motion.inAir) {
+			color = { 255.f, 255.f, 0.f };
+		}
+	}
+	else if (registry.deadlys.has(e)) { // Enemy hitbox: RED
+		color = { 255.f, 0.f, 0.f };
+	}
+	else if (registry.solids.has(e)) { // Floor hitbox: ORANGE default, GREEN collision
+		if (registry.collisions.has(e)) {
+			color = { 0.f, 255.f, 0.f };
+		}
+		else {
+			color = { 255.f, 127.f, 80.f };
+		}
+	}
+	else {
+		color = { 0.f, 0.f, 0.f };
+	}
+	registry.colors.insert(l1, color);
+	registry.colors.insert(l2, color);
+	registry.colors.insert(l3, color);
+	registry.colors.insert(l4, color);
+}
+
 bool collides(const Motion& motion1, const Motion& motion2, vec2 at_pos)
 {
 	// new code
@@ -206,7 +237,7 @@ void PhysicsSystem::step(float elapsed_ms)
 						motion.dashRightTest = false;
 					}
 					if (!motion.inAir && motion.jumpHeld) {
-						motion.velocity.y = -1200;
+						motion.velocity.y = -1300;
 						motion.fastFall = false;
 						motion.goingUp = true;
 						motion.inAir = true;
@@ -258,9 +289,21 @@ void PhysicsSystem::step(float elapsed_ms)
 				Entity entity_j = motion_container.entities[j];
 				// Create a collisions event
 				// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
-				registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-				registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+				if (!registry.debugComponents.has(entity_i) && !registry.debugComponents.has(entity_j) && !registry.backgrounds.has(entity_i) && !registry.backgrounds.has(entity_j)) {
+					if (!registry.solids.has(entity_i) || !registry.solids.has(entity_j)) {
+						registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+						registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+					}
+				}
 			}
+		}
+	}
+
+
+	//Debug boxes
+	for (auto& m : registry.motions.entities) {
+		if ((registry.players.has(m) || registry.solids.has(m) || registry.deadlys.has(m)) && debugging.in_debug_mode) {
+			draw_hitbox(m, get_bounding_box(registry.motions.get(m)));
 		}
 	}
 }
