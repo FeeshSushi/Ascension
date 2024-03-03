@@ -7,6 +7,7 @@
 void RenderSystem::drawTexturedMesh(Entity entity,
 									const mat3 &projection)
 {
+	// rebind vao bc fontinit unbinds it
 	glBindVertexArray(vao);
 	Motion &motion = registry.motions.get(entity);
 	// Transformation code, see Rendering and Transformation in the template
@@ -169,6 +170,8 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 // wind
 void RenderSystem::drawToScreen()
 {
+	// rebind vao bc fontinit unbinds it
+	glBindVertexArray(vao);
 	// Setting shaders
 	// get the wind texture, sprite mesh, and program
 	glUseProgram(effects[(GLuint)EFFECT_ASSET_ID::WIND]);
@@ -256,6 +259,8 @@ void RenderSystem::draw()
 		// albeit iterating through all Sprites in sequence. A good point to optimize
 		drawTexturedMesh(entity, projection_2D);
 	}
+	// RENDER TEXT HERE!!!!! because glfwSwapBuffers clears screen 
+	renderText("TEST - text blablabla", 0.0f, 0.0f, 5.0f, glm::vec3(1.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 
 	// Truely render to the screen
 	drawToScreen();
