@@ -110,10 +110,13 @@ public:
 
 	void renderText(const std::string& text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans);
 
+	double clockToMilliseconds(clock_t ticks);
+
 private:
 
-	int current_frames;
-
+	int frames = 0;
+	clock_t delta_t = 0;
+	std::string frames_string = "";
 	// Internal drawing functions for each entity type
 	void drawTexturedMesh(Entity entity, const mat3& projection);
 	void drawToScreen();

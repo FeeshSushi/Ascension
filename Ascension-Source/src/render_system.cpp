@@ -1,7 +1,7 @@
 // internal
 #include "render_system.hpp"
 #include <SDL.h>
-
+#include <chrono> // clock()
 #include "tiny_ecs_registry.hpp"
 
 void RenderSystem::drawTexturedMesh(Entity entity,
@@ -226,12 +226,19 @@ void RenderSystem::drawToScreen()
 	gl_has_errors();
 }
 
+// fps counter and related fn adapted from : 
+// https://stackoverflow.com/questions/28530798/how-to-make-a-basic-fps-counter
+double RenderSystem::clockToMilliseconds(clock_t ticks) {
+	// units/(units/time) => time (seconds) * 1000 = milliseconds
+	return (ticks / (double)CLOCKS_PER_SEC) * 10000.0;
+}
+
 // Render our game world
 // http://www.opengl-tutorial.org/intermediate-tutorials/tutorial-14-render-to-texture/
 void RenderSystem::draw()
 {
 	// start time of frame
-	clock_t time = clock();
+	clock_t start_time = clock();
 	// Getting size of window
 	int w, h;
 	glfwGetFramebufferSize(window, &w, &h); // Note, this will be 2x the resolution given to glfwCreateWindow on retina displays
@@ -271,11 +278,19 @@ void RenderSystem::draw()
 	// renderText("TEST - text blablabla", 0.0f, 0.0f, 5.0f, glm::vec3(1.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 
 
-	// time to execute draw
-	time = clock() - time;
-	// display fps to screen
+	// time to execute draw -- turn clock ticks into ms and add to running counter
+	clock_t end_time = clock() - start_time;
+	double ms = clockToMilliseconds(end_time);
+	delta_t += ms;
+	frames++;
+	if (delta_t > 1000.0) {
+		frames_string = std::to_string(frames);
+		delta_t -= CLOCKS_PER_SEC;
+		frames = 0;
+	}
+	// display fps counter if option turned on
 	if (fps.show_fps) {
-		renderText("fps: ", window_width_px - 200, window_height_px - 50, 1.0f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		renderText("fps: " + frames_string, window_width_px - 200, window_height_px - 50, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	}
 
 	// flicker-free display with a double buffer
