@@ -135,10 +135,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	// Updating window title with points
 	std::stringstream title_ss;
-	title_ss << "Points: " << points;
-	//Entity& player = registry.players.entities[0];
-	//Motion& motion = registry.motions.get(player);
-	//title_ss << "Speed: " << motion.testVar;
+	//title_ss << "Points: " << points;
+	Entity& player = registry.deadlys.entities[0];
+	Motion& motion = registry.motions.get(player);
+	title_ss << "Speed: " << motion.velocity.x;
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Remove debug info from the last step
@@ -178,6 +178,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// !!!  TODO A1: Create new bug with createBug({0,0}), as for the Eagles above
 	}
 	*/
+
+	/*
 	if (registry.deadlys.entities.size() > 0) {
 		Motion& motion = registry.motions.get(registry.deadlys.entities[0]);
 		if (motion.position.x < 32.f || motion.position.x > 380.f) { // Enemy spawn at (325, 550)
@@ -186,7 +188,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			motion.scale *= -1;
 		}
 	}
-
 	if (registry.deadlys.entities.size() > 0) {
 		Entity entity = registry.deadlys.entities[1];
 		Motion& eMotion = registry.motions.get(entity);
@@ -202,7 +203,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		else {
 			eMotion.velocity.x = 0.f;
 		}
-	}
+	}*/
 
 	//// follow the player
 	//for (Entity entity : registry.deadlys.entities) {
@@ -285,6 +286,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 						GEOMETRY_BUFFER_ID::SPRITE
 					}
 				);
+			}
+
+			Deadly& deadly = registry.deadlys.get(entity);
+			if (deadly.state == ENEMY_STATE_ID::ALERT && deadly.alertTimer > 0) {
+				deadly.alertTimer -= elapsed_ms_since_last_update;
 			}
 		}
 	}

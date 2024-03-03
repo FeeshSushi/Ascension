@@ -9,4 +9,5 @@ class AISystem
 {
 public:
 	void step(float elapsed_ms);
+	void handleTreeAI(Entity& entity);
 };

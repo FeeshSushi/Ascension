@@ -214,12 +214,16 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos)
 
 	auto& motion = registry.motions.emplace(entity);
 	registry.gravityEntities.emplace(entity);
-	registry.deadlys.emplace(entity);
+	auto& deadly = registry.deadlys.emplace(entity);
+	deadly.type = ENEMY_TYPE_ID::TREE;
+	deadly.state = ENEMY_STATE_ID::IDLE;
+	deadly.aggroDistance = 300;
+	deadly.patrolPosition = pos;
 
 	motion.angle = 0.f;
 	motion.velocity = { 150.f, 0.f };
 	motion.position = pos;
-	motion.speed = 150.f;
+	motion.speed = 200.f;
 	motion.scale = { PLAYER_BB_SIZE, PLAYER_BB_SIZE };
 	registry.renderRequests.insert(
 		entity,

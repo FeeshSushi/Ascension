@@ -24,8 +24,16 @@ void draw_hitbox(Entity e, vec2 bbox) {
 			color = { 255.f, 255.f, 0.f };
 		}
 	}
-	else if (registry.deadlys.has(e)) { // Enemy hitbox: RED
-		color = { 255.f, 0.f, 0.f };
+	else if (registry.deadlys.has(e)) { // Enemy hitbox: WHITE on idle, BLUE on alert, RED on chase
+		if (registry.deadlys.get(e).state == ENEMY_STATE_ID::CHASE) {
+			color = { 255.f, 0.f, 0.f };
+		}
+		else if (registry.deadlys.get(e).state == ENEMY_STATE_ID::ALERT) {
+			color = { 0.f, 0.f, 255.f };
+		}
+		else {
+			color = { 255.f, 255.f, 255.f };
+		}
 	}
 	else if (registry.solids.has(e)) { // Floor hitbox: ORANGE default, GREEN collision
 		if (registry.collisions.has(e)) {

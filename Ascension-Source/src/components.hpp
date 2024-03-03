@@ -4,19 +4,28 @@
 #include <unordered_map>
 #include "../ext/stb_image/stb_image.h"
 
+
+enum class ENEMY_TYPE_ID;
+enum class ENEMY_STATE_ID;
+const float ENEMY_ALERT_TIMER = 3000;
+
 // Player component
 struct Player
 {
 	bool key_right, key_left, key_jump;
 };
 
-// Eagles have a hard shell
+// Enemy Component
 struct Deadly
 {
-
+	ENEMY_TYPE_ID type;
+	ENEMY_STATE_ID state;
+	float aggroDistance;
+	float alertTimer = 0;
+	vec2 patrolPosition; //Position where deadly will patrol back and forth from (x-30 <= patrolPosition <= x+30)
 };
+ 
 
-// Bug and Chicken have a soft shell
 struct Eatable
 {
 
@@ -302,9 +311,24 @@ enum class GEOMETRY_BUFFER_ID {
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 
+enum class ENEMY_TYPE_ID {
+	TREE = 0,
+	ENEMY_TYPE_COUNT = TREE + 1
+};
+const int enemy_type_count = (int)ENEMY_TYPE_ID::ENEMY_TYPE_COUNT;
+
+enum class ENEMY_STATE_ID {
+	IDLE = 0,
+	ALERT = 1,
+	CHASE = 2,
+	ENEMY_COUNT = CHASE + 1
+};
+const int enemy_state_count = (int)ENEMY_STATE_ID::ENEMY_COUNT;
+
 struct RenderRequest {
 	TEXTURE_ASSET_ID used_texture = TEXTURE_ASSET_ID::TEXTURE_COUNT;
 	EFFECT_ASSET_ID used_effect = EFFECT_ASSET_ID::EFFECT_COUNT;
 	GEOMETRY_BUFFER_ID used_geometry = GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 };
+
 
