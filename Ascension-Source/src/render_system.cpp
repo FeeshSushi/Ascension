@@ -230,6 +230,8 @@ void RenderSystem::drawToScreen()
 // http://www.opengl-tutorial.org/intermediate-tutorials/tutorial-14-render-to-texture/
 void RenderSystem::draw()
 {
+	// start time of frame
+	clock_t time = clock();
 	// Getting size of window
 	int w, h;
 	glfwGetFramebufferSize(window, &w, &h); // Note, this will be 2x the resolution given to glfwCreateWindow on retina displays
@@ -259,11 +261,22 @@ void RenderSystem::draw()
 		// albeit iterating through all Sprites in sequence. A good point to optimize
 		drawTexturedMesh(entity, projection_2D);
 	}
-	// RENDER TEXT HERE!!!!! because glfwSwapBuffers clears screen 
-	renderText("TEST - text blablabla", 0.0f, 0.0f, 5.0f, glm::vec3(1.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 
 	// Truely render to the screen
 	drawToScreen();
+
+	glEnable(GL_BLEND); 
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	// RENDER TEXT HERE!!!!! because glfwSwapBuffers clears screen 
+	// renderText("TEST - text blablabla", 0.0f, 0.0f, 5.0f, glm::vec3(1.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+
+
+	// time to execute draw
+	time = clock() - time;
+	// display fps to screen
+	if (fps.show_fps) {
+		renderText("fps: ", window_width_px - 200, window_height_px - 50, 1.0f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+	}
 
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);

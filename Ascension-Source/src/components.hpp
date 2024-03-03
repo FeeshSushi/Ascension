@@ -109,6 +109,11 @@ struct Debug {
 };
 extern Debug debugging;
 
+struct FPS {
+	bool show_fps = 0;
+};
+extern FPS fps;
+
 // Sets the brightness of the screen
 struct ScreenState
 {

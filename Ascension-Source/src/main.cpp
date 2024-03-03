@@ -57,7 +57,6 @@ int main()
 		physics.step(elapsed_ms);
 		world.handle_collisions();
 
-		renderer.renderText("TEST - text blablabla", 0.0f, 0.0f, 1.0f, glm::vec3(1.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 		renderer.draw();
 		
 	}

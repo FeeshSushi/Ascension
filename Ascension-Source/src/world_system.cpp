@@ -565,11 +565,26 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	// Debugging
-	if (key == GLFW_KEY_D) {
-		if (action == GLFW_RELEASE)
+	if (action == GLFW_RELEASE && key == GLFW_KEY_Q) {
+		if (debugging.in_debug_mode) {
+			std::cout << "debugging OFF" << std::endl;
 			debugging.in_debug_mode = false;
-		else
+		}
+		else {
+			std::cout << "debugging ON" << std::endl;
 			debugging.in_debug_mode = true;
+		}
+	}
+	// toggle fps
+	if (action == GLFW_RELEASE && key == GLFW_KEY_F) {
+		if (fps.show_fps) {
+			std::cout << "fps OFF" << std::endl;
+			fps.show_fps = false;
+		}
+		else {
+			std::cout << "fps ON" << std::endl;
+			fps.show_fps = true;
+		}
 	}
 
 	// Control the current speed with `<` `>`
