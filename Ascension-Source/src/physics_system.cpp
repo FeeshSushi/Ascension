@@ -392,7 +392,7 @@ void PhysicsSystem::step(float elapsed_ms)
 
 						// while it's not touching the platform, move in the direction of motion towards the platform
 						while (!SATCollidesAt(entity, entity_j, { 0., svsp })) {
-							motion.position[1] += (int) svsp;
+							motion.position[1] += svsp;
 						}
 					}
 
@@ -406,7 +406,7 @@ void PhysicsSystem::step(float elapsed_ms)
 
 						// while it's not touching the platform, move in the direction of motion towards the platform
 						while (!SATCollidesAt(entity, entity_j, { shsp, 0. })) {
-							motion.position[0] += (int) shsp;
+							motion.position[0] += shsp;
 						}
 					}
 				}
@@ -472,8 +472,8 @@ void PhysicsSystem::step(float elapsed_ms)
 			}
 		}
 		*/
-		motion.position += vec2({hsp, vsp});
-		if (collider_registry.has(entity)) {
+		motion.position += vec2({(int) hsp, (int) vsp});
+		if (collider_registry.has(entity) && debugging.in_debug_mode) {
 			drawTranslatedHull(entity);
 		}
 	}
