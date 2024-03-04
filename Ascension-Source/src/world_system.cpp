@@ -315,7 +315,7 @@ void WorldSystem::stepBackgrounds() {
 
 void WorldSystem::loadLevel() {
 	// with the current window size, this function expects an 11 x 21 rectangle of 0s and 1s
-	string level_file = "../../../src/levels/milestone1.txt";
+	string level_file = "../../../src/levels/level1.txt";
 	fstream file(level_file);
 
 	float starting_x_coord = 0.0;
@@ -329,13 +329,13 @@ void WorldSystem::loadLevel() {
 	player = createPlayer(renderer, { window_width_px / 2, window_height_px / 3 });
 	registry.colors.insert(player, { 1, 0.8f, 0.8f });
 
-	createEnemy(renderer, vec2(325.f, 550.f));
+	// createEnemy(renderer, vec2(325.f, 550.f));
 
 	// Create a consumable item (disappears upon interaction)
-	consumable = createItem(renderer, { window_width_px / 2 - 80, window_height_px / 3 }, true, false);
+	// consumable = createItem(renderer, { window_width_px / 2 - 80, window_height_px / 3 }, true, false);
 
 	// Create an item that changes upon interaction
-	changingItem = createItem(renderer, { window_width_px / 2 + 80, window_height_px / 3 }, false, true);
+	// changingItem = createItem(renderer, { window_width_px / 2 + 80, window_height_px / 3 }, false, true);
 
 	if (file.is_open()) {
 		string stringLine;
