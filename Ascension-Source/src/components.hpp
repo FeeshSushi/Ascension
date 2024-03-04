@@ -36,9 +36,14 @@ struct Solid
 	vec2 position = { 0, 0 };
 };
 
+// invisible things that show up only in debug mode
+struct Invisible
+{
+
+};
+
 // things the player can interact with upon keypress
 struct Interactable {
-	vec2 position = { 0, 0 };
 	bool disappears = true;
 	bool changes = false;
 };
@@ -115,6 +120,26 @@ struct Debug {
 	bool in_freeze_mode = 0;
 };
 extern Debug debugging;
+
+struct FPS {
+	bool show_fps = 0;
+};
+extern FPS fps;
+
+struct Transition {
+	std::string nextLocation = "";
+	std::string appearsIn = "";
+	vec2 startPos = { 0, 0 };
+};
+
+struct drawHelp {
+	
+};
+
+struct drawInitial {
+	float x = 0;
+	float y = 0;
+};
 
 // Sets the brightness of the screen
 struct ScreenState
@@ -208,8 +233,8 @@ enum class TEXTURE_ASSET_ID {
 	SOLID = ENEMY + 1,
 	GRASS = SOLID + 1,
 	ITEM = GRASS + 1,
-
-	PLAYER_RUN_1 = ITEM + 1,
+	DOOR = ITEM + 1,
+	PLAYER_RUN_1 = DOOR + 1,
 	PLAYER_RUN_2 = PLAYER_RUN_1 + 1,
 	PLAYER_RUN_3 = PLAYER_RUN_2 + 1,
 	PLAYER_RUN_4 = PLAYER_RUN_3 + 1,

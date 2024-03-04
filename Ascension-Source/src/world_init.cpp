@@ -132,8 +132,7 @@ Entity createItem(RenderSystem* renderer, vec2 position, bool disappears, bool c
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	auto& motion = registry.motions.emplace(entity);
-        auto& interactable = registry.interactables.emplace(entity);
-	interactable.position = position;
+    auto& interactable = registry.interactables.emplace(entity);
 	interactable.disappears = disappears;
 	interactable.changes = changes;
 	motion.position = position;
@@ -155,6 +154,49 @@ Entity createItem(RenderSystem* renderer, vec2 position, bool disappears, bool c
 
 	return entity;
 }
+
+// refers to any transition that requires an interaction, not just doors
+Entity createDoor(RenderSystem* renderer, vec2 position, std::string filepath, std::string currentLevel) {
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	auto& motion = registry.motions.emplace(entity);
+	auto& interactable = registry.interactables.emplace(entity);
+	auto& transition = registry.transitions.emplace(entity);
+	interactable.disappears = false; // TODO: change this to set with parameters only if necessary but for now we're assuming things like doors open/close but dont' disappear
+	interactable.changes = true;
+	transition.nextLocation = filepath;
+	transition.appearsIn = currentLevel;
+	// transition.startpos = some starting position we get from the parameters
+	motion.position = position;
+	motion.angle = 0.0f;
+	motion.velocity = { 0.f, 0.f };
+	motion.scale = { WALL_TILE_SIZE, WALL_TILE_SIZE * 2 }; // TODO? change this to be the actual size of the door
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::DOOR,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+	
+	return entity;
+}
+
+/*Entity renderDoor(Entity entity) {
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::DOOR,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+	return entity;
+}*/
 
 /*
 Entity createBug(RenderSystem* renderer, vec2 position)
@@ -269,24 +311,3 @@ Entity createLine(vec2 position, vec2 scale)
 	return entity;
 }
 
-Entity createEgg(vec2 pos, vec2 size)
-{
-	auto entity = Entity();
-
-	// Setting initial motion values
-	Motion& motion = registry.motions.emplace(entity);
-	motion.position = pos;
-	motion.angle = 0.f;
-	motion.velocity = { 0.f, 0.f };
-	motion.scale = size;
-
-	// Create and (empty) Chicken component to be able to refer to all eagles
-	registry.deadlys.emplace(entity);
-	registry.renderRequests.insert(
-		entity,
-		{ TEXTURE_ASSET_ID::TEXTURE_COUNT, // TEXTURE_COUNT indicates that no txture is needed
-			EFFECT_ASSET_ID::EGG,
-			GEOMETRY_BUFFER_ID::EGG });
-
-	return entity;
-}
