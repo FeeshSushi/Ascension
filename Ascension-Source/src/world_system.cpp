@@ -348,7 +348,7 @@ void WorldSystem::loadLevel(string filepath) {
 	
 	
 	// Create a new chicken
-	player = createPlayer(renderer, { window_width_px / 4, window_height_px / 3 });
+	player = createPlayer(renderer, { window_width_px / 5, window_height_px / 3 });
 	registry.colors.insert(player, { 1, 0.8f, 0.8f });
 
 	// render the arrow keys to move prompt above player
