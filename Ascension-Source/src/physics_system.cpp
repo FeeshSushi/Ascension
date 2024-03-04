@@ -179,7 +179,9 @@ static bool SATCollidesAt(Entity targetEntity, Entity otherEntity, vec2 collidin
 			lineDivides = dir <= 0 ? false : lineDivides;
 		}
 
+
 		colliding = lineDivides ? false : colliding;
+		if (lineDivides) break;
 	}
 
 	// check collisions for otherCollider
@@ -204,6 +206,7 @@ static bool SATCollidesAt(Entity targetEntity, Entity otherEntity, vec2 collidin
 		}
 
 		colliding = lineDivides ? false : colliding;
+		if (lineDivides) break;
 	}
 
 	return colliding;
@@ -338,7 +341,6 @@ void PhysicsSystem::step(float elapsed_ms)
 		// motion.position += step_seconds * velToMove;
 
 		//////////////////////////////////////////////////
-
 		// COLLISION CODE USING COLLIDERS
 		auto& collider_registry = registry.colliders;
 		if (!registry.solids.has(entity) && registry.colliders.has(entity)) {
@@ -359,7 +361,7 @@ void PhysicsSystem::step(float elapsed_ms)
 
 						// while it's not touching the platform, move in the direction of motion towards the platform
 						while (!SATCollidesAt(entity, entity_j, { 0., svsp })) {
-							motion.position[1] += (int)velToMove[1] / abs(velToMove[1]);
+							motion.position[1] += (int) svsp;
 						}
 					}
 
@@ -373,12 +375,14 @@ void PhysicsSystem::step(float elapsed_ms)
 
 						// while it's not touching the platform, move in the direction of motion towards the platform
 						while (!SATCollidesAt(entity, entity_j, { shsp, 0. })) {
-							motion.position[0] += (int)velToMove[0] / abs(velToMove[0]);
+							motion.position[0] += (int) shsp;
 						}
 					}
 				}
 			}
 		}
+
+		motion.inAir = vsp != 0;
 
 		// check all other entities in motion registry
 		// OLD COLLISION CODE

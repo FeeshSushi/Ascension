@@ -48,7 +48,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	motion.scale = { PLAYER_BB_SIZE, PLAYER_BB_SIZE };
 
 	Collider& collider = registry.colliders.emplace(entity);
-	collider.hull = { { 0.15, 0.5 }, { -0.15, 0.5 }, { -0.2, -0.3 }, { 0.2, -0.3 } };
+	collider.hull = { { -0.1, 0.5 }, { -0.15, 0.2 }, { -0.15, -0.2 }, { 0.0, -0.25 }, { 0.15, -0.2 }, { 0.15, 0.2 } , { 0.1, 0.5 } };
 
 	auto& camera = registry.cameras.emplace(entity);
 	camera.position = pos;
