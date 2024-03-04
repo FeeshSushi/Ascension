@@ -598,7 +598,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			Motion& motion = registry.motions.get(player);
 			motion.jumpHeld = true;
 			if (!motion.inAir && motion.jumpHeld) {
-				motion.velocity.y = -4000;
+				motion.velocity.y = -1200;
 				motion.fastFall = false;
 				motion.goingUp = true;
 				motion.inAir = true;
