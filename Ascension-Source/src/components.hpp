@@ -120,7 +120,12 @@ struct Transition {
 };
 
 struct drawHelp {
+	
+};
 
+struct drawInitial {
+	float x = 0;
+	float y = 0;
 };
 
 // Sets the brightness of the screen

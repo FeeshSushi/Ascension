@@ -4,6 +4,8 @@
 #include <chrono> // clock()
 #include "tiny_ecs_registry.hpp"
 
+bool hasMovedX = false;
+
 void RenderSystem::drawTexturedMesh(Entity entity,
 									const mat3 &projection)
 {
@@ -288,9 +290,27 @@ void RenderSystem::draw()
 		delta_t -= CLOCKS_PER_SEC;
 		frames = 0;
 	}
-	// display fps counter if option turned on
-	if (fps.show_fps) {
-		renderText("fps: " + frames_string, window_width_px - 200, window_height_px - 50, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+	
+	// display initial movement controls
+
+	for (uint i = 0; i < registry.drawInits.components.size(); i++) {
+		Entity entity = registry.drawInits.entities[i];
+		float posx = registry.motions.get(entity).position.x + registry.motions.get(entity).scale.x / 2;
+		float posy = registry.motions.get(entity).position.y + registry.motions.get(entity).scale.y / 2;
+		if (registry.motions.get(entity).position.x == registry.drawInits.get(entity).x) { // check if x position has changed from initial
+			if (hasMovedX == false) {
+				renderText("arrow keys to move", posx, posy, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+			}
+		}
+		else {
+			hasMovedX = true;
+		}
+		if (registry.motions.get(entity).position.y >= registry.drawInits.get(entity).y && hasMovedX == true) { // check if y has decreased (has player jumped? may need to change if level shape goes down a lot)
+			renderText("space to jump", posx, posy, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		}
+		else if (registry.motions.get(entity).position.y < registry.drawInits.get(entity).y && hasMovedX == true) {
+			registry.drawInits.remove(entity); // remove entity so help doesn't display after the first time
+		}
 	}
 
 	// display text above interactable when colliding
@@ -300,6 +320,11 @@ void RenderSystem::draw()
 		float posy = registry.motions.get(entity).position.y + registry.motions.get(entity).scale.y / 2;
 		renderText("E to open", posx, posy, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		registry.drawHelps.remove(entity);
+	}
+
+	// display fps counter if option turned on
+	if (fps.show_fps) {
+		renderText("fps: " + frames_string, window_width_px - 200, window_height_px - 50, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	}
 
 

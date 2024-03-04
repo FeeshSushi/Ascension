@@ -19,6 +19,7 @@ const size_t MAX_EAGLES = 1;
 const size_t MAX_BUG = 05;
 const size_t EAGLE_DELAY_MS = 2000 * 3;
 const size_t BUG_DELAY_MS = 5000 * 3;
+bool showMovementControls = true;
 std::string currLevel = "";
 std::string defaultLevel = "../../../src/levels/milestone1.txt";
 
@@ -127,7 +128,6 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	Mix_PlayMusic(background_music, -1);
 	fprintf(stderr, "Loaded music\n");
 
-	
 
 	// Set all states to default
     restart_game();
@@ -325,8 +325,16 @@ void WorldSystem::loadLevel(string filepath) {
 	
 	
 	// Create a new chicken
-	player = createPlayer(renderer, { window_width_px / 2, window_height_px / 3 });
+	player = createPlayer(renderer, { window_width_px / 4, window_height_px / 3 });
 	registry.colors.insert(player, { 1, 0.8f, 0.8f });
+
+	// render the arrow keys to move prompt above player
+	if (showMovementControls == true) {
+		showMovementControls = false;
+		registry.drawInits.emplace(player);
+		registry.drawInits.get(player).x = registry.motions.get(player).position.x;
+		registry.drawInits.get(player).y = registry.motions.get(player).position.y;
+	}
 
 	createEnemy(renderer, vec2(325.f, 550.f));
 
