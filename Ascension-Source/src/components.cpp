@@ -11,18 +11,70 @@
 Debug debugging;
 float death_timer_counter_ms = 3000;
 
+bool CWTest(vec2 a, vec2 b, vec2 c) {
+	int crossProduct = a[0] * b[1] - a[1] * b[0] +
+		a[1] * c[0] - a[0] * c[1] +
+		b[0] * c[1] - c[0] * b[1];
+	return crossProduct < 0;
+}
 
+int distSq(vec2 p1, vec2 p2) {
+	return (p1.x - p2.x) * (p1.x - p2.x) +
+		(p1.y - p2.y) * (p1.y - p2.y);
+}
+
+int orientation(vec2 a, vec2 b, vec2 c) {
+	int val = (b.y - a.y) * (c.x - b.x) -
+		(b.x - a.x) * (c.y - b.y);
+
+	if (val == 0) return 0;  // collinear
+	return (val > 0) ? 1 : 2; // clock or counterclock wise
+}
+
+void swap(vec2& p1, vec2& p2) {
+	vec2 temp = p1;
+	p1 = p2;
+	p2 = temp;
+}
+
+bool compare(vec2 p1, vec2 p2, vec2 pivot) {
+
+	// Find orientation
+	int o = orientation(pivot, p1, p2);
+	if (o == 0)
+		return (distSq(pivot, p2) >= distSq(pivot, p1)) ? -1 : 1;
+
+	return (o == 2) ? -1 : 1;
+}
+
+std::vector<vec2> mergeSubArray(std::vector<vec2> left, std::vector<vec2> right, vec2 pivot) {
+
+	return left;
+}
+
+std::vector<vec2> angularSortMesh(std::vector<vec2> mesh, int begin, int end, vec2 pivot) {
+	if (begin >= end) return mesh;
+
+
+
+	return mesh;
+}
 
 // convex hull algorithm
 std::vector<vec2> Collider::getConvexHull(Mesh mesh) {
 	// use Graham scan convex hull algorithm
-	
-	// TEMP: just return the vertices
+
+	vec2 minXPoint = { INFINITY, 0.f };
 	std::vector<vec2> hull;
 
 	for (ColoredVertex v : mesh.vertices) {
 		hull.push_back({ v.position[0], v.position[1] });
+		minXPoint = v.position[0] < minXPoint[0] ? vec2({ v.position[0], v.position[1] }) : minXPoint;
 	}
+	
+	// sort
+
+	// TEMP: just return the vertices
 	return hull;
 }
 
