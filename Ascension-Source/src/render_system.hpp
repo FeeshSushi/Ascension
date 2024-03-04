@@ -61,7 +61,8 @@ class RenderSystem {
 			textures_path("spr_enemy.png"),
 			textures_path("spr_greybox_solid.png"),
 			textures_path("grass.png"),
-			textures_path("spr_item.png")
+			textures_path("spr_item.png"),
+			textures_path("door.png")
 	};
 
 	std::array<GLuint, effect_count> effects;

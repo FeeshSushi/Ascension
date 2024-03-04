@@ -38,7 +38,6 @@ struct Solid
 
 // things the player can interact with upon keypress
 struct Interactable {
-	vec2 position = { 0, 0 };
 	bool disappears = true;
 	bool changes = false;
 };
@@ -113,6 +112,16 @@ struct FPS {
 	bool show_fps = 0;
 };
 extern FPS fps;
+
+struct Transition {
+	std::string nextLocation = "";
+	std::string appearsIn = "";
+	vec2 startPos = { 0, 0 };
+};
+
+struct drawHelp {
+
+};
 
 // Sets the brightness of the screen
 struct ScreenState
@@ -190,7 +199,8 @@ enum class TEXTURE_ASSET_ID {
 	SOLID = ENEMY + 1,
 	GRASS = SOLID + 1,
 	ITEM = GRASS + 1,
-	TEXTURE_COUNT = ITEM + 1,
+	DOOR = ITEM + 1,
+	TEXTURE_COUNT = DOOR + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 

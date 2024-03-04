@@ -293,6 +293,16 @@ void RenderSystem::draw()
 		renderText("fps: " + frames_string, window_width_px - 200, window_height_px - 50, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	}
 
+	// display text above interactable when colliding
+	for (uint i = 0; i < registry.drawHelps.components.size(); i++) {
+		Entity entity = registry.drawHelps.entities[i];
+		float posx = registry.motions.get(entity).position.x + registry.motions.get(entity).scale.x / 2;
+		float posy = registry.motions.get(entity).position.y + registry.motions.get(entity).scale.y / 2;
+		renderText("E to open", posx, posy, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		registry.drawHelps.remove(entity);
+	}
+
+
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
 	gl_has_errors();

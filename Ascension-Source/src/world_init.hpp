@@ -23,6 +23,8 @@ Entity createGrass(RenderSystem* renderer, vec2 pos);
 
 // interactables
 Entity createItem(RenderSystem* renderer, vec2 pos, bool disappears, bool changes);
+Entity createDoor(RenderSystem* renderer, vec2 position, std::string filepath, std::string appearsIn);
+// Entity renderDoor(Entity entity);
 
 // the prey
 Entity createBug(RenderSystem* renderer, vec2 position);

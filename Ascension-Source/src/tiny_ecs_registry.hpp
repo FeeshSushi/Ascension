@@ -26,6 +26,8 @@ public:
 	ComponentContainer<Gravity> gravityEntities;
 	ComponentContainer<Solid> solids;
 	ComponentContainer<Interactable> interactables;
+	ComponentContainer<Transition> transitions;
+	ComponentContainer<drawHelp> drawHelps;
 
 	ComponentContainer<Camera> cameras;
 	ComponentContainer<Background> backgrounds;
@@ -49,6 +51,8 @@ public:
 		registry_list.push_back(&gravityEntities);
 		registry_list.push_back(&solids);
 		registry_list.push_back(&interactables);
+		registry_list.push_back(&transitions);
+		registry_list.push_back(&drawHelps);
 
 		registry_list.push_back(&cameras);
 		registry_list.push_back(&backgrounds);
