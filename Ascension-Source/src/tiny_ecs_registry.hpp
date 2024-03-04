@@ -14,7 +14,9 @@ public:
 	// TODO: A1 add a LightUp component
 	ComponentContainer<DeathTimer> deathTimers;
 	ComponentContainer<Motion> motions;
+	ComponentContainer<Collider> colliders;
 	ComponentContainer<Collision> collisions;
+
 	ComponentContainer<Player> players;
 	ComponentContainer<Mesh*> meshPtrs;
 	ComponentContainer<RenderRequest> renderRequests;
@@ -33,6 +35,7 @@ public:
 
 	ComponentContainer<Camera> cameras;
 	ComponentContainer<Background> backgrounds;
+	ComponentContainer<RunAnimation> runAnimations;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -41,7 +44,9 @@ public:
 		// TODO: A1 add a LightUp component
 		registry_list.push_back(&deathTimers);
 		registry_list.push_back(&motions);
+		registry_list.push_back(&colliders);
 		registry_list.push_back(&collisions);
+
 		registry_list.push_back(&players);
 		registry_list.push_back(&meshPtrs);
 		registry_list.push_back(&renderRequests);
@@ -60,6 +65,7 @@ public:
 
 		registry_list.push_back(&cameras);
 		registry_list.push_back(&backgrounds);
+		registry_list.push_back(&runAnimations);
 	}
 
 	void clear_all_components() {

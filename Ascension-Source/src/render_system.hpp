@@ -57,12 +57,30 @@ class RenderSystem {
 			textures_path("bg_forest_1_3.png"),
 
 			textures_path("eagle.png"),
-			textures_path("spr_player.png"),
-			textures_path("spr_enemy.png"),
+			textures_path("Player_standing.png"),
+			textures_path("evil_tree.png"),
 			textures_path("spr_greybox_solid.png"),
 			textures_path("grass.png"),
 			textures_path("spr_item.png"),
 			textures_path("door.png")
+			player_run_textures_path("Player_frame_1.png"),
+			player_run_textures_path("Player_frame_2.png"),
+			player_run_textures_path("Player_frame_3.png"),
+			player_run_textures_path("Player_frame_4.png"),
+			player_run_textures_path("Player_frame_5.png"),
+			player_run_textures_path("Player_frame_6.png"),
+			player_run_textures_path("Player_frame_7.png"),
+			player_run_textures_path("Player_frame_8.png"),
+			player_run_textures_path("Player_frame_9.png"),
+			player_run_textures_path("Player_frame_10.png"),
+			evil_tree_run_textures_path("Evil_Tree_Frame_1.png"),
+			evil_tree_run_textures_path("Evil_Tree_Frame_2.png"),
+			evil_tree_run_textures_path("Evil_Tree_Frame_3.png"),
+			evil_tree_run_textures_path("Evil_Tree_Frame_4.png"),
+			evil_tree_run_textures_path("Evil_Tree_Frame_5.png"),
+			evil_tree_run_textures_path("Evil_Tree_Frame_6.png"),
+			evil_tree_run_textures_path("Evil_Tree_Frame_7.png"),
+			evil_tree_run_textures_path("Evil_Tree_Frame_8.png")
 	};
 
 	std::array<GLuint, effect_count> effects;

@@ -47,6 +47,9 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	motion.velocity = { 0.f, 0.f };
 	motion.scale = { PLAYER_BB_SIZE, PLAYER_BB_SIZE };
 
+	Collider& collider = registry.colliders.emplace(entity);
+	collider.hull = { { -0.1, 0.5 }, { -0.15, 0.2 }, { -0.15, -0.2 }, { 0.0, -0.25 }, { 0.15, -0.2 }, { 0.15, 0.2 } , { 0.1, 0.5 } };
+
 	auto& camera = registry.cameras.emplace(entity);
 	camera.position = pos;
 	camera.targetPosition = pos;
@@ -80,6 +83,9 @@ Entity createSolid(RenderSystem* renderer, vec2 position) {
 	motion.angle = 0.0f;
 	motion.velocity = { 0.f, 0.f };
 	motion.scale = vec2({ WALL_TILE_SIZE, WALL_TILE_SIZE });
+
+	Collider& collider = registry.colliders.emplace(entity);
+	collider.hull = Collider::getSquareHull(motion);
 
 	registry.renderRequests.insert(
 		entity,
@@ -133,6 +139,10 @@ Entity createItem(RenderSystem* renderer, vec2 position, bool disappears, bool c
 	motion.angle = 0.0f;
 	motion.velocity = { 0.f, 0.f };
 	motion.scale = { WALL_TILE_SIZE, WALL_TILE_SIZE };
+
+	Collider& collider = registry.colliders.emplace(entity);	
+	collider.hull = Collider::getSquareHull(motion);
+
 	registry.renderRequests.insert(
 		entity,
 		{
@@ -263,6 +273,10 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos)
 	motion.position = pos;
 	motion.speed = 150.f;
 	motion.scale = { PLAYER_BB_SIZE, PLAYER_BB_SIZE };
+
+	Collider& collider = registry.colliders.emplace(entity);
+	collider.hull = Collider::getSquareHull(motion);
+
 	registry.renderRequests.insert(
 		entity,
 		{

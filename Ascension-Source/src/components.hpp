@@ -54,9 +54,16 @@ struct Gravity {
 };
 
 // Define animator parameters
-struct Animation {
+struct RunAnimation {
 	int numFrames;
-	float frameSpeed;
+	float frameSpeed = (1.f / 15.f) * 1000.f;
+	float currTime = 0.f;
+	int currentFrame = 0;
+	int runFrameVectorIndex;
+	RunAnimation(int numFrames, int index) {
+		this->numFrames = numFrames;
+		this->runFrameVectorIndex = index;
+	};
 };
 
 struct Background {
@@ -175,6 +182,22 @@ struct Mesh
 	std::vector<uint16_t> vertex_indices;
 };
 
+struct Collider
+{
+	/*
+
+	NOTES ON THE COLLIDER:
+	- the hull is convex, and the vertices are in counter-clockwise order
+	- collisions will compose implicit equations based on this
+	- any object with motion must also have a collider component
+
+	*/
+	static std::vector<vec2> getConvexHull(Mesh mesh);
+	static std::vector<vec2> getSquareHull(Motion motion);
+	std::vector<vec2> hull; // this is the convex hull that constitutes the shape that the collider will interact with
+	std::vector<vec2> workingHull;
+};
+
 /**
  * The following enumerators represent global identifiers refering to graphic
  * assets. For example TEXTURE_ASSET_ID are the identifiers of each texture
@@ -211,9 +234,93 @@ enum class TEXTURE_ASSET_ID {
 	GRASS = SOLID + 1,
 	ITEM = GRASS + 1,
 	DOOR = ITEM + 1,
-	TEXTURE_COUNT = DOOR + 1,
+	PLAYER_RUN_1 = DOOR + 1,
+	PLAYER_RUN_2 = PLAYER_RUN_1 + 1,
+	PLAYER_RUN_3 = PLAYER_RUN_2 + 1,
+	PLAYER_RUN_4 = PLAYER_RUN_3 + 1,
+	PLAYER_RUN_5 = PLAYER_RUN_4 + 1,
+	PLAYER_RUN_6 = PLAYER_RUN_5 + 1,
+	PLAYER_RUN_7 = PLAYER_RUN_6 + 1,
+	PLAYER_RUN_8 = PLAYER_RUN_7 + 1,
+	PLAYER_RUN_9 = PLAYER_RUN_8 + 1,
+	PLAYER_RUN_10 = PLAYER_RUN_9 + 1,
+
+	EVIL_TREE_RUN_1 = PLAYER_RUN_10 + 1,
+	EVIL_TREE_RUN_2 = EVIL_TREE_RUN_1 + 1,
+	EVIL_TREE_RUN_3 = EVIL_TREE_RUN_2 + 1,
+	EVIL_TREE_RUN_4 = EVIL_TREE_RUN_3 + 1,
+	EVIL_TREE_RUN_5 = EVIL_TREE_RUN_4 + 1,
+	EVIL_TREE_RUN_6 = EVIL_TREE_RUN_5 + 1,
+	EVIL_TREE_RUN_7 = EVIL_TREE_RUN_6 + 1,
+	EVIL_TREE_RUN_8 = EVIL_TREE_RUN_7 + 1,
+	TEXTURE_COUNT = EVIL_TREE_RUN_8 + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
+
+const std::vector<TEXTURE_ASSET_ID> playerRunFrames {
+		TEXTURE_ASSET_ID::PLAYER_RUN_1,
+		TEXTURE_ASSET_ID::PLAYER_RUN_2,
+		TEXTURE_ASSET_ID::PLAYER_RUN_3,
+		TEXTURE_ASSET_ID::PLAYER_RUN_4,
+		TEXTURE_ASSET_ID::PLAYER_RUN_5,
+		TEXTURE_ASSET_ID::PLAYER_RUN_6,
+		TEXTURE_ASSET_ID::PLAYER_RUN_7,
+		TEXTURE_ASSET_ID::PLAYER_RUN_8,
+		TEXTURE_ASSET_ID::PLAYER_RUN_9,
+		TEXTURE_ASSET_ID::PLAYER_RUN_10 };
+
+const std::vector<TEXTURE_ASSET_ID> evilTreeRunFrames{
+		TEXTURE_ASSET_ID::EVIL_TREE_RUN_1,
+		TEXTURE_ASSET_ID::EVIL_TREE_RUN_2,
+		TEXTURE_ASSET_ID::EVIL_TREE_RUN_3,
+		TEXTURE_ASSET_ID::EVIL_TREE_RUN_4,
+		TEXTURE_ASSET_ID::EVIL_TREE_RUN_5,
+		TEXTURE_ASSET_ID::EVIL_TREE_RUN_6,
+		TEXTURE_ASSET_ID::EVIL_TREE_RUN_7,
+		TEXTURE_ASSET_ID::EVIL_TREE_RUN_8 };
+
+const std::vector< std::vector<TEXTURE_ASSET_ID>> allEntityRunFrameVectors{
+	//when initializing a RunAnimation component for an entity, make sure the vector number corresponds
+	// to the index here
+	playerRunFrames,
+	evilTreeRunFrames
+};
+
+//const TEXTURE_ASSET_ID playerRunFrames[] = {
+//		TEXTURE_ASSET_ID::PLAYER_RUN_1,
+//		TEXTURE_ASSET_ID::PLAYER_RUN_2,
+//		TEXTURE_ASSET_ID::PLAYER_RUN_3,
+//		TEXTURE_ASSET_ID::PLAYER_RUN_4,
+//		TEXTURE_ASSET_ID::PLAYER_RUN_5,
+//		TEXTURE_ASSET_ID::PLAYER_RUN_6,
+//		TEXTURE_ASSET_ID::PLAYER_RUN_7,
+//		TEXTURE_ASSET_ID::PLAYER_RUN_8,
+//		TEXTURE_ASSET_ID::PLAYER_RUN_9,
+//		TEXTURE_ASSET_ID::PLAYER_RUN_10 };
+
+//const TEXTURE_ASSET_ID evilTreeRunFrames[] = {
+//		TEXTURE_ASSET_ID::EVIL_TREE_RUN_1,
+//		TEXTURE_ASSET_ID::EVIL_TREE_RUN_2,
+//		TEXTURE_ASSET_ID::EVIL_TREE_RUN_3,
+//		TEXTURE_ASSET_ID::EVIL_TREE_RUN_4,
+//		TEXTURE_ASSET_ID::EVIL_TREE_RUN_5,
+//		TEXTURE_ASSET_ID::EVIL_TREE_RUN_6,
+//		TEXTURE_ASSET_ID::EVIL_TREE_RUN_7,
+//		TEXTURE_ASSET_ID::EVIL_TREE_RUN_8
+//};
+
+//const std::array<TEXTURE_ASSET_ID, 10> playerRunAnimationFrames = {
+//		TEXTURE_ASSET_ID::PLAYER_RUN_1,
+//		TEXTURE_ASSET_ID::PLAYER_RUN_2,
+//		TEXTURE_ASSET_ID::PLAYER_RUN_3,
+//		TEXTURE_ASSET_ID::PLAYER_RUN_4,
+//		TEXTURE_ASSET_ID::PLAYER_RUN_5,
+//		TEXTURE_ASSET_ID::PLAYER_RUN_6,
+//		TEXTURE_ASSET_ID::PLAYER_RUN_7,
+//		TEXTURE_ASSET_ID::PLAYER_RUN_8,
+//		TEXTURE_ASSET_ID::PLAYER_RUN_9,
+//		TEXTURE_ASSET_ID::PLAYER_RUN_10
+//};
 
 enum class EFFECT_ASSET_ID {
 	COLOURED = 0,

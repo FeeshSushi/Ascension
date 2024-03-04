@@ -10,9 +10,40 @@ vec2 get_bounding_box(const Motion& motion)
 	return { abs(motion.scale.x), abs(motion.scale.y) };
 }
 
-// This is a SUPER APPROXIMATE check that puts a circle around the bounding boxes and sees
-// if the center point of either object is inside the other's bounding-box-circle. You can
-// surely implement a more accurate detection
+void draw_hitbox(Entity e, vec2 bbox) {
+	Motion& motion = registry.motions.get(e);
+	vec2 topLeft = motion.position - bbox / 2.0f;
+	vec2 bottomRight = motion.position + bbox / 2.0f;
+	Entity l1 = createLine({ (topLeft.x + bottomRight.x) / 2, topLeft.y }, { bbox.x,-2 });
+	Entity l2 = createLine({ topLeft.x, (topLeft.y + bottomRight.y) / 2 }, { -2, bbox.y });
+	Entity l3 = createLine({ (topLeft.x + bottomRight.x) / 2, bottomRight.y }, { bbox.x,-2 });
+	Entity l4 = createLine({ bottomRight.x, (topLeft.y + bottomRight.y) / 2 }, { -2, bbox.y });
+	vec3 color = { 255.f, 255.f, 255.f };
+	if (registry.players.has(e)) { // Player hitbox: WHITE if on floor, YELLOW if in air.
+		if (motion.inAir) {
+			color = { 255.f, 255.f, 0.f };
+		}
+	}
+	else if (registry.deadlys.has(e)) { // Enemy hitbox: RED
+		color = { 255.f, 0.f, 0.f };
+	}
+	else if (registry.solids.has(e)) { // Floor hitbox: ORANGE default, GREEN collision
+		if (registry.collisions.has(e)) {
+			color = { 0.f, 255.f, 0.f };
+		}
+		else {
+			color = { 255.f, 127.f, 80.f };
+		}
+	}
+	else {
+		color = { 0.f, 0.f, 0.f };
+	}
+	registry.colors.insert(l1, color);
+	registry.colors.insert(l2, color);
+	registry.colors.insert(l3, color);
+	registry.colors.insert(l4, color);
+}
+
 bool collides(const Motion& motion1, const Motion& motion2, vec2 at_pos)
 {
 	// new code
@@ -51,6 +82,165 @@ bool collides(const Motion& motion1, const Motion& motion2, vec2 at_pos)
 		return true;
 	return false;
 	*/
+}
+
+/*
+
+MESH COLLISION SYSTEM
+	- the hull is convex, and the vertices are in counter-clockwise order
+	- collisions will compose implicit equations based on this
+	- any object with motion must also have a collider component
+
+ASSUME ENTITIES BOTH HAVE COLLIDER AND MOTION COMPONENT
+
+*/
+
+static vec2 apply_affine_transform(vec2 point, Motion& motion, vec2 offset) {
+	// rotate
+	point = {
+		point.x * cos(motion.angle) - point.y * sin(motion.angle),
+		point.x * sin(motion.angle) + point.y * cos(motion.angle)
+	};
+	// scale
+	point = {
+		abs(motion.scale[0]) * point.x,
+		abs(motion.scale[1]) * point.y
+	};
+	// translate
+	point += motion.position + offset;
+	return point;
+}
+
+static std::vector<vec2> transformHull(Collider collider, Motion translatingMotion, vec2 offset) {
+	std::vector<vec2> transformedHull;
+
+	for (vec2 point : collider.hull) {
+		transformedHull.push_back(apply_affine_transform({ point[0], point[1] }, translatingMotion, offset));
+	}
+
+	return transformedHull;
+}
+
+void drawTranslatedHull(Entity colliderEntity) {
+	Collider collider = registry.colliders.get(colliderEntity);
+	Motion motion = registry.motions.get(colliderEntity);
+	
+	std::vector<vec2> translatedHull = transformHull(collider, motion, { 0.f, 0.f });
+	Entity l1, l2, l3, l4;
+	float min_x = INFINITY, min_y = INFINITY, max_x = -INFINITY, max_y = -INFINITY;
+
+	for (uint i = 0; i < translatedHull.size(); i++) {
+		vec2 p1 = translatedHull[i], p2;
+		if (i == translatedHull.size() - 1) {
+			p2 = translatedHull[0];
+		}
+		else {
+			p2 = translatedHull[i + 1];
+		}
+
+		vec2 diff = p2 - p1;
+		vec2 centre = 0.5f * (p1 + p2);
+
+		float dir = atan2(diff[1], diff[0]);
+		float length = sqrtf(diff[0] * diff[0] + diff[1] * diff[1]);
+
+		vec2 pos = translatedHull[i];
+		Entity line = createLine(centre, { length, 2. });
+		registry.motions.get(line).angle = dir;
+		/*
+		min_x = pos[0] < min_x ? pos[0] : min_x;
+		min_y = pos[1] < min_y ? pos[1] : min_y;
+		max_x = pos[0] > max_x ? pos[0] : max_x;
+		max_y = pos[1] > max_y ? pos[1] : max_y;
+		*/
+	}
+
+	/*
+	float width = max_x - min_x,
+		height = max_y - min_y,
+		xx = (min_x + max_x) / 2,
+		yy = (min_y + max_y) / 2;
+
+	l1 = createLine({ min_x, yy }, vec2({ 1, height }));
+	l2 = createLine({ max_x, yy }, vec2({ 1, height }));
+
+	l3 = createLine({ xx, min_y }, vec2({ width, 1 }));
+	l4 = createLine({ xx, max_y }, vec2({ width, 1 }));
+	*/
+}
+
+static bool SATCollidesAt(Entity targetEntity, Entity otherEntity, vec2 collidingOffset) {
+
+	// get components
+	auto& collider_registry = registry.colliders;
+	auto& motion_registry = registry.motions;
+
+	Collider targetCollider = collider_registry.get(targetEntity);
+	Collider otherCollider = collider_registry.get(otherEntity);
+
+	Motion targetMotion = motion_registry.get(targetEntity);
+	Motion otherMotion = motion_registry.get(otherEntity);
+
+	std::vector<vec2> targetHull = transformHull(targetCollider, targetMotion, collidingOffset);
+	std::vector<vec2> otherHull = transformHull(otherCollider, otherMotion, { 0., 0. });
+
+	// note: use -1 and handle the final face (n - 1, 0) separately
+
+	// check collisions for targetCollider
+	// TODO: offset by colliding position
+
+	bool colliding = true;
+
+	for (uint i = 0; i < targetHull.size(); i++) {
+		vec2 p1 = targetHull[i], p2;
+		if (i == targetHull.size() - 1) {
+			p2 = targetHull[0];
+		}
+		else {
+			p2 = targetHull[i + 1];
+		}
+
+		float dir;
+
+		bool lineDivides = true;
+
+		for (auto vertex : otherHull) {
+			float x = vertex[0], y = vertex[1];
+			dir = (p2[1] - p1[1]) * (x - p1[0]) - (p2[0] - p1[0]) * (y - p1[1]); // positive if there is separation
+			lineDivides = dir <= 0 ? false : lineDivides;
+		}
+
+
+		colliding = lineDivides ? false : colliding;
+		if (lineDivides) break;
+	}
+
+	// check collisions for otherCollider
+
+	for (uint i = 0; i < otherHull.size() - 1; i++) {
+		vec2 p1 = otherHull[i], p2;
+		if (i == otherHull.size() - 1) {
+			p2 = otherHull[0];
+		}
+		else {
+			p2 = otherHull[i + 1];
+		}
+
+		float dir;
+
+		bool lineDivides = true;
+
+		for (auto vertex : targetHull) {
+			float x = vertex[0], y = vertex[1];
+			dir = (p2[1] - p1[1]) * (x - p1[0]) - (p2[0] - p1[0]) * (y - p1[1]); // positive if there is separation
+			lineDivides = dir <= 0 ? false : lineDivides;
+		}
+
+		colliding = lineDivides ? false : colliding;
+		if (lineDivides) break;
+	}
+
+	return colliding;
 }
 
 void stepPlayerMovement(float elapsed_ms) {
@@ -182,8 +372,52 @@ void PhysicsSystem::step(float elapsed_ms)
 		// motion.position += step_seconds * velToMove;
 
 		//////////////////////////////////////////////////
+		// COLLISION CODE USING COLLIDERS
+		auto& collider_registry = registry.colliders;
+		if (!registry.solids.has(entity) && registry.colliders.has(entity)) {
+			for (uint j = 0; j < collider_registry.size(); j++)
+			{
+				// get the motion component of other object
+				Entity entity_j = collider_registry.entities[j];
+
+				// check if the collision is not between solids
+				if (registry.solids.has(entity_j)) {
+					// motion.inAir = !SATCollidesAt(entity, entity_j, { motion.position[0], motion.position[1] + 1 });
+					if (SATCollidesAt(entity, entity_j, { 0., vsp }))
+					{
+						// if it's a solid, reset to the previous position
+						motion.position = positionBeforeMove;
+						motion.velocity.y = 0;
+						vsp = 0;
+
+						// while it's not touching the platform, move in the direction of motion towards the platform
+						while (!SATCollidesAt(entity, entity_j, { 0., svsp })) {
+							motion.position[1] += (int) svsp;
+						}
+					}
+
+					// if they're colliding at the incremented position:
+					if (SATCollidesAt(entity, entity_j, { hsp, 0. }))
+					{
+						motion.position[0] = positionBeforeMove[0];
+						// get the entity it's colliding with
+						motion.velocity.x = 0;
+						hsp = 0;
+
+						// while it's not touching the platform, move in the direction of motion towards the platform
+						while (!SATCollidesAt(entity, entity_j, { shsp, 0. })) {
+							motion.position[0] += (int) shsp;
+						}
+					}
+				}
+			}
+		}
+
+		motion.inAir = vsp != 0;
 
 		// check all other entities in motion registry
+		// OLD COLLISION CODE
+		/*
 		for (uint j = 0; j < motion_registry.components.size(); j++)
 		{
 			if (i == j) continue;
@@ -206,7 +440,7 @@ void PhysicsSystem::step(float elapsed_ms)
 						motion.dashRightTest = false;
 					}
 					if (!motion.inAir && motion.jumpHeld) {
-						motion.velocity.y = -1200;
+						motion.velocity.y = -1300;
 						motion.fastFall = false;
 						motion.goingUp = true;
 						motion.inAir = true;
@@ -237,8 +471,11 @@ void PhysicsSystem::step(float elapsed_ms)
 				}
 			}
 		}
+		*/
 		motion.position += vec2({hsp, vsp});
-
+		if (collider_registry.has(entity)) {
+			drawTranslatedHull(entity);
+		}
 	}
 
 
@@ -258,9 +495,21 @@ void PhysicsSystem::step(float elapsed_ms)
 				Entity entity_j = motion_container.entities[j];
 				// Create a collisions event
 				// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
-				registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-				registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+				if (!registry.debugComponents.has(entity_i) && !registry.debugComponents.has(entity_j) && !registry.backgrounds.has(entity_i) && !registry.backgrounds.has(entity_j)) {
+					if (!registry.solids.has(entity_i) || !registry.solids.has(entity_j)) {
+						registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+						registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+					}
+				}
 			}
+		}
+	}
+
+
+	//Debug boxes
+	for (auto& m : registry.motions.entities) {
+		if ((registry.players.has(m) || registry.solids.has(m) || registry.deadlys.has(m)) && debugging.in_debug_mode) {
+			draw_hitbox(m, get_bounding_box(registry.motions.get(m)));
 		}
 	}
 }
