@@ -170,6 +170,7 @@ struct Collider
 	static std::vector<vec2> getConvexHull(Mesh mesh);
 	static std::vector<vec2> getSquareHull(Motion motion);
 	std::vector<vec2> hull; // this is the convex hull that constitutes the shape that the collider will interact with
+	std::vector<vec2> workingHull;
 };
 
 /**

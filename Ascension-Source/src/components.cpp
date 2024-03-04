@@ -27,7 +27,7 @@ std::vector<vec2> Collider::getConvexHull(Mesh mesh) {
 }
 
 std::vector<vec2> Collider::getSquareHull(Motion motion) {
-	return { {1.0, 1.0}, {-1.0, 1.0}, {-1.0, -1.0}, {1.0, -1.0} };
+	return { {1.0 / 2, 1.0 / 2}, {-1.0 / 2, 1.0 / 2}, {-1.0 / 2, -1.0 / 2}, {1.0 / 2, -1.0 / 2} };
 }
 
 // Very, VERY simple OBJ loader from https://github.com/opengl-tutorials/ogl tutorial 7
