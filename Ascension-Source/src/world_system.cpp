@@ -289,6 +289,59 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	}
 
+	if (!registry.motions.get(player).inAir) {
+		registry.jumpUpAnimations.remove(player);
+	}
+
+	Motion& motion = registry.motions.get(player);
+	//if (motion.falling && !motion.falling_complete) {
+	//	registry.jumpUpAnimations.remove(player);
+	//	registry.runAnimations.remove(player);
+	//	registry.jumpUpAnimations.insert(player, JumpUpAnimation(5, 3));
+	//	motion.falling_complete = true;
+	//} 
+
+	if (motion.falling && !motion.on_solid) {
+		std::cout << "world system detected that the player is falling " << elapsed_ms_since_last_update << std::endl;
+		registry.jumpUpAnimations.remove(player);
+		registry.runAnimations.remove(player);
+		registry.jumpUpAnimations.insert(player, JumpUpAnimation(5, 3));
+	}
+
+	//if (motion.on_solid) {
+	//	std::cout << "world system detected that the player collided with a solid " << elapsed_ms_since_last_update << std::endl;
+	//}
+	//else {
+	//	std::cout << "world system detected that the player has not collided with a solid " << elapsed_ms_since_last_update << std::endl;
+
+	//}
+
+
+
+	//if (!motion.on_solid && motion.velocity.y > 0) {
+	//	std::cout << "player is falling!" << std::endl;
+	//	std::cout << motion.on_solid << std::endl;
+	//	std::cout << motion.velocity.y << std::endl;
+	//}
+
+
+
+	//Player& playerStruct = registry.players.get(player);
+
+	//if (motion.on_solid && !playerStruct.key_left && !playerStruct.key_right && !playerStruct.key_jump) {
+	//	//registry.runAnimations.remove(player);
+	//	if()
+	//	registry.renderRequests.remove(player);
+	//	registry.renderRequests.insert(
+	//		player,
+	//		{
+	//			TEXTURE_ASSET_ID::PLAYER,
+	//			EFFECT_ASSET_ID::TEXTURED,
+	//			GEOMETRY_BUFFER_ID::SPRITE
+	//		}
+	//	);
+
+	//}
 	// reduce window brightness if any of the present chickens is dying
 	screen.darken_screen_factor = 1 - min_counter_ms / 3000;
 
@@ -408,7 +461,7 @@ void WorldSystem::handle_collisions() {
 
 		// For now, we are only interested in collisions that involve the chicken
 		if (registry.players.has(entity)) {
-			//Player& player = registry.players.get(entity);
+			Player& player = registry.players.get(entity);
 
 			if (registry.interactables.has(entity_other)) {
 				int state = glfwGetKey(window, GLFW_KEY_E);
@@ -429,6 +482,7 @@ void WorldSystem::handle_collisions() {
 					// Scream, reset timer, and make the chicken sink
 					registry.deathTimers.emplace(entity);
 					Mix_PlayChannel(-1, chicken_dead_sound, 0);
+					player.is_dead = true;
 
 					// !!! TODO A1: change the chicken orientation and color on death
 				}
@@ -458,7 +512,6 @@ bool WorldSystem::is_over() const {
 
 // On key callback
 void WorldSystem::on_key(int key, int, int action, int mod) {
-
 	//if (((key == GLFW_KEY_A || key == GLFW_KEY_LEFT) && action == GLFW_RELEASE) || 
 	//	((key == GLFW_KEY_D || key == GLFW_KEY_RIGHT) && action == GLFW_RELEASE)) {
 	//	std::cout << "stopped" << std::endl;
@@ -479,7 +532,9 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_left = true;
-		if (!registry.runAnimations.has(player)) {
+
+		Motion motion = registry.motions.get(player);
+		if (!registry.runAnimations.has(player) && !motion.falling && !motion.inAir && !playerCt.is_dead) {
 			registry.runAnimations.insert(player, RunAnimation(10, 0));
 		}
 
@@ -506,7 +561,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_left = false;
-		std::cout << "stopped" << std::endl;
+		//std::cout << "stopped" << std::endl;
 		registry.runAnimations.remove(player);
 		registry.renderRequests.remove(player);
 		registry.renderRequests.insert(
@@ -539,7 +594,8 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_PRESS && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_right = true;
-		if (!registry.runAnimations.has(player)) {
+		Motion motion = registry.motions.get(player);
+		if (!registry.runAnimations.has(player) && !motion.falling && !motion.inAir && !playerCt.is_dead) {
 			registry.runAnimations.insert(player, RunAnimation(10, 0));
 		}
 		/*
@@ -565,7 +621,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_right = false;
-		std::cout << "stopped" << std::endl;
 		registry.runAnimations.remove(player);
 		registry.renderRequests.remove(player);
 		registry.renderRequests.insert(
@@ -598,10 +653,15 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			Motion& motion = registry.motions.get(player);
 			motion.jumpHeld = true;
 			if (!motion.inAir && motion.jumpHeld) {
+				if (!registry.jumpUpAnimations.has(player)) {
+					registry.runAnimations.remove(player);
+					registry.jumpUpAnimations.insert(player, JumpUpAnimation(5, 2));
+				}
 				motion.velocity.y = -1200;
 				motion.fastFall = false;
 				motion.goingUp = true;
 				motion.inAir = true;
+				motion.falling_complete = false;
 			}
 		}
 	}

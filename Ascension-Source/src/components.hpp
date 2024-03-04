@@ -8,6 +8,7 @@
 struct Player
 {
 	bool key_right, key_left, key_jump;
+	bool is_dead = false;
 };
 
 // Eagles have a hard shell
@@ -51,11 +52,23 @@ struct Gravity {
 // Define animator parameters
 struct RunAnimation {
 	int numFrames;
-	float frameSpeed = (1.f / 15.f) * 1000.f;
+	float frameSpeed = (1.f / 24.f) * 1000.f;
 	float currTime = 0.f;
 	int currentFrame = 0;
 	int runFrameVectorIndex;
 	RunAnimation(int numFrames, int index) {
+		this->numFrames = numFrames;
+		this->runFrameVectorIndex = index;
+	};
+};
+
+struct JumpUpAnimation {
+	int numFrames;
+	float frameSpeed = (1.f / 24.f) * 1000.f;
+	float currTime = 0.f;
+	int currentFrame = 0;
+	int runFrameVectorIndex;
+	JumpUpAnimation(int numFrames, int index) {
 		this->numFrames = numFrames;
 		this->runFrameVectorIndex = index;
 	};
@@ -98,6 +111,9 @@ struct Motion {
 	bool moving = false;
 	bool jumpHeld = false;
 
+	bool falling = false;
+	bool falling_complete = true;
+	bool on_solid = true;
 	float testVar = 0;
 };
 
@@ -228,7 +244,19 @@ enum class TEXTURE_ASSET_ID {
 	EVIL_TREE_RUN_6 = EVIL_TREE_RUN_5 + 1,
 	EVIL_TREE_RUN_7 = EVIL_TREE_RUN_6 + 1,
 	EVIL_TREE_RUN_8 = EVIL_TREE_RUN_7 + 1,
-	TEXTURE_COUNT = EVIL_TREE_RUN_8 + 1,
+
+	PLAYER_JUMP_UP_1 = EVIL_TREE_RUN_8 + 1,
+	PLAYER_JUMP_UP_2 = PLAYER_JUMP_UP_1 + 1,
+	PLAYER_JUMP_UP_3 = PLAYER_JUMP_UP_2 + 1,
+	PLAYER_JUMP_UP_4 = PLAYER_JUMP_UP_3 + 1,
+	PLAYER_JUMP_UP_5 = PLAYER_JUMP_UP_4 + 1,
+	PLAYER_FALL_1 = PLAYER_JUMP_UP_5 + 1,
+	PLAYER_FALL_2 = PLAYER_FALL_1 + 1,
+	PLAYER_FALL_3 = PLAYER_FALL_2 + 1,
+	PLAYER_FALL_4 = PLAYER_FALL_3 + 1,
+	PLAYER_FALL_5 = PLAYER_FALL_4 + 1,
+
+	TEXTURE_COUNT = PLAYER_FALL_5 + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -254,48 +282,30 @@ const std::vector<TEXTURE_ASSET_ID> evilTreeRunFrames{
 		TEXTURE_ASSET_ID::EVIL_TREE_RUN_7,
 		TEXTURE_ASSET_ID::EVIL_TREE_RUN_8 };
 
+const std::vector<TEXTURE_ASSET_ID> playerJumpUpFrames{
+	TEXTURE_ASSET_ID::PLAYER_JUMP_UP_1,
+	TEXTURE_ASSET_ID::PLAYER_JUMP_UP_2,
+	TEXTURE_ASSET_ID::PLAYER_JUMP_UP_3,
+	TEXTURE_ASSET_ID::PLAYER_JUMP_UP_4,
+	TEXTURE_ASSET_ID::PLAYER_JUMP_UP_5
+};
+
+const std::vector<TEXTURE_ASSET_ID> playerFallFrames{
+	TEXTURE_ASSET_ID::PLAYER_FALL_1,
+	TEXTURE_ASSET_ID::PLAYER_FALL_2,
+	TEXTURE_ASSET_ID::PLAYER_FALL_3,
+	TEXTURE_ASSET_ID::PLAYER_FALL_4,
+	TEXTURE_ASSET_ID::PLAYER_FALL_5
+};
+
 const std::vector< std::vector<TEXTURE_ASSET_ID>> allEntityRunFrameVectors{
 	//when initializing a RunAnimation component for an entity, make sure the vector number corresponds
 	// to the index here
 	playerRunFrames,
-	evilTreeRunFrames
+	evilTreeRunFrames,
+	playerJumpUpFrames,
+	playerFallFrames
 };
-
-//const TEXTURE_ASSET_ID playerRunFrames[] = {
-//		TEXTURE_ASSET_ID::PLAYER_RUN_1,
-//		TEXTURE_ASSET_ID::PLAYER_RUN_2,
-//		TEXTURE_ASSET_ID::PLAYER_RUN_3,
-//		TEXTURE_ASSET_ID::PLAYER_RUN_4,
-//		TEXTURE_ASSET_ID::PLAYER_RUN_5,
-//		TEXTURE_ASSET_ID::PLAYER_RUN_6,
-//		TEXTURE_ASSET_ID::PLAYER_RUN_7,
-//		TEXTURE_ASSET_ID::PLAYER_RUN_8,
-//		TEXTURE_ASSET_ID::PLAYER_RUN_9,
-//		TEXTURE_ASSET_ID::PLAYER_RUN_10 };
-
-//const TEXTURE_ASSET_ID evilTreeRunFrames[] = {
-//		TEXTURE_ASSET_ID::EVIL_TREE_RUN_1,
-//		TEXTURE_ASSET_ID::EVIL_TREE_RUN_2,
-//		TEXTURE_ASSET_ID::EVIL_TREE_RUN_3,
-//		TEXTURE_ASSET_ID::EVIL_TREE_RUN_4,
-//		TEXTURE_ASSET_ID::EVIL_TREE_RUN_5,
-//		TEXTURE_ASSET_ID::EVIL_TREE_RUN_6,
-//		TEXTURE_ASSET_ID::EVIL_TREE_RUN_7,
-//		TEXTURE_ASSET_ID::EVIL_TREE_RUN_8
-//};
-
-//const std::array<TEXTURE_ASSET_ID, 10> playerRunAnimationFrames = {
-//		TEXTURE_ASSET_ID::PLAYER_RUN_1,
-//		TEXTURE_ASSET_ID::PLAYER_RUN_2,
-//		TEXTURE_ASSET_ID::PLAYER_RUN_3,
-//		TEXTURE_ASSET_ID::PLAYER_RUN_4,
-//		TEXTURE_ASSET_ID::PLAYER_RUN_5,
-//		TEXTURE_ASSET_ID::PLAYER_RUN_6,
-//		TEXTURE_ASSET_ID::PLAYER_RUN_7,
-//		TEXTURE_ASSET_ID::PLAYER_RUN_8,
-//		TEXTURE_ASSET_ID::PLAYER_RUN_9,
-//		TEXTURE_ASSET_ID::PLAYER_RUN_10
-//};
 
 enum class EFFECT_ASSET_ID {
 	COLOURED = 0,

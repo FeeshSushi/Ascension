@@ -32,6 +32,7 @@ public:
 	ComponentContainer<Camera> cameras;
 	ComponentContainer<Background> backgrounds;
 	ComponentContainer<RunAnimation> runAnimations;
+	ComponentContainer<JumpUpAnimation> jumpUpAnimations;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
