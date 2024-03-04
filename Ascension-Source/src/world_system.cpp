@@ -336,6 +336,10 @@ void WorldSystem::loadLevel(string filepath) {
 		registry.drawInits.get(player).y = registry.motions.get(player).position.y;
 	}
 
+	// invisible wall test
+	Entity invis = createSolid(renderer, { 100,100 });
+	registry.invisibles.emplace(invis);
+
 	createEnemy(renderer, vec2(325.f, 550.f));
 
 	// Create a consumable item (disappears upon interaction)

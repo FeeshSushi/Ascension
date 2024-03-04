@@ -29,6 +29,7 @@ public:
 	ComponentContainer<Transition> transitions;
 	ComponentContainer<drawHelp> drawHelps;
 	ComponentContainer<drawInitial> drawInits;
+	ComponentContainer<Invisible> invisibles;
 
 	ComponentContainer<Camera> cameras;
 	ComponentContainer<Background> backgrounds;
@@ -55,6 +56,7 @@ public:
 		registry_list.push_back(&transitions);
 		registry_list.push_back(&drawHelps);
 		registry_list.push_back(&drawInits);
+		registry_list.push_back(&invisibles);
 
 		registry_list.push_back(&cameras);
 		registry_list.push_back(&backgrounds);

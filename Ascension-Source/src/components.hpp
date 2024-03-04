@@ -36,6 +36,12 @@ struct Solid
 	vec2 position = { 0, 0 };
 };
 
+// invisible things that show up only in debug mode
+struct Invisible
+{
+
+};
+
 // things the player can interact with upon keypress
 struct Interactable {
 	bool disappears = true;
