@@ -272,23 +272,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	};
 
-	// Player stealth timer 
-	for (Entity entity : registry.players.entities) {
-		if (registry.stealth.has(entity)) {
-			Stealth& s = registry.stealth.get(entity);
-			if (s.timer > 0) {
-				if (!registry.colors.has(entity)) registry.colors.insert(entity, { 0.5f, 0.2f, 0.2f });
-				s.timer -= elapsed_ms_since_last_update;
-			}
-			else {
-				s.timer = PLAYER_STEALTH_TIMER;
-				registry.stealth.remove(entity);
-				registry.colors.remove(entity);
-
-			}
-		}
-	}
-
 	for (Entity entity : registry.deadlys.entities) {
 		if (registry.motions.has(entity)) {
 			Motion& motion = registry.motions.get(entity);
@@ -328,7 +311,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 
 	if (motion.falling && !motion.on_solid) {
-		std::cout << "world system detected that the player is falling " << elapsed_ms_since_last_update << std::endl;
+		//std::cout << "world system detected that the player is falling " << elapsed_ms_since_last_update << std::endl;
 		registry.jumpUpAnimations.remove(player);
 		registry.runAnimations.remove(player);
 		registry.jumpUpAnimations.insert(player, JumpUpAnimation(5, 3));
@@ -336,7 +319,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 
 	if (motion.on_solid && playerStruct.is_falling && motion.velocity.y == 0) {
-		std::cout << "world system detected that the player has landed from a fall " << elapsed_ms_since_last_update << std::endl;
+		//std::cout << "world system detected that the player has landed from a fall " << elapsed_ms_since_last_update << std::endl;
 		playerStruct.is_falling = false;
 		registry.renderRequests.remove(player);
 		registry.renderRequests.insert(
@@ -428,8 +411,10 @@ void WorldSystem::loadLevel(string filepath) {
 	}
 	
 	
-	// Create a new player
+	// Create a new chicken
 	player = createPlayer(renderer, { 256, window_height_px + 128});
+	registry.colors.insert(player, { 1, 0.8f, 0.8f });
+
 
 	// render the arrow keys to move prompt above player
 	if (showMovementControls == true) {
@@ -464,9 +449,6 @@ void WorldSystem::loadLevel(string filepath) {
 				if (c == '3') {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
 				}
-				if (c == '4') {
-					createItem(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, true, false);
-				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
 			starting_x_coord = 0.0;
@@ -478,7 +460,7 @@ void WorldSystem::loadLevel(string filepath) {
 
 	// hard coding interactables ;-; for now at least -- items from top to bottom are left to right in game
 	createSpecificItem(renderer, { 256 * 3, window_height_px - 150 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
-	createSpecificItem(renderer, { 256 * 5 - 90, window_height_px - 200 }, {40, 40}, true, false, TEXTURE_ASSET_ID::APPLE);
+	createSpecificItem(renderer, { 256 * 5 - 90, window_height_px - 200 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
 	createSpecificItem(renderer, { 256 * 7 - 50, window_height_px - 175 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
 
 	createSpecificItem(renderer, { 256 * 11, window_height_px + 350 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
@@ -486,9 +468,6 @@ void WorldSystem::loadLevel(string filepath) {
 
 	createSpecificItem(renderer, { 256 * 12 - 20, window_height_px + 175 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
 	createSpecificItem(renderer, { 256 * 12, window_height_px + 150 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
-	
-	
-
 }
 
 // Reset the world state to its initial state
@@ -527,20 +506,17 @@ void WorldSystem::handle_collisions() {
 		if (registry.players.has(entity)) {
 			Player& player = registry.players.get(entity);
 
-			// For bread stealth mode
-			if (registry.interactables.has(entity_other)) {
+			/*if (registry.interactables.has(entity_other)) {
 				int state = glfwGetKey(window, GLFW_KEY_E);
 				if (state == GLFW_PRESS) {
 					if (registry.interactables.get(entity_other).disappears == true) {
-						registry.stealth.emplace(entity);
-						registry.stealth.get(entity).timer = PLAYER_STEALTH_TIMER;
 						registry.remove_all_components_of(entity_other); // does the entity need to be deleted somehow?
 					}
 					else if (registry.interactables.get(entity_other).changes == true) {
 						registry.motions.get(entity_other).scale = { 20, 20 };
 					}
 				}
-			}
+			}*/
 
 			// transitions
 			if (registry.transitions.has(entity_other)) {
@@ -564,6 +540,10 @@ void WorldSystem::handle_collisions() {
 					registry.deathTimers.emplace(entity);
 					Mix_PlayChannel(-1, chicken_dead_sound, 0);
 					player.is_dead = true;
+					registry.runAnimations.remove(entity);
+					registry.jumpUpAnimations.remove(entity);
+					registry.deathAnimations.insert(entity, DeathAnimation(13, 4));
+					// !!! TODO A1: change the chicken orientation and color on death
 				}
 			}
 			// Checking Player - Eatable collisions
@@ -573,6 +553,8 @@ void WorldSystem::handle_collisions() {
 					registry.remove_all_components_of(entity_other);
 					Mix_PlayChannel(-1, chicken_eat_sound, 0);
 					++points;
+
+					// !!! TODO A1: create a new struct called LightUp in components.hpp and add an instance to the chicken entity by modifying the ECS registry
 				}
 			}
 		}
@@ -738,7 +720,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				motion.fastFall = false;
 				motion.goingUp = true;
 				motion.inAir = true;
-				motion.falling_complete = false;
 			}
 		}
 	}
@@ -810,17 +791,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		printf("Current speed = %f\n", current_speed);
 	}
 	current_speed = fmax(0.f, current_speed);
-
-	Camera& camera = registry.cameras.components[0];
-
-	if ((action == GLFW_RELEASE || action == GLFW_REPEAT ) && (mod & GLFW_MOD_SHIFT) && key == GLFW_KEY_EQUAL) {
-		camera.zoom -= 0.05f;
-	}
-	if ((action == GLFW_RELEASE || action == GLFW_REPEAT) && (mod & GLFW_MOD_SHIFT) && key == GLFW_KEY_MINUS) {
-		camera.zoom += 0.05f;
-	}
-	camera.zoom = fmax(0.7f, camera.zoom);
-	camera.zoom = fmin(1.3f, camera.zoom);
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {

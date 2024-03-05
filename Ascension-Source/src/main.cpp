@@ -57,6 +57,8 @@ int main()
 			(float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count() / 1000;
 		t = now;	
 
+		int i = 0;
+
 		world.step(elapsed_ms);
 		physics.step(elapsed_ms);
 		world.handle_collisions();

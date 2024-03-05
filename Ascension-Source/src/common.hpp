@@ -29,6 +29,7 @@ inline std::string shader_path(const std::string& name) {return std::string(PROJ
 inline std::string textures_path(const std::string& name) {return data_path() + "/textures/" + std::string(name);};
 inline std::string player_run_textures_path(const std::string& name) { return data_path() + "/textures/player_run/" + std::string(name); };
 inline std::string player_jump_textures_path(const std::string& name) { return data_path() + "/textures/player_jump/" + std::string(name); };
+inline std::string player_death_textures_path(const std::string& name) { return data_path() + "/textures/player_death/" + std::string(name); };
 inline std::string evil_tree_run_textures_path(const std::string& name) { return data_path() + "/textures/evil_tree_run/" + std::string(name); };
 inline std::string audio_path(const std::string& name) {return data_path() + "/audio/" + std::string(name);};
 inline std::string mesh_path(const std::string& name) {return data_path() + "/meshes/" + std::string(name);};

@@ -88,13 +88,26 @@ class RenderSystem {
 			player_jump_textures_path("Up_In_Air_Frame_4.png"),
 			player_jump_textures_path("Up_In_Air_Frame_5.png"),
 			player_jump_textures_path("Falling_Frame_1.png"),
-			player_jump_textures_path("Falling_Frame_2.png"),
+			player_jump_textures_path("Falling_Frame_2.png"),		
 			player_jump_textures_path("Falling_Frame_3.png"),
 			player_jump_textures_path("Falling_Frame_4.png"),
 			player_jump_textures_path("Falling_Frame_5.png"),
-      textures_path("apple.png"),
+			textures_path("apple.png"),
 			textures_path("blueberry.png"),
-			textures_path("breakable_box.png")
+			textures_path("breakable_box.png"),
+			player_death_textures_path("Death_Frame_1.png"),
+			player_death_textures_path("Death_Frame_2.png"),
+			player_death_textures_path("Death_Frame_3.png"),
+			player_death_textures_path("Death_Frame_4.png"),
+			player_death_textures_path("Death_Frame_5.png"),
+			player_death_textures_path("Death_Frame_6.png"),
+			player_death_textures_path("Death_Frame_7.png"),
+			player_death_textures_path("Death_Frame_8.png"),
+			player_death_textures_path("Death_Frame_9.png"),
+			player_death_textures_path("Death_Frame_10.png"),
+			player_death_textures_path("Death_Frame_11.png"),
+			player_death_textures_path("Death_Frame_12.png"),
+			player_death_textures_path("Death_Frame_13.png")
 	};
 
 	std::array<GLuint, effect_count> effects;

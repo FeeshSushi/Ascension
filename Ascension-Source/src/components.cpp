@@ -146,9 +146,9 @@ std::vector<vec2> Collider::getConvexHull(Mesh mesh) {
 
 	// angularSortMesh(hull, 0, hull.size(), hull[0]);
 
-	for (vec2 vertex : hull) {
-		std::cout << "Angle: " << evalPoint(vertex, pivot) << std::endl;
-	}
+	//for (vec2 vertex : hull) {
+	//	std::cout << "Angle: " << evalPoint(vertex, pivot) << std::endl;
+	//}
 
 	// TEMP: just return the vertices
 	return hull;

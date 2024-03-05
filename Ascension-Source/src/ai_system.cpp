@@ -8,6 +8,33 @@ void AISystem::step(float elapsed_ms, RenderSystem& renderer)
 	auto& runAnimationContainer = registry.runAnimations;
 	auto& jumpUpAnimationContainer = registry.jumpUpAnimations;
 	auto& renderRequestsContainer = registry.renderRequests;
+	auto& deathAnimationContainer = registry.deathAnimations;
+
+	for (Entity entity : deathAnimationContainer.entities) {
+		DeathAnimation& deathAnimation = deathAnimationContainer.get(entity);
+
+		if (deathAnimation.currTime >= deathAnimation.frameSpeed) {
+			renderRequestsContainer.remove(entity);
+			renderRequestsContainer.insert(entity, {
+				allEntityRunFrameVectors[deathAnimation.runFrameVectorIndex][deathAnimation.currentFrame],
+							EFFECT_ASSET_ID::TEXTURED,
+							GEOMETRY_BUFFER_ID::SPRITE
+				});
+
+			//end of death animation cycle, we do not want it to loop
+			if (deathAnimation.currentFrame + 1 >= deathAnimation.numFrames) {
+				deathAnimation.currentFrame = 0;
+				deathAnimationContainer.remove(entity);
+			}
+			else {
+				deathAnimation.currentFrame++;
+			}
+			deathAnimation.currTime = 0;
+		}
+		else {
+			deathAnimation.currTime += elapsed_ms;
+		}
+	}
 
 	for (Entity entity : jumpUpAnimationContainer.entities) {
 		JumpUpAnimation& jumpUpAnimation = jumpUpAnimationContainer.get(entity);
@@ -16,7 +43,6 @@ void AISystem::step(float elapsed_ms, RenderSystem& renderer)
 			renderRequestsContainer.remove(entity);
 			renderRequestsContainer.insert(entity, {
 				allEntityRunFrameVectors[jumpUpAnimation.runFrameVectorIndex][jumpUpAnimation.currentFrame],
-				/*			playerRunFrames[runAnimation.currentFrame],*/
 							EFFECT_ASSET_ID::TEXTURED,
 							GEOMETRY_BUFFER_ID::SPRITE
 				});
