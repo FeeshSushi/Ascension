@@ -92,6 +92,9 @@ class RenderSystem {
 			player_jump_textures_path("Falling_Frame_3.png"),
 			player_jump_textures_path("Falling_Frame_4.png"),
 			player_jump_textures_path("Falling_Frame_5.png"),
+      textures_path("apple.png"),
+			textures_path("blueberry.png"),
+			textures_path("breakable_box.png")
 	};
 
 	std::array<GLuint, effect_count> effects;

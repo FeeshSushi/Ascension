@@ -9,6 +9,7 @@ enum class ENEMY_TYPE_ID;
 enum class ENEMY_STATE_ID;
 enum class PLAYER_STATE_ID;
 const float ENEMY_ALERT_TIMER = 3000;
+const float PLAYER_STEALTH_TIMER = 10000;
 
 // Player component
 struct Player
@@ -20,7 +21,7 @@ struct Player
 
 struct Stealth
 {
-
+	float timer = 0;
 };
 
 // Enemy Component
@@ -43,6 +44,8 @@ struct Camera
 {
 	vec2 targetPosition = { 0.f, 0.f };
 	vec2 position = { 0.f, 0.f };
+	vec2 dims = { window_width_px, window_height_px };
+	float zoom = 1.0;
 	float interpSpeed = 0.05;
 	float offsetDist = 64.f;
 };
@@ -298,7 +301,12 @@ enum class TEXTURE_ASSET_ID {
 	PLAYER_FALL_4 = PLAYER_FALL_3 + 1,
 	PLAYER_FALL_5 = PLAYER_FALL_4 + 1,
 
-	TEXTURE_COUNT = PLAYER_FALL_5 + 1,
+	APPLE = PLAYER_FALL_5 + 1,
+	BLUEBERRY = APPLE + 1,
+
+	BREAKABLE_BOX = BLUEBERRY + 1,
+
+	TEXTURE_COUNT = BREAKABLE_BOX + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 

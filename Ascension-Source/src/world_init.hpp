@@ -9,8 +9,8 @@ const float BUG_BB_WIDTH = 0.6f * 165.f;
 const float BUG_BB_HEIGHT = 0.6f * 165.f;
 const float EAGLE_BB_WIDTH = 0.6f * 300.f;
 const float EAGLE_BB_HEIGHT = 0.6f * 202.f;
-const float PLAYER_BB_SIZE = 128.f;
-const float ENEMY_BB_SIZE = 108.f;
+const float PLAYER_BB_SIZE = 84.f;
+const float ENEMY_BB_SIZE = 84.f;
 const float WALL_TILE_SIZE = 64.f;
 
 // the player
@@ -24,6 +24,7 @@ Entity createGrass(RenderSystem* renderer, vec2 pos);
 
 // interactables
 Entity createItem(RenderSystem* renderer, vec2 pos, bool disappears, bool changes);
+Entity createSpecificItem(RenderSystem* renderer, vec2 pos, vec2 scale, bool disappears, bool changes, TEXTURE_ASSET_ID id);
 Entity createDoor(RenderSystem* renderer, vec2 position, std::string filepath, std::string appearsIn);
 // Entity renderDoor(Entity entity);
 

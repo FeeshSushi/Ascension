@@ -81,9 +81,10 @@ void AISystem::handleTreeAI(Entity& entity, RenderSystem& renderer) {
 	vec2 distVector = motion.position - playerPos;
 	float dist = sqrt(distVector.x * distVector.x + distVector.y * distVector.y);
 	vec2 dir = glm::normalize(distVector);
-	if (mob.state == ENEMY_STATE_ID::IDLE) {
+
+	if (mob.state == ENEMY_STATE_ID::IDLE || stealth) {
 		motion.velocity.x = 0;
-		if (mob.aggroDistance > dist) {
+		if (mob.aggroDistance > dist && !stealth) {
 			motion.velocity.x = -dir.x * motion.speed;
 			mob.state = ENEMY_STATE_ID::CHASE;
 		}
@@ -92,6 +93,7 @@ void AISystem::handleTreeAI(Entity& entity, RenderSystem& renderer) {
 			float dist2 = sqrt(patrolVector.x * patrolVector.x + patrolVector.y * patrolVector.y);
 			vec2 dir2 = glm::normalize(patrolVector);
 			motion.velocity.x = dir2.x * motion.speed;
+			mob.state = ENEMY_STATE_ID::IDLE;
 		}
 	}
 	else if (mob.state == ENEMY_STATE_ID::ALERT) {

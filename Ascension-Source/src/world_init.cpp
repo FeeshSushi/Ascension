@@ -52,9 +52,9 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	std::vector<vec2> initialVertices = collider.getConvexHull(mesh);
 
 	for (vec2& cv : initialVertices) {
-		cv.x *= 0.6;
+		cv.x *= 0.4;
 		if (cv.y < 0) {
-			cv.y *= 0.85;
+			cv.y *= 0.8;
 		}
 	}
 
@@ -156,7 +156,37 @@ Entity createItem(RenderSystem* renderer, vec2 position, bool disappears, bool c
 	registry.renderRequests.insert(
 		entity,
 		{
-			TEXTURE_ASSET_ID::ITEM,
+			TEXTURE_ASSET_ID::APPLE,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+
+	return entity;
+}
+
+Entity createSpecificItem(RenderSystem* renderer, vec2 position, vec2 scale, bool disappears, bool changes, TEXTURE_ASSET_ID id) {
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	auto& motion = registry.motions.emplace(entity);
+	auto& interactable = registry.interactables.emplace(entity);
+	interactable.disappears = disappears;
+	interactable.changes = changes;
+	motion.position = position;
+	motion.angle = 0.0f;
+	motion.velocity = { 0.f, 0.f };
+	motion.scale = scale;
+
+	Collider& collider = registry.colliders.emplace(entity);
+	collider.hull = Collider::getSquareHull(motion);
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			id,
 			EFFECT_ASSET_ID::TEXTURED,
 			GEOMETRY_BUFFER_ID::SPRITE
 		}
@@ -286,7 +316,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos)
 	motion.velocity = { 150.f, 0.f };
 	motion.position = pos;
 	motion.speed = 150.f;
-	motion.scale = { PLAYER_BB_SIZE, PLAYER_BB_SIZE };
+	motion.scale = { ENEMY_BB_SIZE, ENEMY_BB_SIZE };
 
 	Collider& collider = registry.colliders.emplace(entity);
 	collider.hull = Collider::getSquareHull(motion);
