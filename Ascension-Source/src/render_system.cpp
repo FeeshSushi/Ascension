@@ -6,6 +6,16 @@
 
 bool hasMovedX = false;
 
+vec2 worldToScreenCoords(vec2 coord) {
+	Camera& camera = registry.cameras.components[0];
+	// xx = camerax - width
+	// yy = cameray + height
+	// drawx = cTTx - xx
+	// drawy = cTTy + yy
+	vec2 origin = { camera.position.x - window_width_px / 2, camera.position.y + window_height_px / 2 };
+	return { coord.x - origin.x, origin.y - coord.y };
+}
+
 void RenderSystem::drawTexturedMesh(Entity entity,
 									const mat3 &projection)
 {
@@ -289,16 +299,20 @@ void RenderSystem::draw()
 		Entity entity = registry.drawInits.entities[i];
 		float posx = registry.motions.get(entity).position.x + registry.motions.get(entity).scale.x / 2;
 		float posy = registry.motions.get(entity).position.y + registry.motions.get(entity).scale.y / 2;
+
+		vec2 drawPos = worldToScreenCoords(registry.motions.get(entity).position) - vec2({ 100., -32. });
+
 		if (registry.motions.get(entity).position.x == registry.drawInits.get(entity).x) { // check if x position has changed from initial
 			if (hasMovedX == false) {
-				renderText("arrow keys to move", posx, posy, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+				renderText("[W]", drawPos.x - 32., drawPos.y + 32., 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+				renderText("[A][S][D] or arrow keys to move", drawPos.x - 64, drawPos.y, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 			}
 		}
 		else {
 			hasMovedX = true;
 		}
 		if (registry.motions.get(entity).position.y >= registry.drawInits.get(entity).y && hasMovedX == true) { // check if y has decreased (has player jumped? may need to change if level shape goes down a lot)
-			renderText("space to jump", posx, posy, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+			renderText("[SPACE] to jump", drawPos.x, drawPos.y, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		}
 		else if (registry.motions.get(entity).position.y < registry.drawInits.get(entity).y && hasMovedX == true) {
 			registry.drawInits.remove(entity); // remove entity so help doesn't display after the first time
