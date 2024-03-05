@@ -11,7 +11,6 @@ vec2 get_bounding_box(const Motion& motion)
 }
 
 
-
 bool collides(const Motion& motion1, const Motion& motion2, vec2 at_pos)
 {
 	// new code
@@ -168,26 +167,7 @@ void drawTranslatedHull(Entity colliderEntity) {
 		vec2 pos = translatedHull[i];
 		Entity line = createLine(centre, { length, 2. });
 		registry.motions.get(line).angle = dir;
-		/*
-		min_x = pos[0] < min_x ? pos[0] : min_x;
-		min_y = pos[1] < min_y ? pos[1] : min_y;
-		max_x = pos[0] > max_x ? pos[0] : max_x;
-		max_y = pos[1] > max_y ? pos[1] : max_y;
-		*/
 	}
-
-	/*
-	float width = max_x - min_x,
-		height = max_y - min_y,
-		xx = (min_x + max_x) / 2,
-		yy = (min_y + max_y) / 2;
-
-	l1 = createLine({ min_x, yy }, vec2({ 1, height }));
-	l2 = createLine({ max_x, yy }, vec2({ 1, height }));
-
-	l3 = createLine({ xx, min_y }, vec2({ width, 1 }));
-	l4 = createLine({ xx, max_y }, vec2({ width, 1 }));
-	*/
 }
 
 static bool SATCollidesAt(Entity targetEntity, Entity otherEntity, vec2 collidingOffset) {
@@ -269,23 +249,30 @@ void stepPlayerMovement(float elapsed_ms) {
 	for (uint i = 0; i < player_registry.size(); i++) {
 		Entity playerEntity = player_registry.entities[i];
 		Player& player = player_registry.get(playerEntity);
-		int hdir = player.key_right - player.key_left;
+		Motion& motion = registry.motions.get(playerEntity);
 
-		if (registry.motions.has(playerEntity) && !registry.deathTimers.has(playerEntity)) {
-			Motion& motion = registry.motions.get(playerEntity);
+		if (!player.is_dead) {
+			int hdir = player.key_right - player.key_left;
 
-			if (motion.moving = hdir != 0.f) {
-				motion.velocity.x = hdir * motion.speed;
-				motion.scale[0] = abs(motion.scale[0]) * hdir;
-				motion.applyAirDrag = motion.applyGroundDrag = false;
+			if (registry.motions.has(playerEntity) && !registry.deathTimers.has(playerEntity)) {
+
+				if (motion.moving = hdir != 0.f) {
+					motion.velocity.x = hdir * motion.speed;
+					motion.scale[0] = abs(motion.scale[0]) * hdir;
+					motion.applyAirDrag = motion.applyGroundDrag = false;
+				}
+				else {
+					motion.applyAirDrag = motion.inAir;
+					motion.applyGroundDrag = !motion.inAir;
+					motion.dashLeftTest = false;
+					motion.dashRightTest = false;
+				}
+
 			}
-			else {
-				motion.applyAirDrag = motion.inAir;
-				motion.applyGroundDrag = !motion.inAir;
-				motion.dashLeftTest = false;
-				motion.dashRightTest = false;
-			}
-
+		}
+		else {
+			std::cout << "player is dead, physics system should not apply" << std::endl;
+			motion.velocity.x = 0;
 		}
 	}
 }
@@ -327,7 +314,21 @@ void PhysicsSystem::step(float elapsed_ms)
 			motion.velocity.y += step_seconds * grav.grav;
 		}
 		*/
+
+		if (motion.velocity.y < 0 && (motion.velocity.y + step_seconds * grav.grav) > 0) {
+			if (registry.players.has(entity)) {
+				std::cout << "player is going down! " << elapsed_ms << std::endl;
+			}
+			motion.falling = true;
+		}
+		else {
+			motion.falling = false;
+		}
 		motion.velocity.y += step_seconds * grav.grav;
+		/*if (registry.players.has(entity)) {
+			std::cout << "Velocity y of player is now " << motion.velocity.y << std::endl;
+		}*/
+		//std::cout << "current y velocity: " << motion.velocity.y << std::endl;
 	}
 	for(uint i = 0; i< motion_registry.size(); i++)
 	{
@@ -407,6 +408,7 @@ void PhysicsSystem::step(float elapsed_ms)
 					continue;
 				}
 
+
 				// check if the collision is not between solids
 				if (registry.solids.has(entity_j)) {
 					// motion.inAir = !SATCollidesAt(entity, entity_j, { motion.position[0], motion.position[1] + 1 });
@@ -415,6 +417,13 @@ void PhysicsSystem::step(float elapsed_ms)
 						// if it's a solid, reset to the previous position
 						motion.position = positionBeforeMove;
 						motion.velocity.y = 0;
+
+						if (registry.players.has(entity)) {
+							//std::cout << "player on solid" << std::endl;
+							//std::cout << "on the ground, player has y velocity " << motion.velocity.y << std::endl;
+							motion.falling = false;
+							motion.on_solid = true;
+						}
 
 						// while it's not touching the platform, move in the direction of motion towards the platform
 
@@ -439,10 +448,18 @@ void PhysicsSystem::step(float elapsed_ms)
 						hsp = 0;
 					}
 				}
+				else {
+					motion.on_solid = false;
+				/*	if (registry.players.has(entity)) {
+						std::cout << "player on not solid" << std::endl;
+
+					}*/
+				}
 			}
 		}
 
 		motion.inAir = vsp != 0;
+
 
 		// check all other entities in motion registry
 		// OLD COLLISION CODE
@@ -501,7 +518,7 @@ void PhysicsSystem::step(float elapsed_ms)
 			}
 		}
 		*/
-		motion.position += vec2({(int) hsp, (int) vsp});
+		motion.position += vec2({ (int)hsp, (int)vsp });
 		if (collider_registry.has(entity) && debugging.in_debug_mode && inCameraRange(motion)) {
 			drawTranslatedHull(entity);
 		}
@@ -544,6 +561,7 @@ void PhysicsSystem::step(float elapsed_ms)
 	//Debug boxes
 	for (auto& m : registry.colliders.entities) {
 		if (debugging.in_debug_mode && registry.motions.has(m)) {
+
 			draw_hitbox(m, get_bounding_box(registry.motions.get(m)));
 		}
 	}
