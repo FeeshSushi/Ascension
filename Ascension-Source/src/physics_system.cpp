@@ -516,17 +516,23 @@ void PhysicsSystem::step(float elapsed_ms)
 		// note starting j at i+1 to compare all (i,j) pairs only once (and to not compare with itself)
 		for(uint j = i+1; j< collider_container.components.size(); j++)
 		{
-			Motion& motion_j = registry.motions.get(registry.colliders.entities[j]);
-			if (collides(motion_i, motion_j, motion_i.position))
+			Entity ej = registry.colliders.entities[j];
+			if (!registry.motions.has(ej)) continue;
+			Motion& motion_j = registry.motions.get(ej);
+
+			if (motion_j.position[0] >= motion_i.position[0] + 128 || motion_j.position[0] <= motion_i.position[0] - 128 || 
+				motion_j.position[1] >= motion_i.position[1] + 128 || motion_j.position[1] <= motion_i.position[1] - 128) {
+				continue;
+			}
+
+			if (SATCollidesAt(entity_i, ej, {0., 0.}))
 			{
 				Entity entity_j = collider_container.entities[j];
 				// Create a collisions event
 				// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
-				if (!registry.debugComponents.has(entity_i) && !registry.debugComponents.has(entity_j) && !registry.backgrounds.has(entity_i) && !registry.backgrounds.has(entity_j)) {
-					if (!registry.solids.has(entity_i) || !registry.solids.has(entity_j)) {
-						registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-						registry.collisions.emplace_with_duplicates(entity_j, entity_i);
-					}
+				if (!registry.solids.has(entity_i) || !registry.solids.has(entity_j)) {
+					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
 				}
 			}
 		}
