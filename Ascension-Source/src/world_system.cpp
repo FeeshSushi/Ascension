@@ -307,7 +307,8 @@ void WorldSystem::stepBackgrounds() {
 		Background& background = background_registry.get(backgroundEntity);
 		Motion& backgroundMotion = registry.motions.get(backgroundEntity);
 
-		backgroundMotion.position[0] = background.dist * (playerCamera.position[0] - background.initPos[0]);
+		backgroundMotion.position[0] = background.dist * (playerCamera.position[0] - background.initPos[0]) + background.initPos[0];
+		backgroundMotion.position[1] = 0.1 * background.dist * (playerCamera.position[1] - background.initPos[1]) + background.initPos[1];
 	}
 
 	return;
@@ -321,12 +322,13 @@ void WorldSystem::loadLevel() {
 	float starting_x_coord = 0.0;
 	int line_num = 0;
 
-	createBackground(renderer, vec2(-1080., 196.), TEXTURE_ASSET_ID::BG_FOREST_1_3, vec2(2550., 1100.), 0.8);
-	createBackground(renderer, vec2(-1080., 196.), TEXTURE_ASSET_ID::BG_FOREST_1_2, vec2(2550., 1100.), 0.5);
-	createBackground(renderer, vec2(-2560., 196.), TEXTURE_ASSET_ID::BG_FOREST_1_1, vec2(2550., 1100.), 0.2);
+	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_3, vec2(1.004 * 11520., 1.004 * 1216.), 0.8);
+	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_2, vec2(1.004 * 11520., 1.004 * 1216.), 0.5);
+	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_1, vec2(1.004 * 11520., 1.004 * 1216.), 0.2);
+	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_0, vec2(1.004 * 11520., 1.004 * 1216.), 0.0);
 
 	// Create a new chicken
-	player = createPlayer(renderer, { window_width_px / 2, window_height_px / 3 });
+	player = createPlayer(renderer, { 256, window_height_px + 128});
 	registry.colors.insert(player, { 1, 0.8f, 0.8f });
 
 	// createEnemy(renderer, vec2(325.f, 550.f));
