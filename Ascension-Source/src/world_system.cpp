@@ -272,6 +272,23 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	};
 
+	// Player stealth timer 
+	for (Entity entity : registry.players.entities) {
+		if (registry.stealth.has(entity)) {
+			Stealth& s = registry.stealth.get(entity);
+			if (s.timer > 0) {
+				if (!registry.colors.has(entity)) registry.colors.insert(entity, { 0.5f, 0.2f, 0.2f });
+				s.timer -= elapsed_ms_since_last_update;
+			}
+			else {
+				s.timer = PLAYER_STEALTH_TIMER;
+				registry.stealth.remove(entity);
+				registry.colors.remove(entity);
+
+			}
+		}
+	}
+
 	for (Entity entity : registry.deadlys.entities) {
 		if (registry.motions.has(entity)) {
 			Motion& motion = registry.motions.get(entity);
@@ -416,7 +433,6 @@ void WorldSystem::loadLevel(string filepath) {
 	
 	// Create a new chicken
 	player = createPlayer(renderer, { 256, window_height_px + 128});
-	registry.colors.insert(player, { 1, 0.8f, 0.8f });
 
 
 	// render the arrow keys to move prompt above player
@@ -509,7 +525,7 @@ void WorldSystem::handle_collisions() {
 		if (registry.players.has(entity)) {
 			Player& player = registry.players.get(entity);
 
-			/*if (registry.interactables.has(entity_other)) {
+			if (registry.interactables.has(entity_other)) {
 				int state = glfwGetKey(window, GLFW_KEY_E);
 				if (state == GLFW_PRESS) {
 					if (registry.interactables.get(entity_other).disappears == true) {
@@ -521,7 +537,7 @@ void WorldSystem::handle_collisions() {
 						registry.motions.get(entity_other).scale = { 20, 20 };
 					}
 				}
-			}*/
+			}
 
 			// transitions
 			if (registry.transitions.has(entity_other)) {
