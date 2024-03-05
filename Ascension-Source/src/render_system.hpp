@@ -81,7 +81,11 @@ class RenderSystem {
 			evil_tree_run_textures_path("Evil_Tree_Frame_5.png"),
 			evil_tree_run_textures_path("Evil_Tree_Frame_6.png"),
 			evil_tree_run_textures_path("Evil_Tree_Frame_7.png"),
-			evil_tree_run_textures_path("Evil_Tree_Frame_8.png")
+			evil_tree_run_textures_path("Evil_Tree_Frame_8.png"),
+
+			textures_path("apple.png"),
+			textures_path("blueberry.png"),
+			textures_path("breakable_box.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
