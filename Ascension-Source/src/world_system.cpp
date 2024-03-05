@@ -417,6 +417,20 @@ void WorldSystem::loadLevel(string filepath) {
 	}
 
 	file.close();
+
+	// hard coding interactables ;-; for now at least -- items from top to bottom are left to right in game
+	createSpecificItem(renderer, { 256 * 3, window_height_px - 150 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
+	createSpecificItem(renderer, { 256 * 5 - 90, window_height_px - 200 }, {40, 40}, true, false, TEXTURE_ASSET_ID::APPLE);
+	createSpecificItem(renderer, { 256 * 7 - 50, window_height_px - 175 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
+
+	createSpecificItem(renderer, { 256 * 11, window_height_px + 350 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
+	createSpecificItem(renderer, { 256 * 11 + 20, window_height_px + 370 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
+
+	createSpecificItem(renderer, { 256 * 12 - 20, window_height_px + 175 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
+	createSpecificItem(renderer, { 256 * 12, window_height_px + 150 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
+	
+	
+
 }
 
 // Reset the world state to its initial state
