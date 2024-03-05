@@ -52,9 +52,9 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	std::vector<vec2> initialVertices = collider.getConvexHull(mesh);
 
 	for (vec2& cv : initialVertices) {
-		cv.x *= 0.6;
+		cv.x *= 0.4;
 		if (cv.y < 0) {
-			cv.y *= 0.85;
+			cv.y *= 0.8;
 		}
 	}
 
