@@ -9,6 +9,7 @@ enum class ENEMY_TYPE_ID;
 enum class ENEMY_STATE_ID;
 enum class PLAYER_STATE_ID;
 const float ENEMY_ALERT_TIMER = 3000;
+const float PLAYER_STEALTH_TIMER = 10000;
 
 // Player component
 struct Player
@@ -18,7 +19,7 @@ struct Player
 
 struct Stealth
 {
-
+	float timer = 0;
 };
 
 // Enemy Component
@@ -41,6 +42,8 @@ struct Camera
 {
 	vec2 targetPosition = { 0.f, 0.f };
 	vec2 position = { 0.f, 0.f };
+	vec2 dims = { window_width_px, window_height_px };
+	float zoom = 1.0;
 	float interpSpeed = 0.05;
 	float offsetDist = 64.f;
 };
@@ -357,8 +360,8 @@ enum class EFFECT_ASSET_ID {
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 
 enum class GEOMETRY_BUFFER_ID {
-	CHICKEN = 0,
-	SPRITE = CHICKEN + 1,
+	PLAYER = 0,
+	SPRITE = PLAYER + 1,
 	EGG = SPRITE + 1,
 	DEBUG_LINE = EGG + 1,
 	SCREEN_TRIANGLE = DEBUG_LINE + 1,

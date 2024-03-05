@@ -55,7 +55,7 @@ int main()
 		auto now = Clock::now();
 		float elapsed_ms =
 			(float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count() / 1000;
-		t = now;
+		t = now;	
 
 		world.step(elapsed_ms);
 		physics.step(elapsed_ms);
