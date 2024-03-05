@@ -223,7 +223,8 @@ struct Collider
  */
 
 enum class TEXTURE_ASSET_ID {
-	BG_FOREST_1_1 = 0,
+	BG_FOREST_1_0 = 0,
+	BG_FOREST_1_1 = BG_FOREST_1_0 + 1,
 	BG_FOREST_1_2 = BG_FOREST_1_1 + 1,
 	BG_FOREST_1_3 = BG_FOREST_1_2 + 1,
 

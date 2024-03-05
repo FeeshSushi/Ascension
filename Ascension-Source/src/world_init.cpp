@@ -48,6 +48,8 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	motion.scale = { PLAYER_BB_SIZE, PLAYER_BB_SIZE };
 
 	Collider& collider = registry.colliders.emplace(entity);
+	// Mesh& chickenMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::CHICKEN);
+	// collider.hull = Collider::getConvexHull(chickenMesh);
 	collider.hull = { { -0.1, 0.5 }, { -0.15, 0.2 }, { -0.15, -0.2 }, { 0.0, -0.25 }, { 0.15, -0.2 }, { 0.15, 0.2 } , { 0.1, 0.5 } };
 
 	auto& camera = registry.cameras.emplace(entity);

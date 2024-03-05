@@ -346,6 +346,7 @@ void PhysicsSystem::step(float elapsed_ms)
 
 			// CHECKING BOUNDS
 
+			/*
 			if (motion.position.x <= 10.f && (motion.position.x + motion.velocity.x < 0.f)) {
 				// std::cout << "LEFT BOUNDARY: PHYSICS" << std::endl;
 				motion.velocity.x = 0;
@@ -357,6 +358,7 @@ void PhysicsSystem::step(float elapsed_ms)
 				motion.velocity.x = 0;
 				motion.moving = false;
 			}
+			*/
 
 			motion.testVar = motion.velocity.x;
 		}
@@ -379,6 +381,10 @@ void PhysicsSystem::step(float elapsed_ms)
 			{
 				// get the motion component of other object
 				Entity entity_j = collider_registry.entities[j];
+				Motion motion_j = motion_registry.get(entity_j);
+				if (motion_j.position[0] >= motion.position[0] + 256 || motion_j.position[0] <= motion.position[0] - 256) {
+					continue;
+				}
 
 				// check if the collision is not between solids
 				if (registry.solids.has(entity_j)) {
