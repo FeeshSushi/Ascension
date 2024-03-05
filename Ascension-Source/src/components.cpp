@@ -9,20 +9,147 @@
 #include <sstream>
 
 Debug debugging;
+FPS fps;
 float death_timer_counter_ms = 3000;
 
+bool CWTest(vec2 a, vec2 b, vec2 c) {
+	vec2 ba = b - a, ca = c - a;
 
+	return ba.x * ca.y  > ca.y * ba.y ;
+}
+
+int orientation(vec2 a, vec2 b, vec2 c) {
+	float val = (b.y - a.y) * (c.x - b.x) -
+		(b.x - a.x) * (c.y - b.y);
+
+	if (val == 0) return 0;  // collinear
+	return (val > 0) ? 1 : 2; // clock or counterclock wise
+}
+
+float evalPoint(vec2 point, vec2 pivot) {
+	vec2 diff = point - pivot;
+	return atan2(diff[1], diff[0]);
+}
+
+void merge(std::vector<vec2> &mesh, int start, int mid, int end, vec2 pivot) {
+	int len1 = mid - start + 1;
+	int len2 = end - mid;
+
+	// initialize temp arrays to store both halves
+	std::vector<vec2> leftArr, rightArr;
+	for (int i = 0; i < len1; i++)
+		leftArr.push_back(mesh[start + i]);
+	for (int j = 0; j < len2; j++)
+		rightArr.push_back(mesh[start + 1 + j]);
+
+	// reinsert halves
+	int i, j, k;
+	i = 0;
+	j = 0;
+	k = start;
+
+	while (i < len1 && j < len2) {
+		if (evalPoint(leftArr[i], pivot) <= evalPoint(rightArr[j], pivot)) {
+			mesh[k] = leftArr[i];
+			i++;
+		}
+		else {
+			mesh[k] = rightArr[j];
+			j++;
+		}
+		k++;
+	}
+
+	while (i < len1) {
+		mesh[k] = leftArr[i];
+		i++;
+		k++;
+	}
+
+	while (k < len2) {
+		mesh[k] = rightArr[j];
+		j++;
+		k++;
+	}
+}
+
+void angularSortMesh(std::vector<vec2> &mesh, int left, int right, vec2 pivot) {
+	if (left >= right)
+		return;
+
+	int mid = (left + right) / 2;
+	angularSortMesh(mesh, left, mid, pivot);
+	angularSortMesh(mesh, mid + 1, right, pivot);
+
+	merge(mesh, left, mid, right, pivot);
+	// 0 -> mid, mid + 1 -> n - 1
+	return;
+}
 
 // convex hull algorithm
 std::vector<vec2> Collider::getConvexHull(Mesh mesh) {
 	// use Graham scan convex hull algorithm
-	
-	// TEMP: just return the vertices
-	std::vector<vec2> hull;
+
+	vec2 minXPoint = { INFINITY, 0.f };
+	std::vector<vec2> points;
 
 	for (ColoredVertex v : mesh.vertices) {
-		hull.push_back({ v.position[0], v.position[1] });
+		points.push_back({ v.position[0], v.position[1] });
+		minXPoint = v.position[0] < minXPoint[0] ? vec2({ v.position[0], v.position[1] }) : minXPoint;
 	}
+
+	// sort
+	int n = points.size();
+
+	if (n < 3) return points;
+
+	std::vector<vec2> hull;
+
+	int l = 0;
+
+	for (int i = 1; i < n; i++) {
+		if (points[i].x <= points[l].x) {
+			l = i;
+		}
+	}
+
+	vec2 pivot = points[l];
+
+	/*
+	for (int i = 0; i < point_set.size(); i++) {
+		vec2 vertex = point_set[i];
+		if (i != pi) {
+			hull.push_back(vertex);
+		}
+	}
+
+	*/
+
+	/*
+	*/
+	int p = l, q = (p + 1) % n;
+	std::cout << "l = " << l << std::endl;
+
+	do
+	{
+		hull.push_back(points[p]);
+
+		q = (p + 1) % n;
+		for (int i = 0; i < n; i++) {
+			if (orientation(points[p], points[i], points[q]) == 2) {
+				q = i;
+			}
+		}
+		p = q;
+	} while (p != l);
+
+	// angularSortMesh(hull, 0, hull.size(), hull[0]);
+
+	for (vec2 vertex : hull) {
+		std::cout << "Angle: " << evalPoint(vertex, pivot) << std::endl;
+	}
+
+	// TEMP: just return the vertices
 	return hull;
 }
 

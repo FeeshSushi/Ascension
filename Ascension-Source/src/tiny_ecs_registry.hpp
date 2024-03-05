@@ -18,6 +18,7 @@ public:
 	ComponentContainer<Collision> collisions;
 
 	ComponentContainer<Player> players;
+	ComponentContainer<Stealth> stealth;
 	ComponentContainer<Mesh*> meshPtrs;
 	ComponentContainer<RenderRequest> renderRequests;
 	ComponentContainer<ScreenState> screenStates;
@@ -28,6 +29,10 @@ public:
 	ComponentContainer<Gravity> gravityEntities;
 	ComponentContainer<Solid> solids;
 	ComponentContainer<Interactable> interactables;
+	ComponentContainer<Transition> transitions;
+	ComponentContainer<drawHelp> drawHelps;
+	ComponentContainer<drawInitial> drawInits;
+	ComponentContainer<Invisible> invisibles;
 
 	ComponentContainer<Camera> cameras;
 	ComponentContainer<Background> backgrounds;
@@ -45,6 +50,7 @@ public:
 		registry_list.push_back(&collisions);
 
 		registry_list.push_back(&players);
+		registry_list.push_back(&stealth);
 		registry_list.push_back(&meshPtrs);
 		registry_list.push_back(&renderRequests);
 		registry_list.push_back(&screenStates);
@@ -55,6 +61,10 @@ public:
 		registry_list.push_back(&gravityEntities);
 		registry_list.push_back(&solids);
 		registry_list.push_back(&interactables);
+		registry_list.push_back(&transitions);
+		registry_list.push_back(&drawHelps);
+		registry_list.push_back(&drawInits);
+		registry_list.push_back(&invisibles);
 
 		registry_list.push_back(&cameras);
 		registry_list.push_back(&backgrounds);

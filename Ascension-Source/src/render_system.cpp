@@ -1,12 +1,26 @@
 // internal
 #include "render_system.hpp"
 #include <SDL.h>
-
+#include <chrono> // clock()
 #include "tiny_ecs_registry.hpp"
+
+bool hasMovedX = false;
+
+vec2 worldToScreenCoords(vec2 coord) {
+	Camera& camera = registry.cameras.components[0];
+	// xx = camerax - width
+	// yy = cameray + height
+	// drawx = cTTx - xx
+	// drawy = cTTy + yy
+	vec2 origin = { camera.position.x - window_width_px / 2, camera.position.y + window_height_px / 2 };
+	return { coord.x - origin.x, origin.y - coord.y };
+}
 
 void RenderSystem::drawTexturedMesh(Entity entity,
 									const mat3 &projection)
 {
+	// rebind vao bc fontinit unbinds it
+	glBindVertexArray(vao);
 	Motion &motion = registry.motions.get(entity);
 	// Transformation code, see Rendering and Transformation in the template
 	// specification for more info Incrementally updates transformation matrix,
@@ -129,18 +143,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	// Getting uniform locations for glUniform* calls
 	GLint color_uloc = glGetUniformLocation(program, "fcolor");
 	vec3 color = registry.colors.has(entity) ? registry.colors.get(entity) : vec3(1);
-	/////////////////////////////////
-	// TEMP Movement Sprite Changes
-	/////////////////////////////////
-	if (registry.players.has(entity)) {
-		Motion& motion = registry.motions.get(entity);
-		if (motion.dashLeftTest || motion.dashRightTest) {
-			color = {3.f, 3.f, 3.f};
-		}
-		else {
-			color = { 1, 0.8f, 0.8f };
-		}
-	}
+	
 	glUniform3fv(color_uloc, 1, (float *)&color);
 	gl_has_errors();
 
@@ -169,6 +172,8 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 // wind
 void RenderSystem::drawToScreen()
 {
+	// rebind vao bc fontinit unbinds it
+	glBindVertexArray(vao);
 	// Setting shaders
 	// get the wind texture, sprite mesh, and program
 	glUseProgram(effects[(GLuint)EFFECT_ASSET_ID::WIND]);
@@ -223,10 +228,19 @@ void RenderSystem::drawToScreen()
 	gl_has_errors();
 }
 
+// fps counter and related fn adapted from : 
+// https://stackoverflow.com/questions/28530798/how-to-make-a-basic-fps-counter
+double RenderSystem::clockToMilliseconds(clock_t ticks) {
+	// units/(units/time) => time (seconds) * 1000 = milliseconds
+	return (ticks / (double)CLOCKS_PER_SEC) * 10000.0;
+}
+
 // Render our game world
 // http://www.opengl-tutorial.org/intermediate-tutorials/tutorial-14-render-to-texture/
 void RenderSystem::draw()
 {
+	// start time of frame
+	clock_t start_time = clock();
 	// Getting size of window
 	int w, h;
 	glfwGetFramebufferSize(window, &w, &h); // Note, this will be 2x the resolution given to glfwCreateWindow on retina displays
@@ -250,8 +264,10 @@ void RenderSystem::draw()
 	// Draw all textured meshes that have a position and size component
 	for (Entity entity : registry.renderRequests.entities)
 	{
-		if (!registry.motions.has(entity))
+		if (!registry.motions.has(entity) || (registry.invisibles.has(entity) && !debugging.in_debug_mode)) {
 			continue;
+		}
+
 		// Note, its not very efficient to access elements indirectly via the entity
 		// albeit iterating through all Sprites in sequence. A good point to optimize
 		drawTexturedMesh(entity, projection_2D);
@@ -259,6 +275,64 @@ void RenderSystem::draw()
 
 	// Truely render to the screen
 	drawToScreen();
+
+	glEnable(GL_BLEND); 
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	// RENDER TEXT HERE!!!!! because glfwSwapBuffers clears screen 
+	// renderText("TEST - text blablabla", 0.0f, 0.0f, 5.0f, glm::vec3(1.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+
+
+	// time to execute draw -- turn clock ticks into ms and add to running counter
+	clock_t end_time = clock() - start_time;
+	double ms = clockToMilliseconds(end_time);
+	delta_t += ms;
+	frames++;
+	if (delta_t > 1000.0) {
+		frames_string = std::to_string(frames);
+		delta_t -= CLOCKS_PER_SEC;
+		frames = 0;
+	}
+	
+	// display initial movement controls
+
+	for (uint i = 0; i < registry.drawInits.components.size(); i++) {
+		Entity entity = registry.drawInits.entities[i];
+		float posx = registry.motions.get(entity).position.x + registry.motions.get(entity).scale.x / 2;
+		float posy = registry.motions.get(entity).position.y + registry.motions.get(entity).scale.y / 2;
+
+		vec2 drawPos = worldToScreenCoords(registry.motions.get(entity).position) - vec2({ 100., -32. });
+
+		if (registry.motions.get(entity).position.x == registry.drawInits.get(entity).x) { // check if x position has changed from initial
+			if (hasMovedX == false) {
+				renderText("[W]", drawPos.x - 32., drawPos.y + 32., 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+				renderText("[A][S][D] or arrow keys to move", drawPos.x - 64, drawPos.y, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+			}
+		}
+		else {
+			hasMovedX = true;
+		}
+		if (registry.motions.get(entity).position.y >= registry.drawInits.get(entity).y && hasMovedX == true) { // check if y has decreased (has player jumped? may need to change if level shape goes down a lot)
+			renderText("[SPACE] to jump", drawPos.x, drawPos.y, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		}
+		else if (registry.motions.get(entity).position.y < registry.drawInits.get(entity).y && hasMovedX == true) {
+			registry.drawInits.remove(entity); // remove entity so help doesn't display after the first time
+		}
+	}
+
+	// display text above interactable when colliding
+	for (uint i = 0; i < registry.drawHelps.components.size(); i++) {
+		Entity entity = registry.drawHelps.entities[i];
+		float posx = registry.motions.get(entity).position.x + registry.motions.get(entity).scale.x / 2;
+		float posy = registry.motions.get(entity).position.y + registry.motions.get(entity).scale.y / 2;
+		renderText("E to open", posx, posy, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		registry.drawHelps.remove(entity);
+	}
+
+	// display fps counter if option turned on
+	if (fps.show_fps) {
+		renderText("fps: " + frames_string, window_width_px - 200, window_height_px - 50, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+	}
+
 
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
@@ -274,11 +348,17 @@ mat3 RenderSystem::createProjectionMatrix()
 
 	camera.targetPosition = playerMotion.position;
 	camera.targetPosition[0] += (playerMotion.scale[0] / abs(playerMotion.scale[0])) * camera.offsetDist;
+	camera.targetPosition[1] -= camera.offsetDist;
 	camera.position += camera.interpSpeed * (camera.targetPosition - camera.position);
 
 	int halfWidth = window_width_px / 2, halfHeight = window_height_px / 2;
 
-	camera.position[1] = fmin(camera.position[1], halfHeight);
+	float roomWidth = 11520, roomHeight = 1216;
+
+	camera.position[0] = fmin(camera.position[0], roomWidth - halfWidth - 64);
+	camera.position[0] = fmax(camera.position[0], halfWidth + 32);
+	camera.position[1] = fmin(camera.position[1], roomHeight - halfHeight - 16);
+	camera.position[1] = fmax(camera.position[1], halfHeight + 32);
 
 	float left = camera.position[0] - halfWidth;
 	float top = camera.position[1] - halfHeight;
@@ -292,4 +372,72 @@ mat3 RenderSystem::createProjectionMatrix()
 	float tx = -(right + left) / (right - left);
 	float ty = -(top + bottom) / (top - bottom);
 	return {{sx, 0.f, 0.f}, {0.f, sy, 0.f}, {tx, ty, 1.f}};
+}
+
+void RenderSystem::renderText(const std::string& text, float x, float y,
+	float scale, const glm::vec3& color,
+	const glm::mat4& trans) {
+
+	// activate the shaders!
+	glUseProgram(m_font_shaderProgram);
+
+	unsigned int textColor_location =
+		glGetUniformLocation(
+			m_font_shaderProgram,
+			"textColor"
+		);
+	assert(textColor_location >= 0);
+	glUniform3f(textColor_location, color.x, color.y, color.z);
+
+	auto transform_location = glGetUniformLocation(
+		m_font_shaderProgram,
+		"transform"
+	);
+	assert(transform_location > -1);
+	glUniformMatrix4fv(transform_location, 1, GL_FALSE, glm::value_ptr(trans));
+
+	glBindVertexArray(m_font_VAO);
+
+	// iterate through all characters
+	std::string::const_iterator c;
+	for (c = text.begin(); c != text.end(); c++)
+	{
+		Character ch = m_ftCharacters[*c];
+
+		float xpos = x + ch.Bearing.x * scale;
+		float ypos = y - (ch.Size.y - ch.Bearing.y) * scale;
+
+		float w = ch.Size.x * scale;
+		float h = ch.Size.y * scale;
+
+		// update VBO for each character
+		float vertices[6][4] = {
+			{ xpos,     ypos + h,   0.0f, 0.0f },
+			{ xpos,     ypos,       0.0f, 1.0f },
+			{ xpos + w, ypos,       1.0f, 1.0f },
+
+			{ xpos,     ypos + h,   0.0f, 0.0f },
+			{ xpos + w, ypos,       1.0f, 1.0f },
+			{ xpos + w, ypos + h,   1.0f, 0.0f }
+		};
+
+		// render glyph texture over quad
+		glBindTexture(GL_TEXTURE_2D, ch.TextureID);
+		// std::cout << "binding texture: " << ch.character << " = " << ch.TextureID << std::endl;
+
+		// update content of VBO memory
+		glBindBuffer(GL_ARRAY_BUFFER, m_font_VBO);
+		glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
+		glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+		// render quad
+		glDrawArrays(GL_TRIANGLES, 0, 6);
+
+		// now advance cursors for next glyph (note that advance is number of 1/64 pixels)
+		x += (ch.Advance >> 6) * scale; // bitshift by 6 to get value in pixels (2^6 = 64)
+	}
+
+	glBindVertexArray(0);
+	glBindTexture(GL_TEXTURE_2D, 0);
+
 }

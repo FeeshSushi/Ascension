@@ -4,20 +4,36 @@
 #include <unordered_map>
 #include "../ext/stb_image/stb_image.h"
 
+
+enum class ENEMY_TYPE_ID;
+enum class ENEMY_STATE_ID;
+enum class PLAYER_STATE_ID;
+const float ENEMY_ALERT_TIMER = 3000;
+
 // Player component
 struct Player
 {
 	bool key_right, key_left, key_jump;
 	bool is_dead = false;
+	bool is_falling = false;
 };
 
-// Eagles have a hard shell
-struct Deadly
+struct Stealth
 {
 
 };
 
-// Bug and Chicken have a soft shell
+// Enemy Component
+struct Deadly
+{
+	ENEMY_TYPE_ID type;
+	ENEMY_STATE_ID state;
+	float aggroDistance;
+	float alertTimer = 0;
+	vec2 patrolPosition; //Position where deadly will patrol back and forth from (x-30 <= patrolPosition <= x+30)
+};
+ 
+
 struct Eatable
 {
 
@@ -37,9 +53,14 @@ struct Solid
 	vec2 position = { 0, 0 };
 };
 
+// invisible things that show up only in debug mode
+struct Invisible
+{
+
+};
+
 // things the player can interact with upon keypress
 struct Interactable {
-	vec2 position = { 0, 0 };
 	bool disappears = true;
 	bool changes = false;
 };
@@ -52,7 +73,7 @@ struct Gravity {
 // Define animator parameters
 struct RunAnimation {
 	int numFrames;
-	float frameSpeed = (1.f / 24.f) * 1000.f;
+	float frameSpeed = (1.f / 20.f) * 1000.f;
 	float currTime = 0.f;
 	int currentFrame = 0;
 	int runFrameVectorIndex;
@@ -131,6 +152,26 @@ struct Debug {
 	bool in_freeze_mode = 0;
 };
 extern Debug debugging;
+
+struct FPS {
+	bool show_fps = 0;
+};
+extern FPS fps;
+
+struct Transition {
+	std::string nextLocation = "";
+	std::string appearsIn = "";
+	vec2 startPos = { 0, 0 };
+};
+
+struct drawHelp {
+	
+};
+
+struct drawInitial {
+	float x = 0;
+	float y = 0;
+};
 
 // Sets the brightness of the screen
 struct ScreenState
@@ -214,7 +255,8 @@ struct Collider
  */
 
 enum class TEXTURE_ASSET_ID {
-	BG_FOREST_1_1 = 0,
+	BG_FOREST_1_0 = 0,
+	BG_FOREST_1_1 = BG_FOREST_1_0 + 1,
 	BG_FOREST_1_2 = BG_FOREST_1_1 + 1,
 	BG_FOREST_1_3 = BG_FOREST_1_2 + 1,
 
@@ -224,8 +266,8 @@ enum class TEXTURE_ASSET_ID {
 	SOLID = ENEMY + 1,
 	GRASS = SOLID + 1,
 	ITEM = GRASS + 1,
-
-	PLAYER_RUN_1 = ITEM + 1,
+	DOOR = ITEM + 1,
+	PLAYER_RUN_1 = DOOR + 1,
 	PLAYER_RUN_2 = PLAYER_RUN_1 + 1,
 	PLAYER_RUN_3 = PLAYER_RUN_2 + 1,
 	PLAYER_RUN_4 = PLAYER_RUN_3 + 1,
@@ -319,8 +361,8 @@ enum class EFFECT_ASSET_ID {
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 
 enum class GEOMETRY_BUFFER_ID {
-	CHICKEN = 0,
-	SPRITE = CHICKEN + 1,
+	PLAYER = 0,
+	SPRITE = PLAYER + 1,
 	EGG = SPRITE + 1,
 	DEBUG_LINE = EGG + 1,
 	SCREEN_TRIANGLE = DEBUG_LINE + 1,
@@ -328,9 +370,31 @@ enum class GEOMETRY_BUFFER_ID {
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 
+enum class PLAYER_STATE_ID {
+	IDLE = 0,
+	HIDING = 1,
+	PLAYER_COUNT = HIDING + 1
+};
+const int player_state_count = (int)PLAYER_STATE_ID::PLAYER_COUNT;
+
+enum class ENEMY_TYPE_ID {
+	TREE = 0,
+	ENEMY_TYPE_COUNT = TREE + 1
+};
+const int enemy_type_count = (int)ENEMY_TYPE_ID::ENEMY_TYPE_COUNT;
+
+enum class ENEMY_STATE_ID {
+	IDLE = 0,
+	ALERT = 1,
+	CHASE = 2,
+	ENEMY_COUNT = CHASE + 1
+};
+const int enemy_state_count = (int)ENEMY_STATE_ID::ENEMY_COUNT;
+
 struct RenderRequest {
 	TEXTURE_ASSET_ID used_texture = TEXTURE_ASSET_ID::TEXTURE_COUNT;
 	EFFECT_ASSET_ID used_effect = EFFECT_ASSET_ID::EFFECT_COUNT;
 	GEOMETRY_BUFFER_ID used_geometry = GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 };
+
 

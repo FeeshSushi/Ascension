@@ -10,6 +10,7 @@
 #include <string>
 
 #include "physics_system.hpp"
+// #include "render_system.hpp"
 
 using namespace std;
 
@@ -18,6 +19,9 @@ const size_t MAX_EAGLES = 1;
 const size_t MAX_BUG = 05;
 const size_t EAGLE_DELAY_MS = 2000 * 3;
 const size_t BUG_DELAY_MS = 5000 * 3;
+bool showMovementControls = true;
+std::string currLevel = "";
+std::string defaultLevel = "../../../src/levels/level1.txt";
 
 // Create the bug world
 WorldSystem::WorldSystem()
@@ -124,6 +128,7 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	Mix_PlayMusic(background_music, -1);
 	fprintf(stderr, "Loaded music\n");
 
+
 	// Set all states to default
     restart_game();
 }
@@ -136,9 +141,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// Updating window title with points
 	std::stringstream title_ss;
 	title_ss << "Points: " << points;
-	//Entity& player = registry.players.entities[0];
+	//Entity& player = registry.deadlys.entities[0];
 	//Motion& motion = registry.motions.get(player);
-	//title_ss << "Speed: " << motion.testVar;
+	//title_ss << "Speed: " << motion.velocity.x;
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Remove debug info from the last step
@@ -178,6 +183,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// !!!  TODO A1: Create new bug with createBug({0,0}), as for the Eagles above
 	}
 	*/
+
+	/*
 	if (registry.deadlys.entities.size() > 0) {
 		Motion& motion = registry.motions.get(registry.deadlys.entities[0]);
 		if (motion.position.x < 32.f || motion.position.x > 380.f) { // Enemy spawn at (325, 550)
@@ -186,8 +193,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			motion.scale *= -1;
 		}
 	}
-
-	if (registry.deadlys.entities.size() > 0) {
+	if (registry.deadlys.entities.size() > 0) { //UPDATED IN MERGE WITH ENEMYAI
 		Entity entity = registry.deadlys.entities[1];
 		Motion& eMotion = registry.motions.get(entity);
 		Motion& pMotion = registry.motions.get(registry.players.entities[0]); // Assuming there is only one player
@@ -202,7 +208,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		else {
 			eMotion.velocity.x = 0.f;
 		}
-	}
+	}*/
 
 	//// follow the player
 	//for (Entity entity : registry.deadlys.entities) {
@@ -286,6 +292,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 					}
 				);
 			}
+
+			Deadly& deadly = registry.deadlys.get(entity);
+			if (deadly.state == ENEMY_STATE_ID::ALERT && deadly.alertTimer > 0) {
+				deadly.alertTimer -= elapsed_ms_since_last_update;
+			}
 		}
 	}
 
@@ -294,27 +305,32 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 
 	Motion& motion = registry.motions.get(player);
-	//if (motion.falling && !motion.falling_complete) {
-	//	registry.jumpUpAnimations.remove(player);
-	//	registry.runAnimations.remove(player);
-	//	registry.jumpUpAnimations.insert(player, JumpUpAnimation(5, 3));
-	//	motion.falling_complete = true;
-	//} 
+
+	// assuming the player will always be present here
+	Player& playerStruct = registry.players.get(player);
+
 
 	if (motion.falling && !motion.on_solid) {
 		std::cout << "world system detected that the player is falling " << elapsed_ms_since_last_update << std::endl;
 		registry.jumpUpAnimations.remove(player);
 		registry.runAnimations.remove(player);
 		registry.jumpUpAnimations.insert(player, JumpUpAnimation(5, 3));
+		playerStruct.is_falling = true;
 	}
 
-	//if (motion.on_solid) {
-	//	std::cout << "world system detected that the player collided with a solid " << elapsed_ms_since_last_update << std::endl;
-	//}
-	//else {
-	//	std::cout << "world system detected that the player has not collided with a solid " << elapsed_ms_since_last_update << std::endl;
-
-	//}
+	if (motion.on_solid && playerStruct.is_falling && motion.velocity.y == 0) {
+		std::cout << "world system detected that the player has landed from a fall " << elapsed_ms_since_last_update << std::endl;
+		playerStruct.is_falling = false;
+		registry.renderRequests.remove(player);
+		registry.renderRequests.insert(
+			player,
+			{
+				TEXTURE_ASSET_ID::PLAYER,
+				EFFECT_ASSET_ID::TEXTURED,
+				GEOMETRY_BUFFER_ID::SPRITE
+			}
+		);
+	}
 
 
 
@@ -360,35 +376,63 @@ void WorldSystem::stepBackgrounds() {
 		Background& background = background_registry.get(backgroundEntity);
 		Motion& backgroundMotion = registry.motions.get(backgroundEntity);
 
-		backgroundMotion.position[0] = background.dist * (playerCamera.position[0] - background.initPos[0]);
+		backgroundMotion.position[0] = background.dist * (playerCamera.position[0] - background.initPos[0]) + background.initPos[0];
+		backgroundMotion.position[1] = 0.1 * background.dist * (playerCamera.position[1] - background.initPos[1]) + background.initPos[1];
 	}
 
 	return;
 }
 
-void WorldSystem::loadLevel() {
+void WorldSystem::loadLevel(string filepath) {
 	// with the current window size, this function expects an 11 x 21 rectangle of 0s and 1s
-	string level_file = "../../../src/levels/milestone1.txt";
+	string level_file = filepath;
 	fstream file(level_file);
+	currLevel = level_file;
 
 	float starting_x_coord = 0.0;
 	int line_num = 0;
 
-	createBackground(renderer, vec2(-1080., 196.), TEXTURE_ASSET_ID::BG_FOREST_1_3, vec2(2550., 1100.), 0.8);
-	createBackground(renderer, vec2(-1080., 196.), TEXTURE_ASSET_ID::BG_FOREST_1_2, vec2(2550., 1100.), 0.5);
-	createBackground(renderer, vec2(-2560., 196.), TEXTURE_ASSET_ID::BG_FOREST_1_1, vec2(2550., 1100.), 0.2);
+	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_3, vec2(1.004 * 11520., 1.004 * 1216.), 0.8);
+	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_2, vec2(1.004 * 11520., 1.004 * 1216.), 0.5);
+	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_1, vec2(1.004 * 11520., 1.004 * 1216.), 0.2);
+	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_0, vec2(1.004 * 11520., 1.004 * 1216.), 0.0);
 
+	// create transitions
+	/*for (Entity entity : registry.transitions.entities) {
+		if (registry.transitions.get(entity).appearsIn == currLevel) {
+			renderDoor(entity);
+		}
+	}*/
+	if (currLevel == "../../../src/levels/milestone1.txt") {
+		createDoor(renderer, { 250, 250 }, "../../../src/levels/level1.txt", "../../../src/levels/milestone1.txt");
+	}
+	else if (currLevel == "../../../src/levels/level1.txt") {
+		//createDoor(renderer, { 250, 250 }, "../../../src/levels/milestone1.txt", "../../../src/levels/level1.txt");
+	}
+	
+	
 	// Create a new chicken
-	player = createPlayer(renderer, { window_width_px / 2, window_height_px / 3 });
+	player = createPlayer(renderer, { 256, window_height_px + 128});
 	registry.colors.insert(player, { 1, 0.8f, 0.8f });
 
-	createEnemy(renderer, vec2(325.f, 550.f));
+
+	// render the arrow keys to move prompt above player
+	if (showMovementControls == true) {
+		showMovementControls = false;
+		registry.drawInits.emplace(player);
+		registry.drawInits.get(player).x = registry.motions.get(player).position.x;
+		registry.drawInits.get(player).y = registry.motions.get(player).position.y;
+	}
+
+	// invisible wall test
+	// Entity invis = createSolid(renderer, { 100,100 });
+	// registry.invisibles.emplace(invis);
 
 	// Create a consumable item (disappears upon interaction)
-	consumable = createItem(renderer, { window_width_px / 2 - 80, window_height_px / 3 }, true, false);
+	// consumable = createItem(renderer, { window_width_px / 2 - 80, window_height_px / 3 }, true, false);
 
 	// Create an item that changes upon interaction
-	changingItem = createItem(renderer, { window_width_px / 2 + 80, window_height_px / 3 }, false, true);
+	// changingItem = createItem(renderer, { window_width_px / 2 + 80, window_height_px / 3 }, false, true);
 
 	if (file.is_open()) {
 		string stringLine;
@@ -396,7 +440,8 @@ void WorldSystem::loadLevel() {
 			//only expecting 0s and 1s
 			for (auto c : stringLine) {
 				if (c == '1') {
-					createSolid(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+					Entity solid = createSolid(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+					registry.invisibles.emplace(solid);
 				}
 				if (c == '2') {
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
@@ -433,21 +478,8 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 
 	// load level
-	loadLevel();
+	loadLevel(defaultLevel); // default level
 
-	// !! TODO A2: Enable static eggs on the ground, for reference
-	// Create eggs on the floor, use this for reference
-	/*
-	for (uint i = 0; i < 20; i++) {
-		int w, h;
-		glfwGetWindowSize(window, &w, &h);
-		float radius = 30 * (uniform_dist(rng) + 0.3f); // range 0.3 .. 1.3
-		Entity egg = createEgg({ uniform_dist(rng) * w, h - uniform_dist(rng) * 20 },
-			         { radius, radius });
-		float brightness = uniform_dist(rng) * 0.5 + 0.5;
-		registry.colors.insert(egg, { brightness, brightness, brightness});
-	}
-	*/
 }
 
 // Compute collisions between entities
@@ -463,7 +495,7 @@ void WorldSystem::handle_collisions() {
 		if (registry.players.has(entity)) {
 			Player& player = registry.players.get(entity);
 
-			if (registry.interactables.has(entity_other)) {
+			/*if (registry.interactables.has(entity_other)) {
 				int state = glfwGetKey(window, GLFW_KEY_E);
 				if (state == GLFW_PRESS) {
 					if (registry.interactables.get(entity_other).disappears == true) {
@@ -471,6 +503,20 @@ void WorldSystem::handle_collisions() {
 					}
 					else if (registry.interactables.get(entity_other).changes == true) {
 						registry.motions.get(entity_other).scale = { 20, 20 };
+					}
+				}
+			}*/
+
+			// transitions
+			if (registry.transitions.has(entity_other)) {
+				if (registry.interactables.has(entity_other)) {
+
+					registry.drawHelps.emplace(entity_other);
+
+					int state = glfwGetKey(window, GLFW_KEY_E);
+					if (state == GLFW_PRESS) {
+						loadLevel(registry.transitions.get(entity_other).nextLocation);
+						registry.remove_all_components_of(entity_other);
 					}
 				}
 			}
@@ -562,7 +608,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_left = false;
 		//std::cout << "stopped" << std::endl;
-		registry.runAnimations.remove(player);
+ 		registry.runAnimations.remove(player);
 		registry.renderRequests.remove(player);
 		registry.renderRequests.insert(
 			player,
@@ -681,6 +727,29 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 	}
 
+	/*
+	// transitions
+	if (action == GLFW_PRESS && key == GLFW_KEY_E) {
+		auto& collisionsRegistry = registry.collisions;
+		for (uint i = 0; i < collisionsRegistry.components.size(); i++) {
+			// The entity and its collider
+			Entity entity = collisionsRegistry.entities[i];
+			Entity entity_other = collisionsRegistry.components[i].other;
+
+			// For now, we are only interested in collisions that involve the chicken
+			if (registry.players.has(entity)) {
+				// transitions
+				if (registry.transitions.has(entity_other)) {
+					if (registry.interactables.has(entity_other)) {
+						//RenderSystem::renderText("fps: " + frames_string, window_width_px - 200, window_height_px - 50, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+							loadLevel(registry.transitions.get(entity_other).nextLocation);
+							registry.remove_all_components_of(entity_other);
+					}
+				}
+			}
+		}
+	}*/
+
 
 	// Resetting game
 	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {
@@ -694,6 +763,11 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (key == GLFW_KEY_APOSTROPHE && action == GLFW_PRESS) {
 		debugging.in_debug_mode = !debugging.in_debug_mode;
 	}
+  
+  // toggle fps
+	if (action == GLFW_RELEASE && key == GLFW_KEY_F) {
+		fps.show_fps = !fps.show_fps;
+  }
 
 	// Control the current speed with `<` `>`
 	if (action == GLFW_RELEASE && (mod & GLFW_MOD_SHIFT) && key == GLFW_KEY_COMMA) {

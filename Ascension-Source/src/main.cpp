@@ -37,6 +37,14 @@ int main()
 	renderer.init(window);
 	world.init(&renderer);
 
+
+	// matrix transformation
+	glm::mat4 trans = glm::mat4(1.0f);
+
+	// matrix rotation
+	trans = glm::rotate(trans, glm::radians(90.0f), glm::vec3(0.0, 0.0, 1.0));
+	trans = glm::scale(trans, glm::vec3(0.25, 0.25, 1.0));
+
 	// variable timestep loop
 	auto t = Clock::now();
 	while (!world.is_over()) {
@@ -47,13 +55,14 @@ int main()
 		auto now = Clock::now();
 		float elapsed_ms =
 			(float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count() / 1000;
-		t = now;
+		t = now;	
 
 		world.step(elapsed_ms);
 		physics.step(elapsed_ms);
 		world.handle_collisions();
-		aiSystem.step(elapsed_ms);
+		aiSystem.step(elapsed_ms, renderer);
 		renderer.draw();
+		
 	}
 
 	return EXIT_SUCCESS;
