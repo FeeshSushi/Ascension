@@ -38,7 +38,8 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 {
 	auto entity = Entity();
 
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::PLAYER);
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	auto& motion = registry.motions.emplace(entity);
@@ -48,7 +49,17 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	motion.scale = { PLAYER_BB_SIZE, PLAYER_BB_SIZE };
 
 	Collider& collider = registry.colliders.emplace(entity);
-	collider.hull = { { -0.1, 0.5 }, { -0.15, 0.2 }, { -0.15, -0.2 }, { 0.0, -0.25 }, { 0.15, -0.2 }, { 0.15, 0.2 } , { 0.1, 0.5 } };
+	std::vector<vec2> initialVertices = collider.getConvexHull(mesh);
+
+	for (vec2& cv : initialVertices) {
+		cv.x *= 0.6;
+		if (cv.y < 0) {
+			cv.y *= 0.85;
+		}
+	}
+
+	collider.hull = initialVertices;
+
 
 	auto& camera = registry.cameras.emplace(entity);
 	camera.position = pos;

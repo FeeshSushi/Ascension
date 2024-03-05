@@ -158,6 +158,9 @@ void RenderSystem::initializeGlMeshes()
 		// Initialize meshes
 		GEOMETRY_BUFFER_ID geom_index = mesh_paths[i].first;
 		std::string name = mesh_paths[i].second;
+
+		std::cout << "path of mesh file is " << name << std::endl;
+
 		Mesh::loadFromOBJFile(name, 
 			meshes[(int)geom_index].vertices,
 			meshes[(int)geom_index].vertex_indices,
