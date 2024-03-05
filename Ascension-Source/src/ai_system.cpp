@@ -55,13 +55,13 @@ void AISystem::handleTreeAI(Entity& entity, RenderSystem& renderer) {
 	float dist = sqrt(distVector.x * distVector.x + distVector.y * distVector.y);
 	vec2 dir = glm::normalize(distVector);
 
-	if (mob.state == ENEMY_STATE_ID::IDLE || stealth) {
+	if (mob.state == ENEMY_STATE_ID::IDLE) {
 		motion.velocity.x = 0;
-		if (mob.aggroDistance > dist && !stealth) {
-			motion.velocity.x = -dir.x * motion.speed;
+		if (mob.aggroDistance > dist && !stealth) { // CHASE
+			motion.velocity.x = -dir.x * (motion.speed + 100);
 			mob.state = ENEMY_STATE_ID::CHASE;
 		}
-		else {
+		else { // RETURN TO POSITION
 			vec2 patrolVector = mob.patrolPosition - motion.position;
 			float dist2 = sqrt(patrolVector.x * patrolVector.x + patrolVector.y * patrolVector.y);
 			vec2 dir2 = glm::normalize(patrolVector);
@@ -71,16 +71,17 @@ void AISystem::handleTreeAI(Entity& entity, RenderSystem& renderer) {
 	}
 	else if (mob.state == ENEMY_STATE_ID::ALERT) {
 		motion.velocity.x = 0;
-		if (mob.aggroDistance > dist) {
-			motion.velocity.x = -dir.x * motion.speed;
+		if (mob.aggroDistance > dist && !stealth) {
+			motion.velocity.x = -dir.x * (motion.speed + 100);
 			mob.state = ENEMY_STATE_ID::CHASE;
 		} else if (mob.alertTimer <= 0) {
 			mob.state = ENEMY_STATE_ID::IDLE;
+			
 			// RETURN TO ORIGINAL PATROL;
 		}
 	}
 	else if (mob.state == ENEMY_STATE_ID::CHASE) {
-		if (mob.aggroDistance < dist) {
+		if (mob.aggroDistance < dist || stealth) {
 			mob.state = ENEMY_STATE_ID::ALERT;
 			mob.alertTimer = ENEMY_ALERT_TIMER;
 		}

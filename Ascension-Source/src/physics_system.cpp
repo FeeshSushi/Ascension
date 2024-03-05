@@ -341,9 +341,9 @@ void PhysicsSystem::step(float elapsed_ms)
 		// store current actual moving velocity, and accelerate to our target velocity
 		vec2 velToMove = motion.velocity;
 		if (registry.players.has(entity)){
-			if (motion.applyAirDrag) {
-				motion.velocity.x *= motion.xAirDrag;
-			}
+			//if (motion.applyAirDrag) {
+			//	motion.velocity.x *= motion.xAirDrag;
+			//}
 			if (motion.applyGroundDrag) {
 				motion.velocity.x *= motion.xFloorDrag;
 			}

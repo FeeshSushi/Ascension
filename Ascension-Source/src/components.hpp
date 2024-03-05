@@ -28,6 +28,7 @@ struct Deadly
 	ENEMY_TYPE_ID type;
 	ENEMY_STATE_ID state;
 	float aggroDistance;
+	float chaseTimer = 0;
 	float alertTimer = 0;
 	vec2 patrolPosition; //Position where deadly will patrol back and forth from (x-30 <= patrolPosition <= x+30)
 };
@@ -102,8 +103,8 @@ struct Motion {
 	float fallMultiplier = 18.f;
 	float lowJumpMultiplier = 10.f;
 	float highJumpMultiplier = 7.f;
-	float xFloorDrag = 0.9f;
-	float xAirDrag = 0.9f; 
+	float xFloorDrag = 0.7f;
+	float xAirDrag = 0.7f; 
 	float dashMultiplier = 2.5f;
 	float speed = 512.f;
 	float maxSpeed = 512.f;

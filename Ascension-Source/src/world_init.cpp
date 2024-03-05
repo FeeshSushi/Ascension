@@ -192,7 +192,6 @@ Entity createDoor(RenderSystem* renderer, vec2 position, std::string filepath, s
 			GEOMETRY_BUFFER_ID::SPRITE
 		}
 	);
-	
 	return entity;
 }
 

@@ -314,6 +314,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			if (deadly.state == ENEMY_STATE_ID::ALERT && deadly.alertTimer > 0) {
 				deadly.alertTimer -= elapsed_ms_since_last_update;
 			}
+			if (deadly.state == ENEMY_STATE_ID::CHASE && deadly.chaseTimer > 0) {
+				deadly.chaseTimer -= elapsed_ms_since_last_update;
+			}
 		}
 	}
 
@@ -459,7 +462,7 @@ void WorldSystem::handle_collisions() {
 				int state = glfwGetKey(window, GLFW_KEY_E);
 				if (state == GLFW_PRESS) {
 					if (registry.interactables.get(entity_other).disappears == true) {
-						registry.stealth.emplace(entity);
+						registry.stealth.emplace_with_duplicates(entity);
 						registry.stealth.get(entity).timer = PLAYER_STEALTH_TIMER;
 						registry.remove_all_components_of(entity_other); // does the entity need to be deleted somehow?
 					}
@@ -484,7 +487,7 @@ void WorldSystem::handle_collisions() {
 			}
 
 			// Checking Player - Deadly collisions
-			if (registry.deadlys.has(entity_other)) {
+			if (registry.deadlys.has(entity_other) && !registry.stealth.has(entity)) {
 				// initiate death unless already dying
 				if (!registry.deathTimers.has(entity)) {
 					// Scream, reset timer, and make the chicken sink
