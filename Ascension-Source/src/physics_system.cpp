@@ -415,12 +415,14 @@ void PhysicsSystem::step(float elapsed_ms)
 						// if it's a solid, reset to the previous position
 						motion.position = positionBeforeMove;
 						motion.velocity.y = 0;
-						vsp = 0;
 
 						// while it's not touching the platform, move in the direction of motion towards the platform
-						while (!SATCollidesAt(entity, entity_j, { 0., svsp })) {
+
+						for (int i = 0; i < abs(vsp) + 1; i++) {
+							if (SATCollidesAt(entity, entity_j, { 0., svsp })) break;
 							motion.position[1] += svsp;
 						}
+						vsp = 0;
 					}
 
 					// if they're colliding at the incremented position:
@@ -429,12 +431,12 @@ void PhysicsSystem::step(float elapsed_ms)
 						motion.position[0] = positionBeforeMove[0];
 						// get the entity it's colliding with
 						motion.velocity.x = 0;
-						hsp = 0;
 
-						// while it's not touching the platform, move in the direction of motion towards the platform
-						while (!SATCollidesAt(entity, entity_j, { shsp, 0. })) {
+						for (int i = 0; i < abs(hsp) + 1; i++) {
+							if (SATCollidesAt(entity, entity_j, { shsp, 0. })) break;
 							motion.position[0] += shsp;
 						}
+						hsp = 0;
 					}
 				}
 			}
