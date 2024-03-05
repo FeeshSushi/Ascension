@@ -714,6 +714,17 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		printf("Current speed = %f\n", current_speed);
 	}
 	current_speed = fmax(0.f, current_speed);
+
+	Camera& camera = registry.cameras.components[0];
+
+	if ((action == GLFW_RELEASE || action == GLFW_REPEAT ) && (mod & GLFW_MOD_SHIFT) && key == GLFW_KEY_EQUAL) {
+		camera.zoom -= 0.05f;
+	}
+	if ((action == GLFW_RELEASE || action == GLFW_REPEAT) && (mod & GLFW_MOD_SHIFT) && key == GLFW_KEY_MINUS) {
+		camera.zoom += 0.05f;
+	}
+	camera.zoom = fmax(0.7f, camera.zoom);
+	camera.zoom = fmin(1.3f, camera.zoom);
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {

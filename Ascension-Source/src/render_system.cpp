@@ -12,7 +12,7 @@ vec2 worldToScreenCoords(vec2 coord) {
 	// yy = cameray + height
 	// drawx = cTTx - xx
 	// drawy = cTTy + yy
-	vec2 origin = { camera.position.x - window_width_px / 2, camera.position.y + window_height_px / 2 };
+	vec2 origin = { camera.position.x - camera.dims.x / 2, camera.position.y + camera.dims.y / 2 };
 	return { coord.x - origin.x, origin.y - coord.y };
 }
 
@@ -351,7 +351,7 @@ mat3 RenderSystem::createProjectionMatrix()
 	camera.targetPosition[1] -= camera.offsetDist;
 	camera.position += camera.interpSpeed * (camera.targetPosition - camera.position);
 
-	int halfWidth = window_width_px / 2, halfHeight = window_height_px / 2;
+	int halfWidth = camera.zoom * camera.dims.x / 2, halfHeight = camera.zoom * camera.dims.y / 2;
 
 	float roomWidth = 11520, roomHeight = 1216;
 
