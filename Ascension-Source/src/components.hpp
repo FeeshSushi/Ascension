@@ -9,7 +9,6 @@ enum class ENEMY_TYPE_ID;
 enum class ENEMY_STATE_ID;
 enum class PLAYER_STATE_ID;
 const float ENEMY_ALERT_TIMER = 3000;
-const float PLAYER_STEALTH_TIMER = 10000;
 
 // Player component
 struct Player
@@ -21,7 +20,7 @@ struct Player
 
 struct Stealth
 {
-	float timer = 0;
+
 };
 
 // Enemy Component
@@ -99,6 +98,18 @@ struct JumpUpAnimation {
 	};
 };
 
+struct DeathAnimation {
+	int numFrames;
+	float frameSpeed = (1.f / 24.f) * 1000.f;
+	float currTime = 0.f;
+	int currentFrame = 0;
+	int runFrameVectorIndex;
+	DeathAnimation(int numFrames, int index) {
+		this->numFrames = numFrames;
+		this->runFrameVectorIndex = index;
+	};
+};
+
 struct Background {
 	vec2 initPos = { 0.f, 0.f };
 	float dist = .9f;
@@ -137,7 +148,6 @@ struct Motion {
 	bool jumpHeld = false;
 
 	bool falling = false;
-	bool falling_complete = true;
 	bool on_solid = true;
 	float testVar = 0;
 };
@@ -307,7 +317,22 @@ enum class TEXTURE_ASSET_ID {
 
 	BREAKABLE_BOX = BLUEBERRY + 1,
 
-	TEXTURE_COUNT = BREAKABLE_BOX + 1,
+	PLAYER_DEATH_1 = BREAKABLE_BOX + 1,
+	PLAYER_DEATH_2 = PLAYER_DEATH_1 + 1,
+	PLAYER_DEATH_3 = PLAYER_DEATH_2 + 1,
+	PLAYER_DEATH_4 = PLAYER_DEATH_3 + 1,
+	PLAYER_DEATH_5 = PLAYER_DEATH_4 + 1,
+	PLAYER_DEATH_6 = PLAYER_DEATH_5 + 1,
+	PLAYER_DEATH_7 = PLAYER_DEATH_6 + 1,
+	PLAYER_DEATH_8 = PLAYER_DEATH_7 + 1,
+	PLAYER_DEATH_9 = PLAYER_DEATH_8 + 1,
+	PLAYER_DEATH_10 = PLAYER_DEATH_9 + 1,
+	PLAYER_DEATH_11 = PLAYER_DEATH_10 + 1,
+	PLAYER_DEATH_12 = PLAYER_DEATH_11 + 1,
+	PLAYER_DEATH_13 = PLAYER_DEATH_12 + 1,
+
+
+	TEXTURE_COUNT = PLAYER_DEATH_13 + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -349,13 +374,30 @@ const std::vector<TEXTURE_ASSET_ID> playerFallFrames{
 	TEXTURE_ASSET_ID::PLAYER_FALL_5
 };
 
+const std::vector<TEXTURE_ASSET_ID> playerDeathFrames{
+	TEXTURE_ASSET_ID::PLAYER_DEATH_1,
+	TEXTURE_ASSET_ID::PLAYER_DEATH_2,
+	TEXTURE_ASSET_ID::PLAYER_DEATH_3,
+	TEXTURE_ASSET_ID::PLAYER_DEATH_4,
+	TEXTURE_ASSET_ID::PLAYER_DEATH_5,
+	TEXTURE_ASSET_ID::PLAYER_DEATH_6,
+	TEXTURE_ASSET_ID::PLAYER_DEATH_7,
+	TEXTURE_ASSET_ID::PLAYER_DEATH_8,
+	TEXTURE_ASSET_ID::PLAYER_DEATH_9,
+	TEXTURE_ASSET_ID::PLAYER_DEATH_10,
+	TEXTURE_ASSET_ID::PLAYER_DEATH_11,
+	TEXTURE_ASSET_ID::PLAYER_DEATH_12,
+	TEXTURE_ASSET_ID::PLAYER_DEATH_13
+};
+
 const std::vector< std::vector<TEXTURE_ASSET_ID>> allEntityRunFrameVectors{
 	//when initializing a RunAnimation component for an entity, make sure the vector number corresponds
 	// to the index here
 	playerRunFrames,
 	evilTreeRunFrames,
 	playerJumpUpFrames,
-	playerFallFrames
+	playerFallFrames,
+	playerDeathFrames
 };
 
 enum class EFFECT_ASSET_ID {

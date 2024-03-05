@@ -43,7 +43,7 @@ bool collides(const Motion& motion1, const Motion& motion2, vec2 at_pos)
 	const vec2 other_bonding_box = get_bounding_box(motion1) / 2.f;
 	const float other_r_squared = dot(other_bonding_box, other_bonding_box);
 	const vec2 my_bonding_box = get_bounding_box(motion2) / 2.f;
-	const float my_r_squared = dot(my_bonding_box, my_bonding_box);
+	const float my_r_squared = dot(my_bonding_box, anglemy_bonding_box);
 	const float r_squared = max(other_r_squared, my_r_squared);
 	if (dist_squared < r_squared)
 		return true;
@@ -271,7 +271,7 @@ void stepPlayerMovement(float elapsed_ms) {
 			}
 		}
 		else {
-			std::cout << "player is dead, physics system should not apply" << std::endl;
+			//std::cout << "player is dead, physics system should not apply" << std::endl;
 			motion.velocity.x = 0;
 		}
 	}
@@ -316,9 +316,9 @@ void PhysicsSystem::step(float elapsed_ms)
 		*/
 
 		if (motion.velocity.y < 0 && (motion.velocity.y + step_seconds * grav.grav) > 0) {
-			if (registry.players.has(entity)) {
-				std::cout << "player is going down! " << elapsed_ms << std::endl;
-			}
+			//if (registry.players.has(entity)) {
+			//	std::cout << "player is going down! " << elapsed_ms << std::endl;
+			//}
 			motion.falling = true;
 		}
 		else {
@@ -417,6 +417,7 @@ void PhysicsSystem::step(float elapsed_ms)
 						// if it's a solid, reset to the previous position
 						motion.position = positionBeforeMove;
 						motion.velocity.y = 0;
+						vsp = 0;
 
 						if (registry.players.has(entity)) {
 							//std::cout << "player on solid" << std::endl;
@@ -426,12 +427,9 @@ void PhysicsSystem::step(float elapsed_ms)
 						}
 
 						// while it's not touching the platform, move in the direction of motion towards the platform
-
-						for (int i = 0; i < abs(vsp) + 1; i++) {
-							if (SATCollidesAt(entity, entity_j, { 0., svsp })) break;
+						while (!SATCollidesAt(entity, entity_j, { 0., svsp })) {
 							motion.position[1] += svsp;
 						}
-						vsp = 0;
 					}
 
 					// if they're colliding at the incremented position:
@@ -440,12 +438,12 @@ void PhysicsSystem::step(float elapsed_ms)
 						motion.position[0] = positionBeforeMove[0];
 						// get the entity it's colliding with
 						motion.velocity.x = 0;
+						hsp = 0;
 
-						for (int i = 0; i < abs(hsp) + 1; i++) {
-							if (SATCollidesAt(entity, entity_j, { shsp, 0. })) break;
+						// while it's not touching the platform, move in the direction of motion towards the platform
+						while (!SATCollidesAt(entity, entity_j, { shsp, 0. })) {
 							motion.position[0] += shsp;
 						}
-						hsp = 0;
 					}
 				}
 				else {
