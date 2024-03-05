@@ -2,14 +2,36 @@
 
 #include <array>
 #include <utility>
+#include <iostream>
 
 #include "common.hpp"
 #include "components.hpp"
 #include "tiny_ecs.hpp"
 
+// fonts
+#include <ft2build.h>
+#include FT_FREETYPE_H
+#include <map>
+// matrices
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
+// clock (for fps)
+#include <time.h>
+
+struct Character {
+	unsigned int TextureID;  // ID handle of the glyph texture
+	glm::ivec2   Size;       // Size of glyph
+	glm::ivec2   Bearing;    // Offset from baseline to left/top of glyph
+	unsigned int Advance;    // Offset to advance to next glyph
+	char character;
+};
+
+
 // System responsible for setting up OpenGL and for rendering all the
 // visual entities in the game
 class RenderSystem {
+
 	/**
 	 * The following arrays store the assets the game will use. They are loaded
 	 * at initialization and are assumed to not be modified by the render loop.
@@ -30,6 +52,7 @@ class RenderSystem {
 
 	// Make sure these paths remain in sync with the associated enumerators.
 	const std::array<std::string, texture_count> texture_paths = {
+			textures_path("bg_forest_1_0.png"),
 			textures_path("bg_forest_1_1.png"),
 			textures_path("bg_forest_1_2.png"),
 			textures_path("bg_forest_1_3.png"),
@@ -40,6 +63,7 @@ class RenderSystem {
 			textures_path("spr_greybox_solid.png"),
 			textures_path("grass.png"),
 			textures_path("spr_item.png"),
+			textures_path("door.png"),
 			player_run_textures_path("Player_frame_1.png"),
 			player_run_textures_path("Player_frame_2.png"),
 			player_run_textures_path("Player_frame_3.png"),
@@ -102,7 +126,17 @@ public:
 
 	mat3 createProjectionMatrix();
 
+	bool fontInit(const std::string& font_filename, unsigned int font_default_size);
+
+	void renderText(const std::string& text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans);
+
+	double clockToMilliseconds(clock_t ticks);
+
 private:
+
+	int frames = 0;
+	clock_t delta_t = 0;
+	std::string frames_string = "";
 	// Internal drawing functions for each entity type
 	void drawTexturedMesh(Entity entity, const mat3& projection);
 	void drawToScreen();
@@ -116,7 +150,19 @@ private:
 	GLuint off_screen_render_buffer_depth;
 
 	Entity screen_state_entity;
+
+	//vao
+	GLuint vao;
+
+	// fonts
+	std::map<char, Character> m_ftCharacters;
+	GLuint m_font_shaderProgram;
+	GLuint m_font_VAO;
+	GLuint m_font_VBO;
+
 };
 
 bool loadEffectFromFile(
 	const std::string& vs_path, const std::string& fs_path, GLuint& out_program);
+
+

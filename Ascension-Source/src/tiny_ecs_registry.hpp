@@ -14,7 +14,9 @@ public:
 	// TODO: A1 add a LightUp component
 	ComponentContainer<DeathTimer> deathTimers;
 	ComponentContainer<Motion> motions;
+	ComponentContainer<Collider> colliders;
 	ComponentContainer<Collision> collisions;
+
 	ComponentContainer<Player> players;
 	ComponentContainer<Mesh*> meshPtrs;
 	ComponentContainer<RenderRequest> renderRequests;
@@ -26,6 +28,10 @@ public:
 	ComponentContainer<Gravity> gravityEntities;
 	ComponentContainer<Solid> solids;
 	ComponentContainer<Interactable> interactables;
+	ComponentContainer<Transition> transitions;
+	ComponentContainer<drawHelp> drawHelps;
+	ComponentContainer<drawInitial> drawInits;
+	ComponentContainer<Invisible> invisibles;
 
 	ComponentContainer<Camera> cameras;
 	ComponentContainer<Background> backgrounds;
@@ -38,7 +44,9 @@ public:
 		// TODO: A1 add a LightUp component
 		registry_list.push_back(&deathTimers);
 		registry_list.push_back(&motions);
+		registry_list.push_back(&colliders);
 		registry_list.push_back(&collisions);
+
 		registry_list.push_back(&players);
 		registry_list.push_back(&meshPtrs);
 		registry_list.push_back(&renderRequests);
@@ -50,6 +58,10 @@ public:
 		registry_list.push_back(&gravityEntities);
 		registry_list.push_back(&solids);
 		registry_list.push_back(&interactables);
+		registry_list.push_back(&transitions);
+		registry_list.push_back(&drawHelps);
+		registry_list.push_back(&drawInits);
+		registry_list.push_back(&invisibles);
 
 		registry_list.push_back(&cameras);
 		registry_list.push_back(&backgrounds);
