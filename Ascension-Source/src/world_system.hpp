@@ -46,7 +46,7 @@ private:
 	// restart level
 	void restart_game();
 
-	void loadLevel();
+	void loadLevel(std::string filepath);
 
 	// OpenGL window handle
 	GLFWwindow* window;
