@@ -345,7 +345,7 @@ mat3 RenderSystem::createProjectionMatrix()
 
 	camera.targetPosition = playerMotion.position;
 	camera.targetPosition[0] += (playerMotion.scale[0] / abs(playerMotion.scale[0])) * camera.offsetDist;
-	camera.targetPosition[1] -= 2 * camera.offsetDist;
+	camera.targetPosition[1] -= camera.offsetDist;
 	camera.position += camera.interpSpeed * (camera.targetPosition - camera.position);
 
 	int halfWidth = window_width_px / 2, halfHeight = window_height_px / 2;
@@ -354,7 +354,7 @@ mat3 RenderSystem::createProjectionMatrix()
 
 	camera.position[0] = fmin(camera.position[0], roomWidth - halfWidth - 64);
 	camera.position[0] = fmax(camera.position[0], halfWidth + 32);
-	camera.position[1] = fmin(camera.position[1], roomHeight - halfHeight - 64);
+	camera.position[1] = fmin(camera.position[1], roomHeight - halfHeight - 16);
 	camera.position[1] = fmax(camera.position[1], halfHeight + 32);
 
 	float left = camera.position[0] - halfWidth;

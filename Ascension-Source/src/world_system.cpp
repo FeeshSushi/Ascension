@@ -21,7 +21,7 @@ const size_t EAGLE_DELAY_MS = 2000 * 3;
 const size_t BUG_DELAY_MS = 5000 * 3;
 bool showMovementControls = true;
 std::string currLevel = "";
-std::string defaultLevel = "../../../src/levels/milestone1.txt";
+std::string defaultLevel = "../../../src/levels/level1.txt";
 
 // Create the bug world
 WorldSystem::WorldSystem()
@@ -192,7 +192,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	}
 
-	if (registry.deadlys.entities.size() > 0) {
+	if (registry.deadlys.entities.size() > 1) {
 		Entity entity = registry.deadlys.entities[1];
 		Motion& eMotion = registry.motions.get(entity);
 		Motion& pMotion = registry.motions.get(registry.players.entities[0]); // Assuming there is only one player
@@ -375,7 +375,8 @@ void WorldSystem::loadLevel(string filepath) {
 			//only expecting 0s and 1s
 			for (auto c : stringLine) {
 				if (c == '1') {
-					createSolid(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+					Entity solid = createSolid(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+					registry.invisibles.emplace(solid);
 				}
 				if (c == '2') {
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
