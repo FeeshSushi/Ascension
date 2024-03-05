@@ -82,8 +82,17 @@ class RenderSystem {
 			evil_tree_run_textures_path("Evil_Tree_Frame_6.png"),
 			evil_tree_run_textures_path("Evil_Tree_Frame_7.png"),
 			evil_tree_run_textures_path("Evil_Tree_Frame_8.png"),
-
-			textures_path("apple.png"),
+			player_jump_textures_path("Up_In_Air_Frame_1.png"),
+			player_jump_textures_path("Up_In_Air_Frame_2.png"),
+			player_jump_textures_path("Up_In_Air_Frame_3.png"),
+			player_jump_textures_path("Up_In_Air_Frame_4.png"),
+			player_jump_textures_path("Up_In_Air_Frame_5.png"),
+			player_jump_textures_path("Falling_Frame_1.png"),
+			player_jump_textures_path("Falling_Frame_2.png"),
+			player_jump_textures_path("Falling_Frame_3.png"),
+			player_jump_textures_path("Falling_Frame_4.png"),
+			player_jump_textures_path("Falling_Frame_5.png"),
+      textures_path("apple.png"),
 			textures_path("blueberry.png"),
 			textures_path("breakable_box.png")
 	};
