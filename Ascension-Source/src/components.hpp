@@ -7,12 +7,18 @@
 
 enum class ENEMY_TYPE_ID;
 enum class ENEMY_STATE_ID;
+enum class PLAYER_STATE_ID;
 const float ENEMY_ALERT_TIMER = 3000;
 
 // Player component
 struct Player
 {
 	bool key_right, key_left, key_jump;
+};
+
+struct Stealth
+{
+
 };
 
 // Enemy Component
@@ -352,6 +358,13 @@ enum class GEOMETRY_BUFFER_ID {
 	GEOMETRY_COUNT = SCREEN_TRIANGLE + 1
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
+
+enum class PLAYER_STATE_ID {
+	IDLE = 0,
+	HIDING = 1,
+	PLAYER_COUNT = HIDING + 1
+};
+const int player_state_count = (int)PLAYER_STATE_ID::PLAYER_COUNT;
 
 enum class ENEMY_TYPE_ID {
 	TREE = 0,

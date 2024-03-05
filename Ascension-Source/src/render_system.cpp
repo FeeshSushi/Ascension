@@ -133,18 +133,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	// Getting uniform locations for glUniform* calls
 	GLint color_uloc = glGetUniformLocation(program, "fcolor");
 	vec3 color = registry.colors.has(entity) ? registry.colors.get(entity) : vec3(1);
-	/////////////////////////////////
-	// TEMP Movement Sprite Changes
-	/////////////////////////////////
-	if (registry.players.has(entity)) {
-		Motion& motion = registry.motions.get(entity);
-		if (motion.dashLeftTest || motion.dashRightTest) {
-			color = {3.f, 3.f, 3.f};
-		}
-		else {
-			color = { 1, 0.8f, 0.8f };
-		}
-	}
+	
 	glUniform3fv(color_uloc, 1, (float *)&color);
 	gl_has_errors();
 

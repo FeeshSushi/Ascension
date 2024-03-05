@@ -60,7 +60,7 @@ int main()
 		world.step(elapsed_ms);
 		physics.step(elapsed_ms);
 		world.handle_collisions();
-		aiSystem.step(elapsed_ms);
+		aiSystem.step(elapsed_ms, renderer);
 		renderer.draw();
 		
 	}

@@ -1,8 +1,9 @@
 // internal
 #include "ai_system.hpp"
 #include <iostream>
+#include "render_system.hpp"
 
-void AISystem::step(float elapsed_ms)
+void AISystem::step(float elapsed_ms, RenderSystem& renderer)
 {
 	auto& runAnimationContainer = registry.runAnimations;
 	auto& renderRequestsContainer = registry.renderRequests;
@@ -36,7 +37,7 @@ void AISystem::step(float elapsed_ms)
 	for (Entity e : registry.deadlys.entities) {
 		Deadly& ai = registry.deadlys.get(e);
 		if (ai.type == ENEMY_TYPE_ID::TREE) {
-			handleTreeAI(e);
+			handleTreeAI(e, renderer);
 		}
 	}
 
@@ -44,10 +45,11 @@ void AISystem::step(float elapsed_ms)
 
 
 
-void AISystem::handleTreeAI(Entity& entity) {
+void AISystem::handleTreeAI(Entity& entity, RenderSystem& renderer) {
 	Deadly& mob = registry.deadlys.get(entity);
 	Motion& motion = registry.motions.get(entity);
 	Entity& player = registry.players.entities[0];
+	bool stealth = registry.stealth.has(player);
 	vec2 playerPos = registry.motions.get(player).position;
 	vec2 distVector = motion.position - playerPos;
 	float dist = sqrt(distVector.x * distVector.x + distVector.y * distVector.y);
