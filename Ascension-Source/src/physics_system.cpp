@@ -10,39 +10,7 @@ vec2 get_bounding_box(const Motion& motion)
 	return { abs(motion.scale.x), abs(motion.scale.y) };
 }
 
-void draw_hitbox(Entity e, vec2 bbox) {
-	Motion& motion = registry.motions.get(e);
-	vec2 topLeft = motion.position - bbox / 2.0f;
-	vec2 bottomRight = motion.position + bbox / 2.0f;
-	Entity l1 = createLine({ (topLeft.x + bottomRight.x) / 2, topLeft.y }, { bbox.x,-2 });
-	Entity l2 = createLine({ topLeft.x, (topLeft.y + bottomRight.y) / 2 }, { -2, bbox.y });
-	Entity l3 = createLine({ (topLeft.x + bottomRight.x) / 2, bottomRight.y }, { bbox.x,-2 });
-	Entity l4 = createLine({ bottomRight.x, (topLeft.y + bottomRight.y) / 2 }, { -2, bbox.y });
-	vec3 color = { 255.f, 255.f, 255.f };
-	if (registry.players.has(e)) { // Player hitbox: WHITE if on floor, YELLOW if in air.
-		if (motion.inAir) {
-			color = { 255.f, 255.f, 0.f };
-		}
-	}
-	else if (registry.deadlys.has(e)) { // Enemy hitbox: RED
-		color = { 255.f, 0.f, 0.f };
-	}
-	else if (registry.solids.has(e)) { // Floor hitbox: ORANGE default, GREEN collision
-		if (registry.collisions.has(e)) {
-			color = { 0.f, 255.f, 0.f };
-		}
-		else {
-			color = { 255.f, 127.f, 80.f };
-		}
-	}
-	else {
-		color = { 0.f, 0.f, 0.f };
-	}
-	registry.colors.insert(l1, color);
-	registry.colors.insert(l2, color);
-	registry.colors.insert(l3, color);
-	registry.colors.insert(l4, color);
-}
+
 
 bool collides(const Motion& motion1, const Motion& motion2, vec2 at_pos)
 {
@@ -94,6 +62,59 @@ MESH COLLISION SYSTEM
 ASSUME ENTITIES BOTH HAVE COLLIDER AND MOTION COMPONENT
 
 */
+
+bool inCameraRange(Motion& m) {
+	Camera& camera = registry.cameras.components[0];
+	return m.position.x > camera.position.x - window_width_px &&
+			m.position.x < camera.position.x + window_width_px &&
+			m.position.y > camera.position.y - window_height_px &&
+			m.position.y < camera.position.y + window_height_px;
+}
+
+void draw_hitbox(Entity e, vec2 bbox) {
+
+	Motion& motion = registry.motions.get(e);
+	if (inCameraRange(motion)) {
+		vec2 topLeft = motion.position - bbox / 2.0f;
+		vec2 bottomRight = motion.position + bbox / 2.0f;
+		Entity l1 = createLine({ (topLeft.x + bottomRight.x) / 2, topLeft.y }, { bbox.x,-2 });
+		Entity l2 = createLine({ topLeft.x, (topLeft.y + bottomRight.y) / 2 }, { -2, bbox.y });
+		Entity l3 = createLine({ (topLeft.x + bottomRight.x) / 2, bottomRight.y }, { bbox.x,-2 });
+		Entity l4 = createLine({ bottomRight.x, (topLeft.y + bottomRight.y) / 2 }, { -2, bbox.y });
+		vec3 color = { 255.f, 255.f, 255.f };
+		if (registry.players.has(e)) { // Player hitbox: WHITE if on floor, YELLOW if in air.
+			if (motion.inAir) {
+				color = { 255.f, 255.f, 0.f };
+			}
+		}
+		else if (registry.deadlys.has(e)) { // Enemy hitbox: WHITE on idle, BLUE on alert, RED on chase
+			if (registry.deadlys.get(e).state == ENEMY_STATE_ID::CHASE) {
+				color = { 255.f, 0.f, 0.f };
+			}
+			else if (registry.deadlys.get(e).state == ENEMY_STATE_ID::ALERT) {
+				color = { 0.f, 0.f, 255.f };
+			}
+			else {
+				color = { 255.f, 255.f, 255.f };
+			}
+		}
+		else if (registry.solids.has(e)) { // Floor hitbox: ORANGE default, GREEN collision
+			if (registry.collisions.has(e)) {
+				color = { 0.f, 255.f, 0.f };
+			}
+			else {
+				color = { 255.f, 127.f, 80.f };
+			}
+		}
+		else {
+			color = { 0.f, 0.f, 0.f };
+		}
+		registry.colors.insert(l1, color);
+		registry.colors.insert(l2, color);
+		registry.colors.insert(l3, color);
+		registry.colors.insert(l4, color);
+	}
+}
 
 static vec2 apply_affine_transform(vec2 point, Motion& motion, vec2 offset) {
 	// rotate
@@ -346,6 +367,7 @@ void PhysicsSystem::step(float elapsed_ms)
 
 			// CHECKING BOUNDS
 
+			/*
 			if (motion.position.x <= 10.f && (motion.position.x + motion.velocity.x < 0.f)) {
 				// std::cout << "LEFT BOUNDARY: PHYSICS" << std::endl;
 				motion.velocity.x = 0;
@@ -357,6 +379,7 @@ void PhysicsSystem::step(float elapsed_ms)
 				motion.velocity.x = 0;
 				motion.moving = false;
 			}
+			*/
 
 			motion.testVar = motion.velocity.x;
 		}
@@ -379,6 +402,10 @@ void PhysicsSystem::step(float elapsed_ms)
 			{
 				// get the motion component of other object
 				Entity entity_j = collider_registry.entities[j];
+				Motion motion_j = motion_registry.get(entity_j);
+				if (motion_j.position[0] >= motion.position[0] + 256 || motion_j.position[0] <= motion.position[0] - 256) {
+					continue;
+				}
 
 				// check if the collision is not between solids
 				if (registry.solids.has(entity_j)) {
@@ -473,33 +500,39 @@ void PhysicsSystem::step(float elapsed_ms)
 		}
 		*/
 		motion.position += vec2({(int) hsp, (int) vsp});
-		if (collider_registry.has(entity) && debugging.in_debug_mode) {
+		if (collider_registry.has(entity) && debugging.in_debug_mode && inCameraRange(motion)) {
 			drawTranslatedHull(entity);
 		}
 	}
 
 
 	// Check for collisions between all moving entities
-    ComponentContainer<Motion> &motion_container = registry.motions;
-	for(uint i = 0; i<motion_container.components.size(); i++)
+    ComponentContainer<Collider> &collider_container = registry.colliders;
+	for(uint i = 0; i< collider_container.components.size(); i++)
 	{
-		Motion& motion_i = motion_container.components[i];
-		Entity entity_i = motion_container.entities[i];
+		Entity entity_i = collider_container.entities[i];
+		Motion& motion_i = registry.motions.get(entity_i);
 		
 		// note starting j at i+1 to compare all (i,j) pairs only once (and to not compare with itself)
-		for(uint j = i+1; j<motion_container.components.size(); j++)
+		for(uint j = i+1; j< collider_container.components.size(); j++)
 		{
-			Motion& motion_j = motion_container.components[j];
-			if (collides(motion_i, motion_j, motion_i.position))
+			Entity ej = registry.colliders.entities[j];
+			if (!registry.motions.has(ej)) continue;
+			Motion& motion_j = registry.motions.get(ej);
+
+			if (motion_j.position[0] >= motion_i.position[0] + 128 || motion_j.position[0] <= motion_i.position[0] - 128 || 
+				motion_j.position[1] >= motion_i.position[1] + 128 || motion_j.position[1] <= motion_i.position[1] - 128) {
+				continue;
+			}
+
+			if (SATCollidesAt(entity_i, ej, {0., 0.}))
 			{
-				Entity entity_j = motion_container.entities[j];
+				Entity entity_j = collider_container.entities[j];
 				// Create a collisions event
 				// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
-				if (!registry.debugComponents.has(entity_i) && !registry.debugComponents.has(entity_j) && !registry.backgrounds.has(entity_i) && !registry.backgrounds.has(entity_j)) {
-					if (!registry.solids.has(entity_i) || !registry.solids.has(entity_j)) {
-						registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-						registry.collisions.emplace_with_duplicates(entity_j, entity_i);
-					}
+				if (!registry.solids.has(entity_i) || !registry.solids.has(entity_j)) {
+					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
 				}
 			}
 		}
@@ -507,8 +540,8 @@ void PhysicsSystem::step(float elapsed_ms)
 
 
 	//Debug boxes
-	for (auto& m : registry.motions.entities) {
-		if ((registry.players.has(m) || registry.solids.has(m) || registry.deadlys.has(m)) && debugging.in_debug_mode) {
+	for (auto& m : registry.colliders.entities) {
+		if (debugging.in_debug_mode && registry.motions.has(m)) {
 			draw_hitbox(m, get_bounding_box(registry.motions.get(m)));
 		}
 	}

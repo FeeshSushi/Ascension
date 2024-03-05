@@ -49,6 +49,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	motion.scale = { PLAYER_BB_SIZE, PLAYER_BB_SIZE };
 
 	Collider& collider = registry.colliders.emplace(entity);
+<<<<<<< HEAD
 	std::vector<vec2> initialVertices = collider.getConvexHull(mesh);
 
 	for (vec2& cv : initialVertices) {
@@ -60,6 +61,11 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 
 	collider.hull = initialVertices;
 
+=======
+	// Mesh& chickenMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::CHICKEN);
+	// collider.hull = Collider::getConvexHull(chickenMesh);
+	collider.hull = { { -0.1, 0.5 }, { -0.15, 0.2 }, { -0.15, -0.2 }, { 0.0, -0.25 }, { 0.15, -0.2 }, { 0.15, 0.2 } , { 0.1, 0.5 } };
+>>>>>>> bdb7950a25ebc83f0247d8362c87b416acb9523a
 
 	auto& camera = registry.cameras.emplace(entity);
 	camera.position = pos;
@@ -277,7 +283,11 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos)
 
 	auto& motion = registry.motions.emplace(entity);
 	registry.gravityEntities.emplace(entity);
-	registry.deadlys.emplace(entity);
+	auto& deadly = registry.deadlys.emplace(entity);
+	deadly.type = ENEMY_TYPE_ID::TREE;
+	deadly.state = ENEMY_STATE_ID::IDLE;
+	deadly.aggroDistance = 300;
+	deadly.patrolPosition = pos;
 
 	motion.angle = 0.f;
 	motion.velocity = { 150.f, 0.f };

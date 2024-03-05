@@ -6,6 +6,16 @@
 
 bool hasMovedX = false;
 
+vec2 worldToScreenCoords(vec2 coord) {
+	Camera& camera = registry.cameras.components[0];
+	// xx = camerax - width
+	// yy = cameray + height
+	// drawx = cTTx - xx
+	// drawy = cTTy + yy
+	vec2 origin = { camera.position.x - window_width_px / 2, camera.position.y + window_height_px / 2 };
+	return { coord.x - origin.x, origin.y - coord.y };
+}
+
 void RenderSystem::drawTexturedMesh(Entity entity,
 									const mat3 &projection)
 {
@@ -133,18 +143,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	// Getting uniform locations for glUniform* calls
 	GLint color_uloc = glGetUniformLocation(program, "fcolor");
 	vec3 color = registry.colors.has(entity) ? registry.colors.get(entity) : vec3(1);
-	/////////////////////////////////
-	// TEMP Movement Sprite Changes
-	/////////////////////////////////
-	if (registry.players.has(entity)) {
-		Motion& motion = registry.motions.get(entity);
-		if (motion.dashLeftTest || motion.dashRightTest) {
-			color = {3.f, 3.f, 3.f};
-		}
-		else {
-			color = { 1, 0.8f, 0.8f };
-		}
-	}
+	
 	glUniform3fv(color_uloc, 1, (float *)&color);
 	gl_has_errors();
 
@@ -300,16 +299,20 @@ void RenderSystem::draw()
 		Entity entity = registry.drawInits.entities[i];
 		float posx = registry.motions.get(entity).position.x + registry.motions.get(entity).scale.x / 2;
 		float posy = registry.motions.get(entity).position.y + registry.motions.get(entity).scale.y / 2;
+
+		vec2 drawPos = worldToScreenCoords(registry.motions.get(entity).position) - vec2({ 100., -32. });
+
 		if (registry.motions.get(entity).position.x == registry.drawInits.get(entity).x) { // check if x position has changed from initial
 			if (hasMovedX == false) {
-				renderText("arrow keys to move", posx, posy, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+				renderText("[W]", drawPos.x - 32., drawPos.y + 32., 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+				renderText("[A][S][D] or arrow keys to move", drawPos.x - 64, drawPos.y, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 			}
 		}
 		else {
 			hasMovedX = true;
 		}
 		if (registry.motions.get(entity).position.y >= registry.drawInits.get(entity).y && hasMovedX == true) { // check if y has decreased (has player jumped? may need to change if level shape goes down a lot)
-			renderText("space to jump", posx, posy, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+			renderText("[SPACE] to jump", drawPos.x, drawPos.y, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		}
 		else if (registry.motions.get(entity).position.y < registry.drawInits.get(entity).y && hasMovedX == true) {
 			registry.drawInits.remove(entity); // remove entity so help doesn't display after the first time
@@ -345,11 +348,17 @@ mat3 RenderSystem::createProjectionMatrix()
 
 	camera.targetPosition = playerMotion.position;
 	camera.targetPosition[0] += (playerMotion.scale[0] / abs(playerMotion.scale[0])) * camera.offsetDist;
+	camera.targetPosition[1] -= camera.offsetDist;
 	camera.position += camera.interpSpeed * (camera.targetPosition - camera.position);
 
 	int halfWidth = window_width_px / 2, halfHeight = window_height_px / 2;
 
-	camera.position[1] = fmin(camera.position[1], halfHeight);
+	float roomWidth = 11520, roomHeight = 1216;
+
+	camera.position[0] = fmin(camera.position[0], roomWidth - halfWidth - 64);
+	camera.position[0] = fmax(camera.position[0], halfWidth + 32);
+	camera.position[1] = fmin(camera.position[1], roomHeight - halfHeight - 16);
+	camera.position[1] = fmax(camera.position[1], halfHeight + 32);
 
 	float left = camera.position[0] - halfWidth;
 	float top = camera.position[1] - halfHeight;

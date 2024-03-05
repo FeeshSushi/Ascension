@@ -21,7 +21,7 @@ const size_t EAGLE_DELAY_MS = 2000 * 3;
 const size_t BUG_DELAY_MS = 5000 * 3;
 bool showMovementControls = true;
 std::string currLevel = "";
-std::string defaultLevel = "../../../src/levels/milestone1.txt";
+std::string defaultLevel = "../../../src/levels/level1.txt";
 
 // Create the bug world
 WorldSystem::WorldSystem()
@@ -141,9 +141,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// Updating window title with points
 	std::stringstream title_ss;
 	title_ss << "Points: " << points;
-	//Entity& player = registry.players.entities[0];
+	//Entity& player = registry.deadlys.entities[0];
 	//Motion& motion = registry.motions.get(player);
-	//title_ss << "Speed: " << motion.testVar;
+	//title_ss << "Speed: " << motion.velocity.x;
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Remove debug info from the last step
@@ -183,6 +183,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		// !!!  TODO A1: Create new bug with createBug({0,0}), as for the Eagles above
 	}
 	*/
+
+	/*
 	if (registry.deadlys.entities.size() > 0) {
 		Motion& motion = registry.motions.get(registry.deadlys.entities[0]);
 		if (motion.position.x < 32.f || motion.position.x > 380.f) { // Enemy spawn at (325, 550)
@@ -191,8 +193,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			motion.scale *= -1;
 		}
 	}
-
-	if (registry.deadlys.entities.size() > 0) {
+	if (registry.deadlys.entities.size() > 0) { //UPDATED IN MERGE WITH ENEMYAI
 		Entity entity = registry.deadlys.entities[1];
 		Motion& eMotion = registry.motions.get(entity);
 		Motion& pMotion = registry.motions.get(registry.players.entities[0]); // Assuming there is only one player
@@ -207,7 +208,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		else {
 			eMotion.velocity.x = 0.f;
 		}
-	}
+	}*/
 
 	//// follow the player
 	//for (Entity entity : registry.deadlys.entities) {
@@ -291,6 +292,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 					}
 				);
 			}
+
+			Deadly& deadly = registry.deadlys.get(entity);
+			if (deadly.state == ENEMY_STATE_ID::ALERT && deadly.alertTimer > 0) {
+				deadly.alertTimer -= elapsed_ms_since_last_update;
+			}
 		}
 	}
 
@@ -312,7 +318,8 @@ void WorldSystem::stepBackgrounds() {
 		Background& background = background_registry.get(backgroundEntity);
 		Motion& backgroundMotion = registry.motions.get(backgroundEntity);
 
-		backgroundMotion.position[0] = background.dist * (playerCamera.position[0] - background.initPos[0]);
+		backgroundMotion.position[0] = background.dist * (playerCamera.position[0] - background.initPos[0]) + background.initPos[0];
+		backgroundMotion.position[1] = 0.1 * background.dist * (playerCamera.position[1] - background.initPos[1]) + background.initPos[1];
 	}
 
 	return;
@@ -327,11 +334,10 @@ void WorldSystem::loadLevel(string filepath) {
 	float starting_x_coord = 0.0;
 	int line_num = 0;
 
-	
-
-	createBackground(renderer, vec2(-1080., 196.), TEXTURE_ASSET_ID::BG_FOREST_1_3, vec2(2550., 1100.), 0.8);
-	createBackground(renderer, vec2(-1080., 196.), TEXTURE_ASSET_ID::BG_FOREST_1_2, vec2(2550., 1100.), 0.5);
-	createBackground(renderer, vec2(-2560., 196.), TEXTURE_ASSET_ID::BG_FOREST_1_1, vec2(2550., 1100.), 0.2);
+	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_3, vec2(1.004 * 11520., 1.004 * 1216.), 0.8);
+	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_2, vec2(1.004 * 11520., 1.004 * 1216.), 0.5);
+	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_1, vec2(1.004 * 11520., 1.004 * 1216.), 0.2);
+	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_0, vec2(1.004 * 11520., 1.004 * 1216.), 0.0);
 
 	// create transitions
 	/*for (Entity entity : registry.transitions.entities) {
@@ -348,8 +354,9 @@ void WorldSystem::loadLevel(string filepath) {
 	
 	
 	// Create a new chicken
-	player = createPlayer(renderer, { window_width_px / 5, window_height_px / 3 });
+	player = createPlayer(renderer, { 256, window_height_px + 128});
 	registry.colors.insert(player, { 1, 0.8f, 0.8f });
+
 
 	// render the arrow keys to move prompt above player
 	if (showMovementControls == true) {
@@ -360,16 +367,14 @@ void WorldSystem::loadLevel(string filepath) {
 	}
 
 	// invisible wall test
-	Entity invis = createSolid(renderer, { 100,100 });
-	registry.invisibles.emplace(invis);
-
-	createEnemy(renderer, vec2(325.f, 550.f));
+	// Entity invis = createSolid(renderer, { 100,100 });
+	// registry.invisibles.emplace(invis);
 
 	// Create a consumable item (disappears upon interaction)
-	consumable = createItem(renderer, { window_width_px / 2 - 80, window_height_px / 3 }, true, false);
+	// consumable = createItem(renderer, { window_width_px / 2 - 80, window_height_px / 3 }, true, false);
 
 	// Create an item that changes upon interaction
-	changingItem = createItem(renderer, { window_width_px / 2 + 80, window_height_px / 3 }, false, true);
+	// changingItem = createItem(renderer, { window_width_px / 2 + 80, window_height_px / 3 }, false, true);
 
 	if (file.is_open()) {
 		string stringLine;
@@ -377,7 +382,8 @@ void WorldSystem::loadLevel(string filepath) {
 			//only expecting 0s and 1s
 			for (auto c : stringLine) {
 				if (c == '1') {
-					createSolid(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+					Entity solid = createSolid(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+					registry.invisibles.emplace(solid);
 				}
 				if (c == '2') {
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
