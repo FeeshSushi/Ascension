@@ -501,8 +501,8 @@ void WorldSystem::handle_collisions() {
 			}
 
 			// Checking Player - Deadly collisions
-			if (registry.deadlys.has(entity_other) && !registry.stealth.has(entity)) {
-				// initiate death unless already dying
+			//if (registry.deadlys.has(entity_other) && !registry.stealth.has(entity)) { //for future stealth
+			if (registry.deadlys.has(entity_other)) {
 				if (!registry.deathTimers.has(entity)) {
 					// Scream, reset timer, and make the chicken sink
 					registry.deathTimers.emplace(entity);
