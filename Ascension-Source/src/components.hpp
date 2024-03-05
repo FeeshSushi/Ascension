@@ -9,6 +9,7 @@ enum class ENEMY_TYPE_ID;
 enum class ENEMY_STATE_ID;
 enum class PLAYER_STATE_ID;
 const float ENEMY_ALERT_TIMER = 3000;
+const float PLAYER_STEALTH_TIMER = 10000;
 
 // Player component
 struct Player
@@ -18,7 +19,7 @@ struct Player
 
 struct Stealth
 {
-
+	float timer = 0;
 };
 
 // Enemy Component
