@@ -64,10 +64,11 @@ ASSUME ENTITIES BOTH HAVE COLLIDER AND MOTION COMPONENT
 
 bool inCameraRange(Motion& m) {
 	Camera& camera = registry.cameras.components[0];
-	return m.position.x > camera.position.x - window_width_px &&
-			m.position.x < camera.position.x + window_width_px &&
-			m.position.y > camera.position.y - window_height_px &&
-			m.position.y < camera.position.y + window_height_px;
+	int margin = 128;
+	return m.position.x > camera.position.x - window_width_px / 2 - margin &&
+			m.position.x < camera.position.x + window_width_px / 2 + margin &&
+			m.position.y > camera.position.y - window_height_px / 2 - margin &&
+			m.position.y < camera.position.y + window_height_px / 2 + margin;
 }
 
 void draw_hitbox(Entity e, vec2 bbox) {
@@ -404,7 +405,7 @@ void PhysicsSystem::step(float elapsed_ms)
 				// get the motion component of other object
 				Entity entity_j = collider_registry.entities[j];
 				Motion motion_j = motion_registry.get(entity_j);
-				if (motion_j.position[0] >= motion.position[0] + 256 || motion_j.position[0] <= motion.position[0] - 256) {
+				if (motion_j.position[1] >= motion.position[1] + 256 || motion_j.position[1] <= motion.position[1] - 256) {
 					continue;
 				}
 
