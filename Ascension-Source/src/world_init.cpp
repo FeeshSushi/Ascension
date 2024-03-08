@@ -34,6 +34,17 @@ Entity createBackground(RenderSystem* renderer,
 	return entity;
 }
 
+Entity createCameraTether(RenderSystem* renderer, vec2 pos, vec2 bounds, float zoom) {
+	auto entity = Entity();
+
+	auto& tether = registry.cameraTethers.emplace(entity);
+	tether.position = pos;
+	tether.bounds = bounds;
+	tether.zoom = zoom;
+
+	return entity;
+}
+
 Entity createPlayer(RenderSystem* renderer, vec2 pos)
 {
 	auto entity = Entity();

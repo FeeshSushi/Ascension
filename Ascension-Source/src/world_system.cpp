@@ -434,8 +434,7 @@ void WorldSystem::loadLevel(string filepath) {
 	
 	
 	// Create a new chicken
-	// player = createPlayer(renderer, { 256, window_height_px + 128});
-	player = createPlayer(renderer, { 256, window_height_px / 2 - 64 });
+	player = createPlayer(renderer, { 256, window_height_px + 128});
 
 
 	// render the arrow keys to move prompt above player
@@ -482,6 +481,9 @@ void WorldSystem::loadLevel(string filepath) {
 				}
 				if (c == '3') {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+				}
+				if (c == '4') {
+					createCameraTether(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 1080, 720 }, 1.4);
 				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
