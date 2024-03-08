@@ -280,6 +280,7 @@ void stepPlayerMovement(float elapsed_ms) {
 
 void PhysicsSystem::step(float elapsed_ms)
 {
+	elapsed_ms = min(elapsed_ms, 16.6666667f);
 	stepPlayerMovement(elapsed_ms);
 	// Move bug based on how much time has passed, this is to (partially) avoid
 	// having entities move at different speed based on the machine.

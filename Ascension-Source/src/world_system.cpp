@@ -81,7 +81,13 @@ GLFWwindow* WorldSystem::create_window() {
 	glfwWindowHint(GLFW_RESIZABLE, 0);
 
 	// Create the main window (for rendering, keyboard, and mouse input)
-	window = glfwCreateWindow(window_width_px, window_height_px, "Chicken Game Assignment", nullptr, nullptr);
+	const GLFWvidmode* mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
+
+	int width_px = mode->width;
+	int height_px = mode->height;
+
+	// set 4th parameter to "glfwGetPrimaryMonitor()" to make it full screen
+	window = glfwCreateWindow(window_width_px, window_height_px, "Ascension", nullptr, nullptr);
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
 		return nullptr;
@@ -139,12 +145,14 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	stepBackgrounds();
 
 	// Updating window title with points
+	/*
 	std::stringstream title_ss;
 	title_ss << "Points: " << points;
+	*/
 	//Entity& player = registry.deadlys.entities[0];
 	//Motion& motion = registry.motions.get(player);
 	//title_ss << "Speed: " << motion.velocity.x;
-	glfwSetWindowTitle(window, title_ss.str().c_str());
+	//glfwSetWindowTitle(window, title_ss.str().c_str());
 
 	// Remove debug info from the last step
 	while (registry.debugComponents.entities.size() > 0)
@@ -434,7 +442,7 @@ void WorldSystem::loadLevel(string filepath) {
 	
 	
 	// Create a new chicken
-	player = createPlayer(renderer, { 256, window_height_px + 128});
+	player = createPlayer(renderer, { 256, 960});
 
 
 	// render the arrow keys to move prompt above player

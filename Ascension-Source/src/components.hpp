@@ -45,7 +45,7 @@ struct Camera
 {
 	vec2 targetPosition = { 0.f, 0.f };
 	vec2 position = { 0.f, 0.f };
-	vec2 dims = { window_width_px, window_height_px };
+	vec2 dims = { 1280, 720 };
 	float zoom = 1.0;
 	float defaultZoom = 1.0;
 	float interpSpeed = 0.03;
