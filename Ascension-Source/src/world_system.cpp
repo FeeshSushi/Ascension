@@ -87,7 +87,7 @@ GLFWwindow* WorldSystem::create_window() {
 	int height_px = mode->height;
 
 	// set 4th parameter to "glfwGetPrimaryMonitor()" to make it full screen
-	window = glfwCreateWindow(window_width_px, window_height_px, "Ascension", nullptr, nullptr);
+	window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
 		return nullptr;
@@ -631,6 +631,10 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	//		}
 	//	);
 	//}
+	// QUIT GAME ON ESCAPE: NECESSARY FOR FULL SCREEN
+	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
+		glfwSetWindowShouldClose(window, 1);
+	}
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// Movement 
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
