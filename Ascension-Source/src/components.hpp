@@ -47,8 +47,16 @@ struct Camera
 	vec2 position = { 0.f, 0.f };
 	vec2 dims = { window_width_px, window_height_px };
 	float zoom = 1.0;
-	float interpSpeed = 0.05;
-	float offsetDist = 64.f;
+	float defaultZoom = 1.0;
+	float interpSpeed = 0.03;
+	float offsetDist = 196.f;
+};
+
+struct CameraTether
+{
+	vec2 position;
+	vec2 bounds;
+	float zoom;
 };
 
 // all things that the player can platform with or collide on

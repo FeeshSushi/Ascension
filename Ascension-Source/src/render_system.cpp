@@ -339,6 +339,16 @@ void RenderSystem::draw()
 	gl_has_errors();
 }
 
+bool inRangeOfTether(CameraTether& tether, Motion& motion) {
+	float halfWidth = tether.bounds.x / 2, halfHeight = tether.bounds.y / 2;
+	vec2 pos = motion.position;
+
+	return pos.x > tether.position.x - halfWidth &&
+		pos.x < tether.position.x + halfWidth &&
+		pos.y > tether.position.y - halfHeight &&
+		pos.y < tether.position.y + halfHeight;
+}
+
 mat3 RenderSystem::createProjectionMatrix()
 {
 	// Fake projection matrix, scales with respect to window coordinates
@@ -348,7 +358,14 @@ mat3 RenderSystem::createProjectionMatrix()
 
 	camera.targetPosition = playerMotion.position;
 	camera.targetPosition[0] += (playerMotion.scale[0] / abs(playerMotion.scale[0])) * camera.offsetDist;
-	camera.targetPosition[1] -= camera.offsetDist;
+	camera.targetPosition[1] -= camera.offsetDist / 2;
+	for (int i = 0; i < registry.cameraTethers.size(); i++) {
+		auto& tether = registry.cameraTethers.components[i];
+		if (inRangeOfTether(tether, playerMotion)) {
+			camera.targetPosition = tether.position;
+		}
+	}
+
 	camera.position += camera.interpSpeed * (camera.targetPosition - camera.position);
 
 	int halfWidth = camera.zoom * camera.dims.x / 2, halfHeight = camera.zoom * camera.dims.y / 2;

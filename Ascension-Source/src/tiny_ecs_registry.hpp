@@ -35,6 +35,8 @@ public:
 	ComponentContainer<Invisible> invisibles;
 
 	ComponentContainer<Camera> cameras;
+	ComponentContainer<CameraTether> cameraTethers;
+
 	ComponentContainer<Background> backgrounds;
 	ComponentContainer<RunAnimation> runAnimations;
 	ComponentContainer<JumpUpAnimation> jumpUpAnimations;
@@ -68,6 +70,8 @@ public:
 		registry_list.push_back(&invisibles);
 
 		registry_list.push_back(&cameras);
+		registry_list.push_back(&cameraTethers);
+
 		registry_list.push_back(&backgrounds);
 		registry_list.push_back(&runAnimations);
 		registry_list.push_back(&jumpUpAnimations);
