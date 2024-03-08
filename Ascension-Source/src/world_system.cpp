@@ -475,7 +475,7 @@ void WorldSystem::loadLevel(string filepath) {
 					float centre_x = (starting_x_coord + end_x_coord) / 2, width = solidRowSize * WALL_TILE_SIZE;
 					Entity solid = createSolid(renderer, { centre_x, line_num * WALL_TILE_SIZE }, { width, WALL_TILE_SIZE });
 					starting_x_coord += solidRowSize * WALL_TILE_SIZE;
-					// registry.invisibles.emplace(solid);
+					registry.invisibles.emplace(solid);
 				}
 				if (c == '2') {
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
