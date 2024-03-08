@@ -82,8 +82,9 @@ void draw_hitbox(Entity e, vec2 bbox) {
 		Entity l3 = createLine({ (topLeft.x + bottomRight.x) / 2, bottomRight.y }, { bbox.x,-2 });
 		Entity l4 = createLine({ bottomRight.x, (topLeft.y + bottomRight.y) / 2 }, { -2, bbox.y });
 		vec3 color = { 255.f, 255.f, 255.f };
-		if (registry.players.has(e)) { // Player hitbox: WHITE if on floor, YELLOW if in air.
-			if (motion.inAir) {
+		if (registry.mobs.has(e)) { // Player hitbox: WHITE if on floor, YELLOW if in air.
+			Mob& mob = registry.mobs.get(e);
+			if (mob.inAir) {
 				color = { 255.f, 255.f, 0.f };
 			}
 		}
@@ -249,24 +250,26 @@ void stepPlayerMovement(float elapsed_ms) {
 	auto& player_registry = registry.players;
 	for (uint i = 0; i < player_registry.size(); i++) {
 		Entity playerEntity = player_registry.entities[i];
+
 		Player& player = player_registry.get(playerEntity);
 		Motion& motion = registry.motions.get(playerEntity);
+		Mob& mob = registry.mobs.get(playerEntity);
 
 		if (!player.is_dead) {
 			int hdir = player.key_right - player.key_left;
 
 			if (registry.motions.has(playerEntity) && !registry.deathTimers.has(playerEntity)) {
 
-				if (motion.moving = hdir != 0.f) {
+				if (mob.moving = hdir != 0.f) {
 					motion.velocity.x = hdir * motion.speed;
 					motion.scale[0] = abs(motion.scale[0]) * hdir;
-					motion.applyAirDrag = motion.applyGroundDrag = false;
+					mob.applyAirDrag = mob.applyGroundDrag = false;
 				}
 				else {
-					motion.applyAirDrag = motion.inAir;
-					motion.applyGroundDrag = !motion.inAir;
-					motion.dashLeftTest = false;
-					motion.dashRightTest = false;
+					mob.applyAirDrag = mob.inAir;
+					mob.applyGroundDrag = !mob.inAir;
+					mob.dashLeftTest = false;
+					mob.dashRightTest = false;
 				}
 
 			}
@@ -286,13 +289,17 @@ void PhysicsSystem::step(float elapsed_ms)
 	// having entities move at different speed based on the machine.
 	auto& motion_registry = registry.motions;
 	auto& gravity_registry = registry.gravityEntities;
+	auto& mob_registry = registry.mobs;
 
 	// Handle gravity
 	for (uint i = 0; i < gravity_registry.size(); i++) {
 		// TODO: ADD CHECK FOR COLLISIONS
 		float step_seconds = elapsed_ms / 1000.f;
 		Entity entity = gravity_registry.entities[i];
+
 		Motion& motion = motion_registry.get(entity);
+		Mob& mob = mob_registry.get(entity);
+
 		Gravity& grav = gravity_registry.components[i];
 
 
@@ -321,10 +328,10 @@ void PhysicsSystem::step(float elapsed_ms)
 			//if (registry.players.has(entity)) {
 			//	std::cout << "player is going down! " << elapsed_ms << std::endl;
 			//}
-			motion.falling = true;
+			mob.falling = true;
 		}
 		else {
-			motion.falling = false;
+			mob.falling = false;
 		}
 		motion.velocity.y += step_seconds * grav.grav;
 		/*if (registry.players.has(entity)) {
@@ -343,30 +350,29 @@ void PhysicsSystem::step(float elapsed_ms)
 
 		// store current actual moving velocity, and accelerate to our target velocity
 		vec2 velToMove = motion.velocity;
-		if (registry.players.has(entity)){
+		if (registry.mobs.has(entity)){
 			//if (motion.applyAirDrag) {
 			//	motion.velocity.x *= motion.xAirDrag;
 			//}
-			if (motion.applyGroundDrag) {
-				motion.velocity.x *= motion.xFloorDrag;
+			Mob& mob = registry.mobs.get(entity);
+
+			if (mob.applyGroundDrag) {
+				motion.velocity.x *= mob.xFloorDrag;
 			}
 
-			if (motion.dashLeftTest) {
-				motion.velocity.x *= motion.dashMultiplier;
+			if (mob.dashLeftTest) {
+				motion.velocity.x *= mob.dashMultiplier;
 			}
-			if (motion.dashRightTest) {
-				motion.velocity.x *= motion.dashMultiplier;
+			if (mob.dashRightTest) {
+				motion.velocity.x *= mob.dashMultiplier;
 			}
 
 
-			if (abs(motion.velocity.x) > motion.maxSpeed) { // To ensure we don't end up flying
-				if (motion.velocity.x > 0) {
-					motion.velocity.x = motion.maxSpeed;
-				}
-				else if (motion.velocity.x < 0) {
-					motion.velocity.x = motion.maxSpeed * -1.f;
-				}
-			}
+			int dir = (motion.velocity.x > 0) - (motion.velocity.x < 0);
+
+			motion.velocity.x = abs(motion.velocity.x > mob.maxSpeed) ?
+				mob.maxSpeed * dir :
+				motion.velocity.x;
 
 			// CHECKING BOUNDS
 
@@ -384,7 +390,7 @@ void PhysicsSystem::step(float elapsed_ms)
 			}
 			*/
 
-			motion.testVar = motion.velocity.x;
+			mob.testVar = motion.velocity.x;
 		}
 		
 
@@ -400,7 +406,11 @@ void PhysicsSystem::step(float elapsed_ms)
 		//////////////////////////////////////////////////
 		// COLLISION CODE USING COLLIDERS
 		auto& collider_registry = registry.colliders;
-		if (!registry.solids.has(entity) && registry.colliders.has(entity)) {
+		if (!registry.solids.has(entity) && registry.colliders.has(entity) && registry.mobs.has(entity)) {
+
+			Mob& mob = registry.mobs.get(entity);
+			mob.on_solid = false;
+
 			for (uint j = 0; j < collider_registry.size(); j++)
 			{
 				// get the motion component of other object
@@ -411,9 +421,10 @@ void PhysicsSystem::step(float elapsed_ms)
 				}
 
 
-				// check if the collision is not between solids
-				if (registry.solids.has(entity_j)) {
+				// check if the collision is between entity and a solid
+				if (registry.solids.has(entity_j) && registry.mobs.has(entity)) {
 					// motion.inAir = !SATCollidesAt(entity, entity_j, { motion.position[0], motion.position[1] + 1 });
+					
 					if (SATCollidesAt(entity, entity_j, { 0., vsp }))
 					{
 						// if it's a solid, reset to the previous position
@@ -423,8 +434,8 @@ void PhysicsSystem::step(float elapsed_ms)
 						if (registry.players.has(entity)) {
 							//std::cout << "player on solid" << std::endl;
 							//std::cout << "on the ground, player has y velocity " << motion.velocity.y << std::endl;
-							motion.falling = false;
-							motion.on_solid = true;
+							mob.falling = false;
+							mob.on_solid = true;
 						}
 
 						// while it's not touching the platform, move in the direction of motion towards the platform
@@ -450,17 +461,10 @@ void PhysicsSystem::step(float elapsed_ms)
 						hsp = 0;
 					}
 				}
-				else {
-					motion.on_solid = false;
-				/*	if (registry.players.has(entity)) {
-						std::cout << "player on not solid" << std::endl;
-
-					}*/
-				}
 			}
+			mob.inAir = vsp != 0;
 		}
 
-		motion.inAir = vsp != 0;
 
 
 		// check all other entities in motion registry

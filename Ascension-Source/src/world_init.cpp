@@ -48,7 +48,7 @@ Entity createCameraTether(RenderSystem* renderer, vec2 pos, vec2 bounds, float z
 Entity createPlayer(RenderSystem* renderer, vec2 pos)
 {
 	auto entity = Entity();
-
+	registry.mobs.emplace(entity);
 
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::PLAYER);
 	registry.meshPtrs.emplace(entity, &mesh);
@@ -310,6 +310,7 @@ Entity createEagle(RenderSystem* renderer, vec2 position)
 Entity createEnemy(RenderSystem* renderer, vec2 pos)
 {
 	auto entity = Entity();
+	registry.mobs.emplace(entity);
 
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
@@ -330,6 +331,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos)
 
 	Collider& collider = registry.colliders.emplace(entity);
 	collider.hull = Collider::getSquareHull(motion);
+
 
 	registry.renderRequests.insert(
 		entity,

@@ -124,28 +124,22 @@ struct Background {
 	float dist = .9f;
 };
 
-// All data relevant to the shape and motion of entities
-struct Motion {
-	vec2 position = { 0, 0 };
-	float angle = 0;
-	vec2 velocity = { 0, 0 };
-	vec2 curVelocity = { 0, 0 };
-	vec2 direction = { 0, 0 };
-	vec2 scale = { 10, 10 };
-  
+// any entity with motion and can move (enemies, NPC, player)
+struct Mob {
+	vec2 targetVelocity = { 0, 0 };
+
 	float fastFallMultiplier = 600.f;
 	float fallMultiplier = 18.f;
 	float lowJumpMultiplier = 10.f;
 	float highJumpMultiplier = 7.f;
 	float xFloorDrag = 0.7f;
-	float xAirDrag = 0.7f; 
+	float xAirDrag = 0.7f;
 	float dashMultiplier = 2.5f;
-	float speed = 512.f;
 	float maxSpeed = 512.f;
 
 	float dashLeftCounter_ms = 0.f;
 	float dashRightCounter_ms = 0.f;
-	
+
 	bool applyGroundDrag = false;
 	bool applyAirDrag = false;
 	bool goingUp = false;
@@ -159,6 +153,19 @@ struct Motion {
 	bool falling = false;
 	bool on_solid = true;
 	float testVar = 0;
+
+};
+
+// All data relevant to the shape and motion of entities
+struct Motion {
+	vec2 position = { 0, 0 };
+	float angle = 0;
+	vec2 velocity = { 0, 0 };
+	vec2 curVelocity = { 0, 0 };
+	vec2 direction = { 0, 0 };
+	vec2 scale = { 10, 10 };
+
+	float speed = 512.f;
 };
 
 // Stucture to store collision information

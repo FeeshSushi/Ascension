@@ -266,17 +266,18 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	//////////////////////////////////////////////////////////////
 	for (Entity entity : registry.players.entities) {
 		Motion& motion = registry.motions.get(entity);
-		if (motion.dashLeftCounter_ms > 0) {
-			motion.dashLeftCounter_ms -= elapsed_ms_since_last_update;
+		Mob& mob = registry.mobs.get(entity);
+		if (mob.dashLeftCounter_ms > 0) {
+			mob.dashLeftCounter_ms -= elapsed_ms_since_last_update;
 		}
 		else {
-			motion.dashLeftCounter_ms = 0;
+			mob.dashLeftCounter_ms = 0;
 		}
-		if (motion.dashRightCounter_ms > 0) {
-			motion.dashRightCounter_ms -= elapsed_ms_since_last_update;
+		if (mob.dashRightCounter_ms > 0) {
+			mob.dashRightCounter_ms -= elapsed_ms_since_last_update;
 		}
 		else {
-			motion.dashRightCounter_ms = 0;
+			mob.dashRightCounter_ms = 0;
 		}
 	};
 
@@ -328,17 +329,18 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	}
 
-	if (!registry.motions.get(player).inAir) {
+	if (!registry.mobs.get(player).inAir) {
 		registry.jumpUpAnimations.remove(player);
 	}
 
 	Motion& motion = registry.motions.get(player);
+	Mob& mob = registry.mobs.get(player);
 
 	// assuming the player will always be present here
 	Player& playerStruct = registry.players.get(player);
 
 
-	if (motion.falling && !motion.on_solid) {
+	if (mob.falling && !mob.on_solid) {
 		//std::cout << "world system detected that the player is falling " << elapsed_ms_since_last_update << std::endl;
 		registry.jumpUpAnimations.remove(player);
 		registry.runAnimations.remove(player);
@@ -346,7 +348,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		playerStruct.is_falling = true;
 	}
 
-	if (motion.on_solid && playerStruct.is_falling && motion.velocity.y == 0) {
+	if (mob.on_solid && playerStruct.is_falling && motion.velocity.y == 0) {
 		//std::cout << "world system detected that the player has landed from a fall " << elapsed_ms_since_last_update << std::endl;
 		playerStruct.is_falling = false;
 		registry.renderRequests.remove(player);
@@ -635,6 +637,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
 		glfwSetWindowShouldClose(window, 1);
 	}
+	Mob& mob = registry.mobs.get(player);
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// Movement 
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -643,7 +646,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		playerCt.key_left = true;
 
 		Motion motion = registry.motions.get(player);
-		if (!registry.runAnimations.has(player) && !motion.falling && !motion.inAir && !playerCt.is_dead) {
+		if (!registry.runAnimations.has(player) && !mob.falling && !mob.inAir && !playerCt.is_dead) {
 			registry.runAnimations.insert(player, RunAnimation(10, 0));
 		}
 
@@ -704,7 +707,8 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_right = true;
 		Motion motion = registry.motions.get(player);
-		if (!registry.runAnimations.has(player) && !motion.falling && !motion.inAir && !playerCt.is_dead) {
+
+		if (!registry.runAnimations.has(player) && !mob.falling && !mob.inAir && !playerCt.is_dead) {
 			registry.runAnimations.insert(player, RunAnimation(10, 0));
 		}
 		/*
@@ -760,32 +764,31 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
-			motion.jumpHeld = true;
-			if (!motion.inAir && motion.jumpHeld) {
+			mob.jumpHeld = true;
+			if (!mob.inAir && mob.jumpHeld) {
 				if (!registry.jumpUpAnimations.has(player)) {
 					registry.runAnimations.remove(player);
 					registry.jumpUpAnimations.insert(player, JumpUpAnimation(5, 2));
 				}
 				motion.velocity.y = -1200;
-				motion.fastFall = false;
-				motion.goingUp = true;
-				motion.inAir = true;
+				mob.fastFall = false;
+				mob.goingUp = true;
+				mob.inAir = true;
 			}
 		}
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
-			Motion& motion = registry.motions.get(player);
-			motion.jumpHeld = false;
-			motion.goingUp = false;
+			mob.jumpHeld = false;
+			mob.goingUp = false;
 		}
 	}
 
 	if (action == GLFW_PRESS && (key == GLFW_KEY_DOWN || key == GLFW_KEY_S)) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
-			motion.fastFall = true;
+			mob.fastFall = true;
 		}
 	}
 
