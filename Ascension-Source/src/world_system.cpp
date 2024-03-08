@@ -412,6 +412,8 @@ void WorldSystem::loadLevel(string filepath) {
 	float starting_x_coord = 0.0;
 	int line_num = 0;
 
+	/*
+	*/
 	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_3, vec2(1.004 * 11520., 1.004 * 1216.), 0.8);
 	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_2, vec2(1.004 * 11520., 1.004 * 1216.), 0.5);
 	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_1, vec2(1.004 * 11520., 1.004 * 1216.), 0.2);
@@ -432,7 +434,8 @@ void WorldSystem::loadLevel(string filepath) {
 	
 	
 	// Create a new chicken
-	player = createPlayer(renderer, { 256, window_height_px + 128});
+	// player = createPlayer(renderer, { 256, window_height_px + 128});
+	player = createPlayer(renderer, { 256, window_height_px / 2 - 64 });
 
 
 	// render the arrow keys to move prompt above player
@@ -457,10 +460,22 @@ void WorldSystem::loadLevel(string filepath) {
 		string stringLine;
 		while (getline(file, stringLine)) {
 			//only expecting 0s and 1s
-			for (auto c : stringLine) {
+			for (uint i = 0; i < stringLine.size(); i++) {
+				char c = stringLine[i];
 				if (c == '1') {
-					Entity solid = createSolid(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
-					registry.invisibles.emplace(solid);
+					int solidRowSize = 1;
+					uint j = i + 1;
+					float end_x_coord = starting_x_coord;
+					while (j < stringLine.size() && stringLine[j] == '1') {
+						j++;
+						solidRowSize++;
+						end_x_coord += WALL_TILE_SIZE;
+					}
+					i = j;
+					float centre_x = (starting_x_coord + end_x_coord) / 2, width = solidRowSize * WALL_TILE_SIZE;
+					Entity solid = createSolid(renderer, { centre_x, line_num * WALL_TILE_SIZE }, { width, WALL_TILE_SIZE });
+					starting_x_coord += solidRowSize * WALL_TILE_SIZE;
+					// registry.invisibles.emplace(solid);
 				}
 				if (c == '2') {
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });

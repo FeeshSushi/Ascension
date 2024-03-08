@@ -19,7 +19,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos);
 
 // level
 Entity createBackground(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID background_asset, vec2 background_scale, float dist);
-Entity createSolid(RenderSystem* renderer, vec2 pos);
+Entity createSolid(RenderSystem* renderer, vec2 pos, vec2 scale);
 Entity createGrass(RenderSystem* renderer, vec2 pos);
 
 // interactables
