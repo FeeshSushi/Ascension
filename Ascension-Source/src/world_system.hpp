@@ -38,6 +38,10 @@ public:
 
 	// Should the game be over ?
 	bool is_over()const;
+
+	Entity& getPlayer() {
+		return player;
+	}
 private:
 	// Input callback functions
 	void on_key(int key, int, int action, int mod);

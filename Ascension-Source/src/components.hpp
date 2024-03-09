@@ -82,6 +82,12 @@ struct Gravity {
 	float grav = 9.8f * 256;
 };
 
+struct Physics {
+	vec2 velocity = { 0.f, 0.f };
+	vec2 targetVelocity = { 0.f, 0.f };
+	bool inAir;
+};
+
 // Define animator parameters
 struct RunAnimation {
 	int numFrames;
@@ -126,8 +132,16 @@ struct Background {
 
 // any entity with motion and can move (enemies, NPC, player)
 struct Mob {
+
+	float moveSpeed;
+	float jumpSpeed;
+
+
+	/*
 	vec2 targetVelocity = { 0, 0 };
 
+
+	
 	float fastFallMultiplier = 600.f;
 	float fallMultiplier = 18.f;
 	float lowJumpMultiplier = 10.f;
@@ -146,13 +160,13 @@ struct Mob {
 	bool fastFall = false;
 	bool dashLeftTest = false;
 	bool dashRightTest = false;
-	bool inAir = false;
 	bool moving = false;
 	bool jumpHeld = false;
 
 	bool falling = false;
 	bool on_solid = true;
 	float testVar = 0;
+	*/
 
 };
 
@@ -160,12 +174,8 @@ struct Mob {
 struct Motion {
 	vec2 position = { 0, 0 };
 	float angle = 0;
-	vec2 velocity = { 0, 0 };
-	vec2 curVelocity = { 0, 0 };
 	vec2 direction = { 0, 0 };
 	vec2 scale = { 10, 10 };
-
-	float speed = 512.f;
 };
 
 // Stucture to store collision information
