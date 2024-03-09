@@ -85,7 +85,7 @@ struct Gravity {
 struct Physics {
 	vec2 velocity = { 0.f, 0.f };
 	vec2 targetVelocity = { 0.f, 0.f };
-	bool inAir;
+	bool inAir = false;
 };
 
 // Define animator parameters

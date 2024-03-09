@@ -87,10 +87,7 @@ void draw_hitbox(Entity e, vec2 bbox) {
 			if (physics.inAir) {
 				color = { 255.f, 255.f, 0.f };
 			}
-			else {
-				color = { 255.f, 255.f, 255.f };
-			}
-		}
+		}/*
 		else if (registry.deadlys.has(e)) { // Enemy hitbox: WHITE on idle, BLUE on alert, RED on chase
 			if (registry.deadlys.get(e).state == ENEMY_STATE_ID::CHASE) {
 				color = { 255.f, 0.f, 0.f };
@@ -112,7 +109,7 @@ void draw_hitbox(Entity e, vec2 bbox) {
 		}
 		else {
 			color = { 0.f, 0.f, 0.f };
-		}
+		}*/
 		registry.colors.insert(l1, color);
 		registry.colors.insert(l2, color);
 		registry.colors.insert(l3, color);
@@ -329,7 +326,7 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 
 		// check vertical collisions
 		vec2 msp = step_seconds * physics.velocity;
-		int hsp = (int)msp[0], vsp = (int)msp[1];
+		float hsp = msp[0], vsp = msp[1];
 		int shsp = (hsp > 0) - (hsp < 0), svsp = (vsp > 0) - (vsp < 0);
 
 
@@ -360,7 +357,7 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 				// check if the collision is between entity and a solid
 				if (registry.solids.has(entity_j)) {
 					
-					if (SATCollidesAt(entity, entity_j, { 0., vsp }))
+					if (SATCollidesAt(entity, entity_j, { 0., vsp + svsp }))
 					{
 						// if it's a solid, reset to the previous position
 						motion.position = positionBeforeMove;
@@ -388,7 +385,7 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 					}
 
 					// if they're colliding at the incremented position:
-					if (SATCollidesAt(entity, entity_j, { hsp, 0. }))
+					if (SATCollidesAt(entity, entity_j, { hsp + shsp, 0. }))
 					{
 						motion.position[0] = positionBeforeMove[0];
 						// get the entity it's colliding with

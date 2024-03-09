@@ -779,7 +779,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				motion.velocity.y = ;
 				mob.fastFall = false;
 				mob.goingUp = true;
-				mob.inAir = true;
 			}
 			*/
 		}
