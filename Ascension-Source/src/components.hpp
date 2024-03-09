@@ -14,7 +14,7 @@ const float PLAYER_STEALTH_TIMER = 10000;
 // Player component
 struct Player
 {
-	bool key_right, key_left, key_jump;
+	bool key_right, key_left, key_jump, key_down;
 	bool is_dead = false;
 	bool is_falling = false;
 };

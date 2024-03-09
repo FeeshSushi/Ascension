@@ -21,7 +21,7 @@ const size_t EAGLE_DELAY_MS = 2000 * 3;
 const size_t BUG_DELAY_MS = 5000 * 3;
 bool showMovementControls = true;
 std::string currLevel = "";
-std::string defaultLevel = "../../../src/levels/level1.txt";
+std::string defaultLevel = "../../../src/levels/old.txt";
 
 // Create the bug world
 WorldSystem::WorldSystem()
@@ -472,19 +472,19 @@ void WorldSystem::loadLevel(string filepath) {
 			//only expecting 0s and 1s
 			for (uint i = 0; i < stringLine.size(); i++) {
 				char c = stringLine[i];
-				if (c == '1') {
+				if (c == '1' || c == '5') {
 					int solidRowSize = 1;
 					uint j = i + 1;
 					float end_x_coord = starting_x_coord;
-					while (j < stringLine.size() && stringLine[j] == '1') {
+					while (j < stringLine.size() && stringLine[j] == c) {
 						j++;
 						solidRowSize++;
 						end_x_coord += WALL_TILE_SIZE;
 					}
-					i = j;
+					i = j - 1;
 					float centre_x = (starting_x_coord + end_x_coord) / 2, width = solidRowSize * WALL_TILE_SIZE;
-					Entity solid = createSolid(renderer, { centre_x, line_num * WALL_TILE_SIZE }, { width, WALL_TILE_SIZE }, false);
-					starting_x_coord += solidRowSize * WALL_TILE_SIZE;
+					Entity solid = createSolid(renderer, { centre_x, line_num * WALL_TILE_SIZE }, { width, WALL_TILE_SIZE }, c == '5');
+					starting_x_coord += (solidRowSize - 1) * WALL_TILE_SIZE;
 					registry.invisibles.emplace(solid);
 				}
 				if (c == '2') {
@@ -498,9 +498,6 @@ void WorldSystem::loadLevel(string filepath) {
 					createCameraTether(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 1080, 720 }, 1.4);
 				}
 
-				if (c == '5') {
-					createSolid(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { WALL_TILE_SIZE, WALL_TILE_SIZE }, true);
-				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
 			starting_x_coord = 0.0;
@@ -800,6 +797,15 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			//mob.fastFall = true;
+			Player& playerComp = registry.players.get(player);
+			playerComp.key_down = true;
+		}
+	}
+
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_DOWN || key == GLFW_KEY_S)) {
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Player& playerComp = registry.players.get(player);
+			playerComp.key_down = true;
 		}
 	}
 

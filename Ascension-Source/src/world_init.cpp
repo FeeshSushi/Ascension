@@ -49,7 +49,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	auto entity = Entity();
 	auto& mob = registry.mobs.emplace(entity);
 	mob.moveSpeed = 512.f;
-	mob.jumpSpeed = -1200.f;
+	mob.jumpSpeed = -1300.f;
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::PLAYER);
 	registry.meshPtrs.emplace(entity, &mesh);
 

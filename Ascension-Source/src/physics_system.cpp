@@ -353,11 +353,11 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 					continue;
 				}
 
-
 				// check if the collision is between entity and a solid
 				if (registry.solids.has(entity_j)) {
 					Solid& solid = registry.solids.get(entity_j);
 					
+
 					if (SATCollidesAt(entity, entity_j, { 0., vsp + svsp }) &&
 						!(
 							solid.topFaceOnly &&
