@@ -445,7 +445,7 @@ void WorldSystem::loadLevel(string filepath) {
 	
 	
 	// Create a new chicken
-	player = createPlayer(renderer, { 256, 625 });
+	player = createPlayer(renderer, { 256, 628 });
 
 
 	// render the arrow keys to move prompt above player
@@ -483,7 +483,7 @@ void WorldSystem::loadLevel(string filepath) {
 					}
 					i = j;
 					float centre_x = (starting_x_coord + end_x_coord) / 2, width = solidRowSize * WALL_TILE_SIZE;
-					Entity solid = createSolid(renderer, { centre_x, line_num * WALL_TILE_SIZE }, { width, WALL_TILE_SIZE });
+					Entity solid = createSolid(renderer, { centre_x, line_num * WALL_TILE_SIZE }, { width, WALL_TILE_SIZE }, false);
 					starting_x_coord += solidRowSize * WALL_TILE_SIZE;
 					registry.invisibles.emplace(solid);
 				}
@@ -496,6 +496,10 @@ void WorldSystem::loadLevel(string filepath) {
 				}
 				if (c == '4') {
 					createCameraTether(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 1080, 720 }, 1.4);
+				}
+
+				if (c == '5') {
+					createSolid(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { WALL_TILE_SIZE, WALL_TILE_SIZE }, true);
 				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}

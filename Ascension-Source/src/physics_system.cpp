@@ -356,8 +356,16 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 
 				// check if the collision is between entity and a solid
 				if (registry.solids.has(entity_j)) {
+					Solid& solid = registry.solids.get(entity_j);
 					
-					if (SATCollidesAt(entity, entity_j, { 0., vsp + svsp }))
+					if (SATCollidesAt(entity, entity_j, { 0., vsp + svsp }) &&
+						!(
+							solid.topFaceOnly &&
+							motion.position.y > motion_j.position.y - 
+							abs(motion_j.scale.y) / 2 - 
+							abs(motion.scale.y) / 2
+							)
+						)
 					{
 						// if it's a solid, reset to the previous position
 						motion.position = positionBeforeMove;
@@ -375,17 +383,16 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 							//mob.on_solid = true;
 						}
 
-						// while it's not touching the platform, move in the direction of motion towards the platform
-						// TODO: ADD RAMPS AND SLIDING @ANDY
 						for (int i = 0; i < 2 * abs(vsp); i++) {
 							if (SATCollidesAt(entity, entity_j, { 0., svsp })) break;
 							motion.position[1] += svsp;
 						}
 						vsp = 0;
+
 					}
 
 					// if they're colliding at the incremented position:
-					if (SATCollidesAt(entity, entity_j, { hsp + shsp, 0. }))
+					if (SATCollidesAt(entity, entity_j, { hsp + shsp, 0. }) && !solid.topFaceOnly)
 					{
 						motion.position[0] = positionBeforeMove[0];
 						// get the entity it's colliding with
@@ -394,6 +401,8 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 
 						// while it's not touching the platform, move in the direction of motion towards the platform
 						
+						// while it's not touching the platform, move in the direction of motion towards the platform
+						// TODO: ADD RAMPS AND SLIDING @ANDY
 						for (int i = 0; i < 2 * abs(vsp); i++) {
 							if (SATCollidesAt(entity, entity_j, { shsp, 0. })) break;
 							motion.position[0] += shsp;

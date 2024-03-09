@@ -63,6 +63,7 @@ struct CameraTether
 struct Solid
 {
 	vec2 position = { 0, 0 };
+	bool topFaceOnly = false;
 };
 
 // invisible things that show up only in debug mode
