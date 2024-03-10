@@ -2,9 +2,10 @@
 #include "common.hpp"
 #include <vector>
 #include <unordered_map>
+#include <string>
 #include "../ext/stb_image/stb_image.h"
 
-
+enum class TEXTURE_ASSET_ID;
 enum class ENEMY_TYPE_ID;
 enum class ENEMY_STATE_ID;
 enum class PLAYER_STATE_ID;
@@ -128,11 +129,6 @@ struct DeathAnimation {
 		this->numFrames = numFrames;
 		this->runFrameVectorIndex = index;
 	};
-};
-
-struct Background {
-	vec2 initPos = { 0.f, 0.f };
-	float dist = .9f;
 };
 
 // any entity with motion and can move (enemies, NPC, player)
@@ -273,6 +269,26 @@ struct Collider
 	static std::vector<vec2> getSquareHull(Motion motion);
 	std::vector<vec2> hull; // this is the convex hull that constitutes the shape that the collider will interact with
 	std::vector<vec2> workingHull;
+};
+
+// ALL DATA PERTAINING TO LEVELS
+
+struct Background {
+	vec2 initPos = { 0.f, 0.f };
+	vec2 position;
+	vec2 scale;
+	TEXTURE_ASSET_ID asset;
+	float dist = .9f;
+};
+
+struct LevelElement {
+	// so we can create a registry for level elements that get deleted on level reset
+};
+
+// not a component in the same way that the other components are
+struct Level {
+	std::string levelFile;
+	std::vector<Background> backgrounds; // include them in reverse render order: last background gets rendered first
 };
 
 /**
@@ -480,3 +496,60 @@ struct RenderRequest {
 };
 
 
+class LevelRegistry {
+
+private:
+	static Background defineBackground(vec2 pos, vec2 scale, TEXTURE_ASSET_ID asset, float parallax_dist) {
+		Background back = Background();
+		back.initPos = pos;
+		back.position = pos;
+		back.scale = scale;
+		back.asset = asset;
+		back.dist = parallax_dist;
+		return back;
+	}
+
+	void initForest_1() {
+		forestLevel = Level();
+		forestLevel.levelFile = "forest.txt";
+
+		Background farBack = defineBackground(
+			vec2(5748., 596.),
+			vec2(1.004 * 11520., 1.004 * 1216.),
+			TEXTURE_ASSET_ID::BG_FOREST_1_3,
+			0.8f
+		);
+		Background midBack = defineBackground(
+			vec2(5748., 596.),
+			vec2(1.004 * 11520., 1.004 * 1216.),
+			TEXTURE_ASSET_ID::BG_FOREST_1_2,
+			0.5f
+		);
+		Background closeBack = defineBackground(
+			vec2(5748., 596.),
+			vec2(1.004 * 11520., 1.004 * 1216.),
+			TEXTURE_ASSET_ID::BG_FOREST_1_1,
+			0.2f
+		);
+		Background foreground = defineBackground(
+			vec2(5748., 596.),
+			vec2(1.004 * 11520., 1.004 * 1216.),
+			TEXTURE_ASSET_ID::BG_FOREST_1_0,
+			0.0f
+		);
+
+		forestLevel.backgrounds.push_back(farBack);
+		forestLevel.backgrounds.push_back(midBack);
+		forestLevel.backgrounds.push_back(closeBack);
+		forestLevel.backgrounds.push_back(foreground);
+	}
+
+public:
+	std::vector<Level*> level_list;
+
+	Level forestLevel;
+
+	LevelRegistry() {
+		initForest_1();
+	}
+};

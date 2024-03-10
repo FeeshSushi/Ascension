@@ -25,6 +25,7 @@ public:
 
 	// starts the game
 	void init(RenderSystem* renderer);
+	void initPlayer();
 
 	// Releases all associated resources
 	~WorldSystem();
@@ -51,6 +52,7 @@ private:
 	void restart_game();
 
 	void loadLevel(std::string filepath);
+	void loadLevel(Level& level);
 
 	// OpenGL window handle
 	GLFWwindow* window;

@@ -30,6 +30,8 @@ Entity createBackground(RenderSystem* renderer,
 			EFFECT_ASSET_ID::TEXTURED,
 			GEOMETRY_BUFFER_ID::SPRITE });
 
+	registry.levelElements.emplace(entity);
+
 	return entity;
 }
 
@@ -122,6 +124,7 @@ Entity createSolid(RenderSystem* renderer, vec2 position, vec2 scale, bool oneWa
 		}
 	);
 
+	registry.levelElements.emplace(entity);
 	return entity;
 }
 
@@ -147,6 +150,7 @@ Entity createGrass(RenderSystem* renderer, vec2 position) {
 		}
 	);
 
+	registry.levelElements.emplace(entity);
 	return entity;
 }
 
@@ -179,6 +183,7 @@ Entity createItem(RenderSystem* renderer, vec2 position, bool disappears, bool c
 		}
 	);
 
+	registry.levelElements.emplace(entity);
 	return entity;
 }
 
@@ -211,6 +216,7 @@ Entity createSpecificItem(RenderSystem* renderer, vec2 position, vec2 scale, boo
 		}
 	);
 
+	registry.levelElements.emplace(entity);
 	return entity;
 }
 
@@ -241,6 +247,7 @@ Entity createDoor(RenderSystem* renderer, vec2 position, std::string filepath, s
 			GEOMETRY_BUFFER_ID::SPRITE
 		}
 	);
+	registry.levelElements.emplace(entity);
 	return entity;
 }
 
@@ -313,6 +320,7 @@ Entity createEagle(RenderSystem* renderer, vec2 position)
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE });
 
+	registry.levelElements.emplace(entity);
 	return entity;
 }
 // UNUSED
@@ -354,6 +362,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos)
 		}
 	);
 
+	registry.levelElements.emplace(entity);
 	return entity;
 }
 

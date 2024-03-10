@@ -23,6 +23,8 @@ bool showMovementControls = true;
 std::string currLevel = "";
 std::string defaultLevel = "../../../src/levels/level1.txt";
 
+LevelRegistry levels = LevelRegistry();
+
 // Create the bug world
 WorldSystem::WorldSystem()
 	: points(0)
@@ -135,9 +137,20 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	Mix_PlayMusic(background_music, -1);
 	fprintf(stderr, "Loaded music\n");
 
+	initPlayer();
 
 	// Set all states to default
     restart_game();
+}
+
+void WorldSystem::initPlayer() {
+	player = createPlayer(renderer, { 256, 628 });
+	Camera& cam = registry.cameras.components[0];
+
+	// aspect ratio scaling
+	int width_px, height_px;
+	glfwGetWindowSize(window, &width_px, &height_px);
+	cam.dims[0] = ((float) width_px / (float) height_px) * cam.dims[1];
 }
 
 // Update our game world
@@ -415,6 +428,96 @@ void WorldSystem::stepBackgrounds() {
 	return;
 }
 
+void WorldSystem::loadLevel(Level& level) {
+	// with the current window size, this function expects an 11 x 21 rectangle of 0s and 1s
+	string level_file = level_path(level.levelFile);
+	fstream file(level_file);
+
+	/*
+	*/
+	for (auto& b : level.backgrounds) {
+		createBackground(
+			renderer,
+			b.initPos,
+			b.asset,
+			b.scale,
+			b.dist
+		);
+	}
+
+	// Create a new chicken
+	Camera& cam = registry.cameras.components[0];
+
+	registry.motions.get(player).position = { 256., 628. };
+
+	// render the arrow keys to move prompt above player
+	if (showMovementControls == true) {
+		showMovementControls = false;
+		registry.drawInits.emplace(player);
+		registry.drawInits.get(player).x = registry.motions.get(player).position.x;
+		registry.drawInits.get(player).y = registry.motions.get(player).position.y;
+	}
+
+	float starting_x_coord = 0.0, max_width = 0.0;
+	int line_num = 0;
+
+	if (file.is_open()) {
+		string stringLine;
+		while (getline(file, stringLine)) {
+			//only expecting 0s and 1s
+			for (uint i = 0; i < stringLine.size(); i++) {
+				char c = stringLine[i];
+				if (c == '1' || c == '5') {
+					int solidRowSize = 1;
+					uint j = i + 1;
+					float end_x_coord = starting_x_coord;
+					while (j < stringLine.size() && stringLine[j] == c) {
+						j++;
+						solidRowSize++;
+						end_x_coord += WALL_TILE_SIZE;
+					}
+					i = j - 1;
+					float centre_x = (starting_x_coord + end_x_coord) / 2, width = solidRowSize * WALL_TILE_SIZE;
+					Entity solid = createSolid(renderer, { centre_x, line_num * WALL_TILE_SIZE }, { width, WALL_TILE_SIZE }, c == '5');
+					starting_x_coord += (solidRowSize - 1) * WALL_TILE_SIZE;
+					registry.invisibles.emplace(solid);
+				}
+				if (c == '2') {
+					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+				}
+				if (c == '3') {
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+					std::cout << "Creating enemy at " << (int)starting_x_coord << ", " << line_num * WALL_TILE_SIZE << std::endl;
+				}
+				if (c == '4') {
+					createCameraTether(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 1080, 720 }, 1.4);
+				}
+
+				starting_x_coord += WALL_TILE_SIZE;
+			}
+			max_width = starting_x_coord > max_width ? starting_x_coord : max_width;
+			starting_x_coord = 0.0;
+			line_num++;
+		}
+	}
+
+	file.close();
+
+	cam.bounds = { max_width, line_num * WALL_TILE_SIZE };
+
+	// hard coding interactables ;-; for now at least -- items from top to bottom are left to right in game
+
+	// createSpecificItem(renderer, { 256 * 3, window_height_px - 150 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
+	// createSpecificItem(renderer, { 256 * 5 - 90, window_height_px - 200 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
+	// createSpecificItem(renderer, { 256 * 7 - 50, window_height_px - 175 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
+
+	// createSpecificItem(renderer, { 256 * 11, window_height_px + 350 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
+	// createSpecificItem(renderer, { 256 * 11 + 20, window_height_px + 370 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
+
+	// createSpecificItem(renderer, { 256 * 12 - 20, window_height_px + 175 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
+	// createSpecificItem(renderer, { 256 * 12, window_height_px + 150 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
+}
+
 void WorldSystem::loadLevel(string filepath) {
 	// with the current window size, this function expects an 11 x 21 rectangle of 0s and 1s
 	string level_file = filepath;
@@ -443,13 +546,7 @@ void WorldSystem::loadLevel(string filepath) {
 	
 	
 	// Create a new chicken
-	player = createPlayer(renderer, { 256, 628 });
 	Camera& cam = registry.cameras.components[0];
-
-	// aspect ratio scaling
-	int width_px, height_px;
-	glfwGetWindowSize(window, &width_px, &height_px);
-	cam.dims[0] = ((float) width_px / (float) height_px) * cam.dims[1];
 
 
 	// render the arrow keys to move prompt above player
@@ -542,14 +639,16 @@ void WorldSystem::restart_game() {
 
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
-	while (registry.motions.entities.size() > 0)
-	    registry.remove_all_components_of(registry.motions.entities.back());
+	while (registry.levelElements.entities.size() > 0)
+	    registry.remove_all_components_of(registry.levelElements.entities.back());
 
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
+	registry.players.get(player).is_dead = false;
+
 	// load level
-	loadLevel(defaultLevel); // default level
+	loadLevel(levels.forestLevel); // default level
 
 }
 
@@ -564,7 +663,7 @@ void WorldSystem::handle_collisions() {
 
 		// For now, we are only interested in collisions that involve the chicken
 		if (registry.players.has(entity)) {
-			Player& player = registry.players.get(entity);
+			Player& playerComponent = registry.players.get(entity);
 
 			if (registry.interactables.has(entity_other)) {
 				int state = glfwGetKey(window, GLFW_KEY_E);
@@ -601,7 +700,7 @@ void WorldSystem::handle_collisions() {
 					// Scream, reset timer, and make the chicken sink
 					registry.deathTimers.emplace(entity);
 					Mix_PlayChannel(-1, chicken_dead_sound, 0);
-					player.is_dead = true;
+					playerComponent.is_dead = true;
 					registry.runAnimations.remove(entity);
 					registry.jumpUpAnimations.remove(entity);
 					registry.deathAnimations.insert(entity, DeathAnimation(13, 4));
