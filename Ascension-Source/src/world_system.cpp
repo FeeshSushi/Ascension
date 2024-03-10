@@ -21,7 +21,7 @@ const size_t EAGLE_DELAY_MS = 2000 * 3;
 const size_t BUG_DELAY_MS = 5000 * 3;
 bool showMovementControls = true;
 std::string currLevel = "";
-std::string defaultLevel = "../../../src/levels/old.txt";
+std::string defaultLevel = "../../../src/levels/level1.txt";
 
 // Create the bug world
 WorldSystem::WorldSystem()
@@ -88,6 +88,7 @@ GLFWwindow* WorldSystem::create_window() {
 
 	// set 4th parameter to "glfwGetPrimaryMonitor()" to make it full screen
 	window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
+
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
 		return nullptr;
@@ -420,9 +421,6 @@ void WorldSystem::loadLevel(string filepath) {
 	fstream file(level_file);
 	currLevel = level_file;
 
-	float starting_x_coord = 0.0;
-	int line_num = 0;
-
 	/*
 	*/
 	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_3, vec2(1.004 * 11520., 1.004 * 1216.), 0.8);
@@ -446,6 +444,12 @@ void WorldSystem::loadLevel(string filepath) {
 	
 	// Create a new chicken
 	player = createPlayer(renderer, { 256, 628 });
+	Camera& cam = registry.cameras.components[0];
+
+	// aspect ratio scaling
+	int width_px, height_px;
+	glfwGetWindowSize(window, &width_px, &height_px);
+	cam.dims[0] = ((float) width_px / (float) height_px) * cam.dims[1];
 
 
 	// render the arrow keys to move prompt above player
@@ -465,6 +469,9 @@ void WorldSystem::loadLevel(string filepath) {
 
 	// Create an item that changes upon interaction
 	// changingItem = createItem(renderer, { window_width_px / 2 + 80, window_height_px / 3 }, false, true);
+
+	float starting_x_coord = 0.0, max_width = 0.0;
+	int line_num = 0;
 
 	if (file.is_open()) {
 		string stringLine;
@@ -500,12 +507,15 @@ void WorldSystem::loadLevel(string filepath) {
 
 				starting_x_coord += WALL_TILE_SIZE;
 			}
+			max_width = starting_x_coord > max_width ? starting_x_coord : max_width;
 			starting_x_coord = 0.0;
 			line_num++;
 		}
 	}
 
 	file.close();
+
+	cam.bounds = { max_width, line_num * WALL_TILE_SIZE };
 
 	// hard coding interactables ;-; for now at least -- items from top to bottom are left to right in game
 	

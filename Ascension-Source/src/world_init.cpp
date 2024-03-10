@@ -73,7 +73,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	collider.hull = initialVertices;
 
 	auto& camera = registry.cameras.emplace(entity);
-	camera.position = pos;
+	camera.position = pos + vec2({ 256.f, -128.f });
 	camera.targetPosition = pos;
 
 	registry.players.emplace(entity);

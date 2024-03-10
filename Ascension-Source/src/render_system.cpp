@@ -366,15 +366,12 @@ mat3 RenderSystem::createProjectionMatrix()
 		}
 	}
 
-
 	int halfWidth = camera.zoom * camera.dims.x / 2, halfHeight = camera.zoom * camera.dims.y / 2;
 
-	float roomWidth = 11520, roomHeight = 1216;
-
-	camera.targetPosition[0] = fmin(camera.targetPosition[0], roomWidth - halfWidth - 64);
-	// camera.targetPosition[0] = fmax(camera.targetPosition[0], halfWidth + 32);
-	camera.targetPosition[1] = fmin(camera.targetPosition[1], roomHeight - halfHeight - 16);
-	// camera.targetPosition[1] = fmax(camera.targetPosition[1], halfHeight + 32);
+	camera.targetPosition[0] = fmin(camera.targetPosition[0], camera.bounds[0] - halfWidth);
+	camera.targetPosition[0] = fmax(camera.targetPosition[0], halfWidth - 32);
+	camera.targetPosition[1] = fmin(camera.targetPosition[1], camera.bounds[1] - halfHeight - 16);
+	camera.targetPosition[1] = fmax(camera.targetPosition[1], halfHeight + 32);
 
 	camera.position += camera.interpSpeed * (camera.targetPosition - camera.position);
 

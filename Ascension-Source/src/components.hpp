@@ -50,6 +50,8 @@ struct Camera
 	float defaultZoom = 1.0;
 	float interpSpeed = 0.03;
 	float offsetDist = 196.f;
+
+	vec2 bounds = { window_width_px, window_height_px };
 };
 
 struct CameraTether
