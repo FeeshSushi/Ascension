@@ -319,7 +319,17 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 
 		float step_seconds = elapsed_ms / 1000.f;
 
-		physics.velocity += (physics.targetVelocity - physics.velocity) * 0.1f;
+		if (physics.targetVelocity.x != 0) {
+			physics.velocity += (physics.targetVelocity - physics.velocity) * 0.1f;
+		}
+		else {
+			if (physics.inAir) {
+				physics.velocity += (physics.targetVelocity - physics.velocity) * physics.airDrag;
+			}
+			else {
+				physics.velocity += (physics.targetVelocity - physics.velocity) * physics.groundDrag;
+			}
+		}
 		
 
 		vec2 positionBeforeMove = motion.position;
