@@ -21,7 +21,7 @@ const size_t EAGLE_DELAY_MS = 2000 * 3;
 const size_t BUG_DELAY_MS = 5000 * 3;
 bool showMovementControls = true;
 std::string currLevel = "";
-std::string defaultLevel = "../../../src/levels/level1.txt";
+std::string defaultLevel = "../../../src/levels/old.txt";
 
 // Create the bug world
 WorldSystem::WorldSystem()
@@ -264,21 +264,22 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	////////////////////////////////////////////////////////////
 	// MOVEMENT SYSTEM
 	//////////////////////////////////////////////////////////////
-	for (Entity entity : registry.players.entities) {
+	/*for (Entity entity : registry.players.entities) {
 		Motion& motion = registry.motions.get(entity);
-		if (motion.dashLeftCounter_ms > 0) {
-			motion.dashLeftCounter_ms -= elapsed_ms_since_last_update;
+		Mob& mob = registry.mobs.get(entity);
+		if (mob.dashLeftCounter_ms > 0) {
+			mob.dashLeftCounter_ms -= elapsed_ms_since_last_update;
 		}
 		else {
-			motion.dashLeftCounter_ms = 0;
+			mob.dashLeftCounter_ms = 0;
 		}
-		if (motion.dashRightCounter_ms > 0) {
-			motion.dashRightCounter_ms -= elapsed_ms_since_last_update;
+		if (mob.dashRightCounter_ms > 0) {
+			mob.dashRightCounter_ms -= elapsed_ms_since_last_update;
 		}
 		else {
-			motion.dashRightCounter_ms = 0;
+			mob.dashRightCounter_ms = 0;
 		}
-	};
+	};*/
 
 	// Player stealth timer 
 	for (Entity entity : registry.players.entities) {
@@ -299,8 +300,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	for (Entity entity : registry.deadlys.entities) {
 		if (registry.motions.has(entity)) {
-			Motion& motion = registry.motions.get(entity);
-			if (motion.velocity.x != 0) {
+			Physics& physics = registry.physicsObjs.get(entity);
+			if (physics.velocity.x != 0) {
 				if (!registry.runAnimations.has(entity)) {
 					registry.runAnimations.insert(entity, RunAnimation(8, 1));
 				}
@@ -328,17 +329,19 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	}
 
-	if (!registry.motions.get(player).inAir) {
+	if (!registry.physicsObjs.get(player).inAir) {
 		registry.jumpUpAnimations.remove(player);
 	}
 
 	Motion& motion = registry.motions.get(player);
+	Mob& mob = registry.mobs.get(player);
 
 	// assuming the player will always be present here
 	Player& playerStruct = registry.players.get(player);
+	Physics& physics = registry.physicsObjs.get(player);
 
-
-	if (motion.falling && !motion.on_solid) {
+	//if (mob.falling && physics.inAir) {
+	if (physics.inAir) {
 		//std::cout << "world system detected that the player is falling " << elapsed_ms_since_last_update << std::endl;
 		registry.jumpUpAnimations.remove(player);
 		registry.runAnimations.remove(player);
@@ -346,7 +349,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		playerStruct.is_falling = true;
 	}
 
-	if (motion.on_solid && playerStruct.is_falling && motion.velocity.y == 0) {
+	if (!physics.inAir && playerStruct.is_falling && physics.velocity.y == 0) {
 		//std::cout << "world system detected that the player has landed from a fall " << elapsed_ms_since_last_update << std::endl;
 		playerStruct.is_falling = false;
 		registry.renderRequests.remove(player);
@@ -442,7 +445,7 @@ void WorldSystem::loadLevel(string filepath) {
 	
 	
 	// Create a new chicken
-	player = createPlayer(renderer, { 256, 960});
+	player = createPlayer(renderer, { 256, 628 });
 
 
 	// render the arrow keys to move prompt above player
@@ -469,19 +472,19 @@ void WorldSystem::loadLevel(string filepath) {
 			//only expecting 0s and 1s
 			for (uint i = 0; i < stringLine.size(); i++) {
 				char c = stringLine[i];
-				if (c == '1') {
+				if (c == '1' || c == '5') {
 					int solidRowSize = 1;
 					uint j = i + 1;
 					float end_x_coord = starting_x_coord;
-					while (j < stringLine.size() && stringLine[j] == '1') {
+					while (j < stringLine.size() && stringLine[j] == c) {
 						j++;
 						solidRowSize++;
 						end_x_coord += WALL_TILE_SIZE;
 					}
-					i = j;
+					i = j - 1;
 					float centre_x = (starting_x_coord + end_x_coord) / 2, width = solidRowSize * WALL_TILE_SIZE;
-					Entity solid = createSolid(renderer, { centre_x, line_num * WALL_TILE_SIZE }, { width, WALL_TILE_SIZE });
-					starting_x_coord += solidRowSize * WALL_TILE_SIZE;
+					Entity solid = createSolid(renderer, { centre_x, line_num * WALL_TILE_SIZE }, { width, WALL_TILE_SIZE }, c == '5');
+					starting_x_coord += (solidRowSize - 1) * WALL_TILE_SIZE;
 					registry.invisibles.emplace(solid);
 				}
 				if (c == '2') {
@@ -489,10 +492,12 @@ void WorldSystem::loadLevel(string filepath) {
 				}
 				if (c == '3') {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+					std::cout << "Creating enemy at " << (int) starting_x_coord << ", " << line_num * WALL_TILE_SIZE << std::endl;
 				}
 				if (c == '4') {
 					createCameraTether(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 1080, 720 }, 1.4);
 				}
+
 				starting_x_coord += WALL_TILE_SIZE;
 			}
 			starting_x_coord = 0.0;
@@ -503,15 +508,16 @@ void WorldSystem::loadLevel(string filepath) {
 	file.close();
 
 	// hard coding interactables ;-; for now at least -- items from top to bottom are left to right in game
-	createSpecificItem(renderer, { 256 * 3, window_height_px - 150 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
-	createSpecificItem(renderer, { 256 * 5 - 90, window_height_px - 200 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
-	createSpecificItem(renderer, { 256 * 7 - 50, window_height_px - 175 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
+	
+	// createSpecificItem(renderer, { 256 * 3, window_height_px - 150 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
+	// createSpecificItem(renderer, { 256 * 5 - 90, window_height_px - 200 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
+	// createSpecificItem(renderer, { 256 * 7 - 50, window_height_px - 175 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
 
-	createSpecificItem(renderer, { 256 * 11, window_height_px + 350 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
-	createSpecificItem(renderer, { 256 * 11 + 20, window_height_px + 370 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
+	// createSpecificItem(renderer, { 256 * 11, window_height_px + 350 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
+	// createSpecificItem(renderer, { 256 * 11 + 20, window_height_px + 370 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
 
-	createSpecificItem(renderer, { 256 * 12 - 20, window_height_px + 175 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
-	createSpecificItem(renderer, { 256 * 12, window_height_px + 150 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
+	// createSpecificItem(renderer, { 256 * 12 - 20, window_height_px + 175 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
+	// createSpecificItem(renderer, { 256 * 12, window_height_px + 150 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
 }
 
 // Reset the world state to its initial state
@@ -635,6 +641,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
 		glfwSetWindowShouldClose(window, 1);
 	}
+	Mob& mob = registry.mobs.get(player);
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// Movement 
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -643,10 +650,11 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		playerCt.key_left = true;
 
 		Motion motion = registry.motions.get(player);
-		if (!registry.runAnimations.has(player) && !motion.falling && !motion.inAir && !playerCt.is_dead) {
+		/*
+		if (!registry.runAnimations.has(player) && !mob.falling && !mob.inAir && !playerCt.is_dead) {
 			registry.runAnimations.insert(player, RunAnimation(10, 0));
 		}
-
+		*/
 		/*
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
@@ -704,10 +712,11 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_right = true;
 		Motion motion = registry.motions.get(player);
-		if (!registry.runAnimations.has(player) && !motion.falling && !motion.inAir && !playerCt.is_dead) {
+		/*
+		if (!registry.runAnimations.has(player) && !mob.falling && !mob.inAir && !playerCt.is_dead) {
 			registry.runAnimations.insert(player, RunAnimation(10, 0));
 		}
-		/*
+		
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			motion.velocity.x = motion.speed;
@@ -760,32 +769,43 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
-			motion.jumpHeld = true;
-			if (!motion.inAir && motion.jumpHeld) {
+			Player& playerComp = registry.players.get(player);
+			playerComp.key_jump = true;
+			/*
+			if (!mob.inAir && mob.jumpHeld) {
 				if (!registry.jumpUpAnimations.has(player)) {
 					registry.runAnimations.remove(player);
 					registry.jumpUpAnimations.insert(player, JumpUpAnimation(5, 2));
 				}
-				motion.velocity.y = -1200;
-				motion.fastFall = false;
-				motion.goingUp = true;
-				motion.inAir = true;
+				motion.velocity.y = ;
+				mob.fastFall = false;
+				mob.goingUp = true;
 			}
+			*/
 		}
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
-			Motion& motion = registry.motions.get(player);
-			motion.jumpHeld = false;
-			motion.goingUp = false;
+			Player& playerComp = registry.players.get(player);
+			playerComp.key_jump = false;
+			//mob.goingUp = false;
 		}
 	}
 
 	if (action == GLFW_PRESS && (key == GLFW_KEY_DOWN || key == GLFW_KEY_S)) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
-			motion.fastFall = true;
+			//mob.fastFall = true;
+			Player& playerComp = registry.players.get(player);
+			playerComp.key_down = true;
+		}
+	}
+
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_DOWN || key == GLFW_KEY_S)) {
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Player& playerComp = registry.players.get(player);
+			playerComp.key_down = true;
 		}
 	}
 

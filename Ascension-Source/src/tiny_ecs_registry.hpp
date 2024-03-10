@@ -17,16 +17,20 @@ public:
 	ComponentContainer<Collider> colliders;
 	ComponentContainer<Collision> collisions;
 
+	ComponentContainer<Physics> physicsObjs;
+	ComponentContainer<Gravity> gravityEntities;
+
+	ComponentContainer<Mob> mobs;
 	ComponentContainer<Player> players;
+	ComponentContainer<Deadly> deadlys;
+
 	ComponentContainer<Stealth> stealth;
 	ComponentContainer<Mesh*> meshPtrs;
 	ComponentContainer<RenderRequest> renderRequests;
 	ComponentContainer<ScreenState> screenStates;
 	ComponentContainer<Eatable> eatables;
-	ComponentContainer<Deadly> deadlys;
 	ComponentContainer<DebugComponent> debugComponents;
 	ComponentContainer<vec3> colors;
-	ComponentContainer<Gravity> gravityEntities;
 	ComponentContainer<Solid> solids;
 	ComponentContainer<Interactable> interactables;
 	ComponentContainer<Transition> transitions;
@@ -51,17 +55,21 @@ public:
 		registry_list.push_back(&motions);
 		registry_list.push_back(&colliders);
 		registry_list.push_back(&collisions);
+		
+		registry_list.push_back(&physicsObjs);
+		registry_list.push_back(&gravityEntities);
 
+		registry_list.push_back(&mobs);
 		registry_list.push_back(&players);
+		registry_list.push_back(&deadlys);
+
 		registry_list.push_back(&stealth);
 		registry_list.push_back(&meshPtrs);
 		registry_list.push_back(&renderRequests);
 		registry_list.push_back(&screenStates);
 		registry_list.push_back(&eatables);
-		registry_list.push_back(&deadlys);
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);
-		registry_list.push_back(&gravityEntities);
 		registry_list.push_back(&solids);
 		registry_list.push_back(&interactables);
 		registry_list.push_back(&transitions);

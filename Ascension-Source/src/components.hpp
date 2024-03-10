@@ -14,7 +14,7 @@ const float PLAYER_STEALTH_TIMER = 10000;
 // Player component
 struct Player
 {
-	bool key_right, key_left, key_jump;
+	bool key_right, key_left, key_jump, key_down;
 	bool is_dead = false;
 	bool is_falling = false;
 };
@@ -63,6 +63,7 @@ struct CameraTether
 struct Solid
 {
 	vec2 position = { 0, 0 };
+	bool topFaceOnly = false;
 };
 
 // invisible things that show up only in debug mode
@@ -80,6 +81,12 @@ struct Interactable {
 // All elements with gravity will fall
 struct Gravity {
 	float grav = 9.8f * 256;
+};
+
+struct Physics {
+	vec2 velocity = { 0.f, 0.f };
+	vec2 targetVelocity = { 0.f, 0.f };
+	bool inAir = false;
 };
 
 // Define animator parameters
@@ -124,41 +131,52 @@ struct Background {
 	float dist = .9f;
 };
 
-// All data relevant to the shape and motion of entities
-struct Motion {
-	vec2 position = { 0, 0 };
-	float angle = 0;
-	vec2 velocity = { 0, 0 };
-	vec2 curVelocity = { 0, 0 };
-	vec2 direction = { 0, 0 };
-	vec2 scale = { 10, 10 };
-  
+// any entity with motion and can move (enemies, NPC, player)
+struct Mob {
+
+	float moveSpeed;
+	float jumpSpeed;
+
+
+	/*
+	vec2 targetVelocity = { 0, 0 };
+
+
+	
 	float fastFallMultiplier = 600.f;
 	float fallMultiplier = 18.f;
 	float lowJumpMultiplier = 10.f;
 	float highJumpMultiplier = 7.f;
 	float xFloorDrag = 0.7f;
-	float xAirDrag = 0.7f; 
+	float xAirDrag = 0.7f;
 	float dashMultiplier = 2.5f;
-	float speed = 512.f;
 	float maxSpeed = 512.f;
 
 	float dashLeftCounter_ms = 0.f;
 	float dashRightCounter_ms = 0.f;
-	
+
 	bool applyGroundDrag = false;
 	bool applyAirDrag = false;
 	bool goingUp = false;
 	bool fastFall = false;
 	bool dashLeftTest = false;
 	bool dashRightTest = false;
-	bool inAir = false;
 	bool moving = false;
 	bool jumpHeld = false;
 
 	bool falling = false;
 	bool on_solid = true;
 	float testVar = 0;
+	*/
+
+};
+
+// All data relevant to the shape and motion of entities
+struct Motion {
+	vec2 position = { 0, 0 };
+	float angle = 0;
+	vec2 direction = { 0, 0 };
+	vec2 scale = { 10, 10 };
 };
 
 // Stucture to store collision information

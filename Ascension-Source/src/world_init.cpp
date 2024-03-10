@@ -17,7 +17,6 @@ Entity createBackground(RenderSystem* renderer,
 	// TODO: REMOVE POSITION DEPENDENCE AND USE SOLIDS TO RENDER POSITION
 	motion.position = pos;
 	motion.angle = 0.0f;
-	motion.velocity = { 0.f, 0.f };
 	motion.scale = background_scale;
 
 	auto& background = registry.backgrounds.emplace(entity);
@@ -48,16 +47,18 @@ Entity createCameraTether(RenderSystem* renderer, vec2 pos, vec2 bounds, float z
 Entity createPlayer(RenderSystem* renderer, vec2 pos)
 {
 	auto entity = Entity();
-
-
+	auto& mob = registry.mobs.emplace(entity);
+	mob.moveSpeed = 512.f;
+	mob.jumpSpeed = -1300.f;
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::PLAYER);
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	auto& motion = registry.motions.emplace(entity);
 	motion.position = pos;
 	motion.angle = 0.0f;
-	motion.velocity = { 0.f, 0.f };
 	motion.scale = { PLAYER_BB_SIZE, PLAYER_BB_SIZE };
+
+	auto& physics = registry.physicsObjs.emplace(entity);
 
 	Collider& collider = registry.colliders.emplace(entity);
 	std::vector<vec2> initialVertices = collider.getConvexHull(mesh);
@@ -89,7 +90,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	return entity;
 }
 
-Entity createSolid(RenderSystem* renderer, vec2 position, vec2 scale) {
+Entity createSolid(RenderSystem* renderer, vec2 position, vec2 scale, bool oneWay) {
 	auto entity = Entity();
 
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
@@ -98,12 +99,16 @@ Entity createSolid(RenderSystem* renderer, vec2 position, vec2 scale) {
 	auto& motion = registry.motions.emplace(entity);
 	auto& solid = registry.solids.emplace(entity);
 	solid.position = position;
+	solid.topFaceOnly = oneWay;
 
 	// TODO: REMOVE POSITION DEPENDENCE AND USE SOLIDS TO RENDER POSITION
 	motion.position = position;
 	motion.angle = 0.0f;
-	motion.velocity = { 0.f, 0.f };
 	motion.scale = scale; // vec2({ WALL_TILE_SIZE, WALL_TILE_SIZE });
+
+	// if (oneWay) motion.scale.y = 0.1;
+	
+	auto& physics = registry.physicsObjs.emplace(entity);
 
 	Collider& collider = registry.colliders.emplace(entity);
 	collider.hull = Collider::getSquareHull(motion);
@@ -131,7 +136,6 @@ Entity createGrass(RenderSystem* renderer, vec2 position) {
 	// TODO: REMOVE POSITION DEPENDENCE AND USE SOLIDS TO RENDER POSITION
 	motion.position = position;
 	motion.angle = 0.0f;
-	motion.velocity = { 0.f, 0.f };
 	motion.scale = vec2({ WALL_TILE_SIZE, WALL_TILE_SIZE });
 
 	registry.renderRequests.insert(
@@ -158,8 +162,10 @@ Entity createItem(RenderSystem* renderer, vec2 position, bool disappears, bool c
 	interactable.changes = changes;
 	motion.position = position;
 	motion.angle = 0.0f;
-	motion.velocity = { 0.f, 0.f };
 	motion.scale = { WALL_TILE_SIZE, WALL_TILE_SIZE };
+
+	auto& physics = registry.physicsObjs.emplace(entity);
+	// COULD ADD GRAVITY
 
 	Collider& collider = registry.colliders.emplace(entity);	
 	collider.hull = Collider::getSquareHull(motion);
@@ -188,8 +194,10 @@ Entity createSpecificItem(RenderSystem* renderer, vec2 position, vec2 scale, boo
 	interactable.changes = changes;
 	motion.position = position;
 	motion.angle = 0.0f;
-	motion.velocity = { 0.f, 0.f };
 	motion.scale = scale;
+
+	auto& physics = registry.physicsObjs.emplace(entity);
+	// COULD ADD GRAVITY
 
 	Collider& collider = registry.colliders.emplace(entity);
 	collider.hull = Collider::getSquareHull(motion);
@@ -223,8 +231,8 @@ Entity createDoor(RenderSystem* renderer, vec2 position, std::string filepath, s
 	// transition.startpos = some starting position we get from the parameters
 	motion.position = position;
 	motion.angle = 0.0f;
-	motion.velocity = { 0.f, 0.f };
 	motion.scale = { WALL_TILE_SIZE, WALL_TILE_SIZE * 2 }; // TODO? change this to be the actual size of the door
+
 	registry.renderRequests.insert(
 		entity,
 		{
@@ -279,6 +287,7 @@ Entity createBug(RenderSystem* renderer, vec2 position)
 }
 */
 
+// TODO: CHANGE TO FLYING MOB
 Entity createEagle(RenderSystem* renderer, vec2 position)
 {
 	auto entity = Entity();
@@ -306,16 +315,21 @@ Entity createEagle(RenderSystem* renderer, vec2 position)
 
 	return entity;
 }
+// UNUSED
 
 Entity createEnemy(RenderSystem* renderer, vec2 pos)
 {
 	auto entity = Entity();
+	auto& mob = registry.mobs.emplace(entity);
+	mob.moveSpeed = 300.f;
+	mob.jumpSpeed = -1000.f;
 
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	auto& motion = registry.motions.emplace(entity);
 	registry.gravityEntities.emplace(entity);
+
 	auto& deadly = registry.deadlys.emplace(entity);
 	deadly.type = ENEMY_TYPE_ID::TREE;
 	deadly.state = ENEMY_STATE_ID::IDLE;
@@ -323,10 +337,10 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos)
 	deadly.patrolPosition = pos;
 
 	motion.angle = 0.f;
-	motion.velocity = { 150.f, 0.f };
 	motion.position = pos;
-	motion.speed = 150.f;
 	motion.scale = { ENEMY_BB_SIZE, ENEMY_BB_SIZE };
+
+	auto& physics = registry.physicsObjs.emplace(entity);
 
 	Collider& collider = registry.colliders.emplace(entity);
 	collider.hull = Collider::getSquareHull(motion);
@@ -357,7 +371,6 @@ Entity createLine(vec2 position, vec2 scale)
 	// Create motion
 	Motion& motion = registry.motions.emplace(entity);
 	motion.angle = 0.f;
-	motion.velocity = { 0, 0 };
 	motion.position = position;
 	motion.scale = scale;
 
