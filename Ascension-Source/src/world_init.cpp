@@ -224,6 +224,7 @@ Entity createSpecificItem(RenderSystem* renderer, vec2 position, vec2 scale, boo
 Entity createDoor(RenderSystem* renderer, 
 					vec2 createPosition, 
 					vec2 targetPlayerPosition,
+					vec2 scale,
 					Level targetLevel,
 					bool needsInteract
 				) {
@@ -232,12 +233,11 @@ Entity createDoor(RenderSystem* renderer,
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
-
-	if (needsInteract) {
-		auto& interactable = registry.interactables.emplace(entity);
-		interactable.disappears = false; // TODO: change this to set with parameters only if necessary but for now we're assuming things like doors open/close but dont' disappear
-		interactable.changes = true;
-	}
+	// if (needsInteract) {
+	// 	auto& interactable = registry.interactables.emplace(entity);
+	// 	interactable.disappears = false; // TODO: change this to set with parameters only if necessary but for now we're assuming things like doors open/close but dont' disappear
+	// 	interactable.changes = true;
+	// }
 
 	auto& transition = registry.transitions.emplace(entity);
 	transition.nextLevel = targetLevel;
@@ -247,7 +247,7 @@ Entity createDoor(RenderSystem* renderer,
 	motion.position = createPosition;
 	motion.position.y -= WALL_TILE_SIZE / 2;
 	motion.angle = 0.0f;
-	motion.scale = { WALL_TILE_SIZE, WALL_TILE_SIZE * 2 }; // TODO? change this to be the actual size of the door
+	motion.scale = scale; // TODO? change this to be the actual size of the door
 
 	Collider& collider = registry.colliders.emplace(entity);
 	collider.hull = Collider::getSquareHull(motion);

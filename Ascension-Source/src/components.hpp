@@ -279,18 +279,32 @@ struct LevelElement {
 	// so we can create a registry for level elements that get deleted on level reset
 };
 
+// data stored in a level to create the transitions on load
+struct TransitionData {
+	int levelIndex;
+	vec2 nextPos;
+	vec2 createPosition;
+	vec2 scale;
+	bool needsInteract;
+};
+
 // not a component in the same way that the other components are
 struct Level {
 	std::string levelFile;
-	std::vector<Background> backgrounds; // include them in reverse render order: last background gets rendered first
 	vec2 startPos; // not used with level transitions, but can be used to starting the world or respawning on save
+	std::vector<Background> backgrounds; // include them in reverse render order: last background gets rendered first
+	std::vector<TransitionData> doors;
+	std::string background_track;
 };
 
+// component used in game
 struct Transition {
-	std::string nextLocation = "";
-	std::string appearsIn = "";
+	// std::string nextLocation = "";
+	// std::string appearsIn = "";
+	// vec2 scale;
 	Level nextLevel;
 	vec2 nextPos = { 0, 0 };
+	bool needsInteract;
 };
 
 /**
@@ -497,11 +511,25 @@ struct RenderRequest {
 	GEOMETRY_BUFFER_ID used_geometry = GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 };
 
+/***********************************************/
+// NOTE: KEEP THIS IN SYNC WITH THE push_back order of the previous
+enum class LEVEL_INDEX {
+	CABIN = 0,
+	FOREST = CABIN + 1,
+	LEVEL_COUNT = FOREST + 1,
+};
+const int level_count = (int) LEVEL_INDEX::LEVEL_COUNT;
 
+/**************/
 class LevelRegistry {
 
 private:
-	static Background defineBackground(vec2 pos, vec2 scale, TEXTURE_ASSET_ID asset, float parallax_dist) {
+	static Background defineBackground(
+		vec2 pos, 
+		vec2 scale, 
+		TEXTURE_ASSET_ID asset, 
+		float parallax_dist
+	) {
 		Background back = Background();
 		back.initPos = pos;
 		back.position = pos;
@@ -511,11 +539,27 @@ private:
 		return back;
 	}
 
-	void initForest_1() {
-		forestLevel = Level();
-		forestLevel.levelFile = "forest.txt";
-		forestLevel.startPos = {256., 960.};
+	static TransitionData defineTransition(
+		vec2 createPos, 
+		vec2 scale, 
+		vec2 toPos, 
+		LEVEL_INDEX toLevel, 
+		bool interact
+	) {
+		TransitionData t = TransitionData();
+		t.levelIndex = (int) toLevel;
+		t.createPosition = createPos;
+		t.nextPos = toPos;
+		t.scale = scale;
+		t.needsInteract = interact;
+		return t;
+	}
 
+	void initForest_1() {
+		forestLevel.levelFile = "forest.txt";
+		forestLevel.startPos = { 256., 1088.};
+
+		// define backgrounds
 		Background farBack = defineBackground(
 			vec2(5748., 596.),
 			vec2(1.004 * 11520., 1.004 * 1216.),
@@ -545,22 +589,59 @@ private:
 		forestLevel.backgrounds.push_back(midBack);
 		forestLevel.backgrounds.push_back(closeBack);
 		forestLevel.backgrounds.push_back(foreground);
+
+		// define transitions
+		TransitionData toCabin = defineTransition(
+			{ 500, 1088 },
+			{ 64., 128. },
+			{ 256, 628 },
+			LEVEL_INDEX::CABIN,
+			true
+		);
+
+		forestLevel.doors.push_back(toCabin);
+
+		// define music
+		forestLevel.background_track = "BEGINNINGS.wav";
 	}
 
 	void initCabin() {
-		cabinLevel = Level();
 		cabinLevel.startPos = {256., 628.};
 		cabinLevel.levelFile = "level1.txt";
+
+		// define backgrounds
+
+		// define transitions
+		TransitionData toForest = defineTransition(
+			{ 512., 634. },
+			{ 64., 128. },
+			{ 256., 1066. },
+			LEVEL_INDEX::FOREST,
+			true
+		);
+
+		cabinLevel.doors.push_back(toForest);
+
+		// define music
+		cabinLevel.background_track = "music.wav";
+	}
+
+	void initLevels() {
+		initForest_1();
+		initCabin();
 	}
 
 public:
 	std::vector<Level*> level_list;
 
-	Level forestLevel;
-	Level cabinLevel;
+	Level forestLevel = Level();
+	Level cabinLevel = Level();
 
 	LevelRegistry() {
-		initForest_1();
-		initCabin();
+		level_list.push_back(&cabinLevel);
+		level_list.push_back(&forestLevel);
+
+		initLevels();
 	}
+
 };

@@ -438,7 +438,7 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 	int line_num = 0;
 
 	// TEMP
-	createDoor(renderer, { 512., 628. }, { 1000., 1000. }, levels.forestLevel, false);
+	// createDoor(renderer, { 512., 628. }, { 1000., 1000. }, levels.forestLevel, false);
 
 	if (file.is_open()) {
 		string stringLine;
@@ -471,10 +471,7 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 				if (c == '4') {
 					createCameraTether(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 1080, 720 }, 1.4);
 				}
-				if (c == '6') {
-					createDoor(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 600., 628.}, levels.cabinLevel, false);
-				}
-
+				
 				starting_x_coord += WALL_TILE_SIZE;
 			}
 			max_width = starting_x_coord > max_width ? starting_x_coord : max_width;
@@ -515,6 +512,11 @@ void WorldSystem::loadLevel(Level& level) {
 
 	string level_file = level_path(level.levelFile);
 	loadGeometryFile(renderer, level_file);
+
+	// load transitions
+	for (auto& t : level.doors) {
+		createDoor(renderer, t.createPosition, t.nextPos, t.scale, *levels.level_list[t.levelIndex], t.needsInteract);
+	}
 }
 
 void WorldSystem::loadLevel(string filepath) {
@@ -624,6 +626,15 @@ void WorldSystem::transitionLevel(Level& level, vec2 startPosition) {
 
 	// Debugging for memory/component leaks
 	registry.list_all_components();
+	
+	/*************************/
+	// SWITCHING SCENE MUSIC
+	// Mix_HaltMusic();
+
+	// Mix_FreeMusic(background_music);
+	// background_music = Mix_LoadMUS(audio_path(level.background_track).c_str());
+	// Mix_PlayMusic(background_music, -1);
+	/************************/
 
 	registry.motions.get(player).position = startPosition;
 	registry.players.get(player).is_dead = false;
