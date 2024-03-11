@@ -43,6 +43,12 @@ public:
 	ComponentContainer<CameraTether> cameraTethers;
 
 	ComponentContainer<Background> backgrounds;
+	ComponentContainer<BackgroundDecoration> backgroundDecors;
+	ComponentContainer<BackLevelObj> backLevelObjs;
+	ComponentContainer<ForeLevelObj> foreLevelObjs;
+	ComponentContainer<ForegroundDecoration> foregroundDecors;
+	ComponentContainer<WorldUI> worldUIelems;
+
 	ComponentContainer<RunAnimation> runAnimations;
 	ComponentContainer<JumpUpAnimation> jumpUpAnimations;
 	ComponentContainer<DeathAnimation> deathAnimations;
@@ -84,6 +90,12 @@ public:
 		registry_list.push_back(&cameraTethers);
 
 		registry_list.push_back(&backgrounds);
+		registry_list.push_back(&backgroundDecors);
+		registry_list.push_back(&backLevelObjs);
+		registry_list.push_back(&foreLevelObjs);
+		registry_list.push_back(&foregroundDecors);
+		registry_list.push_back(&worldUIelems);
+
 		registry_list.push_back(&runAnimations);
 		registry_list.push_back(&jumpUpAnimations);
 		registry_list.push_back(&deathAnimations);

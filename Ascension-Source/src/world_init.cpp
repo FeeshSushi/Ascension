@@ -124,6 +124,7 @@ Entity createSolid(RenderSystem* renderer, vec2 position, vec2 scale, bool oneWa
 		}
 	);
 
+	registry.backLevelObjs.emplace(entity);
 	registry.levelElements.emplace(entity);
 	return entity;
 }
@@ -150,6 +151,7 @@ Entity createGrass(RenderSystem* renderer, vec2 position) {
 		}
 	);
 
+	registry.foregroundDecors.emplace(entity);
 	registry.levelElements.emplace(entity);
 	return entity;
 }
@@ -183,6 +185,7 @@ Entity createItem(RenderSystem* renderer, vec2 position, bool disappears, bool c
 		}
 	);
 
+	registry.foreLevelObjs.emplace(entity);
 	registry.levelElements.emplace(entity);
 	return entity;
 }
@@ -216,6 +219,7 @@ Entity createSpecificItem(RenderSystem* renderer, vec2 position, vec2 scale, boo
 		}
 	);
 
+	registry.foreLevelObjs.emplace(entity);
 	registry.levelElements.emplace(entity);
 	return entity;
 }
@@ -261,6 +265,7 @@ Entity createDoor(RenderSystem* renderer,
 		}
 	);
 	
+	registry.backLevelObjs.emplace(entity);
 	registry.levelElements.emplace(entity);
 	return entity;
 }

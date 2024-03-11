@@ -176,6 +176,8 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	// Drawing of num_indices/3 triangles specified in the index buffer
 	glDrawElements(GL_TRIANGLES, num_indices, GL_UNSIGNED_SHORT, nullptr);
 	gl_has_errors();
+
+	// render_request.rendered = true;
 }
 
 // draw the intermediate texture to the screen, with some distortion to simulate
@@ -245,6 +247,8 @@ double RenderSystem::clockToMilliseconds(clock_t ticks) {
 	return (ticks / (double)CLOCKS_PER_SEC) * 10000.0;
 }
 
+
+
 // Render our game world
 // http://www.opengl-tutorial.org/intermediate-tutorials/tutorial-14-render-to-texture/
 void RenderSystem::draw()
@@ -272,16 +276,98 @@ void RenderSystem::draw()
 	gl_has_errors();
 	mat3 projection_2D = createProjectionMatrix();
 	// Draw all textured meshes that have a position and size component
-	for (Entity entity : registry.renderRequests.entities)
-	{
-		if (!registry.motions.has(entity) || (registry.invisibles.has(entity) && !debugging.in_debug_mode)) {
-			continue;
-		}
 
-		// Note, its not very efficient to access elements indirectly via the entity
-		// albeit iterating through all Sprites in sequence. A good point to optimize
+/*************************/
+// LAYERS
+	// for (RenderRequest& rr : registry.renderRequests.components)
+	// {
+	// 	rr.rendered = false;
+	// }
+	// background
+	
+	for (Entity entity : registry.backgrounds.entities) {
+		if (!registry.motions.has(entity) || 
+				!registry.renderRequests.has(entity))
+			continue;
+		
 		drawTexturedMesh(entity, projection_2D);
 	}
+	// stealth
+	for (Entity entity : registry.stealth.entities) {
+		if (!registry.motions.has(entity) || 
+				!registry.renderRequests.has(entity))
+			continue;
+		
+		drawTexturedMesh(entity, projection_2D);
+	}
+	// background decor
+	for (Entity entity : registry.backgroundDecors.entities) {
+		if (!registry.motions.has(entity) || 
+				!registry.renderRequests.has(entity))
+			continue;
+		
+		drawTexturedMesh(entity, projection_2D);
+	}
+	// level objects (doors)
+	for (Entity entity : registry.backLevelObjs.entities) {
+		if (!registry.motions.has(entity) || 
+				!registry.renderRequests.has(entity))
+			continue;
+		
+		drawTexturedMesh(entity, projection_2D);
+	}
+	// deadlies
+	for (Entity entity : registry.deadlys.entities) {
+		if (!registry.motions.has(entity) || 
+				!registry.renderRequests.has(entity))
+			continue;
+		
+		drawTexturedMesh(entity, projection_2D);
+	}
+	// player
+	for (Entity entity : registry.players.entities) {
+		if (!registry.motions.has(entity) || 
+				!registry.renderRequests.has(entity))
+			continue;
+		
+		drawTexturedMesh(entity, projection_2D);
+	}
+	// foreground obj
+	for (Entity entity : registry.foreLevelObjs.entities) {
+		if (!registry.motions.has(entity) || 
+				!registry.renderRequests.has(entity))
+			continue;
+		
+		drawTexturedMesh(entity, projection_2D);
+	}
+	// foreground decore
+	for (Entity entity : registry.foregroundDecors.entities) {
+		if (!registry.motions.has(entity) || 
+				!registry.renderRequests.has(entity))
+			continue;
+		
+		drawTexturedMesh(entity, projection_2D);
+	}
+	// world UI
+	for (Entity entity : registry.worldUIelems.entities) {
+		if (!registry.motions.has(entity) || 
+				!registry.renderRequests.has(entity))
+			continue;
+		
+		drawTexturedMesh(entity, projection_2D);
+	}
+
+	// for (Entity entity : registry.renderRequests.entities)
+	// {
+	// 	if (!registry.motions.has(entity) || (registry.invisibles.has(entity) && !debugging.in_debug_mode)) {
+	// 		continue;
+	// 	}
+
+	// 	// Note, its not very efficient to access elements indirectly via the entity
+	// 	// albeit iterating through all Sprites in sequence. A good point to optimize
+	// 	drawTexturedMesh(entity, projection_2D);
+	// }
+/*************************/
 
 	// Truely render to the screen
 	drawToScreen();
@@ -306,7 +392,7 @@ void RenderSystem::draw()
 	}
 	
 	// display initial movement controls
-	/*
+
 	for (uint i = 0; i < registry.drawInits.components.size(); i++) {
 		Entity entity = registry.drawInits.entities[i];
 		float posx = registry.motions.get(entity).position.x + registry.motions.get(entity).scale.x / 2;
@@ -329,16 +415,14 @@ void RenderSystem::draw()
 		else if (registry.motions.get(entity).position.y < registry.drawInits.get(entity).y && hasMovedX == true) {
 			registry.drawInits.remove(entity); // remove entity so help doesn't display after the first time
 		}
-	}*/
+	}
 
 	// display text above interactable when colliding
-	// std::cout << registry.drawHelps.entities.size();
 	for (uint i = 0; i < registry.drawHelps.components.size(); i++) {
 		Entity entity = registry.drawHelps.entities[i];
 		float posx = registry.motions.get(entity).position.x + registry.motions.get(entity).scale.x / 2;
 		float posy = registry.motions.get(entity).position.y + registry.motions.get(entity).scale.y / 2;
-		vec2 position = worldToScreenCoords(registry.motions.get(entity).position);
-		renderText(registry.drawHelps.get(entity).text, position.x, position.y, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		renderText("E to open", posx, posy, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		registry.drawHelps.remove(entity);
 	}
 
