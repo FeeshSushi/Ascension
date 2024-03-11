@@ -18,6 +18,7 @@ struct Player
 	bool key_right, key_left, key_jump, key_down;
 	bool is_dead = false;
 	bool is_falling = false;
+	int health = 10;
 };
 
 struct Stealth
@@ -67,6 +68,13 @@ struct Solid
 {
 	vec2 position = { 0, 0 };
 	bool topFaceOnly = false;
+};
+
+struct InvincibilityTimer {
+	float invinc_counter_ms = 1000;
+	float flash_counter_ms = 200;
+	float flash_count = flash_counter_ms;
+	bool flash = true;
 };
 
 // invisible things that show up only in debug mode

@@ -79,6 +79,18 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 
 		glBindTexture(GL_TEXTURE_2D, texture_id);
 		gl_has_errors();
+
+		GLint flash_uloc = glGetUniformLocation(program, "flash");
+		assert(flash_uloc >= 0);
+
+		const int flash = registry.invincibilityTimers.has(entity) ? (registry.invincibilityTimers.get(entity).flash ? 1 : 0) : 0;
+
+		//std::cout << "flash is " << flash <<  " for the player" << std::endl;
+
+		glUniform1i(flash_uloc, flash);
+
+		gl_has_errors();
+
 	}
 	else if (render_request.used_effect == EFFECT_ASSET_ID::CHICKEN || render_request.used_effect == EFFECT_ASSET_ID::EGG)
 	{
@@ -134,9 +146,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 
 		glBindTexture(GL_TEXTURE_2D, texture_id);
 		gl_has_errors();
-	}
-	else
-	{
+	} else {
 		assert(false && "Type of render request not supported");
 	}
 
@@ -281,7 +291,9 @@ void RenderSystem::draw()
 	// RENDER TEXT HERE!!!!! because glfwSwapBuffers clears screen 
 	// renderText("TEST - text blablabla", 0.0f, 0.0f, 5.0f, glm::vec3(1.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 
-
+	Player& player = registry.players.get(registry.players.entities[0]);
+	std::string lives_string = std::to_string(player.health);
+	renderText("HP: " + lives_string, 0.0f, window_height_px - 50, 1.0f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	// time to execute draw -- turn clock ticks into ms and add to running counter
 	clock_t end_time = clock() - start_time;
 	double ms = clockToMilliseconds(end_time);
@@ -320,7 +332,7 @@ void RenderSystem::draw()
 	}*/
 
 	// display text above interactable when colliding
-	std::cout << registry.drawHelps.entities.size();
+	// std::cout << registry.drawHelps.entities.size();
 	for (uint i = 0; i < registry.drawHelps.components.size(); i++) {
 		Entity entity = registry.drawHelps.entities[i];
 		float posx = registry.motions.get(entity).position.x + registry.motions.get(entity).scale.x / 2;

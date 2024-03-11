@@ -68,7 +68,6 @@ void AISystem::step(float elapsed_ms, RenderSystem& renderer)
 			renderRequestsContainer.remove(entity);
 			renderRequestsContainer.insert(entity, {
 				allEntityRunFrameVectors[runAnimation.runFrameVectorIndex][runAnimation.currentFrame],
-	/*			playerRunFrames[runAnimation.currentFrame],*/
 				EFFECT_ASSET_ID::TEXTURED,
 				GEOMETRY_BUFFER_ID::SPRITE
 				});

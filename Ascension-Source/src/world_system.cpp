@@ -298,8 +298,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			mob.dashRightCounter_ms = 0;
 		}
 	};*/
-
-	// Player stealth timer 
+	// Player stealth and invincibility timer 
 	for (Entity entity : registry.players.entities) {
 		if (registry.stealth.has(entity)) {
 			Stealth& s = registry.stealth.get(entity);
@@ -314,7 +313,24 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 			}
 		}
+		if (registry.invincibilityTimers.has(entity)) {
+			InvincibilityTimer& invincibilityTimer = registry.invincibilityTimers.get(entity);
+			if (invincibilityTimer.flash_count > 0) {
+				invincibilityTimer.flash_count -= elapsed_ms_since_last_update;
+			}
+			else {
+				invincibilityTimer.flash_count = invincibilityTimer.flash_counter_ms;
+				invincibilityTimer.flash = !invincibilityTimer.flash;
+			}
+			if (invincibilityTimer.invinc_counter_ms > 0) {
+				invincibilityTimer.invinc_counter_ms -= elapsed_ms_since_last_update;
+			}
+			else {
+				registry.invincibilityTimers.remove(entity);
+			}
+		}
 	}
+
 
 	for (Entity entity : registry.deadlys.entities) {
 		if (registry.motions.has(entity)) {
@@ -605,6 +621,7 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 
 	registry.players.get(player).is_dead = false;
+	registry.players.get(player).health = 10;
 
 	// load level
 	loadLevel(levels.forestLevel); // default level
@@ -711,15 +728,20 @@ void WorldSystem::handle_collisions() {
 			// Checking Player - Deadly collisions
 			//if (registry.deadlys.has(entity_other) && !registry.stealth.has(entity)) { //for future stealth
 			if (registry.deadlys.has(entity_other)) {
-				if (!registry.deathTimers.has(entity)) {
-					// Scream, reset timer, and make the chicken sink
-					registry.deathTimers.emplace(entity);
-					Mix_PlayChannel(-1, chicken_dead_sound, 0);
-					playerComponent.is_dead = true;
-					registry.runAnimations.remove(entity);
-					registry.jumpUpAnimations.remove(entity);
-					registry.deathAnimations.insert(entity, DeathAnimation(13, 4));
-					// !!! TODO A1: change the chicken orientation and color on death
+				if (!playerComponent.is_dead && !registry.invincibilityTimers.has(entity)) {
+					registry.invincibilityTimers.emplace(entity);
+					playerComponent.health--;
+					if (playerComponent.health <= 0) {
+						if (!registry.deathTimers.has(entity)) {
+							registry.deathTimers.emplace(entity);
+							Mix_PlayChannel(-1, chicken_dead_sound, 0);
+						}
+						playerComponent.is_dead = true;
+						registry.runAnimations.remove(entity);
+						registry.jumpUpAnimations.remove(entity);
+						registry.deathAnimations.insert(entity, DeathAnimation(13, 4));
+						
+					}
 				}
 			}
 			// Checking Player - Eatable collisions
@@ -729,8 +751,6 @@ void WorldSystem::handle_collisions() {
 					registry.remove_all_components_of(entity_other);
 					Mix_PlayChannel(-1, chicken_eat_sound, 0);
 					++points;
-
-					// !!! TODO A1: create a new struct called LightUp in components.hpp and add an instance to the chicken entity by modifying the ECS registry
 				}
 			}
 		}
