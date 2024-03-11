@@ -201,6 +201,7 @@ struct FPS {
 extern FPS fps;
 
 struct drawHelp {
+
 	std::string text = "";
 };
 
@@ -274,6 +275,26 @@ struct Background {
 	vec2 scale;
 	TEXTURE_ASSET_ID asset;
 	float dist = .9f;
+};
+
+struct BackgroundDecoration {
+
+};
+
+struct ForegroundDecoration {
+
+};
+
+struct BackLevelObj {
+
+};
+
+struct ForeLevelObj {
+
+};
+
+struct WorldUI {
+
 };
 
 struct LevelElement {
@@ -510,6 +531,7 @@ struct RenderRequest {
 	TEXTURE_ASSET_ID used_texture = TEXTURE_ASSET_ID::TEXTURE_COUNT;
 	EFFECT_ASSET_ID used_effect = EFFECT_ASSET_ID::EFFECT_COUNT;
 	GEOMETRY_BUFFER_ID used_geometry = GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
+	bool rendered = false;
 };
 
 /***********************************************/
