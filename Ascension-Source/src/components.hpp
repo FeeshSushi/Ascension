@@ -199,12 +199,6 @@ struct FPS {
 };
 extern FPS fps;
 
-struct Transition {
-	std::string nextLocation = "";
-	std::string appearsIn = "";
-	vec2 startPos = { 0, 0 };
-};
-
 struct drawHelp {
 	
 };
@@ -289,6 +283,14 @@ struct LevelElement {
 struct Level {
 	std::string levelFile;
 	std::vector<Background> backgrounds; // include them in reverse render order: last background gets rendered first
+	vec2 startPos; // not used with level transitions, but can be used to starting the world or respawning on save
+};
+
+struct Transition {
+	std::string nextLocation = "";
+	std::string appearsIn = "";
+	Level nextLevel;
+	vec2 nextPos = { 0, 0 };
 };
 
 /**
@@ -512,6 +514,7 @@ private:
 	void initForest_1() {
 		forestLevel = Level();
 		forestLevel.levelFile = "forest.txt";
+		forestLevel.startPos = {256., 960.};
 
 		Background farBack = defineBackground(
 			vec2(5748., 596.),
@@ -544,12 +547,20 @@ private:
 		forestLevel.backgrounds.push_back(foreground);
 	}
 
+	void initCabin() {
+		cabinLevel = Level();
+		cabinLevel.startPos = {256., 628.};
+		cabinLevel.levelFile = "level1.txt";
+	}
+
 public:
 	std::vector<Level*> level_list;
 
 	Level forestLevel;
+	Level cabinLevel;
 
 	LevelRegistry() {
 		initForest_1();
+		initCabin();
 	}
 };

@@ -50,6 +50,7 @@ private:
 
 	// restart level
 	void restart_game();
+	void transitionLevel(Level& level, vec2 startPosition);
 
 	void loadLevel(std::string filepath);
 	void loadLevel(Level& level);
