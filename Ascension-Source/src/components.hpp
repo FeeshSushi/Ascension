@@ -79,6 +79,7 @@ struct Invisible
 struct Interactable {
 	bool disappears = true;
 	bool changes = false;
+	std::string interactText = "E to interact";
 };
 
 // All elements with gravity will fall
@@ -200,7 +201,7 @@ struct FPS {
 extern FPS fps;
 
 struct drawHelp {
-	
+	std::string text = "";
 };
 
 struct drawInitial {

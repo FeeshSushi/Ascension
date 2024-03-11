@@ -233,11 +233,11 @@ Entity createDoor(RenderSystem* renderer,
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
-	// if (needsInteract) {
-	// 	auto& interactable = registry.interactables.emplace(entity);
-	// 	interactable.disappears = false; // TODO: change this to set with parameters only if necessary but for now we're assuming things like doors open/close but dont' disappear
-	// 	interactable.changes = true;
-	// }
+	 if (needsInteract) {
+	 	auto& interactable = registry.interactables.emplace(entity);
+	 	interactable.disappears = false; // TODO: change this to set with parameters only if necessary but for now we're assuming things like doors open/close but dont' disappear
+	 	interactable.changes = true;
+	 }
 
 	auto& transition = registry.transitions.emplace(entity);
 	transition.nextLevel = targetLevel;

@@ -294,7 +294,7 @@ void RenderSystem::draw()
 	}
 	
 	// display initial movement controls
-
+	/*
 	for (uint i = 0; i < registry.drawInits.components.size(); i++) {
 		Entity entity = registry.drawInits.entities[i];
 		float posx = registry.motions.get(entity).position.x + registry.motions.get(entity).scale.x / 2;
@@ -317,14 +317,16 @@ void RenderSystem::draw()
 		else if (registry.motions.get(entity).position.y < registry.drawInits.get(entity).y && hasMovedX == true) {
 			registry.drawInits.remove(entity); // remove entity so help doesn't display after the first time
 		}
-	}
+	}*/
 
 	// display text above interactable when colliding
+	std::cout << registry.drawHelps.entities.size();
 	for (uint i = 0; i < registry.drawHelps.components.size(); i++) {
 		Entity entity = registry.drawHelps.entities[i];
 		float posx = registry.motions.get(entity).position.x + registry.motions.get(entity).scale.x / 2;
 		float posy = registry.motions.get(entity).position.y + registry.motions.get(entity).scale.y / 2;
-		renderText("E to open", posx, posy, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		vec2 position = worldToScreenCoords(registry.motions.get(entity).position);
+		renderText(registry.drawHelps.get(entity).text, position.x, position.y, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		registry.drawHelps.remove(entity);
 	}
 

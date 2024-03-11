@@ -678,8 +678,20 @@ void WorldSystem::handle_collisions() {
 			}
 
 			if (registry.transitions.has(entity_other)) {
-				Transition& transition = registry.transitions.get(entity_other);
-				transitionLevel(transition.nextLevel, transition.nextPos);
+				if (registry.interactables.has(entity_other)) {
+					registry.drawHelps.emplace(entity_other);
+					registry.drawHelps.get(entity_other).text = registry.interactables.get(entity_other).interactText;
+					int state = glfwGetKey(window, GLFW_KEY_E);
+					if (state == GLFW_PRESS) {
+						Transition& transition = registry.transitions.get(entity_other);
+						transitionLevel(transition.nextLevel, transition.nextPos);
+					}
+				}
+				else {
+					Transition& transition = registry.transitions.get(entity_other);
+					transitionLevel(transition.nextLevel, transition.nextPos);
+				}
+				
 			}
 
 			// transitions
