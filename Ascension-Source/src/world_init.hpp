@@ -26,7 +26,7 @@ Entity createGrass(RenderSystem* renderer, vec2 pos);
 // interactables
 Entity createItem(RenderSystem* renderer, vec2 pos, bool disappears, bool changes);
 Entity createSpecificItem(RenderSystem* renderer, vec2 pos, vec2 scale, bool disappears, bool changes, TEXTURE_ASSET_ID id);
-Entity createDoor(RenderSystem* renderer, vec2 position, std::string filepath, std::string appearsIn);
+Entity createDoor(RenderSystem* renderer, vec2 createPosition, vec2 targetPlayerPosition, vec2 scale, Level targetLevel, bool needsInteract);
 // Entity renderDoor(Entity entity);
 
 // the prey

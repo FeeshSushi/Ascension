@@ -23,6 +23,8 @@ bool showMovementControls = true;
 std::string currLevel = "";
 std::string defaultLevel = "../../../src/levels/level1.txt";
 
+LevelRegistry levels = LevelRegistry();
+
 // Create the bug world
 WorldSystem::WorldSystem()
 	: points(0)
@@ -89,6 +91,9 @@ GLFWwindow* WorldSystem::create_window() {
 	// set 4th parameter to "glfwGetPrimaryMonitor()" to make it full screen
 	window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
 
+	// windowed version of create window for debugging purposes
+	// window = glfwCreateWindow(1920, 1080, "Ascension", nullptr, nullptr);
+
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
 		return nullptr;
@@ -135,9 +140,20 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	Mix_PlayMusic(background_music, -1);
 	fprintf(stderr, "Loaded music\n");
 
+	initPlayer();
 
 	// Set all states to default
     restart_game();
+}
+
+void WorldSystem::initPlayer() {
+	player = createPlayer(renderer, { 256, 628 });
+	Camera& cam = registry.cameras.components[0];
+
+	// aspect ratio scaling
+	int width_px, height_px;
+	glfwGetWindowSize(window, &width_px, &height_px);
+	cam.dims[0] = ((float) width_px / (float) height_px) * cam.dims[1];
 }
 
 // Update our game world
@@ -261,6 +277,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			return true;
 		}
 	}
+
 
 	////////////////////////////////////////////////////////////
 	// MOVEMENT SYSTEM
@@ -394,7 +411,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	screen.darken_screen_factor = 1 - min_counter_ms / 3000;
 
 	// !!! TODO A1: update LightUp timers and remove if time drops below zero, similar to the death counter
-
 	return true;
 }
 
@@ -415,63 +431,14 @@ void WorldSystem::stepBackgrounds() {
 	return;
 }
 
-void WorldSystem::loadLevel(string filepath) {
-	// with the current window size, this function expects an 11 x 21 rectangle of 0s and 1s
-	string level_file = filepath;
-	fstream file(level_file);
-	currLevel = level_file;
-
-	/*
-	*/
-	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_3, vec2(1.004 * 11520., 1.004 * 1216.), 0.8);
-	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_2, vec2(1.004 * 11520., 1.004 * 1216.), 0.5);
-	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_1, vec2(1.004 * 11520., 1.004 * 1216.), 0.2);
-	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_0, vec2(1.004 * 11520., 1.004 * 1216.), 0.0);
-
-	// create transitions
-	/*for (Entity entity : registry.transitions.entities) {
-		if (registry.transitions.get(entity).appearsIn == currLevel) {
-			renderDoor(entity);
-		}
-	}*/
-	if (currLevel == "../../../src/levels/milestone1.txt") {
-		createDoor(renderer, { 250, 250 }, "../../../src/levels/level1.txt", "../../../src/levels/milestone1.txt");
-	}
-	else if (currLevel == "../../../src/levels/level1.txt") {
-		//createDoor(renderer, { 250, 250 }, "../../../src/levels/milestone1.txt", "../../../src/levels/level1.txt");
-	}
+void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 	
-	
-	// Create a new chicken
-	player = createPlayer(renderer, { 256, 628 });
-	Camera& cam = registry.cameras.components[0];
-
-	// aspect ratio scaling
-	int width_px, height_px;
-	glfwGetWindowSize(window, &width_px, &height_px);
-	cam.dims[0] = ((float) width_px / (float) height_px) * cam.dims[1];
-
-
-	// render the arrow keys to move prompt above player
-	if (showMovementControls == true) {
-		showMovementControls = false;
-		registry.drawInits.emplace(player);
-		registry.drawInits.get(player).x = registry.motions.get(player).position.x;
-		registry.drawInits.get(player).y = registry.motions.get(player).position.y;
-	}
-
-	// invisible wall test
-	// Entity invis = createSolid(renderer, { 100,100 });
-	// registry.invisibles.emplace(invis);
-
-	// Create a consumable item (disappears upon interaction)
-	// consumable = createItem(renderer, { window_width_px / 2 - 80, window_height_px / 3 }, true, false);
-
-	// Create an item that changes upon interaction
-	// changingItem = createItem(renderer, { window_width_px / 2 + 80, window_height_px / 3 }, false, true);
-
+	fstream file(levelFile);
 	float starting_x_coord = 0.0, max_width = 0.0;
 	int line_num = 0;
+
+	// TEMP
+	// createDoor(renderer, { 512., 628. }, { 1000., 1000. }, levels.forestLevel, false);
 
 	if (file.is_open()) {
 		string stringLine;
@@ -492,19 +459,19 @@ void WorldSystem::loadLevel(string filepath) {
 					float centre_x = (starting_x_coord + end_x_coord) / 2, width = solidRowSize * WALL_TILE_SIZE;
 					Entity solid = createSolid(renderer, { centre_x, line_num * WALL_TILE_SIZE }, { width, WALL_TILE_SIZE }, c == '5');
 					starting_x_coord += (solidRowSize - 1) * WALL_TILE_SIZE;
-					registry.invisibles.emplace(solid);
+					// registry.invisibles.emplace(solid);
 				}
 				if (c == '2') {
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
 				}
 				if (c == '3') {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
-					std::cout << "Creating enemy at " << (int) starting_x_coord << ", " << line_num * WALL_TILE_SIZE << std::endl;
+					std::cout << "Creating enemy at " << (int)starting_x_coord << ", " << line_num * WALL_TILE_SIZE << std::endl;
 				}
 				if (c == '4') {
 					createCameraTether(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 1080, 720 }, 1.4);
 				}
-
+				
 				starting_x_coord += WALL_TILE_SIZE;
 			}
 			max_width = starting_x_coord > max_width ? starting_x_coord : max_width;
@@ -515,7 +482,96 @@ void WorldSystem::loadLevel(string filepath) {
 
 	file.close();
 
+	Camera& cam = registry.cameras.components[0];
 	cam.bounds = { max_width, line_num * WALL_TILE_SIZE };
+}
+
+
+void WorldSystem::loadLevel(Level& level) {
+	// with the current window size, this function expects an 11 x 21 rectangle of 0s and 1s
+
+	for (auto& b : level.backgrounds) {
+		createBackground(
+			renderer,
+			b.initPos,
+			b.asset,
+			b.scale,
+			b.dist
+		);
+	}
+
+	// Create a new chicken
+
+	// render the arrow keys to move prompt above player
+	if (showMovementControls == true) {
+		showMovementControls = false;
+		registry.drawInits.emplace(player);
+		registry.drawInits.get(player).x = registry.motions.get(player).position.x;
+		registry.drawInits.get(player).y = registry.motions.get(player).position.y;
+	}
+
+	string level_file = level_path(level.levelFile);
+	loadGeometryFile(renderer, level_file);
+
+	// load transitions
+	for (auto& t : level.doors) {
+		createDoor(renderer, t.createPosition, t.nextPos, t.scale, *levels.level_list[t.levelIndex], t.needsInteract);
+	}
+}
+
+void WorldSystem::loadLevel(string filepath) {
+	// with the current window size, this function expects an 11 x 21 rectangle of 0s and 1s
+	
+
+	/*
+	*/
+	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_3, vec2(1.004 * 11520., 1.004 * 1216.), 0.8);
+	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_2, vec2(1.004 * 11520., 1.004 * 1216.), 0.5);
+	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_1, vec2(1.004 * 11520., 1.004 * 1216.), 0.2);
+	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_0, vec2(1.004 * 11520., 1.004 * 1216.), 0.0);
+
+	// create transitions
+	/*for (Entity entity : registry.transitions.entities) {
+		if (registry.transitions.get(entity).appearsIn == currLevel) {
+			renderDoor(entity);
+		}
+	}*/
+	
+	
+	// Create a new chicken
+	Camera& cam = registry.cameras.components[0];
+
+
+	// render the arrow keys to move prompt above player
+	if (showMovementControls == true) {
+		showMovementControls = false;
+		registry.drawInits.emplace(player);
+		registry.drawInits.get(player).x = registry.motions.get(player).position.x;
+		registry.drawInits.get(player).y = registry.motions.get(player).position.y;
+	}
+
+	// invisible wall test
+	// Entity invis = createSolid(renderer, { 100,100 });
+	// registry.invisibles.emplace(invis);
+
+	// Create a consumable item (disappears upon interaction)
+	// consumable = createItem(renderer, { window_width_px / 2 - 80, window_height_px / 3 }, true, false);
+
+	// Create an item that changes upon interaction
+	// changingItem = createItem(renderer, { window_width_px / 2 + 80, window_height_px / 3 }, false, true);
+
+	string level_file = filepath;
+	fstream file(level_file);
+	currLevel = level_file;
+	
+	// if (currLevel == "../../../src/levels/milestone1.txt") {
+	// 	createDoor(renderer, { 250, 250 }, "../../../src/levels/level1.txt", "../../../src/levels/milestone1.txt");
+	// }
+	// else if (currLevel == "../../../src/levels/level1.txt") {
+	// 	createDoor(renderer, { 250, 250 }, "../../../src/levels/milestone1.txt", "../../../src/levels/level1.txt");
+	// }
+
+	loadGeometryFile(renderer, level_file);
 
 	// hard coding interactables ;-; for now at least -- items from top to bottom are left to right in game
 	
@@ -542,15 +598,56 @@ void WorldSystem::restart_game() {
 
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
-	while (registry.motions.entities.size() > 0)
-	    registry.remove_all_components_of(registry.motions.entities.back());
+	while (registry.levelElements.entities.size() > 0)
+	    registry.remove_all_components_of(registry.levelElements.entities.back());
 
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
-	// load level
-	loadLevel(defaultLevel); // default level
+	registry.players.get(player).is_dead = false;
 
+	// load level
+	loadLevel(levels.forestLevel); // default level
+
+}
+
+void WorldSystem::transitionLevel(Level& level, vec2 startPosition) {
+	// Debugging for memory/component leaks
+	registry.list_all_components();
+	printf("Transitioning\n");
+	std::cout << level.levelFile << std::endl;
+
+	Level targetLevel = level;
+
+	// Remove all entities that we created
+	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
+	while (registry.levelElements.entities.size() > 0)
+		registry.remove_all_components_of(registry.levelElements.entities.back());
+
+	// Debugging for memory/component leaks
+	registry.list_all_components();
+	
+	/*************************/
+	// SWITCHING SCENE MUSIC
+	// Mix_HaltMusic();
+
+	// Mix_FreeMusic(background_music);
+	// background_music = Mix_LoadMUS(audio_path(level.background_track).c_str());
+	// Mix_PlayMusic(background_music, -1);
+	/************************/
+
+	registry.motions.get(player).position = startPosition;
+	registry.players.get(player).is_dead = false;
+
+	// WE CAN DO LEVEL LOAD AND UNLOAD ANIMATIONS HERE IF YOU WANT
+	Camera& cam = registry.cameras.components[0];
+	Motion& playerMotion = registry.motions.get(player);
+	cam.position = startPosition;
+	cam.position[0] += (playerMotion.scale[0] / abs(playerMotion.scale[0])) * cam.offsetDist;
+	cam.position[1] -= cam.offsetDist / 2;
+
+	// load level
+	loadLevel(targetLevel);
 }
 
 // Compute collisions between entities
@@ -564,7 +661,7 @@ void WorldSystem::handle_collisions() {
 
 		// For now, we are only interested in collisions that involve the chicken
 		if (registry.players.has(entity)) {
-			Player& player = registry.players.get(entity);
+			Player& playerComponent = registry.players.get(entity);
 
 			if (registry.interactables.has(entity_other)) {
 				int state = glfwGetKey(window, GLFW_KEY_E);
@@ -580,19 +677,24 @@ void WorldSystem::handle_collisions() {
 				}
 			}
 
-			// transitions
 			if (registry.transitions.has(entity_other)) {
-				if (registry.interactables.has(entity_other)) {
-
-					registry.drawHelps.emplace(entity_other);
-
-					int state = glfwGetKey(window, GLFW_KEY_E);
-					if (state == GLFW_PRESS) {
-						loadLevel(registry.transitions.get(entity_other).nextLocation);
-						registry.remove_all_components_of(entity_other);
-					}
-				}
+				Transition& transition = registry.transitions.get(entity_other);
+				transitionLevel(transition.nextLevel, transition.nextPos);
 			}
+
+			// transitions
+			// if (registry.transitions.has(entity_other)) {
+			// 	if (registry.interactables.has(entity_other)) {
+
+			// 		registry.drawHelps.emplace(entity_other);
+
+			// 		int state = glfwGetKey(window, GLFW_KEY_E);
+			// 		if (state == GLFW_PRESS) {
+			// 			loadLevel(registry.transitions.get(entity_other).nextLocation);
+			// 			registry.remove_all_components_of(entity_other);
+			// 		}
+			// 	}
+			// }
 
 			// Checking Player - Deadly collisions
 			//if (registry.deadlys.has(entity_other) && !registry.stealth.has(entity)) { //for future stealth
@@ -601,7 +703,7 @@ void WorldSystem::handle_collisions() {
 					// Scream, reset timer, and make the chicken sink
 					registry.deathTimers.emplace(entity);
 					Mix_PlayChannel(-1, chicken_dead_sound, 0);
-					player.is_dead = true;
+					playerComponent.is_dead = true;
 					registry.runAnimations.remove(entity);
 					registry.jumpUpAnimations.remove(entity);
 					registry.deathAnimations.insert(entity, DeathAnimation(13, 4));
@@ -841,7 +943,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			}
 		}
 	}*/
-
 
 	// Resetting game
 	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {
