@@ -313,21 +313,38 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 			}
 		}
-		if (registry.invincibilityTimers.has(entity)) {
-			InvincibilityTimer& invincibilityTimer = registry.invincibilityTimers.get(entity);
-			if (invincibilityTimer.flash_count > 0) {
-				invincibilityTimer.flash_count -= elapsed_ms_since_last_update;
-			}
-			else {
-				invincibilityTimer.flash_count = invincibilityTimer.flash_counter_ms;
-				invincibilityTimer.flash = !invincibilityTimer.flash;
-			}
-			if (invincibilityTimer.invinc_counter_ms > 0) {
-				invincibilityTimer.invinc_counter_ms -= elapsed_ms_since_last_update;
-			}
-			else {
-				registry.invincibilityTimers.remove(entity);
-			}
+	}
+
+	for (Entity entity : registry.invincibilityTimers.entities) {
+		InvincibilityTimer& invincibilityTimer = registry.invincibilityTimers.get(entity);
+		if (invincibilityTimer.flash_count > 0) {
+			invincibilityTimer.flash_count -= elapsed_ms_since_last_update;
+		}
+		else {
+			invincibilityTimer.flash_count = invincibilityTimer.flash_counter_ms;
+			invincibilityTimer.flash = !invincibilityTimer.flash;
+		}
+		if (invincibilityTimer.invinc_counter_ms > 0) {
+			invincibilityTimer.invinc_counter_ms -= elapsed_ms_since_last_update;
+		}
+		else {
+			registry.invincibilityTimers.remove(entity);
+		}
+	}
+
+
+
+	for (Entity entity : registry.dmgTimers.entities) {
+		DamageTimer& dmgTimer = registry.dmgTimers.get(entity);
+		if (dmgTimer.counter_ms > 0) {
+			dmgTimer.counter_ms -= elapsed_ms_since_last_update;
+			Motion& motion = registry.motions.get(entity);
+			Motion& player_motion = registry.motions.get(registry.players.entities[0]);
+			motion.position.x = player_motion.position.x + player_motion.scale.x/2;
+			motion.position.y = player_motion.position.y;
+			
+		} else {
+			registry.remove_all_components_of(entity);
 		}
 	}
 
@@ -729,7 +746,10 @@ void WorldSystem::handle_collisions() {
 			//if (registry.deadlys.has(entity_other) && !registry.stealth.has(entity)) { //for future stealth
 			if (registry.deadlys.has(entity_other)) {
 				if (!playerComponent.is_dead && !registry.invincibilityTimers.has(entity)) {
-					registry.invincibilityTimers.emplace(entity);
+					Physics& physics = registry.physicsObjs.get(entity);
+					physics.velocity.x = (physics.velocity.x > 0) ? -200: 200;
+					playerComponent.hurt = true;
+					registry.invincibilityTimers.insert(entity, InvincibilityTimer(1000, 200));
 					playerComponent.health--;
 					if (playerComponent.health <= 0) {
 						if (!registry.deathTimers.has(entity)) {
@@ -743,6 +763,9 @@ void WorldSystem::handle_collisions() {
 						
 					}
 				}
+				else {
+					playerComponent.hurt = false;
+				}
 			}
 			// Checking Player - Eatable collisions
 			else if (registry.eatables.has(entity_other)) {
@@ -754,6 +777,28 @@ void WorldSystem::handle_collisions() {
 				}
 			}
 		}
+		// checking enemy collisions with sword
+		
+		if (registry.deadlys.has(entity)) {
+			if (registry.dmgTimers.has(entity_other)) {
+				Deadly& enemy = registry.deadlys.get(entity);
+				Physics& physics = registry.physicsObjs.get(entity);
+				if (!registry.invincibilityTimers.has(entity)) {
+					if (enemy.health > 0) {
+						// decrement hp and knock back
+						registry.invincibilityTimers.insert(entity, InvincibilityTimer(500, 100));
+						physics.velocity.x = (physics.velocity.x > 0) ? -1000 : 1000;
+						enemy.hurt = true;
+						enemy.health--;
+						// if enemy hp is 0 we delete it
+						if (enemy.health <= 0) {
+							registry.remove_all_components_of(entity);
+						}
+						std::cout << "Enemy health is currently: " << enemy.health << std::endl;
+					}
+				}
+			}
+		} 
 	}
 
 	// Remove all collisions from this simulation step
@@ -950,6 +995,17 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Player& playerComp = registry.players.get(player);
 			playerComp.key_down = true;
+		}
+	}
+	// player attacking
+	if (action == GLFW_RELEASE && key == GLFW_KEY_Z) {
+		if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
+			if (registry.dmgTimers.entities.size() == 0) {
+				
+				Motion motion = registry.motions.get(player);
+				createDamage(renderer, { motion.position.x + (motion.scale.x/2.0), motion.position.y }, {60, 30});
+			}
+			std::cout << "size of death timers: " << registry.dmgTimers.entities.size() << std::endl;
 		}
 	}
 

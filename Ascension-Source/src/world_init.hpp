@@ -16,6 +16,7 @@ const float WALL_TILE_SIZE = 64.f;
 // the player
 Entity createChicken(RenderSystem* renderer, vec2 pos);
 Entity createPlayer(RenderSystem* renderer, vec2 pos);
+Entity createDamage(RenderSystem* renderer, vec2 position, vec2 scale);
 
 // level
 Entity createBackground(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID background_asset, vec2 background_scale, float dist);

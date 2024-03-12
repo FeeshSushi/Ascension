@@ -19,6 +19,7 @@ struct Player
 	bool is_dead = false;
 	bool is_falling = false;
 	int health = 10;
+	bool hurt = false;
 };
 
 struct Stealth
@@ -35,6 +36,8 @@ struct Deadly
 	float chaseTimer = 0;
 	float alertTimer = 0;
 	vec2 patrolPosition; //Position where deadly will patrol back and forth from (x-30 <= patrolPosition <= x+30)
+	int health = 2;
+	bool hurt = false;
 };
  
 
@@ -71,10 +74,15 @@ struct Solid
 };
 
 struct InvincibilityTimer {
-	float invinc_counter_ms = 1000;
-	float flash_counter_ms = 200;
+	float invinc_counter_ms;
+	float flash_counter_ms;
 	float flash_count = flash_counter_ms;
 	bool flash = true;
+
+	InvincibilityTimer(float invinc_counter, float flash_counter) {
+		this->invinc_counter_ms = invinc_counter;
+		this->flash_counter_ms = flash_counter;
+	}
 };
 
 // invisible things that show up only in debug mode
@@ -145,6 +153,7 @@ struct Mob {
 
 	float moveSpeed;
 	float jumpSpeed;
+	float hurtSpeed;
 
 
 	/*
@@ -273,6 +282,10 @@ struct Collider
 	static std::vector<vec2> getSquareHull(Motion motion);
 	std::vector<vec2> hull; // this is the convex hull that constitutes the shape that the collider will interact with
 	std::vector<vec2> workingHull;
+};
+
+struct DamageTimer {
+	float counter_ms = 3000;
 };
 
 // ALL DATA PERTAINING TO LEVELS

@@ -53,6 +53,7 @@ public:
 	ComponentContainer<JumpUpAnimation> jumpUpAnimations;
 	ComponentContainer<DeathAnimation> deathAnimations;
 	ComponentContainer<InvincibilityTimer> invincibilityTimers;
+	ComponentContainer<DamageTimer> dmgTimers; 
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -100,6 +101,7 @@ public:
 		registry_list.push_back(&jumpUpAnimations);
 		registry_list.push_back(&deathAnimations);
 		registry_list.push_back(&invincibilityTimers);
+		registry_list.push_back(&dmgTimers);
 	}
 
 	void clear_all_components() {

@@ -357,6 +357,15 @@ void RenderSystem::draw()
 		drawTexturedMesh(entity, projection_2D);
 	}
 
+	// debug boxes
+	for (Entity entity : registry.debugComponents.entities) {
+		if (!registry.motions.has(entity) ||
+			!registry.renderRequests.has(entity))
+			continue;
+
+		drawTexturedMesh(entity, projection_2D);
+	}
+
 	// for (Entity entity : registry.renderRequests.entities)
 	// {
 	// 	if (!registry.motions.has(entity) || (registry.invisibles.has(entity) && !debugging.in_debug_mode)) {
