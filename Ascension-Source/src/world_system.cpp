@@ -24,6 +24,7 @@ std::string currLevel = "";
 std::string defaultLevel = "../../../src/levels/level1.txt";
 
 LevelRegistry levels = LevelRegistry();
+QuestRegistry quests = QuestRegistry();
 
 // Create the bug world
 WorldSystem::WorldSystem()
@@ -139,6 +140,8 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	// Playing background music indefinitely
 	Mix_PlayMusic(background_music, -1);
 	fprintf(stderr, "Loaded music\n");
+
+	gameManager = createGameManager();
 
 	initPlayer();
 
@@ -414,6 +417,28 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	return true;
 }
 
+void WorldSystem::checkQuests() {
+	QuestManager& qm = registry.questmanagers.get(gameManager);
+	// 
+	for (int q : qm.openQuests) {
+		bool questComplete = true;
+		Quest tq = *quests.quest_list[q];
+		/*
+		map<ITEM, int>::iterator it;
+		for (it = tq.itemRequirements.begin(); it != tq.itemRequirements.end(); it++) {
+			if (qm.inventory[it->first] <= it->second) {
+				questComplete = false;
+			}
+		}
+		*/
+		// iterate through open items
+		// if requirements satisfied
+			// remove items from inventory
+			// pop quest
+			// emplace child quests
+	}
+}
+
 void WorldSystem::stepBackgrounds() {
 	auto& playerCamera = registry.cameras.get(player);
 	auto& background_registry = registry.backgrounds;
@@ -631,9 +656,11 @@ void WorldSystem::transitionLevel(Level& level, vec2 startPosition) {
 	// SWITCHING SCENE MUSIC
 	// Mix_HaltMusic();
 
+	// maybe don't need halt, just try loading new track and playing
+
 	// Mix_FreeMusic(background_music);
-	// background_music = Mix_LoadMUS(audio_path(level.background_track).c_str());
-	// Mix_PlayMusic(background_music, -1);
+	background_music = Mix_LoadMUS(audio_path(targetLevel.background_track).c_str());
+	Mix_PlayMusic(background_music, -1);
 	/************************/
 
 	registry.motions.get(player).position = startPosition;

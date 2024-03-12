@@ -11,6 +11,7 @@
 #include "render_system.hpp"
 #include "world_system.hpp"
 #include "ai_system.hpp"
+#include "quest_system.hpp"
 
 using Clock = std::chrono::high_resolution_clock;
 
@@ -22,6 +23,7 @@ int main()
 	RenderSystem renderer;
 	PhysicsSystem physics;
 	AISystem aiSystem;
+	QuestSystem quest;
 
 	// Initializing window
 	GLFWwindow* window = world.create_window();

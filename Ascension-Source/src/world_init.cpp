@@ -1,6 +1,14 @@
 #include "world_init.hpp"
 #include "tiny_ecs_registry.hpp"
 
+Entity createGameManager() {
+	auto entity = Entity();
+
+	registry.questmanagers.emplace(entity);
+
+	return entity;
+} 
+
 Entity createBackground(RenderSystem* renderer, 
 	vec2 pos, 
 	TEXTURE_ASSET_ID background_asset, 

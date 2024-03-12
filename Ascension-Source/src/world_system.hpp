@@ -34,6 +34,7 @@ public:
 	bool step(float elapsed_ms);
 
 	void stepBackgrounds();
+	void checkQuests();
 	// Check for collisions
 	void handle_collisions();
 
@@ -42,6 +43,10 @@ public:
 
 	Entity& getPlayer() {
 		return player;
+	}
+
+	Entity& getGameManager() {
+		return gameManager;
 	}
 private:
 	// Input callback functions
@@ -67,6 +72,7 @@ private:
 	float next_eagle_spawn;
 	float next_bug_spawn;
 	Entity player;
+	Entity gameManager;
 	Entity consumable;
 	Entity changingItem;
 

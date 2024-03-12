@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include <string>
 #include "../ext/stb_image/stb_image.h"
+#include <map>
 
 enum class TEXTURE_ASSET_ID;
 enum class ENEMY_TYPE_ID;
@@ -80,6 +81,18 @@ struct Interactable {
 	bool disappears = true;
 	bool changes = false;
 	std::string interactText = "E to interact";
+};
+
+enum class ITEM {
+	NO_ITEM = 0,
+	APPLE = NO_ITEM + 1,
+	ROPE = APPLE + 1,
+	ITEM_COUNT = ROPE + 1,
+};
+const int item_count = (int) ITEM::ITEM_COUNT;
+
+struct Item {
+	ITEM item_id;
 };
 
 // All elements with gravity will fall
@@ -265,6 +278,26 @@ struct Collider
 	static std::vector<vec2> getSquareHull(Motion motion);
 	std::vector<vec2> hull; // this is the convex hull that constitutes the shape that the collider will interact with
 	std::vector<vec2> workingHull;
+};
+
+// QUESTS
+struct QuestManager {
+	// component that is held by the player?
+	int inventory[item_count];
+	std::vector<int> openQuests = { 0 };
+	std::vector<int> completedQuests;
+};
+
+enum class QUEST_STAGE {
+	START = 0,
+	DURING = 1,
+	END = 2,
+};
+
+struct Quest {
+	QUEST_STAGE stage = QUEST_STAGE::START;
+	std::map<ITEM, int> itemRequirements; // key items and how many of each
+	std::vector<int> childQuests;
 };
 
 // ALL DATA PERTAINING TO LEVELS
@@ -667,4 +700,43 @@ public:
 		initLevels();
 	}
 
+};
+/***********************************************/
+
+
+/***********************************************/
+enum class QUEST_INDEX {
+	GATHER_BERRIES = 0,
+	FIX_BRIDGE = GATHER_BERRIES + 1,
+	QUEST_COUNT = FIX_BRIDGE + 1,
+};
+/**************/
+// QUEST REGISTRY
+class QuestRegistry {
+private:
+
+	void initGatherBerries() {
+		//
+		gatherBerries = Quest();
+		gatherBerries.childQuests.push_back((int)QUEST_INDEX::FIX_BRIDGE);
+		gatherBerries.itemRequirements = {
+			{ITEM::APPLE, 3}
+		};
+	}
+
+	void init() {
+		initGatherBerries();
+	}
+public:
+	std::vector<Quest*> quest_list;
+
+	Quest gatherBerries;
+	Quest fixBridge;
+
+	QuestRegistry() {
+		quest_list.push_back(&gatherBerries);
+		quest_list.push_back(&fixBridge);
+
+		init();
+	}
 };

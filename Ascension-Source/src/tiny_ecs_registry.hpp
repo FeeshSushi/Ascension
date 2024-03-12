@@ -53,6 +53,9 @@ public:
 	ComponentContainer<JumpUpAnimation> jumpUpAnimations;
 	ComponentContainer<DeathAnimation> deathAnimations;
 
+	ComponentContainer<Quest> quests;
+	ComponentContainer<QuestManager> questmanagers;
+
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
@@ -98,6 +101,9 @@ public:
 		registry_list.push_back(&runAnimations);
 		registry_list.push_back(&jumpUpAnimations);
 		registry_list.push_back(&deathAnimations);
+
+		registry_list.push_back(&quests);
+		registry_list.push_back(&questmanagers);
 	}
 
 	void clear_all_components() {
