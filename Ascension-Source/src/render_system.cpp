@@ -31,7 +31,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	transform.scale(motion.scale);
 
 	assert(registry.renderRequests.has(entity));
-	const RenderRequest &render_request = registry.renderRequests.get(entity);
+	RenderRequest &render_request = registry.renderRequests.get(entity);
 
 	const GLuint used_effect_enum = (GLuint)render_request.used_effect;
 	assert(used_effect_enum != (GLuint)EFFECT_ASSET_ID::EFFECT_COUNT);
@@ -167,7 +167,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	glDrawElements(GL_TRIANGLES, num_indices, GL_UNSIGNED_SHORT, nullptr);
 	gl_has_errors();
 
-	// render_request.rendered = true;
+	render_request.rendered = true;
 }
 
 // draw the intermediate texture to the screen, with some distortion to simulate
@@ -269,80 +269,134 @@ void RenderSystem::draw()
 
 /*************************/
 // LAYERS
-	// for (RenderRequest& rr : registry.renderRequests.components)
-	// {
-	// 	rr.rendered = false;
-	// }
+	for (RenderRequest& rr : registry.renderRequests.components)
+	{
+		rr.rendered = false;
+	}
 	// background
 	
 	for (Entity entity : registry.backgrounds.entities) {
 		if (!registry.motions.has(entity) || 
-				!registry.renderRequests.has(entity))
+			!registry.renderRequests.has(entity) ||
+			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
 			continue;
+
+		RenderRequest& rr = registry.renderRequests.get(entity);
+		if (rr.rendered) continue;
+
+		rr.rendered = true;
 		
 		drawTexturedMesh(entity, projection_2D);
 	}
 	// stealth
 	for (Entity entity : registry.stealth.entities) {
 		if (!registry.motions.has(entity) || 
-				!registry.renderRequests.has(entity))
+			!registry.renderRequests.has(entity) ||
+			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
 			continue;
+
+		RenderRequest& rr = registry.renderRequests.get(entity);
+		if (rr.rendered) continue;
+
+		rr.rendered = true;
 		
 		drawTexturedMesh(entity, projection_2D);
 	}
 	// background decor
 	for (Entity entity : registry.backgroundDecors.entities) {
 		if (!registry.motions.has(entity) || 
-				!registry.renderRequests.has(entity))
+			!registry.renderRequests.has(entity) ||
+			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
 			continue;
+
+		RenderRequest& rr = registry.renderRequests.get(entity);
+		if (rr.rendered) continue;
+
+		rr.rendered = true;
 		
 		drawTexturedMesh(entity, projection_2D);
 	}
 	// level objects (doors)
 	for (Entity entity : registry.backLevelObjs.entities) {
 		if (!registry.motions.has(entity) || 
-				!registry.renderRequests.has(entity))
+			!registry.renderRequests.has(entity) ||
+			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
 			continue;
+
+		RenderRequest& rr = registry.renderRequests.get(entity);
+		if (rr.rendered) continue;
+
+		rr.rendered = true;
 		
 		drawTexturedMesh(entity, projection_2D);
 	}
 	// deadlies
 	for (Entity entity : registry.deadlys.entities) {
 		if (!registry.motions.has(entity) || 
-				!registry.renderRequests.has(entity))
+			!registry.renderRequests.has(entity) ||
+			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
 			continue;
+
+		RenderRequest& rr = registry.renderRequests.get(entity);
+		if (rr.rendered) continue;
+
+		rr.rendered = true;
 		
 		drawTexturedMesh(entity, projection_2D);
 	}
 	// player
 	for (Entity entity : registry.players.entities) {
 		if (!registry.motions.has(entity) || 
-				!registry.renderRequests.has(entity))
+			!registry.renderRequests.has(entity) ||
+			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
 			continue;
+
+		RenderRequest& rr = registry.renderRequests.get(entity);
+		if (rr.rendered) continue;
+
+		rr.rendered = true;
 		
 		drawTexturedMesh(entity, projection_2D);
 	}
 	// foreground obj
 	for (Entity entity : registry.foreLevelObjs.entities) {
 		if (!registry.motions.has(entity) || 
-				!registry.renderRequests.has(entity))
+			!registry.renderRequests.has(entity) ||
+			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
 			continue;
+
+		RenderRequest& rr = registry.renderRequests.get(entity);
+		if (rr.rendered) continue;
+
+		rr.rendered = true;
 		
 		drawTexturedMesh(entity, projection_2D);
 	}
 	// foreground decore
 	for (Entity entity : registry.foregroundDecors.entities) {
 		if (!registry.motions.has(entity) || 
-				!registry.renderRequests.has(entity))
+			!registry.renderRequests.has(entity) ||
+			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
 			continue;
+
+		RenderRequest& rr = registry.renderRequests.get(entity);
+		if (rr.rendered) continue;
+
+		rr.rendered = true;
 		
 		drawTexturedMesh(entity, projection_2D);
 	}
 	// world UI
 	for (Entity entity : registry.worldUIelems.entities) {
 		if (!registry.motions.has(entity) || 
-				!registry.renderRequests.has(entity))
+			!registry.renderRequests.has(entity) ||
+			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
 			continue;
+
+		RenderRequest& rr = registry.renderRequests.get(entity);
+		if (rr.rendered) continue;
+
+		rr.rendered = true;
 		
 		drawTexturedMesh(entity, projection_2D);
 	}
