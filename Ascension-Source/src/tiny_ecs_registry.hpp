@@ -12,6 +12,7 @@ class ECSRegistry
 public:
 	// Manually created list of all components this game has
 	// TODO: A1 add a LightUp component
+	ComponentContainer<GameManager> gameManagers;
 	ComponentContainer<LevelElement> levelElements;
 	ComponentContainer<DeathTimer> deathTimers;
 	ComponentContainer<Motion> motions;
@@ -64,6 +65,7 @@ public:
 	ECSRegistry()
 	{
 		// TODO: A1 add a LightUp component
+		registry_list.push_back(&gameManagers);
 		registry_list.push_back(&levelElements);
 		registry_list.push_back(&deathTimers);
 		registry_list.push_back(&motions);

@@ -5,6 +5,9 @@ Entity createGameManager() {
 	auto entity = Entity();
 
 	registry.questmanagers.emplace(entity);
+	GameManager& gm = registry.gameManagers.emplace(entity);
+
+	gm.state = GAME_STATE::PLAY;
 
 	return entity;
 } 

@@ -827,8 +827,17 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	//	);
 	//}
 	// QUIT GAME ON ESCAPE: NECESSARY FOR FULL SCREEN
-	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
+	if (action == GLFW_REPEAT && key == GLFW_KEY_ESCAPE) {
 		glfwSetWindowShouldClose(window, 1);
+	}
+	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
+		GameManager& gm = registry.gameManagers.components[0];
+		if (gm.state == GAME_STATE::PLAY) {
+			gm.state = GAME_STATE::PAUSE;
+		}
+		else {
+			gm.state = GAME_STATE::PLAY;
+		}
 	}
 	Mob& mob = registry.mobs.get(player);
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////

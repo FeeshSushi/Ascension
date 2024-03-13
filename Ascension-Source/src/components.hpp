@@ -13,6 +13,20 @@ enum class PLAYER_STATE_ID;
 const float ENEMY_ALERT_TIMER = 3000;
 const float PLAYER_STEALTH_TIMER = 10000;
 
+enum class GAME_STATE {
+	MENU = 0,
+	PLAY = MENU + 1,
+	PAUSE = PLAY + 1,
+	END = PAUSE + 1,
+	STATE_COUNT = END + 1,
+};
+const int state_count = (int) GAME_STATE::STATE_COUNT;
+
+struct GameManager
+{
+	GAME_STATE state;
+};
+
 // Player component
 struct Player
 {
