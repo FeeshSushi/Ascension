@@ -189,73 +189,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	}
 
-	///////////////////////////////////////////////////////
-	// DISABLED FOR NOW
-	//////////////////////////////////////////////////////
-	/*
-	// Spawning new eagles
-	next_eagle_spawn -= elapsed_ms_since_last_update * current_speed;
-	if (registry.deadlys.components.size() <= MAX_EAGLES && next_eagle_spawn < 0.f) {
-		// Reset timer
-		next_eagle_spawn = (EAGLE_DELAY_MS / 2) + uniform_dist(rng) * (EAGLE_DELAY_MS / 2);
-		// Create eagle with random initial position
-        createEnemy(renderer, vec2(50.f + uniform_dist(rng) * (window_width_px - 100.f), 100.f));
-	}
-
-	// Spawning new bug
-	next_bug_spawn -= elapsed_ms_since_last_update * current_speed;
-	if (registry.eatables.components.size() <= MAX_BUG && next_bug_spawn < 0.f) {
-		// !!!  TODO A1: Create new bug with createBug({0,0}), as for the Eagles above
-	}
-	*/
-
-	/*
-	if (registry.deadlys.entities.size() > 0) {
-		Motion& motion = registry.motions.get(registry.deadlys.entities[0]);
-		if (motion.position.x < 32.f || motion.position.x > 380.f) { // Enemy spawn at (325, 550)
-	
-			motion.velocity.x = -motion.velocity.x;
-			motion.scale *= -1;
-		}
-	}
-	if (registry.deadlys.entities.size() > 0) { //UPDATED IN MERGE WITH ENEMYAI
-		Entity entity = registry.deadlys.entities[1];
-		Motion& eMotion = registry.motions.get(entity);
-		Motion& pMotion = registry.motions.get(registry.players.entities[0]); // Assuming there is only one player
-		if (pMotion.position.x - eMotion.position.x > 1.f) {
-			eMotion.velocity.x = eMotion.speed;
-			eMotion.scale = vec2(abs(eMotion.scale.x)*-1.f, abs(eMotion.scale.y));
-		}
-		else if (pMotion.position.x - eMotion.position.x < 1.f) {
-			eMotion.velocity.x = -eMotion.speed;
-			eMotion.scale = abs(eMotion.scale);
-		}
-		else {
-			eMotion.velocity.x = 0.f;
-		}
-	}*/
-
-	//// follow the player
-	//for (Entity entity : registry.deadlys.entities) {
-	//	Motion& eMotion = registry.motions.get(entity);
-	//	Motion& pMotion = registry.motions.get(registry.players.entities[0]); // Assuming there is only one player
-
-	//	eMotion.direction.x = pMotion.position.x - eMotion.position.x;
-	//	eMotion.direction.y = pMotion.position.y - eMotion.position.y;
-
-	//	float hyp = sqrt(eMotion.direction.x * eMotion.direction.x + eMotion.position.y * eMotion.direction.y);
-	//	eMotion.direction.x /= hyp;
-	//	eMotion.direction.y /= hyp;
-
-	//	eMotion.position.x += eMotion.direction.x * 2;
-	//	eMotion.position.y += eMotion.direction.y * 2;
-	//}
-
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	// TODO A2: HANDLE EGG SPAWN HERE
-	// DON'T WORRY ABOUT THIS UNTIL ASSIGNMENT 2
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-  
 	// Processing the chicken state
 	assert(registry.screenStates.components.size() <= 1);
     ScreenState &screen = registry.screenStates.components[0];
@@ -299,23 +232,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	};*/
 
-	// Player stealth timer 
-	for (Entity entity : registry.players.entities) {
-		if (registry.stealth.has(entity)) {
-			Stealth& s = registry.stealth.get(entity);
-			if (s.timer > 0) {
-				if (!registry.colors.has(entity)) registry.colors.insert(entity, { 0.5f, 0.2f, 0.2f });
-				s.timer -= elapsed_ms_since_last_update;
-			}
-			else {
-				s.timer = PLAYER_STEALTH_TIMER;
-				registry.stealth.remove(entity);
-				registry.colors.remove(entity);
-
-			}
-		}
-	}
-
+	// Animation Timer
 	for (Entity entity : registry.deadlys.entities) {
 		if (registry.motions.has(entity)) {
 			Physics& physics = registry.physicsObjs.get(entity);
@@ -341,7 +258,19 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			if (deadly.state == ENEMY_STATE_ID::ALERT && deadly.alertTimer > 0) {
 				deadly.alertTimer -= elapsed_ms_since_last_update;
 			}
+			if (deadly.state == ENEMY_STATE_ID::CHASE && deadly.attackTimer > 0) {
+				deadly.attackTimer -= elapsed_ms_since_last_update;
+			}
 			if (deadly.state == ENEMY_STATE_ID::CHASE && deadly.chaseTimer > 0) {
+				deadly.chaseTimer -= elapsed_ms_since_last_update;
+			}
+			if (deadly.alertTimer > 0) {
+				deadly.alertTimer -= elapsed_ms_since_last_update;
+			}
+			if (deadly.attackTimer > 0) {
+				deadly.attackTimer -= elapsed_ms_since_last_update;
+			}
+			if (deadly.chaseTimer > 0) {
 				deadly.chaseTimer -= elapsed_ms_since_last_update;
 			}
 		}
@@ -465,13 +394,18 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
 				}
 				if (c == '3') {
-					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+					createTree(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
 					std::cout << "Creating enemy at " << (int)starting_x_coord << ", " << line_num * WALL_TILE_SIZE << std::endl;
 				}
 				if (c == '4') {
 					createCameraTether(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 1080, 720 }, 1.4);
 				}
-				
+				if (c == '6') {
+					createBirdo(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+				}
+				if (c == 'b') {
+					createBush(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
 			max_width = starting_x_coord > max_width ? starting_x_coord : max_width;
@@ -666,13 +600,11 @@ void WorldSystem::handle_collisions() {
 			if (registry.interactables.has(entity_other)) {
 				int state = glfwGetKey(window, GLFW_KEY_E);
 				if (state == GLFW_PRESS) {
-					if (registry.interactables.get(entity_other).disappears == true) {
+					if (!registry.stealth.has(entity)) {
 						registry.stealth.emplace_with_duplicates(entity);
-						registry.stealth.get(entity).timer = PLAYER_STEALTH_TIMER;
-						registry.remove_all_components_of(entity_other); // does the entity need to be deleted somehow?
 					}
-					else if (registry.interactables.get(entity_other).changes == true) {
-						registry.motions.get(entity_other).scale = { 20, 20 };
+					else {
+						registry.stealth.remove(entity);
 					}
 				}
 			}
@@ -710,16 +642,20 @@ void WorldSystem::handle_collisions() {
 
 			// Checking Player - Deadly collisions
 			//if (registry.deadlys.has(entity_other) && !registry.stealth.has(entity)) { //for future stealth
-			if (registry.deadlys.has(entity_other)) {
-				if (!registry.deathTimers.has(entity)) {
-					// Scream, reset timer, and make the chicken sink
-					registry.deathTimers.emplace(entity);
-					Mix_PlayChannel(-1, chicken_dead_sound, 0);
-					playerComponent.is_dead = true;
-					registry.runAnimations.remove(entity);
-					registry.jumpUpAnimations.remove(entity);
-					registry.deathAnimations.insert(entity, DeathAnimation(13, 4));
-					// !!! TODO A1: change the chicken orientation and color on death
+			if (registry.deadlys.has(entity_other) || registry.projectiles.has(entity_other)) {
+				if (!registry.stealth.has(player)){
+					if (!registry.deathTimers.has(entity)) {
+						// Scream, reset timer, and make the chicken sink
+						registry.deathTimers.emplace(entity);
+						Mix_PlayChannel(-1, chicken_dead_sound, 0);
+						playerComponent.is_dead = true;
+						registry.runAnimations.remove(entity);
+						registry.jumpUpAnimations.remove(entity);
+						registry.deathAnimations.insert(entity, DeathAnimation(13, 4));
+						if (registry.projectiles.has(entity)) {
+							registry.remove_all_components_of(entity_other);
+						}
+					}
 				}
 			}
 			// Checking Player - Eatable collisions
@@ -729,11 +665,18 @@ void WorldSystem::handle_collisions() {
 					registry.remove_all_components_of(entity_other);
 					Mix_PlayChannel(-1, chicken_eat_sound, 0);
 					++points;
-
-					// !!! TODO A1: create a new struct called LightUp in components.hpp and add an instance to the chicken entity by modifying the ECS registry
 				}
 			}
 		}
+	}
+
+	// If the projectile makes contact with a solid ** currently only floor **
+	for (auto& p: registry.projectiles.entities) {
+		Physics& physics = registry.physicsObjs.get(p);
+		if (physics.velocity.y == 0 && physics.velocity.x != 0) {
+			registry.remove_all_components_of(p);
+		}
+	
 	}
 
 	// Remove all collisions from this simulation step

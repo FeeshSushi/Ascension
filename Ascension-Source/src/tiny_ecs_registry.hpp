@@ -24,6 +24,7 @@ public:
 	ComponentContainer<Mob> mobs;
 	ComponentContainer<Player> players;
 	ComponentContainer<Deadly> deadlys;
+	ComponentContainer<Projectile> projectiles;
 
 	ComponentContainer<Stealth> stealth;
 	ComponentContainer<Mesh*> meshPtrs;
@@ -70,6 +71,7 @@ public:
 		registry_list.push_back(&mobs);
 		registry_list.push_back(&players);
 		registry_list.push_back(&deadlys);
+		registry_list.push_back(&projectiles);
 
 		registry_list.push_back(&stealth);
 		registry_list.push_back(&meshPtrs);

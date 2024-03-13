@@ -376,9 +376,87 @@ Entity createEagle(RenderSystem* renderer, vec2 position)
 	registry.levelElements.emplace(entity);
 	return entity;
 }
-// UNUSED
+Entity createBirdo(RenderSystem* renderer, vec2 pos)
+{
+	auto entity = Entity();
+	auto& mob = registry.mobs.emplace(entity);
+	mob.moveSpeed = 400.f;
+	mob.jumpSpeed = 0.f;
 
-Entity createEnemy(RenderSystem* renderer, vec2 pos)
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	auto& motion = registry.motions.emplace(entity);
+
+	auto& deadly = registry.deadlys.emplace(entity);
+	deadly.type = ENEMY_TYPE_ID::BIRDO;
+	deadly.state = ENEMY_STATE_ID::IDLE;
+	deadly.aggroDistance = 500;
+	deadly.patrolPosition = pos;
+
+	motion.angle = 0.f;
+	motion.position = pos;
+	motion.scale = { ENEMY_BB_SIZE, ENEMY_BB_SIZE };
+
+	auto& physics = registry.physicsObjs.emplace(entity);
+
+	Collider& collider = registry.colliders.emplace(entity);
+	collider.hull = Collider::getSquareHull(motion);
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::ENEMY,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+
+	registry.levelElements.emplace(entity);
+	return entity;
+}
+
+Entity createDiveBirdo(RenderSystem* renderer, vec2 pos)
+{
+	auto entity = Entity();
+	auto& mob = registry.mobs.emplace(entity);
+	mob.moveSpeed = 400.f;
+	mob.jumpSpeed = 0.f;
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	auto& motion = registry.motions.emplace(entity);
+
+	auto& deadly = registry.deadlys.emplace(entity);
+	deadly.type = ENEMY_TYPE_ID::DIVE_BIRDO;
+	deadly.state = ENEMY_STATE_ID::IDLE;
+	deadly.aggroDistance = 500;
+	deadly.patrolPosition = pos;
+
+	motion.angle = 0.f;
+	motion.position = pos;
+	motion.scale = { ENEMY_BB_SIZE, ENEMY_BB_SIZE };
+
+	auto& physics = registry.physicsObjs.emplace(entity);
+
+	Collider& collider = registry.colliders.emplace(entity);
+	collider.hull = Collider::getSquareHull(motion);
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::ENEMY,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+
+	registry.levelElements.emplace(entity);
+	return entity;
+}
+
+Entity createTree(RenderSystem* renderer, vec2 pos)
 {
 	auto entity = Entity();
 	auto& mob = registry.mobs.emplace(entity);
@@ -440,3 +518,61 @@ Entity createLine(vec2 position, vec2 scale)
 	return entity;
 }
 
+Entity createEgg(vec2 pos, vec2 size)
+{
+	auto entity = Entity();
+
+	// Setting initial motion values
+	Motion& motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.angle = 0.f;
+	motion.scale = size;
+	registry.gravityEntities.emplace(entity);
+	Physics& physics = registry.physicsObjs.emplace(entity);
+	physics.velocity.y = 100.f;
+
+	// Create and (empty) Chicken component to be able to refer to all eagles
+	registry.projectiles.emplace(entity);
+	Collider& collider = registry.colliders.emplace(entity);
+	collider.hull = Collider::getSquareHull(motion);
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::APPLE,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		});
+
+	registry.foreLevelObjs.emplace(entity);
+	registry.levelElements.emplace(entity);
+	return entity;
+}
+
+Entity createBush(RenderSystem* renderer, vec2 position)
+{
+auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	auto& motion = registry.motions.emplace(entity);
+    auto& interactable = registry.interactables.emplace(entity);
+	motion.position = position;
+	motion.angle = 0.0f;
+	motion.scale = { WALL_TILE_SIZE, WALL_TILE_SIZE };
+
+	Collider& collider = registry.colliders.emplace(entity);	
+	collider.hull = Collider::getSquareHull(motion);
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::BLUEBERRY,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+
+	registry.backLevelObjs.emplace(entity);
+	registry.levelElements.emplace(entity);
+	return entity;
+}

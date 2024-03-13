@@ -10,7 +10,6 @@ enum class ENEMY_TYPE_ID;
 enum class ENEMY_STATE_ID;
 enum class PLAYER_STATE_ID;
 const float ENEMY_ALERT_TIMER = 3000;
-const float PLAYER_STEALTH_TIMER = 10000;
 
 // Player component
 struct Player
@@ -22,7 +21,7 @@ struct Player
 
 struct Stealth
 {
-	float timer = 0;
+
 };
 
 // Enemy Component
@@ -31,8 +30,12 @@ struct Deadly
 	ENEMY_TYPE_ID type;
 	ENEMY_STATE_ID state;
 	float aggroDistance;
-	float chaseTimer = 0;
-	float alertTimer = 0;
+	float attackTimer = 0; // For spacing out attacks
+	float alertTimer = 0; // For retaining alert state
+	float chaseTimer = 0; // For some mobs that will calc position every X frames
+	bool attacking = false;
+	vec2 targetPosition = { 0, 0 };
+	vec2 originalPosition = { 0, 0 };
 	vec2 patrolPosition; //Position where deadly will patrol back and forth from (x-30 <= patrolPosition <= x+30)
 };
  
@@ -169,6 +172,10 @@ struct Mob {
 	bool on_solid = true;
 	float testVar = 0;
 	*/
+
+};
+
+struct Projectile {
 
 };
 
@@ -515,7 +522,9 @@ const int player_state_count = (int)PLAYER_STATE_ID::PLAYER_COUNT;
 
 enum class ENEMY_TYPE_ID {
 	TREE = 0,
-	ENEMY_TYPE_COUNT = TREE + 1
+	BIRDO = 1,
+	DIVE_BIRDO = 2,
+	ENEMY_TYPE_COUNT = DIVE_BIRDO + 1
 };
 const int enemy_type_count = (int)ENEMY_TYPE_ID::ENEMY_TYPE_COUNT;
 
