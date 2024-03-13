@@ -34,18 +34,17 @@ public:
 	bool step(float elapsed_ms);
 
 	void stepBackgrounds();
-	void checkQuests();
 	// Check for collisions
 	void handle_collisions();
 
 	// Should the game be over ?
 	bool is_over()const;
 
-	Entity& getPlayer() {
+	Entity getPlayer() {
 		return player;
 	}
 
-	Entity& getGameManager() {
+	Entity getGameManager() {
 		return gameManager;
 	}
 private:
@@ -59,6 +58,10 @@ private:
 
 	void loadLevel(std::string filepath);
 	void loadLevel(Level& level);
+
+	// inventory and quests
+	void checkQuests();
+	void addToInventory(Item& item);
 
 	// OpenGL window handle
 	GLFWwindow* window;
@@ -80,6 +83,9 @@ private:
 	Mix_Music* background_music;
 	Mix_Chunk* chicken_dead_sound;
 	Mix_Chunk* chicken_eat_sound;
+
+	LevelRegistry levels = LevelRegistry();
+	QuestRegistry quests = QuestRegistry();
 
 	// C++ random number generator
 	std::default_random_engine rng;

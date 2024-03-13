@@ -9,9 +9,13 @@ class QuestSystem
 public:
     QuestSystem();
 
-    void init();
+    void init(Entity& manager);
 
     void step(float elapsed_ms);
+
+    void checkQuests();
 private:
     Entity manager;
+
+    QuestRegistry quests;
 };

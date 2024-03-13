@@ -184,6 +184,15 @@ Entity createItem(RenderSystem* renderer, vec2 position, bool disappears, bool c
 	Collider& collider = registry.colliders.emplace(entity);	
 	collider.hull = Collider::getSquareHull(motion);
 
+	/******************TEMPORARY CODE*******************/
+	Item& item = registry.items.insert(
+		entity,
+		{
+			ITEM::APPLE
+		}
+	);
+	/******************TEMPORARY CODE*******************/
+
 	registry.renderRequests.insert(
 		entity,
 		{

@@ -33,7 +33,10 @@ public:
 	ComponentContainer<DebugComponent> debugComponents;
 	ComponentContainer<vec3> colors;
 	ComponentContainer<Solid> solids;
+
+	ComponentContainer<Item> items;
 	ComponentContainer<Interactable> interactables;
+
 	ComponentContainer<Transition> transitions;
 	ComponentContainer<drawHelp> drawHelps;
 	ComponentContainer<drawInitial> drawInits;
@@ -82,7 +85,10 @@ public:
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);
 		registry_list.push_back(&solids);
+
+		registry_list.push_back(&items);
 		registry_list.push_back(&interactables);
+
 		registry_list.push_back(&transitions);
 		registry_list.push_back(&drawHelps);
 		registry_list.push_back(&drawInits);

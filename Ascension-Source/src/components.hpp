@@ -283,7 +283,7 @@ struct Collider
 // QUESTS
 struct QuestManager {
 	// component that is held by the player?
-	int inventory[item_count];
+	int inventory[item_count] = { 0 };
 	std::vector<int> openQuests = { 0 };
 	std::vector<int> completedQuests;
 };
@@ -295,6 +295,7 @@ enum class QUEST_STAGE {
 };
 
 struct Quest {
+	std::string name = "";
 	QUEST_STAGE stage = QUEST_STAGE::START;
 	std::map<ITEM, int> itemRequirements; // key items and how many of each
 	std::vector<int> childQuests;
@@ -722,10 +723,22 @@ private:
 		gatherBerries.itemRequirements = {
 			{ITEM::APPLE, 3}
 		};
+		gatherBerries.name = "Gather Berries";
+	}
+
+	void initFixBridge() {
+		//
+		fixBridge = Quest();
+		fixBridge.itemRequirements = {
+			{ITEM::APPLE, 4}
+		};
+		fixBridge.name = "Fix Bridge";
+
 	}
 
 	void init() {
 		initGatherBerries();
+		initFixBridge();
 	}
 public:
 	std::vector<Quest*> quest_list;
