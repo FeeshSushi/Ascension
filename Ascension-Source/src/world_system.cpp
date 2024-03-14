@@ -323,6 +323,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		else {
 			invincibilityTimer.flash_count = invincibilityTimer.flash_counter_ms;
 			invincibilityTimer.flash = !invincibilityTimer.flash;
+			invincibilityTimer.curr_flash_count++;
 		}
 		if (invincibilityTimer.invinc_counter_ms > 0) {
 			invincibilityTimer.invinc_counter_ms -= elapsed_ms_since_last_update;
@@ -749,7 +750,7 @@ void WorldSystem::handle_collisions() {
 					Physics& physics = registry.physicsObjs.get(entity);
 					physics.velocity.x = (physics.velocity.x > 0) ? -200: 200;
 					playerComponent.hurt = true;
-					registry.invincibilityTimers.insert(entity, InvincibilityTimer(1000, 200));
+					registry.invincibilityTimers.insert(entity, InvincibilityTimer(1000, 5));
 					playerComponent.health--;
 					if (playerComponent.health <= 0) {
 						if (!registry.deathTimers.has(entity)) {
@@ -786,7 +787,7 @@ void WorldSystem::handle_collisions() {
 				if (!registry.invincibilityTimers.has(entity)) {
 					if (enemy.health > 0) {
 						// decrement hp and knock back
-						registry.invincibilityTimers.insert(entity, InvincibilityTimer(500, 100));
+						registry.invincibilityTimers.insert(entity, InvincibilityTimer(500, 5));
 						physics.velocity.x = (physics.velocity.x > 0) ? -1000 : 1000;
 						enemy.hurt = true;
 						enemy.health--;
@@ -1001,11 +1002,12 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_RELEASE && key == GLFW_KEY_Z) {
 		if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
 			if (registry.dmgTimers.entities.size() == 0) {
-				
 				Motion motion = registry.motions.get(player);
-				createDamage(renderer, { motion.position.x + (motion.scale.x/2.0), motion.position.y }, {60, 30});
+				if (!registry.attackAnimations.has(player)) {
+					registry.attackAnimations.insert(player, AttackAnimation(11, 5, 5));
+					createDamage(renderer, { motion.position.x + (motion.scale.x / 2.0), motion.position.y }, { 60, 30 });
+				}
 			}
-			std::cout << "size of death timers: " << registry.dmgTimers.entities.size() << std::endl;
 		}
 	}
 

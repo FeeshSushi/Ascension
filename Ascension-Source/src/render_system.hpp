@@ -64,6 +64,7 @@ class RenderSystem {
 			textures_path("grass.png"),
 			textures_path("spr_item.png"),
 			textures_path("door.png"),
+
 			player_run_textures_path("Player_frame_1.png"),
 			player_run_textures_path("Player_frame_2.png"),
 			player_run_textures_path("Player_frame_3.png"),
@@ -74,6 +75,7 @@ class RenderSystem {
 			player_run_textures_path("Player_frame_8.png"),
 			player_run_textures_path("Player_frame_9.png"),
 			player_run_textures_path("Player_frame_10.png"),
+
 			evil_tree_run_textures_path("Evil_Tree_Frame_1.png"),
 			evil_tree_run_textures_path("Evil_Tree_Frame_2.png"),
 			evil_tree_run_textures_path("Evil_Tree_Frame_3.png"),
@@ -82,6 +84,7 @@ class RenderSystem {
 			evil_tree_run_textures_path("Evil_Tree_Frame_6.png"),
 			evil_tree_run_textures_path("Evil_Tree_Frame_7.png"),
 			evil_tree_run_textures_path("Evil_Tree_Frame_8.png"),
+
 			player_jump_textures_path("Up_In_Air_Frame_1.png"),
 			player_jump_textures_path("Up_In_Air_Frame_2.png"),
 			player_jump_textures_path("Up_In_Air_Frame_3.png"),
@@ -92,9 +95,11 @@ class RenderSystem {
 			player_jump_textures_path("Falling_Frame_3.png"),
 			player_jump_textures_path("Falling_Frame_4.png"),
 			player_jump_textures_path("Falling_Frame_5.png"),
+
 			textures_path("apple.png"),
 			textures_path("blueberry.png"),
 			textures_path("breakable_box.png"),
+
 			player_death_textures_path("Death_Frame_1.png"),
 			player_death_textures_path("Death_Frame_2.png"),
 			player_death_textures_path("Death_Frame_3.png"),
@@ -107,7 +112,19 @@ class RenderSystem {
 			player_death_textures_path("Death_Frame_10.png"),
 			player_death_textures_path("Death_Frame_11.png"),
 			player_death_textures_path("Death_Frame_12.png"),
-			player_death_textures_path("Death_Frame_13.png")
+			player_death_textures_path("Death_Frame_13.png"),
+
+			player_attack_textures_path("Player_Attack_Frame_1.png"),
+			player_attack_textures_path("Player_Attack_Frame_2.png"),
+			player_attack_textures_path("Player_Attack_Frame_3.png"),
+			player_attack_textures_path("Player_Attack_Frame_4.png"),
+			player_attack_textures_path("Player_Attack_Frame_5.png"),
+			player_attack_textures_path("Player_Attack_Frame_6.png"),
+			player_attack_textures_path("Player_Attack_Frame_7.png"),
+			player_attack_textures_path("Player_Attack_Frame_8.png"),
+			player_attack_textures_path("Player_Attack_Frame_9.png"),
+			player_attack_textures_path("Player_Attack_Frame_10.png"),
+			player_attack_textures_path("Player_Attack_Frame_11.png")
 	};
 
 	std::array<GLuint, effect_count> effects;

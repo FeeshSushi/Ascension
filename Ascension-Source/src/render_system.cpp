@@ -81,13 +81,18 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 		gl_has_errors();
 
 		GLint flash_uloc = glGetUniformLocation(program, "flash");
+		GLint initialHit_uloc = glGetUniformLocation(program, "initialHit");
+
 		assert(flash_uloc >= 0);
 
 		const int flash = registry.invincibilityTimers.has(entity) ? (registry.invincibilityTimers.get(entity).flash ? 1 : 0) : 0;
 
+		const int initialHit = registry.invincibilityTimers.has(entity) ? ((registry.invincibilityTimers.get(entity).curr_flash_count == 1) ? 1 : 0) : 0;
+
 		//std::cout << "flash is " << flash <<  " for the player" << std::endl;
 
 		glUniform1i(flash_uloc, flash);
+		glUniform1i(initialHit_uloc, initialHit);
 
 		gl_has_errors();
 
