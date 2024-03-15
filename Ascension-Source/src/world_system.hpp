@@ -40,8 +40,12 @@ public:
 	// Should the game be over ?
 	bool is_over()const;
 
-	Entity& getPlayer() {
+	Entity getPlayer() {
 		return player;
+	}
+
+	Entity getGameManager() {
+		return gameManager;
 	}
 private:
 	// Input callback functions
@@ -55,6 +59,10 @@ private:
 	void loadLevel(std::string filepath);
 	void loadLevel(Level& level);
 
+	// inventory and quests
+	void checkQuests();
+	void addToInventory(Item& item);
+
 	// OpenGL window handle
 	GLFWwindow* window;
 
@@ -67,6 +75,7 @@ private:
 	float next_eagle_spawn;
 	float next_bug_spawn;
 	Entity player;
+	Entity gameManager;
 	Entity consumable;
 	Entity changingItem;
 
@@ -74,6 +83,9 @@ private:
 	Mix_Music* background_music;
 	Mix_Chunk* chicken_dead_sound;
 	Mix_Chunk* chicken_eat_sound;
+
+	LevelRegistry levels = LevelRegistry();
+	QuestRegistry quests = QuestRegistry();
 
 	// C++ random number generator
 	std::default_random_engine rng;

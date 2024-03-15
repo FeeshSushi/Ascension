@@ -13,6 +13,8 @@ const float PLAYER_BB_SIZE = 84.f;
 const float ENEMY_BB_SIZE = 84.f;
 const float WALL_TILE_SIZE = 64.f;
 
+Entity createGameManager();
+
 // the player
 Entity createChicken(RenderSystem* renderer, vec2 pos);
 Entity createPlayer(RenderSystem* renderer, vec2 pos);

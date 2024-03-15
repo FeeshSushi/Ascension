@@ -435,6 +435,12 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 
 void PhysicsSystem::step(float elapsed_ms)
 {
+
+	// template pause system
+	GameManager& gm = registry.gameManagers.components[0];
+	if (gm.state == GAME_STATE::PAUSE)
+		return;
+
 	elapsed_ms = min(elapsed_ms, 16.6666667f);
 	stepPlayerMovement(elapsed_ms);
 	// Move bug based on how much time has passed, this is to (partially) avoid
