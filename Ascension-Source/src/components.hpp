@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include <string>
 #include "../ext/stb_image/stb_image.h"
+#include <map>
 
 enum class TEXTURE_ASSET_ID;
 enum class ENEMY_TYPE_ID;
@@ -12,6 +13,20 @@ enum class PLAYER_STATE_ID;
 enum class INTERACTABLE_TYPE_ID;
 const float ENEMY_ALERT_TIMER = 3000;
 
+enum class GAME_STATE {
+	MENU = 0,
+	PLAY = MENU + 1,
+	PAUSE = PLAY + 1,
+	END = PAUSE + 1,
+	STATE_COUNT = END + 1,
+};
+const int state_count = (int) GAME_STATE::STATE_COUNT;
+
+struct GameManager
+{
+	GAME_STATE state;
+};
+
 // Player component
 struct Player
 {
@@ -19,6 +34,8 @@ struct Player
 	bool key_interact;
 	bool is_dead = false;
 	bool is_falling = false;
+	int health = 10;
+	bool hurt = false;
 };
 
 struct Stealth
@@ -39,6 +56,8 @@ struct Deadly
 	vec2 targetPosition = { 0, 0 };
 	vec2 originalPosition = { 0, 0 };
 	vec2 patrolPosition; //Position where deadly will patrol back and forth from (x-30 <= patrolPosition <= x+30)
+	int health = 3;
+	bool hurt = false;
 };
  
 
@@ -74,6 +93,37 @@ struct Solid
 	bool topFaceOnly = false;
 };
 
+struct InvincibilityTimer {
+	float invinc_counter_ms;
+	float flash_counter_ms;
+	float flash_count;
+	bool flash = true;
+	int num_flash;
+	int curr_flash_count = 0;
+
+	InvincibilityTimer(float invinc_counter, int num_flashes) {
+		this->invinc_counter_ms = invinc_counter;
+		this->flash_counter_ms = invinc_counter / num_flashes;
+		this->flash_count = invinc_counter / num_flashes;
+		this->num_flash = num_flashes;
+	}
+};
+
+struct AttackAnimation {
+	int numFrames;
+	float frameSpeed = (1.f / 24.f) * 1000.f;
+	float currTime = 0.f;
+	int currentFrame = 0;
+	int runFrameVectorIndex;
+	int frameToRenderSwordMesh;
+
+	AttackAnimation(int numFrames, int index, int frameToRenderSwordMesh) {
+		this->numFrames = numFrames;
+		this->runFrameVectorIndex = index;
+		this->frameToRenderSwordMesh = frameToRenderSwordMesh;
+	};
+};
+
 // invisible things that show up only in debug mode
 struct Invisible
 {
@@ -86,6 +136,18 @@ struct Interactable {
 	bool changes = false;
 	INTERACTABLE_TYPE_ID type;
 	std::string interactText = "E to interact";
+};
+
+enum class ITEM {
+	NO_ITEM = 0,
+	APPLE = NO_ITEM + 1,
+	ROPE = APPLE + 1,
+	ITEM_COUNT = ROPE + 1,
+};
+const int item_count = (int) ITEM::ITEM_COUNT;
+
+struct Item {
+	ITEM item_id;
 };
 
 // All elements with gravity will fall
@@ -143,6 +205,7 @@ struct Mob {
 
 	float moveSpeed;
 	float jumpSpeed;
+	float hurtSpeed;
 
 
 	/*
@@ -275,6 +338,35 @@ struct Collider
 	static std::vector<vec2> getSquareHull(Motion motion);
 	std::vector<vec2> hull; // this is the convex hull that constitutes the shape that the collider will interact with
 	std::vector<vec2> workingHull;
+};
+
+struct DamageTimer {
+	float counter_ms = 600;
+};
+
+struct DrawEnemyHP {
+
+};
+
+// QUESTS
+struct QuestManager {
+	// component that is held by the player?
+	int inventory[item_count] = { 0 };
+	std::vector<int> openQuests = { 0 };
+	std::vector<int> completedQuests;
+};
+
+enum class QUEST_STAGE {
+	START = 0,
+	DURING = 1,
+	END = 2,
+};
+
+struct Quest {
+	std::string name = "";
+	QUEST_STAGE stage = QUEST_STAGE::START;
+	std::map<ITEM, int> itemRequirements; // key items and how many of each
+	std::vector<int> childQuests;
 };
 
 // ALL DATA PERTAINING TO LEVELS
@@ -426,8 +518,19 @@ enum class TEXTURE_ASSET_ID {
 	PLAYER_DEATH_12 = PLAYER_DEATH_11 + 1,
 	PLAYER_DEATH_13 = PLAYER_DEATH_12 + 1,
 
+	PLAYER_ATTACK_1 = PLAYER_DEATH_13 + 1,
+	PLAYER_ATTACK_2 = PLAYER_ATTACK_1 + 1,
+	PLAYER_ATTACK_3 = PLAYER_ATTACK_2 + 1,
+	PLAYER_ATTACK_4 = PLAYER_ATTACK_3 + 1,
+	PLAYER_ATTACK_5 = PLAYER_ATTACK_4 + 1,
+	PLAYER_ATTACK_6 = PLAYER_ATTACK_5 + 1,
+	PLAYER_ATTACK_7 = PLAYER_ATTACK_6 + 1,
+	PLAYER_ATTACK_8 = PLAYER_ATTACK_7 + 1,
+	PLAYER_ATTACK_9 = PLAYER_ATTACK_8 + 1,
+	PLAYER_ATTACK_10 = PLAYER_ATTACK_9 + 1,
+	PLAYER_ATTACK_11 = PLAYER_ATTACK_10 + 1,
 
-	TEXTURE_COUNT = PLAYER_DEATH_13 + 1,
+	TEXTURE_COUNT = PLAYER_ATTACK_11 + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -485,6 +588,20 @@ const std::vector<TEXTURE_ASSET_ID> playerDeathFrames{
 	TEXTURE_ASSET_ID::PLAYER_DEATH_13
 };
 
+const std::vector<TEXTURE_ASSET_ID> playerAttackFrames{
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_1,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_2,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_3,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_4,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_5,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_6,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_7,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_8,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_9,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_10,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_11
+};
+
 const std::vector< std::vector<TEXTURE_ASSET_ID>> allEntityRunFrameVectors{
 	//when initializing a RunAnimation component for an entity, make sure the vector number corresponds
 	// to the index here
@@ -492,7 +609,8 @@ const std::vector< std::vector<TEXTURE_ASSET_ID>> allEntityRunFrameVectors{
 	evilTreeRunFrames,
 	playerJumpUpFrames,
 	playerFallFrames,
-	playerDeathFrames
+	playerDeathFrames,
+	playerAttackFrames
 };
 
 enum class EFFECT_ASSET_ID {
@@ -687,4 +805,55 @@ public:
 		initLevels();
 	}
 
+};
+/***********************************************/
+
+
+/***********************************************/
+enum class QUEST_INDEX {
+	GATHER_BERRIES = 0,
+	FIX_BRIDGE = GATHER_BERRIES + 1,
+	QUEST_COUNT = FIX_BRIDGE + 1,
+};
+/**************/
+// QUEST REGISTRY
+class QuestRegistry {
+private:
+
+	void initGatherBerries() {
+		//
+		gatherBerries = Quest();
+		gatherBerries.childQuests.push_back((int)QUEST_INDEX::FIX_BRIDGE);
+		gatherBerries.itemRequirements = {
+			{ITEM::APPLE, 3}
+		};
+		gatherBerries.name = "Gather Berries";
+	}
+
+	void initFixBridge() {
+		//
+		fixBridge = Quest();
+		fixBridge.itemRequirements = {
+			{ITEM::APPLE, 4}
+		};
+		fixBridge.name = "Fix Bridge";
+
+	}
+
+	void init() {
+		initGatherBerries();
+		initFixBridge();
+	}
+public:
+	std::vector<Quest*> quest_list;
+
+	Quest gatherBerries;
+	Quest fixBridge;
+
+	QuestRegistry() {
+		quest_list.push_back(&gatherBerries);
+		quest_list.push_back(&fixBridge);
+
+		init();
+	}
 };

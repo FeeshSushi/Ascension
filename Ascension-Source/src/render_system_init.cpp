@@ -42,9 +42,10 @@ const char* fontFragmentShaderSource =
 "}\0";
 
 // World initialization
-bool RenderSystem::init(GLFWwindow* window_arg)
+bool RenderSystem::init(GLFWwindow* window_arg, QuestRegistry quests)
 {
 	this->window = window_arg;
+	this->quests = quests;
 
 	glfwMakeContextCurrent(window);
 	glfwSwapInterval(1); // vsync

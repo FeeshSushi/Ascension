@@ -263,6 +263,12 @@ void stepPlayerMovement(float elapsed_ms) {
 				physics.velocity.y = mob.jumpSpeed;
 				physics.targetVelocity.y = mob.jumpSpeed;
 			}
+
+			if (player.hurt && !physics.inAir) {
+				std::cout << "player is hurt, make it jump" << std::endl;
+				physics.velocity.y = mob.hurtSpeed;
+				physics.targetVelocity.y = mob.hurtSpeed;
+			}
 			if (hdir) { 
 				motion.scale.x = hdir * abs(motion.scale).x;
 			}
@@ -295,10 +301,13 @@ void doGravity(float elapsed_ms, ECSRegistry& registry) {
 
 		physics.targetVelocity.y += step_seconds * grav.grav;
 		physics.velocity.y += step_seconds * grav.grav;
-		/*if (registry.players.has(entity)) {
-			std::cout << "Velocity y of player is now " << motion.velocity.y << std::endl;
-		}*/
-		//std::cout << "current y velocity: " << motion.velocity.y << std::endl;
+		
+
+		// prevent the player from mini-jumping infinitely
+		if (registry.players.has(entity) && (physics.velocity.y <= 0)) {
+			Player& playerStr = registry.players.get(entity);
+			playerStr.hurt = false;
+		}
 	}
 }
 
@@ -435,6 +444,12 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 
 void PhysicsSystem::step(float elapsed_ms)
 {
+
+	// template pause system
+	GameManager& gm = registry.gameManagers.components[0];
+	if (gm.state == GAME_STATE::PAUSE)
+		return;
+
 	elapsed_ms = min(elapsed_ms, 16.6666667f);
 	stepPlayerMovement(elapsed_ms);
 	// Move bug based on how much time has passed, this is to (partially) avoid

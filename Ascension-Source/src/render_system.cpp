@@ -79,6 +79,21 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 
 		glBindTexture(GL_TEXTURE_2D, texture_id);
 		gl_has_errors();
+
+		GLint flash_uloc = glGetUniformLocation(program, "flash");
+		GLint initialHit_uloc = glGetUniformLocation(program, "initialHit");
+
+		assert(flash_uloc >= 0);
+
+		const int flash = registry.invincibilityTimers.has(entity) ? (registry.invincibilityTimers.get(entity).flash ? 1 : 0) : 0;
+
+		const int initialHit = registry.invincibilityTimers.has(entity) ? ((registry.invincibilityTimers.get(entity).curr_flash_count == 0) ? 1 : 0) : 0;
+
+		glUniform1i(flash_uloc, flash);
+		glUniform1i(initialHit_uloc, initialHit);
+
+		gl_has_errors();
+
 	}
 	else if (render_request.used_effect == EFFECT_ASSET_ID::CHICKEN || render_request.used_effect == EFFECT_ASSET_ID::EGG)
 	{
@@ -134,9 +149,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 
 		glBindTexture(GL_TEXTURE_2D, texture_id);
 		gl_has_errors();
-	}
-	else
-	{
+	} else {
 		assert(false && "Type of render request not supported");
 	}
 
@@ -401,6 +414,15 @@ void RenderSystem::draw()
 		drawTexturedMesh(entity, projection_2D);
 	}
 
+	// debug boxes
+	for (Entity entity : registry.debugComponents.entities) {
+		if (!registry.motions.has(entity) ||
+			!registry.renderRequests.has(entity))
+			continue;
+
+		drawTexturedMesh(entity, projection_2D);
+	}
+
 	// for (Entity entity : registry.renderRequests.entities)
 	// {
 	// 	if (!registry.motions.has(entity) || (registry.invisibles.has(entity) && !debugging.in_debug_mode)) {
@@ -409,7 +431,16 @@ void RenderSystem::draw()
 
 	// 	// Note, its not very efficient to access elements indirectly via the entity
 	// 	// albeit iterating through all Sprites in sequence. A good point to optimize
-	// 	drawTexturedMesh(entity, projection_2D);
+	// 
+	// QUEST DISPLAY
+	QuestManager& qm = registry.questmanagers.components[0];
+	float startY = window_height_px - 128;
+	renderText("Open quests:", 4.f, startY, 0.5f, glm::vec3(1.0f, 1.0f, 0.5f), glm::mat4(1.0f));
+	for (int q : qm.openQuests) {
+		startY -= 48;
+		std::string questName = quests.quest_list[q]->name;
+		renderText(questName, 4.f, startY, 0.4f, glm::vec3(1.0f, 1.0f, 0.5f), glm::mat4(1.0f));
+	}	
 	// }
 /*************************/
 
@@ -421,7 +452,9 @@ void RenderSystem::draw()
 	// RENDER TEXT HERE!!!!! because glfwSwapBuffers clears screen 
 	// renderText("TEST - text blablabla", 0.0f, 0.0f, 5.0f, glm::vec3(1.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 
-
+	Player& player = registry.players.get(registry.players.entities[0]);
+	std::string lives_string = std::to_string(player.health);
+	renderText("HP: " + lives_string, 0.0f, window_height_px - 50, 1.0f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	// time to execute draw -- turn clock ticks into ms and add to running counter
 	clock_t end_time = clock() - start_time;
 	double ms = clockToMilliseconds(end_time);
@@ -462,9 +495,8 @@ void RenderSystem::draw()
 	// display text above interactable when colliding
 	for (uint i = 0; i < registry.drawHelps.components.size(); i++) {
 		Entity entity = registry.drawHelps.entities[i];
-		float posx = registry.motions.get(entity).position.x + registry.motions.get(entity).scale.x / 2;
-		float posy = registry.motions.get(entity).position.y + registry.motions.get(entity).scale.y / 2;
-		renderText("E to open", posx, posy, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		vec2 position = worldToScreenCoords(registry.motions.get(entity).position);
+		renderText(registry.drawHelps.get(entity).text, position.x, position.y, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		registry.drawHelps.remove(entity);
 	}
 
@@ -473,6 +505,22 @@ void RenderSystem::draw()
 		renderText("fps: " + frames_string, window_width_px - 200, window_height_px - 50, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	}
 
+	//for (Entity entity : registry.drawEnemyHPs.entities) {
+	//	if (registry.motions.has(entity) && registry.deadlys.has(entity)) {
+	//		Deadly deadly = registry.deadlys.get(entity);
+	//		Motion motion = registry.motions.get(entity);
+
+	//		renderText("Lives: " + std::to_string(deadly.health), motion.position.x , motion.position.y - (motion.scale.y/2.0), 1, vec3(1, 1, 1), glm::mat4(1.0f));
+
+	//	}
+	//}
+
+
+	GameManager& gm = registry.gameManagers.components[0];
+	if (gm.state == GAME_STATE::PAUSE) {
+		renderText("GAME PAUSED", window_width_px / 2 - 220 + 4, window_height_px * 3 / 4 - 4, 1.2f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+		renderText("GAME PAUSED", window_width_px / 2 - 220, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+	}
 
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);

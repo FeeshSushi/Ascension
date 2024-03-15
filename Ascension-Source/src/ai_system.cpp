@@ -6,6 +6,7 @@
 
 void AISystem::step(float elapsed_ms, RenderSystem& renderer)
 {
+
 	auto& runAnimationContainer = registry.runAnimations;
 	auto& jumpUpAnimationContainer = registry.jumpUpAnimations;
 	auto& renderRequestsContainer = registry.renderRequests;
@@ -87,7 +88,6 @@ void AISystem::step(float elapsed_ms, RenderSystem& renderer)
 			runAnimation.currTime += elapsed_ms;
 		}
 	}
-
 	for (Entity e : registry.deadlys.entities) {
 		Deadly& ai = registry.deadlys.get(e);
 		if (ai.type == ENEMY_TYPE_ID::TREE) {
