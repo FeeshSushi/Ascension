@@ -635,7 +635,6 @@ void RenderSystem::renderText(const std::string& text, float x, float y,
 
 }
 
-
 void RenderSystem::drawSpriteToScreen(const TEXTURE_ASSET_ID texture, vec2 position,
 	vec2 scale, const glm::vec3& color,
 	const glm::mat4& trans) {
