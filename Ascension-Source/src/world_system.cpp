@@ -311,15 +311,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 
 
-
-	//if (!motion.on_solid && motion.velocity.y > 0) {
-	//	std::cout << "player is falling!" << std::endl;
-	//	std::cout << motion.on_solid << std::endl;
-	//	std::cout << motion.velocity.y << std::endl;
-	//}
-
-
-
 	//Player& playerStruct = registry.players.get(player);
 
 	//if (motion.on_solid && !playerStruct.key_left && !playerStruct.key_right && !playerStruct.key_jump) {
@@ -598,13 +589,15 @@ void WorldSystem::handle_collisions() {
 			Player& playerComponent = registry.players.get(entity);
 
 			if (registry.interactables.has(entity_other)) {
-				int state = glfwGetKey(window, GLFW_KEY_E);
-				if (state == GLFW_PRESS) {
-					if (!registry.stealth.has(entity)) {
-						registry.stealth.emplace_with_duplicates(entity);
-					}
-					else {
-						registry.stealth.remove(entity);
+				if (playerComponent.key_interact) {
+					Interactable& interactable = registry.interactables.get(entity_other);
+					if (interactable.type == INTERACTABLE_TYPE_ID::STEALTH) {
+						if (!registry.stealth.has(entity)) {
+							registry.stealth.emplace_with_duplicates(entity);
+						}
+						else {
+							registry.stealth.remove(entity);
+						}		
 					}
 				}
 			}
@@ -673,13 +666,16 @@ void WorldSystem::handle_collisions() {
 	// If the projectile makes contact with a solid ** currently only floor **
 	for (auto& p: registry.projectiles.entities) {
 		Physics& physics = registry.physicsObjs.get(p);
-		if (physics.velocity.y == 0 && physics.velocity.x != 0) {
+		if (physics.velocity.y == 0 || physics.velocity.x != 0) {
 			registry.remove_all_components_of(p);
 		}
 	
 	}
 
 	// Remove all collisions from this simulation step
+	
+	Player& player = registry.players.get(registry.players.entities[0]);
+	player.key_interact = false;
 	registry.collisions.clear();
 }
 
@@ -876,28 +872,12 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 	}
 
-	/*
+	
 	// transitions
 	if (action == GLFW_PRESS && key == GLFW_KEY_E) {
-		auto& collisionsRegistry = registry.collisions;
-		for (uint i = 0; i < collisionsRegistry.components.size(); i++) {
-			// The entity and its collider
-			Entity entity = collisionsRegistry.entities[i];
-			Entity entity_other = collisionsRegistry.components[i].other;
-
-			// For now, we are only interested in collisions that involve the chicken
-			if (registry.players.has(entity)) {
-				// transitions
-				if (registry.transitions.has(entity_other)) {
-					if (registry.interactables.has(entity_other)) {
-						//RenderSystem::renderText("fps: " + frames_string, window_width_px - 200, window_height_px - 50, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
-							loadLevel(registry.transitions.get(entity_other).nextLocation);
-							registry.remove_all_components_of(entity_other);
-					}
-				}
-			}
-		}
-	}*/
+		Player& playerComp = registry.players.get(player);
+		playerComp.key_interact = true;
+	}
 
 	// Resetting game
 	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {

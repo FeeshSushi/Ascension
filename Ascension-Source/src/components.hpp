@@ -9,12 +9,14 @@ enum class TEXTURE_ASSET_ID;
 enum class ENEMY_TYPE_ID;
 enum class ENEMY_STATE_ID;
 enum class PLAYER_STATE_ID;
+enum class INTERACTABLE_TYPE_ID;
 const float ENEMY_ALERT_TIMER = 3000;
 
 // Player component
 struct Player
 {
 	bool key_right, key_left, key_jump, key_down;
+	bool key_interact;
 	bool is_dead = false;
 	bool is_falling = false;
 };
@@ -82,6 +84,7 @@ struct Invisible
 struct Interactable {
 	bool disappears = true;
 	bool changes = false;
+	INTERACTABLE_TYPE_ID type;
 	std::string interactText = "E to interact";
 };
 
@@ -535,6 +538,14 @@ enum class ENEMY_STATE_ID {
 	ENEMY_COUNT = CHASE + 1
 };
 const int enemy_state_count = (int)ENEMY_STATE_ID::ENEMY_COUNT;
+
+enum class INTERACTABLE_TYPE_ID {
+	ITEM = 0,
+	DOOR = 1,
+	STEALTH = 2,
+	INTERACTABLE_COUNT = STEALTH + 1
+};
+const int interactable_state_count = (int)INTERACTABLE_TYPE_ID::INTERACTABLE_COUNT;
 
 struct RenderRequest {
 	TEXTURE_ASSET_ID used_texture = TEXTURE_ASSET_ID::TEXTURE_COUNT;

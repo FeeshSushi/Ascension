@@ -332,17 +332,24 @@ void AISystem::handleBirdAI(Entity& entity, RenderSystem& renderer) {
 	
 	if (deadly.state == ENEMY_STATE_ID::IDLE) {
 		physics.targetVelocity.x = 0;
+		physics.targetVelocity.y = 0;
 		if (deadly.aggroDistance > dist && !stealth) { // CHASE
 			physics.targetVelocity.x = -dir.x * (mob.moveSpeed + 100);
 			deadly.state = ENEMY_STATE_ID::CHASE;
 		}
-		
 		else { // RETURN TO POSITION
-			vec2 patrolVector = deadly.patrolPosition - motion.position;
-			vec2 dir2 = glm::normalize(patrolVector);
-			int xdir = (patrolVector.x > 0.f) - (patrolVector.x < 0.f);
-			physics.targetVelocity.x = xdir * mob.moveSpeed;
-			deadly.state = ENEMY_STATE_ID::IDLE;
+			if (abs(motion.position.x - deadly.patrolPosition.x) > 30 || abs(motion.position.y - deadly.patrolPosition.y) > 30) {
+				vec2 patrolVector = deadly.patrolPosition - motion.position;
+				vec2 dir2 = glm::normalize(patrolVector);
+				int xdir = (patrolVector.x > 0.f) - (patrolVector.x < 0.f);
+				physics.targetVelocity.x = xdir * mob.moveSpeed;
+				int ydir = (patrolVector.y > 0.f) - (patrolVector.y < 0.f);
+				physics.targetVelocity.y = ydir * mob.moveSpeed;
+				deadly.state = ENEMY_STATE_ID::IDLE;
+			} else {
+				physics.velocity.x = 0;
+				physics.velocity.y = 0;
+			}
 		}
 	}
 	else if (deadly.state == ENEMY_STATE_ID::ALERT) {
@@ -376,7 +383,7 @@ void AISystem::handleBirdAI(Entity& entity, RenderSystem& renderer) {
 		}
 		if (deadly.attackTimer <= 0 && abs(motion.position.x - playerPos.x) < 10) {
 			birdoAttack(entity);
-			deadly.attackTimer = 3000; 
+			deadly.attackTimer = 4000; 
 		}		
 	}
 

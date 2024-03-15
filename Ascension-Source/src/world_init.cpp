@@ -559,6 +559,7 @@ auto entity = Entity();
 	motion.position = position;
 	motion.angle = 0.0f;
 	motion.scale = { WALL_TILE_SIZE, WALL_TILE_SIZE };
+	interactable.type = INTERACTABLE_TYPE_ID::STEALTH;
 
 	Collider& collider = registry.colliders.emplace(entity);	
 	collider.hull = Collider::getSquareHull(motion);
