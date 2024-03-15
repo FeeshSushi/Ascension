@@ -132,13 +132,16 @@ GLFWwindow* WorldSystem::create_window() {
 	return window;
 }
 
-void WorldSystem::init(RenderSystem* renderer_arg) {
+void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels, QuestRegistry quests) {
 	this->renderer = renderer_arg;
 	// Playing background music indefinitely
 	Mix_PlayMusic(background_music, -1);
 	fprintf(stderr, "Loaded music\n");
 
 	gameManager = createGameManager();
+
+	levels = levels;
+	quests = quests;
 
 	initPlayer();
 
