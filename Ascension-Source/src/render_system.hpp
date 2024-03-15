@@ -143,7 +143,7 @@ class RenderSystem {
 
 public:
 	// Initialize the window
-	bool init(GLFWwindow* window, QuestRegistry quests);
+	bool init(GLFWwindow* window);
 
 	template <class T>
 	void bindVBOandIBO(GEOMETRY_BUFFER_ID gid, std::vector<T> vertices, std::vector<uint16_t> indices);
@@ -172,6 +172,7 @@ public:
 	bool fontInit(const std::string& font_filename, unsigned int font_default_size);
 
 	void renderText(const std::string& text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans);
+	void drawSpriteToScreen(const TEXTURE_ASSET_ID texture, vec2 position, vec2 scale, const glm::vec3& color, const glm::mat4& trans);
 
 	double clockToMilliseconds(clock_t ticks);
 
@@ -183,8 +184,6 @@ private:
 	// Internal drawing functions for each entity type
 	void drawTexturedMesh(Entity entity, const mat3& projection);
 	void drawToScreen();
-
-	QuestRegistry quests;
 
 	// Window handle
 	GLFWwindow* window;
