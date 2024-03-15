@@ -33,6 +33,8 @@ struct Player
 	bool key_right, key_left, key_jump, key_down;
 	bool is_dead = false;
 	bool is_falling = false;
+	int health = 10;
+	bool hurt = false;
 };
 
 struct Stealth
@@ -49,6 +51,8 @@ struct Deadly
 	float chaseTimer = 0;
 	float alertTimer = 0;
 	vec2 patrolPosition; //Position where deadly will patrol back and forth from (x-30 <= patrolPosition <= x+30)
+	int health = 2;
+	bool hurt = false;
 };
  
 
@@ -82,6 +86,37 @@ struct Solid
 {
 	vec2 position = { 0, 0 };
 	bool topFaceOnly = false;
+};
+
+struct InvincibilityTimer {
+	float invinc_counter_ms;
+	float flash_counter_ms;
+	float flash_count;
+	bool flash = true;
+	int num_flash;
+	int curr_flash_count = 0;
+
+	InvincibilityTimer(float invinc_counter, int num_flashes) {
+		this->invinc_counter_ms = invinc_counter;
+		this->flash_counter_ms = invinc_counter / num_flashes;
+		this->flash_count = invinc_counter / num_flashes;
+		this->num_flash = num_flashes;
+	}
+};
+
+struct AttackAnimation {
+	int numFrames;
+	float frameSpeed = (1.f / 24.f) * 1000.f;
+	float currTime = 0.f;
+	int currentFrame = 0;
+	int runFrameVectorIndex;
+	int frameToRenderSwordMesh;
+
+	AttackAnimation(int numFrames, int index, int frameToRenderSwordMesh) {
+		this->numFrames = numFrames;
+		this->runFrameVectorIndex = index;
+		this->frameToRenderSwordMesh = frameToRenderSwordMesh;
+	};
 };
 
 // invisible things that show up only in debug mode
@@ -164,6 +199,7 @@ struct Mob {
 
 	float moveSpeed;
 	float jumpSpeed;
+	float hurtSpeed;
 
 
 	/*
@@ -292,6 +328,10 @@ struct Collider
 	static std::vector<vec2> getSquareHull(Motion motion);
 	std::vector<vec2> hull; // this is the convex hull that constitutes the shape that the collider will interact with
 	std::vector<vec2> workingHull;
+};
+
+struct DamageTimer {
+	float counter_ms = 800;
 };
 
 // QUESTS
@@ -464,8 +504,19 @@ enum class TEXTURE_ASSET_ID {
 	PLAYER_DEATH_12 = PLAYER_DEATH_11 + 1,
 	PLAYER_DEATH_13 = PLAYER_DEATH_12 + 1,
 
+	PLAYER_ATTACK_1 = PLAYER_DEATH_13 + 1,
+	PLAYER_ATTACK_2 = PLAYER_ATTACK_1 + 1,
+	PLAYER_ATTACK_3 = PLAYER_ATTACK_2 + 1,
+	PLAYER_ATTACK_4 = PLAYER_ATTACK_3 + 1,
+	PLAYER_ATTACK_5 = PLAYER_ATTACK_4 + 1,
+	PLAYER_ATTACK_6 = PLAYER_ATTACK_5 + 1,
+	PLAYER_ATTACK_7 = PLAYER_ATTACK_6 + 1,
+	PLAYER_ATTACK_8 = PLAYER_ATTACK_7 + 1,
+	PLAYER_ATTACK_9 = PLAYER_ATTACK_8 + 1,
+	PLAYER_ATTACK_10 = PLAYER_ATTACK_9 + 1,
+	PLAYER_ATTACK_11 = PLAYER_ATTACK_10 + 1,
 
-	TEXTURE_COUNT = PLAYER_DEATH_13 + 1,
+	TEXTURE_COUNT = PLAYER_ATTACK_11 + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -523,6 +574,20 @@ const std::vector<TEXTURE_ASSET_ID> playerDeathFrames{
 	TEXTURE_ASSET_ID::PLAYER_DEATH_13
 };
 
+const std::vector<TEXTURE_ASSET_ID> playerAttackFrames{
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_1,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_2,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_3,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_4,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_5,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_6,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_7,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_8,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_9,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_10,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_11
+};
+
 const std::vector< std::vector<TEXTURE_ASSET_ID>> allEntityRunFrameVectors{
 	//when initializing a RunAnimation component for an entity, make sure the vector number corresponds
 	// to the index here
@@ -530,7 +595,8 @@ const std::vector< std::vector<TEXTURE_ASSET_ID>> allEntityRunFrameVectors{
 	evilTreeRunFrames,
 	playerJumpUpFrames,
 	playerFallFrames,
-	playerDeathFrames
+	playerDeathFrames,
+	playerAttackFrames
 };
 
 enum class EFFECT_ASSET_ID {

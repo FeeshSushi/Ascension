@@ -63,6 +63,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	auto& mob = registry.mobs.emplace(entity);
 	mob.moveSpeed = 512.f;
 	mob.jumpSpeed = -1300.f;
+	mob.hurtSpeed = -200.f;
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::PLAYER);
 	registry.meshPtrs.emplace(entity, &mesh);
 
@@ -243,7 +244,22 @@ Entity createSpecificItem(RenderSystem* renderer, vec2 position, vec2 scale, boo
 	registry.levelElements.emplace(entity);
 	return entity;
 }
+// creates a damage hitbox in front of the player
+Entity createDamage(RenderSystem* renderer, vec2 position, vec2 scale) {
+	auto entity = Entity();
+	auto& motion = registry.motions.emplace(entity);
+	motion.position = position;
+	motion.scale = scale;
 
+	Collider& collider = registry.colliders.emplace(entity);
+	collider.hull = Collider::getSquareHull(motion);
+	auto& physics = registry.physicsObjs.emplace(entity);
+
+	registry.dmgTimers.emplace(entity);
+
+	return entity;
+}
+ 
 // refers to any transition that requires an interaction, not just doors
 Entity createDoor(RenderSystem* renderer, 
 					vec2 createPosition, 

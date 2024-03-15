@@ -5,12 +5,12 @@
 // stlib
 #include <chrono>
 
-
 // internal
 #include "physics_system.hpp"
 #include "render_system.hpp"
 #include "world_system.hpp"
 #include "ai_system.hpp"
+#include "animation_system.hpp"
 
 using Clock = std::chrono::high_resolution_clock;
 
@@ -22,6 +22,7 @@ int main()
 	RenderSystem renderer;
 	PhysicsSystem physics;
 	AISystem aiSystem;
+	AnimationSystem animationSystem;
 
 	// Initializing window
 	GLFWwindow* window = world.create_window();
@@ -63,6 +64,7 @@ int main()
 		physics.step(elapsed_ms);
 		world.handle_collisions();
 		aiSystem.step(elapsed_ms, renderer);
+		animationSystem.step(elapsed_ms, renderer);
 		renderer.draw();
 		
 	}

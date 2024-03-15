@@ -56,6 +56,9 @@ public:
 	ComponentContainer<RunAnimation> runAnimations;
 	ComponentContainer<JumpUpAnimation> jumpUpAnimations;
 	ComponentContainer<DeathAnimation> deathAnimations;
+	ComponentContainer<InvincibilityTimer> invincibilityTimers;
+	ComponentContainer<DamageTimer> dmgTimers; 
+	ComponentContainer<AttackAnimation> attackAnimations;
 
 	ComponentContainer<Quest> quests;
 	ComponentContainer<QuestManager> questmanagers;
@@ -109,6 +112,9 @@ public:
 		registry_list.push_back(&runAnimations);
 		registry_list.push_back(&jumpUpAnimations);
 		registry_list.push_back(&deathAnimations);
+		registry_list.push_back(&invincibilityTimers);
+		registry_list.push_back(&dmgTimers);
+		registry_list.push_back(&attackAnimations);
 
 		registry_list.push_back(&quests);
 		registry_list.push_back(&questmanagers);

@@ -79,6 +79,23 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 
 		glBindTexture(GL_TEXTURE_2D, texture_id);
 		gl_has_errors();
+
+		GLint flash_uloc = glGetUniformLocation(program, "flash");
+		GLint initialHit_uloc = glGetUniformLocation(program, "initialHit");
+
+		assert(flash_uloc >= 0);
+
+		const int flash = registry.invincibilityTimers.has(entity) ? (registry.invincibilityTimers.get(entity).flash ? 1 : 0) : 0;
+
+		const int initialHit = registry.invincibilityTimers.has(entity) ? ((registry.invincibilityTimers.get(entity).curr_flash_count == 1) ? 1 : 0) : 0;
+
+		//std::cout << "flash is " << flash <<  " for the player" << std::endl;
+
+		glUniform1i(flash_uloc, flash);
+		glUniform1i(initialHit_uloc, initialHit);
+
+		gl_has_errors();
+
 	}
 	else if (render_request.used_effect == EFFECT_ASSET_ID::CHICKEN || render_request.used_effect == EFFECT_ASSET_ID::EGG)
 	{
@@ -134,9 +151,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 
 		glBindTexture(GL_TEXTURE_2D, texture_id);
 		gl_has_errors();
-	}
-	else
-	{
+	} else {
 		assert(false && "Type of render request not supported");
 	}
 
@@ -401,6 +416,15 @@ void RenderSystem::draw()
 		drawTexturedMesh(entity, projection_2D);
 	}
 
+	// debug boxes
+	for (Entity entity : registry.debugComponents.entities) {
+		if (!registry.motions.has(entity) ||
+			!registry.renderRequests.has(entity))
+			continue;
+
+		drawTexturedMesh(entity, projection_2D);
+	}
+
 	// for (Entity entity : registry.renderRequests.entities)
 	// {
 	// 	if (!registry.motions.has(entity) || (registry.invisibles.has(entity) && !debugging.in_debug_mode)) {
@@ -421,7 +445,9 @@ void RenderSystem::draw()
 	// RENDER TEXT HERE!!!!! because glfwSwapBuffers clears screen 
 	// renderText("TEST - text blablabla", 0.0f, 0.0f, 5.0f, glm::vec3(1.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 
-
+	Player& player = registry.players.get(registry.players.entities[0]);
+	std::string lives_string = std::to_string(player.health);
+	renderText("HP: " + lives_string, 0.0f, window_height_px - 50, 1.0f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	// time to execute draw -- turn clock ticks into ms and add to running counter
 	clock_t end_time = clock() - start_time;
 	double ms = clockToMilliseconds(end_time);

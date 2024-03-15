@@ -298,8 +298,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			mob.dashRightCounter_ms = 0;
 		}
 	};*/
-
-	// Player stealth timer 
+	// Player stealth and invincibility timer 
 	for (Entity entity : registry.players.entities) {
 		if (registry.stealth.has(entity)) {
 			Stealth& s = registry.stealth.get(entity);
@@ -315,6 +314,41 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			}
 		}
 	}
+
+	for (Entity entity : registry.invincibilityTimers.entities) {
+		InvincibilityTimer& invincibilityTimer = registry.invincibilityTimers.get(entity);
+		if (invincibilityTimer.flash_count > 0) {
+			invincibilityTimer.flash_count -= elapsed_ms_since_last_update;
+		}
+		else {
+			invincibilityTimer.flash_count = invincibilityTimer.flash_counter_ms;
+			invincibilityTimer.flash = !invincibilityTimer.flash;
+			invincibilityTimer.curr_flash_count++;
+		}
+		if (invincibilityTimer.invinc_counter_ms > 0) {
+			invincibilityTimer.invinc_counter_ms -= elapsed_ms_since_last_update;
+		}
+		else {
+			registry.invincibilityTimers.remove(entity);
+		}
+	}
+
+
+
+	for (Entity entity : registry.dmgTimers.entities) {
+		DamageTimer& dmgTimer = registry.dmgTimers.get(entity);
+		if (dmgTimer.counter_ms > 0) {
+			dmgTimer.counter_ms -= elapsed_ms_since_last_update;
+			Motion& motion = registry.motions.get(entity);
+			Motion& player_motion = registry.motions.get(registry.players.entities[0]);
+			motion.position.x = player_motion.position.x + player_motion.scale.x/2;
+			motion.position.y = player_motion.position.y;
+			
+		} else {
+			registry.remove_all_components_of(entity);
+		}
+	}
+
 
 	for (Entity entity : registry.deadlys.entities) {
 		if (registry.motions.has(entity)) {
@@ -664,6 +698,7 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 
 	registry.players.get(player).is_dead = false;
+	registry.players.get(player).health = 10;
 
 	// load level
 	loadLevel(levels.forestLevel); // default level
@@ -776,15 +811,26 @@ void WorldSystem::handle_collisions() {
 			// Checking Player - Deadly collisions
 			//if (registry.deadlys.has(entity_other) && !registry.stealth.has(entity)) { //for future stealth
 			if (registry.deadlys.has(entity_other)) {
-				if (!registry.deathTimers.has(entity)) {
-					// Scream, reset timer, and make the chicken sink
-					registry.deathTimers.emplace(entity);
-					Mix_PlayChannel(-1, chicken_dead_sound, 0);
-					playerComponent.is_dead = true;
-					registry.runAnimations.remove(entity);
-					registry.jumpUpAnimations.remove(entity);
-					registry.deathAnimations.insert(entity, DeathAnimation(13, 4));
-					// !!! TODO A1: change the chicken orientation and color on death
+				if (!playerComponent.is_dead && !registry.invincibilityTimers.has(entity)) {
+					Physics& physics = registry.physicsObjs.get(entity);
+					physics.velocity.x = (physics.velocity.x > 0) ? -200: 200;
+					playerComponent.hurt = true;
+					registry.invincibilityTimers.insert(entity, InvincibilityTimer(1000, 5));
+					playerComponent.health--;
+					if (playerComponent.health <= 0) {
+						if (!registry.deathTimers.has(entity)) {
+							registry.deathTimers.emplace(entity);
+							Mix_PlayChannel(-1, chicken_dead_sound, 0);
+						}
+						playerComponent.is_dead = true;
+						registry.runAnimations.remove(entity);
+						registry.jumpUpAnimations.remove(entity);
+						registry.deathAnimations.insert(entity, DeathAnimation(13, 4));
+						
+					}
+				}
+				else {
+					playerComponent.hurt = false;
 				}
 			}
 			// Checking Player - Eatable collisions
@@ -794,11 +840,31 @@ void WorldSystem::handle_collisions() {
 					registry.remove_all_components_of(entity_other);
 					Mix_PlayChannel(-1, chicken_eat_sound, 0);
 					++points;
-
-					// !!! TODO A1: create a new struct called LightUp in components.hpp and add an instance to the chicken entity by modifying the ECS registry
 				}
 			}
 		}
+		// checking enemy collisions with sword
+		
+		if (registry.deadlys.has(entity)) {
+			if (registry.dmgTimers.has(entity_other)) {
+				Deadly& enemy = registry.deadlys.get(entity);
+				Physics& physics = registry.physicsObjs.get(entity);
+				if (!registry.invincibilityTimers.has(entity)) {
+					if (enemy.health > 0) {
+						// decrement hp and knock back
+						registry.invincibilityTimers.insert(entity, InvincibilityTimer(500, 5));
+						physics.velocity.x = (physics.velocity.x > 0) ? -1000 : 1000;
+						enemy.hurt = true;
+						enemy.health--;
+						// if enemy hp is 0 we delete it
+						if (enemy.health <= 0) {
+							registry.remove_all_components_of(entity);
+						}
+						std::cout << "Enemy health is currently: " << enemy.health << std::endl;
+					}
+				}
+			}
+		} 
 	}
 
 	// Remove all collisions from this simulation step
@@ -1004,6 +1070,18 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Player& playerComp = registry.players.get(player);
 			playerComp.key_down = true;
+		}
+	}
+	// player attacking
+	if (action == GLFW_RELEASE && key == GLFW_KEY_Z) {
+		if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
+			if (registry.dmgTimers.entities.size() == 0) {
+				Motion motion = registry.motions.get(player);
+				if (!registry.attackAnimations.has(player)) {
+					registry.attackAnimations.insert(player, AttackAnimation(11, 5, 5));
+					createDamage(renderer, { motion.position.x + (motion.scale.x / 2.0), motion.position.y }, { 60, 30 });
+				}
+			}
 		}
 	}
 
