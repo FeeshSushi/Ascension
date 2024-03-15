@@ -87,9 +87,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 
 		const int flash = registry.invincibilityTimers.has(entity) ? (registry.invincibilityTimers.get(entity).flash ? 1 : 0) : 0;
 
-		const int initialHit = registry.invincibilityTimers.has(entity) ? ((registry.invincibilityTimers.get(entity).curr_flash_count == 1) ? 1 : 0) : 0;
-
-		//std::cout << "flash is " << flash <<  " for the player" << std::endl;
+		const int initialHit = registry.invincibilityTimers.has(entity) ? ((registry.invincibilityTimers.get(entity).curr_flash_count == 0) ? 1 : 0) : 0;
 
 		glUniform1i(flash_uloc, flash);
 		glUniform1i(initialHit_uloc, initialHit);
@@ -443,6 +441,16 @@ void RenderSystem::draw()
 	// display fps counter if option turned on
 	if (fps.show_fps) {
 		renderText("fps: " + frames_string, window_width_px - 200, window_height_px - 50, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+	}
+
+	for (Entity entity : registry.drawEnemyHPs.entities) {
+		if (registry.motions.has(entity) && registry.deadlys.has(entity)) {
+			Deadly deadly = registry.deadlys.get(entity);
+			Motion motion = registry.motions.get(entity);
+
+			renderText("Lives: " + std::to_string(deadly.health), motion.position.x , motion.position.y - (motion.scale.y/2.0), 1, vec3(1, 1, 1), glm::mat4(1.0f));
+
+		}
 	}
 
 

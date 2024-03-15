@@ -36,7 +36,7 @@ struct Deadly
 	float chaseTimer = 0;
 	float alertTimer = 0;
 	vec2 patrolPosition; //Position where deadly will patrol back and forth from (x-30 <= patrolPosition <= x+30)
-	int health = 2;
+	int health = 3;
 	bool hurt = false;
 };
  
@@ -304,7 +304,11 @@ struct Collider
 };
 
 struct DamageTimer {
-	float counter_ms = 800;
+	float counter_ms = 600;
+};
+
+struct DrawEnemyHP {
+
 };
 
 // ALL DATA PERTAINING TO LEVELS

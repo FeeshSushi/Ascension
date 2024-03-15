@@ -329,6 +329,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			invincibilityTimer.invinc_counter_ms -= elapsed_ms_since_last_update;
 		}
 		else {
+			if (registry.players.has(entity)) {
+				Player& playerStr = registry.players.get(entity);
+				playerStr.hurt = false;
+			}
 			registry.invincibilityTimers.remove(entity);
 		}
 	}
@@ -393,27 +397,27 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	Physics& physics = registry.physicsObjs.get(player);
 
 	//if (mob.falling && physics.inAir) {
-	if (physics.inAir) {
-		//std::cout << "world system detected that the player is falling " << elapsed_ms_since_last_update << std::endl;
-		registry.jumpUpAnimations.remove(player);
-		registry.runAnimations.remove(player);
-		registry.jumpUpAnimations.insert(player, JumpUpAnimation(5, 3));
-		playerStruct.is_falling = true;
-	}
+	//if (physics.inAir) {
+	//	//std::cout << "world system detected that the player is falling " << elapsed_ms_since_last_update << std::endl;
+	//	registry.jumpUpAnimations.remove(player);
+	//	registry.runAnimations.remove(player);
+	//	registry.jumpUpAnimations.insert(player, JumpUpAnimation(5, 3));
+	//	playerStruct.is_falling = true;
+	//}
 
-	if (!physics.inAir && playerStruct.is_falling && physics.velocity.y == 0) {
-		//std::cout << "world system detected that the player has landed from a fall " << elapsed_ms_since_last_update << std::endl;
-		playerStruct.is_falling = false;
-		registry.renderRequests.remove(player);
-		registry.renderRequests.insert(
-			player,
-			{
-				TEXTURE_ASSET_ID::PLAYER,
-				EFFECT_ASSET_ID::TEXTURED,
-				GEOMETRY_BUFFER_ID::SPRITE
-			}
-		);
-	}
+	//if (!physics.inAir && playerStruct.is_falling && physics.velocity.y == 0) {
+	//	//std::cout << "world system detected that the player has landed from a fall " << elapsed_ms_since_last_update << std::endl;
+	//	playerStruct.is_falling = false;
+	//	registry.renderRequests.remove(player);
+	//	registry.renderRequests.insert(
+	//		player,
+	//		{
+	//			TEXTURE_ASSET_ID::PLAYER,
+	//			EFFECT_ASSET_ID::TEXTURED,
+	//			GEOMETRY_BUFFER_ID::SPRITE
+	//		}
+	//	);
+	//}
 
 
 
@@ -640,6 +644,15 @@ void WorldSystem::restart_game() {
 
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).health = 10;
+	registry.renderRequests.remove(player);
+	registry.renderRequests.insert(
+		player,
+		{
+			TEXTURE_ASSET_ID::PLAYER,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
 
 	// load level
 	loadLevel(levels.forestLevel); // default level
@@ -729,20 +742,6 @@ void WorldSystem::handle_collisions() {
 				
 			}
 
-			// transitions
-			// if (registry.transitions.has(entity_other)) {
-			// 	if (registry.interactables.has(entity_other)) {
-
-			// 		registry.drawHelps.emplace(entity_other);
-
-			// 		int state = glfwGetKey(window, GLFW_KEY_E);
-			// 		if (state == GLFW_PRESS) {
-			// 			loadLevel(registry.transitions.get(entity_other).nextLocation);
-			// 			registry.remove_all_components_of(entity_other);
-			// 		}
-			// 	}
-			// }
-
 			// Checking Player - Deadly collisions
 			//if (registry.deadlys.has(entity_other) && !registry.stealth.has(entity)) { //for future stealth
 			if (registry.deadlys.has(entity_other)) {
@@ -750,7 +749,8 @@ void WorldSystem::handle_collisions() {
 					Physics& physics = registry.physicsObjs.get(entity);
 					physics.velocity.x = (physics.velocity.x > 0) ? -200: 200;
 					playerComponent.hurt = true;
-					registry.invincibilityTimers.insert(entity, InvincibilityTimer(1000, 5));
+					std::cout << "player collided with enemy, should jump back" << std::endl;
+					registry.invincibilityTimers.insert(entity, InvincibilityTimer(1000, 6));
 					playerComponent.health--;
 					if (playerComponent.health <= 0) {
 						if (!registry.deathTimers.has(entity)) {
@@ -760,8 +760,9 @@ void WorldSystem::handle_collisions() {
 						playerComponent.is_dead = true;
 						registry.runAnimations.remove(entity);
 						registry.jumpUpAnimations.remove(entity);
-						registry.deathAnimations.insert(entity, DeathAnimation(13, 4));
-						
+						registry.attackAnimations.remove(entity);
+						registry.invincibilityTimers.remove(entity);
+						registry.deathAnimations.insert(entity, DeathAnimation(13, 4));						
 					}
 				}
 				else {
@@ -787,7 +788,7 @@ void WorldSystem::handle_collisions() {
 				if (!registry.invincibilityTimers.has(entity)) {
 					if (enemy.health > 0) {
 						// decrement hp and knock back
-						registry.invincibilityTimers.insert(entity, InvincibilityTimer(500, 5));
+						registry.invincibilityTimers.insert(entity, InvincibilityTimer(1000, 6));
 						physics.velocity.x = (physics.velocity.x > 0) ? -1000 : 1000;
 						enemy.hurt = true;
 						enemy.health--;
@@ -813,20 +814,6 @@ bool WorldSystem::is_over() const {
 
 // On key callback
 void WorldSystem::on_key(int key, int, int action, int mod) {
-	//if (((key == GLFW_KEY_A || key == GLFW_KEY_LEFT) && action == GLFW_RELEASE) || 
-	//	((key == GLFW_KEY_D || key == GLFW_KEY_RIGHT) && action == GLFW_RELEASE)) {
-	//	std::cout << "stopped" << std::endl;
-	//	registry.runAnimations.remove(player);
-	//	registry.renderRequests.remove(player);
-	//	registry.renderRequests.insert(
-	//		player,
-	//		{
-	//			TEXTURE_ASSET_ID::PLAYER,
-	//			EFFECT_ASSET_ID::TEXTURED,
-	//			GEOMETRY_BUFFER_ID::SPRITE
-	//		}
-	//	);
-	//}
 	// QUIT GAME ON ESCAPE: NECESSARY FOR FULL SCREEN
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
 		glfwSetWindowShouldClose(window, 1);
@@ -835,34 +822,30 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// Movement 
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
+		Player& playerCt = registry.players.get(player);
+		playerCt.key_right = false;
+		registry.runAnimations.remove(player);
+		registry.renderRequests.remove(player);
+		registry.renderRequests.insert(
+			player,
+			{
+				TEXTURE_ASSET_ID::PLAYER,
+				EFFECT_ASSET_ID::TEXTURED,
+				GEOMETRY_BUFFER_ID::SPRITE
+			}
+		);
+	}
+
+
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_left = true;
 
-		Motion motion = registry.motions.get(player);
-		/*
-		if (!registry.runAnimations.has(player) && !mob.falling && !mob.inAir && !playerCt.is_dead) {
+		if (!registry.runAnimations.has(player) && !playerCt.is_dead) {
 			registry.runAnimations.insert(player, RunAnimation(10, 0));
 		}
-		*/
-		/*
-		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
-			Motion& motion = registry.motions.get(player);
-			motion.velocity.x = -motion.speed;
-			motion.scale = abs(motion.scale) * -1.f;
-			motion.applyAirDrag = false;
-			motion.applyGroundDrag = false;
-			motion.moving = true;
-			if (motion.dashLeftCounter_ms > 0) {
-				motion.dashLeftTest = true;
-			}
-			else {
-				motion.dashLeftCounter_ms = 500.f;
-				motion.dashLeftTest = false;
-			}
-		}
-		*/
-
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
@@ -879,81 +862,17 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				GEOMETRY_BUFFER_ID::SPRITE
 			}
 		);
-		/*
-		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
-			Motion& motion = registry.motions.get(player);
-			motion.moving = false;
-
-			//if (motion.counter_ms <= 0) {
-				if (motion.inAir) {
-					motion.applyAirDrag = true;
-				}
-				else {
-					motion.applyGroundDrag = true;
-					motion.dashLeftTest = false;
-				}
-			//}
-		}
-		*/
 	}
 
 	
-	if (action == GLFW_PRESS && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
+	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_right = true;
 		Motion motion = registry.motions.get(player);
-		/*
-		if (!registry.runAnimations.has(player) && !mob.falling && !mob.inAir && !playerCt.is_dead) {
+
+		if (!registry.runAnimations.has(player) && !playerCt.is_dead) {
 			registry.runAnimations.insert(player, RunAnimation(10, 0));
 		}
-		
-		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
-			Motion& motion = registry.motions.get(player);
-			motion.velocity.x = motion.speed;
-			motion.scale = abs(motion.scale);
-			motion.applyAirDrag = false;
-			motion.applyGroundDrag = false;
-			motion.moving = true;
-		
-			if (motion.dashRightCounter_ms > 0) {
-				motion.dashRightTest = true;
-			}
-			else {
-				motion.dashRightCounter_ms = 500.f;
-				motion.dashRightTest = false;
-			}
-		}
-		*/
-	}
-
-	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
-		Player& playerCt = registry.players.get(player);
-		playerCt.key_right = false;
-		registry.runAnimations.remove(player);
-		registry.renderRequests.remove(player);
-		registry.renderRequests.insert(
-			player,
-			{
-				TEXTURE_ASSET_ID::PLAYER,
-				EFFECT_ASSET_ID::TEXTURED,
-				GEOMETRY_BUFFER_ID::SPRITE
-			}
-		);
-		/*
-		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
-			Motion& motion = registry.motions.get(player);
-			motion.moving = false;
-			//if (motion.counter_ms <= 0) {
-				if (motion.inAir) {
-					motion.applyAirDrag = true;
-				}
-				else {
-					motion.applyGroundDrag = true;
-					motion.dashRightTest = false;
-				}
-			//}
-		}
-		*/
 	}
 
 	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
@@ -1004,8 +923,10 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			if (registry.dmgTimers.entities.size() == 0) {
 				Motion motion = registry.motions.get(player);
 				if (!registry.attackAnimations.has(player)) {
+					// don't make the run and attack animations clash
+					registry.runAnimations.remove(player);
 					registry.attackAnimations.insert(player, AttackAnimation(11, 5, 5));
-					createDamage(renderer, { motion.position.x + (motion.scale.x / 2.0), motion.position.y }, { 60, 30 });
+					//createDamage(renderer, { motion.position.x + (motion.scale.x / 2.0), motion.position.y }, { 60, 30 });
 				}
 			}
 		}
