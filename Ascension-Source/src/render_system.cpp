@@ -496,15 +496,15 @@ void RenderSystem::draw()
 		renderText("fps: " + frames_string, window_width_px - 200, window_height_px - 50, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	}
 
-	for (Entity entity : registry.drawEnemyHPs.entities) {
-		if (registry.motions.has(entity) && registry.deadlys.has(entity)) {
-			Deadly deadly = registry.deadlys.get(entity);
-			Motion motion = registry.motions.get(entity);
+	//for (Entity entity : registry.drawEnemyHPs.entities) {
+	//	if (registry.motions.has(entity) && registry.deadlys.has(entity)) {
+	//		Deadly deadly = registry.deadlys.get(entity);
+	//		Motion motion = registry.motions.get(entity);
 
-			renderText("Lives: " + std::to_string(deadly.health), motion.position.x , motion.position.y - (motion.scale.y/2.0), 1, vec3(1, 1, 1), glm::mat4(1.0f));
+	//		renderText("Lives: " + std::to_string(deadly.health), motion.position.x , motion.position.y - (motion.scale.y/2.0), 1, vec3(1, 1, 1), glm::mat4(1.0f));
 
-		}
-	}
+	//	}
+	//}
 
 
 	GameManager& gm = registry.gameManagers.components[0];

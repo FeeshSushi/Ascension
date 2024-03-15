@@ -437,8 +437,6 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos)
 	motion.position = pos;
 	motion.scale = { ENEMY_BB_SIZE, ENEMY_BB_SIZE };
 
-	registry.drawEnemyHPs.emplace(entity);
-
 	auto& physics = registry.physicsObjs.emplace(entity);
 
 	Collider& collider = registry.colliders.emplace(entity);

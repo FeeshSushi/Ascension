@@ -61,7 +61,6 @@ public:
 	ComponentContainer<AttackAnimation> attackAnimations;
 	ComponentContainer<DrawEnemyHP> drawEnemyHPs;
 
-
 	ComponentContainer<Quest> quests;
 	ComponentContainer<QuestManager> questmanagers;
 
@@ -120,7 +119,6 @@ public:
 
 		registry_list.push_back(&quests);
 		registry_list.push_back(&questmanagers);
-		registry_list.push_back(&drawEnemyHPs);
 	}
 
 	void clear_all_components() {
