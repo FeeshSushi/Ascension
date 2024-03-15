@@ -1,6 +1,17 @@
 #include "world_init.hpp"
 #include "tiny_ecs_registry.hpp"
 
+Entity createGameManager() {
+	auto entity = Entity();
+
+	registry.questmanagers.emplace(entity);
+	GameManager& gm = registry.gameManagers.emplace(entity);
+
+	gm.state = GAME_STATE::PLAY;
+
+	return entity;
+} 
+
 Entity createBackground(RenderSystem* renderer, 
 	vec2 pos, 
 	TEXTURE_ASSET_ID background_asset, 
@@ -176,6 +187,15 @@ Entity createItem(RenderSystem* renderer, vec2 position, bool disappears, bool c
 
 	Collider& collider = registry.colliders.emplace(entity);	
 	collider.hull = Collider::getSquareHull(motion);
+
+	/******************TEMPORARY CODE*******************/
+	Item& item = registry.items.insert(
+		entity,
+		{
+			ITEM::APPLE
+		}
+	);
+	/******************TEMPORARY CODE*******************/
 
 	registry.renderRequests.insert(
 		entity,
