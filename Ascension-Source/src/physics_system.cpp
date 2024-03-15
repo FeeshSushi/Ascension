@@ -264,10 +264,11 @@ void stepPlayerMovement(float elapsed_ms) {
 				physics.targetVelocity.y = mob.jumpSpeed;
 			}
 
-			//if (player.hurt && !physics.inAir) {
-			//	physics.velocity.y = mob.hurtSpeed;
-			//	physics.targetVelocity.y = mob.hurtSpeed;
-			//}
+			if (player.hurt && !physics.inAir) {
+				std::cout << "player is hurt, make it jump" << std::endl;
+				physics.velocity.y = mob.hurtSpeed;
+				physics.targetVelocity.y = mob.hurtSpeed;
+			}
 			if (hdir) { 
 				motion.scale.x = hdir * abs(motion.scale).x;
 			}
@@ -300,10 +301,13 @@ void doGravity(float elapsed_ms, ECSRegistry& registry) {
 
 		physics.targetVelocity.y += step_seconds * grav.grav;
 		physics.velocity.y += step_seconds * grav.grav;
-		/*if (registry.players.has(entity)) {
-			std::cout << "Velocity y of player is now " << motion.velocity.y << std::endl;
-		}*/
-		//std::cout << "current y velocity: " << motion.velocity.y << std::endl;
+		
+
+		// prevent the player from mini-jumping infinitely
+		if (registry.players.has(entity) && (physics.velocity.y <= 0)) {
+			Player& playerStr = registry.players.get(entity);
+			playerStr.hurt = false;
+		}
 	}
 }
 

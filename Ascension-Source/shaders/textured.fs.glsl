@@ -14,17 +14,15 @@ layout(location = 0) out  vec4 color;
 
 void main()
 {
-	float radius = distance(vec2(0.5), texcoord);
-	if (flash == 1 && radius < 0.5) {
-		vec4 originalColor = texture(sampler0, vec2(texcoord.x, texcoord.y));
-		if (originalColor.z != 0.0 && initialHit == 1) {
-			color = originalColor + vec4(1.0, 1.0, 1.0, 1.0)*(0.5-radius); // white
-		} else if (originalColor.z != 0.0 && initialHit == 0) {
-			color = originalColor - vec4(1.0, 1.0, 1.0, 1.0)*(0.5-radius); // black
-		} else {
-			color = originalColor;
-		}
-	} else {
-		color = vec4(fcolor, 1.0) * texture(sampler0, vec2(texcoord.x, texcoord.y));
+	vec4 originalColor = texture(sampler0, vec2(texcoord.x, texcoord.y));
+
+	if(flash == 1 && originalColor.z != 0.0){
+		color = originalColor - vec4(0.2, 0.2, 0.2, 0.3);
+	}else{
+		color = originalColor;
+	}
+
+	if(initialHit == 1 && originalColor.z != 0.0){
+		color = vec4(1.0, 1.0, 1.0, 1.0);
 	}
 }

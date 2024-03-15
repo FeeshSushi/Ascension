@@ -4,7 +4,7 @@
 #include <iostream>
 
 void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
-	//auto& runAnimationContainer = registry.runAnimations;
+	auto& runAnimationContainer = registry.runAnimations;
 	//auto& jumpUpAnimationContainer = registry.jumpUpAnimations;
 	auto& renderRequestsContainer = registry.renderRequests;
 	auto& deathAnimationContainer = registry.deathAnimations;
@@ -57,6 +57,12 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 			}
 			else {
 				attackAnimation.currentFrame++;
+				if (attackAnimation.currentFrame == attackAnimation.frameToRenderSwordMesh && registry.players.has(entity)) {
+					if (registry.motions.has(entity)) {
+						Motion motion = registry.motions.get(entity);
+						createDamage(&renderer, { motion.position.x + (motion.scale.x / 2.0), motion.position.y }, { 60, 30 });
+					}
+				}
 			}
 			attackAnimation.currTime = 0;
 		}
@@ -92,28 +98,27 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 	//	}
 	//}
 
-	//for (Entity entity : runAnimationContainer.entities) {
-	//	RunAnimation& runAnimation = runAnimationContainer.get(entity);
-	//	if (runAnimation.currTime >= runAnimation.frameSpeed) {
-	//		/*std::cout << "current frame: " << runAnimation.currentFrame << std::endl;*/
-	//		renderRequestsContainer.remove(entity);
-	//		renderRequestsContainer.insert(entity, {
-	//			allEntityRunFrameVectors[runAnimation.runFrameVectorIndex][runAnimation.currentFrame],
-	//			EFFECT_ASSET_ID::TEXTURED,
-	//			GEOMETRY_BUFFER_ID::SPRITE
-	//			});
+	for (Entity entity : runAnimationContainer.entities) {
+		RunAnimation& runAnimation = runAnimationContainer.get(entity);
+		if (runAnimation.currTime >= runAnimation.frameSpeed) {
+			/*std::cout << "current frame: " << runAnimation.currentFrame << std::endl;*/
+			renderRequestsContainer.remove(entity);
+			renderRequestsContainer.insert(entity, {
+				allEntityRunFrameVectors[runAnimation.runFrameVectorIndex][runAnimation.currentFrame],
+				EFFECT_ASSET_ID::TEXTURED,
+				GEOMETRY_BUFFER_ID::SPRITE
+				});
 
-
-	//		if (runAnimation.currentFrame + 1 >= runAnimation.numFrames) {
-	//			runAnimation.currentFrame = 0;
-	//		}
-	//		else {
-	//			runAnimation.currentFrame++;
-	//		}
-	//		runAnimation.currTime = 0;
-	//	}
-	//	else {
-	//		runAnimation.currTime += elapsed_ms;
-	//	}
-	//}
+			if (runAnimation.currentFrame + 1 >= runAnimation.numFrames) {
+				runAnimation.currentFrame = 0;
+			}
+			else {
+				runAnimation.currentFrame++;
+			}
+			runAnimation.currTime = 0;
+		}
+		else {
+			runAnimation.currTime += elapsed_ms;
+		}
+	}
 }

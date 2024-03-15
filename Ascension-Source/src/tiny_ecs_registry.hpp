@@ -59,6 +59,7 @@ public:
 	ComponentContainer<InvincibilityTimer> invincibilityTimers;
 	ComponentContainer<DamageTimer> dmgTimers; 
 	ComponentContainer<AttackAnimation> attackAnimations;
+	ComponentContainer<DrawEnemyHP> drawEnemyHPs;
 
 	ComponentContainer<Quest> quests;
 	ComponentContainer<QuestManager> questmanagers;
