@@ -31,7 +31,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	transform.scale(motion.scale);
 
 	assert(registry.renderRequests.has(entity));
-	const RenderRequest &render_request = registry.renderRequests.get(entity);
+	RenderRequest &render_request = registry.renderRequests.get(entity);
 
 	const GLuint used_effect_enum = (GLuint)render_request.used_effect;
 	assert(used_effect_enum != (GLuint)EFFECT_ASSET_ID::EFFECT_COUNT);
@@ -182,7 +182,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	glDrawElements(GL_TRIANGLES, num_indices, GL_UNSIGNED_SHORT, nullptr);
 	gl_has_errors();
 
-	// render_request.rendered = true;
+	render_request.rendered = true;
 }
 
 // draw the intermediate texture to the screen, with some distortion to simulate
@@ -284,80 +284,134 @@ void RenderSystem::draw()
 
 /*************************/
 // LAYERS
-	// for (RenderRequest& rr : registry.renderRequests.components)
-	// {
-	// 	rr.rendered = false;
-	// }
+	for (RenderRequest& rr : registry.renderRequests.components)
+	{
+		rr.rendered = false;
+	}
 	// background
 	
 	for (Entity entity : registry.backgrounds.entities) {
 		if (!registry.motions.has(entity) || 
-				!registry.renderRequests.has(entity))
+			!registry.renderRequests.has(entity) ||
+			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
 			continue;
+
+		RenderRequest& rr = registry.renderRequests.get(entity);
+		if (rr.rendered) continue;
+
+		rr.rendered = true;
 		
 		drawTexturedMesh(entity, projection_2D);
 	}
 	// stealth
 	for (Entity entity : registry.stealth.entities) {
 		if (!registry.motions.has(entity) || 
-				!registry.renderRequests.has(entity))
+			!registry.renderRequests.has(entity) ||
+			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
 			continue;
+
+		RenderRequest& rr = registry.renderRequests.get(entity);
+		if (rr.rendered) continue;
+
+		rr.rendered = true;
 		
 		drawTexturedMesh(entity, projection_2D);
 	}
 	// background decor
 	for (Entity entity : registry.backgroundDecors.entities) {
 		if (!registry.motions.has(entity) || 
-				!registry.renderRequests.has(entity))
+			!registry.renderRequests.has(entity) ||
+			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
 			continue;
+
+		RenderRequest& rr = registry.renderRequests.get(entity);
+		if (rr.rendered) continue;
+
+		rr.rendered = true;
 		
 		drawTexturedMesh(entity, projection_2D);
 	}
 	// level objects (doors)
 	for (Entity entity : registry.backLevelObjs.entities) {
 		if (!registry.motions.has(entity) || 
-				!registry.renderRequests.has(entity))
+			!registry.renderRequests.has(entity) ||
+			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
 			continue;
+
+		RenderRequest& rr = registry.renderRequests.get(entity);
+		if (rr.rendered) continue;
+
+		rr.rendered = true;
 		
 		drawTexturedMesh(entity, projection_2D);
 	}
 	// deadlies
 	for (Entity entity : registry.deadlys.entities) {
 		if (!registry.motions.has(entity) || 
-				!registry.renderRequests.has(entity))
+			!registry.renderRequests.has(entity) ||
+			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
 			continue;
+
+		RenderRequest& rr = registry.renderRequests.get(entity);
+		if (rr.rendered) continue;
+
+		rr.rendered = true;
 		
 		drawTexturedMesh(entity, projection_2D);
 	}
 	// player
 	for (Entity entity : registry.players.entities) {
 		if (!registry.motions.has(entity) || 
-				!registry.renderRequests.has(entity))
+			!registry.renderRequests.has(entity) ||
+			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
 			continue;
+
+		RenderRequest& rr = registry.renderRequests.get(entity);
+		if (rr.rendered) continue;
+
+		rr.rendered = true;
 		
 		drawTexturedMesh(entity, projection_2D);
 	}
 	// foreground obj
 	for (Entity entity : registry.foreLevelObjs.entities) {
 		if (!registry.motions.has(entity) || 
-				!registry.renderRequests.has(entity))
+			!registry.renderRequests.has(entity) ||
+			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
 			continue;
+
+		RenderRequest& rr = registry.renderRequests.get(entity);
+		if (rr.rendered) continue;
+
+		rr.rendered = true;
 		
 		drawTexturedMesh(entity, projection_2D);
 	}
 	// foreground decore
 	for (Entity entity : registry.foregroundDecors.entities) {
 		if (!registry.motions.has(entity) || 
-				!registry.renderRequests.has(entity))
+			!registry.renderRequests.has(entity) ||
+			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
 			continue;
+
+		RenderRequest& rr = registry.renderRequests.get(entity);
+		if (rr.rendered) continue;
+
+		rr.rendered = true;
 		
 		drawTexturedMesh(entity, projection_2D);
 	}
 	// world UI
 	for (Entity entity : registry.worldUIelems.entities) {
 		if (!registry.motions.has(entity) || 
-				!registry.renderRequests.has(entity))
+			!registry.renderRequests.has(entity) ||
+			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
 			continue;
+
+		RenderRequest& rr = registry.renderRequests.get(entity);
+		if (rr.rendered) continue;
+
+		rr.rendered = true;
 		
 		drawTexturedMesh(entity, projection_2D);
 	}
@@ -434,9 +488,8 @@ void RenderSystem::draw()
 	// display text above interactable when colliding
 	for (uint i = 0; i < registry.drawHelps.components.size(); i++) {
 		Entity entity = registry.drawHelps.entities[i];
-		float posx = registry.motions.get(entity).position.x + registry.motions.get(entity).scale.x / 2;
-		float posy = registry.motions.get(entity).position.y + registry.motions.get(entity).scale.y / 2;
-		renderText("E to open", posx, posy, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		vec2 position = worldToScreenCoords(registry.motions.get(entity).position);
+		renderText(registry.drawHelps.get(entity).text, position.x, position.y, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		registry.drawHelps.remove(entity);
 	}
 
@@ -445,6 +498,12 @@ void RenderSystem::draw()
 		renderText("fps: " + frames_string, window_width_px - 200, window_height_px - 50, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	}
 
+
+	GameManager& gm = registry.gameManagers.components[0];
+	if (gm.state == GAME_STATE::PAUSE) {
+		renderText("GAME PAUSED", window_width_px / 2 - 220 + 4, window_height_px * 3 / 4 - 4, 1.2f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+		renderText("GAME PAUSED", window_width_px / 2 - 220, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+	}
 
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);

@@ -23,8 +23,6 @@ bool showMovementControls = true;
 std::string currLevel = "";
 std::string defaultLevel = "../../../src/levels/level1.txt";
 
-LevelRegistry levels = LevelRegistry();
-
 // Create the bug world
 WorldSystem::WorldSystem()
 	: points(0)
@@ -89,10 +87,10 @@ GLFWwindow* WorldSystem::create_window() {
 	int height_px = mode->height;
 
 	// set 4th parameter to "glfwGetPrimaryMonitor()" to make it full screen
-	window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
+	// window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
 
 	// windowed version of create window for debugging purposes
-	// window = glfwCreateWindow(1920, 1080, "Ascension", nullptr, nullptr);
+	window = glfwCreateWindow(1920, 1080, "Ascension", nullptr, nullptr);
 
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
@@ -139,6 +137,8 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 	// Playing background music indefinitely
 	Mix_PlayMusic(background_music, -1);
 	fprintf(stderr, "Loaded music\n");
+
+	gameManager = createGameManager();
 
 	initPlayer();
 
@@ -448,6 +448,62 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	return true;
 }
 
+
+void WorldSystem::checkQuests() {
+	QuestManager& qm = registry.questmanagers.get(gameManager);
+
+	std::vector<int> completedQuests;
+	// 
+	for (int i = qm.openQuests.size() - 1; i >= 0; i--) {
+		int q = qm.openQuests[i];
+		bool questComplete = true;
+
+		Quest tq = *quests.quest_list[q];
+		
+		map<ITEM, int>::iterator it;
+		std::cout << "Checking quest " << tq.name << "...";
+
+		for (it = tq.itemRequirements.begin(); it != tq.itemRequirements.end(); it++) {
+			if (qm.inventory[(int) it->first] < it->second) {
+				questComplete = false;
+			}
+		}
+
+		if (questComplete) {
+			std::cout << " quest Complete!" << std::endl;
+			// subtract from inventory
+			for (it = tq.itemRequirements.begin(); it != tq.itemRequirements.end(); it++) {
+				qm.inventory[(int)it->first] -= it->second;
+			}
+			// unlock new quests
+
+			for (int nq : tq.childQuests) {
+				Quest openQuest = *quests.quest_list[nq];
+				std::cout << "New quest unlocked: " << openQuest.name << std::endl;
+				qm.openQuests.push_back(nq);
+			}
+
+			// set inventory for deletion
+			completedQuests.push_back(i);
+		}
+		else {
+			std::cout << " still not done" << std::endl;
+		}
+
+	}
+
+	
+	for (int cq : completedQuests) {
+		qm.openQuests.erase(qm.openQuests.begin() + cq);
+	}
+}
+
+void WorldSystem::addToInventory(Item& item) {
+	QuestManager& qm = registry.questmanagers.get(gameManager);
+
+	qm.inventory[(int)item.item_id]++;
+}
+
 void WorldSystem::stepBackgrounds() {
 	auto& playerCamera = registry.cameras.get(player);
 	auto& background_registry = registry.backgrounds;
@@ -497,6 +553,9 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 				}
 				if (c == '2') {
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+				}
+				if (c == 'i') {
+					createItem(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, true, false);
 				}
 				if (c == '3') {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
@@ -666,9 +725,11 @@ void WorldSystem::transitionLevel(Level& level, vec2 startPosition) {
 	// SWITCHING SCENE MUSIC
 	// Mix_HaltMusic();
 
+	// maybe don't need halt, just try loading new track and playing
+
 	// Mix_FreeMusic(background_music);
-	// background_music = Mix_LoadMUS(audio_path(level.background_track).c_str());
-	// Mix_PlayMusic(background_music, -1);
+	background_music = Mix_LoadMUS(audio_path(targetLevel.background_track).c_str());
+	Mix_PlayMusic(background_music, -1);
 	/************************/
 
 	registry.motions.get(player).position = startPosition;
@@ -701,6 +762,10 @@ void WorldSystem::handle_collisions() {
 			if (registry.interactables.has(entity_other)) {
 				int state = glfwGetKey(window, GLFW_KEY_E);
 				if (state == GLFW_PRESS) {
+					if (registry.items.has(entity_other)) {
+						addToInventory(registry.items.get(entity_other));
+						checkQuests();
+					}
 					if (registry.interactables.get(entity_other).disappears == true) {
 						registry.stealth.emplace_with_duplicates(entity);
 						registry.stealth.get(entity).timer = PLAYER_STEALTH_TIMER;
@@ -828,8 +893,17 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	//	);
 	//}
 	// QUIT GAME ON ESCAPE: NECESSARY FOR FULL SCREEN
-	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
+	if (action == GLFW_REPEAT && key == GLFW_KEY_ESCAPE) {
 		glfwSetWindowShouldClose(window, 1);
+	}
+	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
+		GameManager& gm = registry.gameManagers.components[0];
+		if (gm.state == GAME_STATE::PLAY) {
+			gm.state = GAME_STATE::PAUSE;
+		}
+		else {
+			gm.state = GAME_STATE::PLAY;
+		}
 	}
 	Mob& mob = registry.mobs.get(player);
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////

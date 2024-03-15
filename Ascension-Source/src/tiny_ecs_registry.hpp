@@ -12,6 +12,7 @@ class ECSRegistry
 public:
 	// Manually created list of all components this game has
 	// TODO: A1 add a LightUp component
+	ComponentContainer<GameManager> gameManagers;
 	ComponentContainer<LevelElement> levelElements;
 	ComponentContainer<DeathTimer> deathTimers;
 	ComponentContainer<Motion> motions;
@@ -33,7 +34,10 @@ public:
 	ComponentContainer<DebugComponent> debugComponents;
 	ComponentContainer<vec3> colors;
 	ComponentContainer<Solid> solids;
+
+	ComponentContainer<Item> items;
 	ComponentContainer<Interactable> interactables;
+
 	ComponentContainer<Transition> transitions;
 	ComponentContainer<drawHelp> drawHelps;
 	ComponentContainer<drawInitial> drawInits;
@@ -56,11 +60,15 @@ public:
 	ComponentContainer<DamageTimer> dmgTimers; 
 	ComponentContainer<AttackAnimation> attackAnimations;
 
+	ComponentContainer<Quest> quests;
+	ComponentContainer<QuestManager> questmanagers;
+
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
 	{
 		// TODO: A1 add a LightUp component
+		registry_list.push_back(&gameManagers);
 		registry_list.push_back(&levelElements);
 		registry_list.push_back(&deathTimers);
 		registry_list.push_back(&motions);
@@ -82,7 +90,10 @@ public:
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);
 		registry_list.push_back(&solids);
+
+		registry_list.push_back(&items);
 		registry_list.push_back(&interactables);
+
 		registry_list.push_back(&transitions);
 		registry_list.push_back(&drawHelps);
 		registry_list.push_back(&drawInits);
@@ -104,6 +115,9 @@ public:
 		registry_list.push_back(&invincibilityTimers);
 		registry_list.push_back(&dmgTimers);
 		registry_list.push_back(&attackAnimations);
+
+		registry_list.push_back(&quests);
+		registry_list.push_back(&questmanagers);
 	}
 
 	void clear_all_components() {

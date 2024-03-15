@@ -20,5 +20,5 @@ public:
 	}
 
 private:
-	Entity player;
+
 };
