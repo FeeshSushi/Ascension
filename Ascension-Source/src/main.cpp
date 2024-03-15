@@ -24,6 +24,9 @@ int main()
 	AISystem aiSystem;
 	AnimationSystem animationSystem;
 
+	LevelRegistry levels = LevelRegistry();
+	QuestRegistry quests = QuestRegistry();
+
 	// Initializing window
 	GLFWwindow* window = world.create_window();
 	if (!window) {
@@ -35,8 +38,8 @@ int main()
 
 
 	// initialize the main systems
-	renderer.init(window);
-	world.init(&renderer);
+	renderer.init(window, quests);
+	world.init(&renderer, levels, quests);
 
 
 	// matrix transformation

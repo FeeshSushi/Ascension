@@ -431,7 +431,16 @@ void RenderSystem::draw()
 
 	// 	// Note, its not very efficient to access elements indirectly via the entity
 	// 	// albeit iterating through all Sprites in sequence. A good point to optimize
-	// 	drawTexturedMesh(entity, projection_2D);
+	// 
+	// QUEST DISPLAY
+	QuestManager& qm = registry.questmanagers.components[0];
+	float startY = window_height_px - 128;
+	renderText("Open quests:", 4.f, startY, 0.5f, glm::vec3(1.0f, 1.0f, 0.5f), glm::mat4(1.0f));
+	for (int q : qm.openQuests) {
+		startY -= 48;
+		std::string questName = quests.quest_list[q]->name;
+		renderText(questName, 4.f, startY, 0.4f, glm::vec3(1.0f, 1.0f, 0.5f), glm::mat4(1.0f));
+	}	
 	// }
 /*************************/
 
