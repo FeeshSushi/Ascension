@@ -36,10 +36,13 @@ Entity createDoor(RenderSystem* renderer, vec2 createPosition, vec2 targetPlayer
 Entity createBug(RenderSystem* renderer, vec2 position);
 // the enemy
 Entity createEagle(RenderSystem* renderer, vec2 position);
-Entity createEnemy(RenderSystem* renderer, vec2 pos);
+Entity createTree(RenderSystem* renderer, vec2 pos);
+Entity createBirdo(RenderSystem* renderer, vec2 pos);
+Entity createDiveBirdo(RenderSystem* renderer, vec2 pos);
 // a red line for debugging purposes
 Entity createLine(vec2 position, vec2 size);
 // a egg
 Entity createEgg(vec2 pos, vec2 size);
+Entity createBush(RenderSystem* renderer, vec2 pos);
 
 

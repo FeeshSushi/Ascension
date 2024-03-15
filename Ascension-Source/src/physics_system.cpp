@@ -87,7 +87,7 @@ void draw_hitbox(Entity e, vec2 bbox) {
 			if (physics.inAir) {
 				color = { 255.f, 255.f, 0.f };
 			}
-		}/*
+		}
 		else if (registry.deadlys.has(e)) { // Enemy hitbox: WHITE on idle, BLUE on alert, RED on chase
 			if (registry.deadlys.get(e).state == ENEMY_STATE_ID::CHASE) {
 				color = { 255.f, 0.f, 0.f };
@@ -109,7 +109,7 @@ void draw_hitbox(Entity e, vec2 bbox) {
 		}
 		else {
 			color = { 0.f, 0.f, 0.f };
-		}*/
+		}
 		registry.colors.insert(l1, color);
 		registry.colors.insert(l2, color);
 		registry.colors.insert(l3, color);
@@ -255,7 +255,7 @@ void stepPlayerMovement(float elapsed_ms) {
 		Physics& physics = registry.physicsObjs.get(playerEntity);
 		Mob& mob = registry.mobs.get(playerEntity);
 
-		if (!player.is_dead) {
+		if (!player.is_dead && !registry.stealth.has(playerEntity)) {
 			int hdir = player.key_right - player.key_left;
 			physics.targetVelocity.x = mob.moveSpeed * hdir;
 
@@ -485,6 +485,7 @@ void PhysicsSystem::step(float elapsed_ms)
 				Entity entity_j = collider_container.entities[j];
 				// Create a collisions event
 				// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
+				
 				if (!registry.solids.has(entity_i) || !registry.solids.has(entity_j)) {
 					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
 					registry.collisions.emplace_with_duplicates(entity_j, entity_i);

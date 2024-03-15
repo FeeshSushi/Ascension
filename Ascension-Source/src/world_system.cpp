@@ -192,73 +192,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	}
 
-	///////////////////////////////////////////////////////
-	// DISABLED FOR NOW
-	//////////////////////////////////////////////////////
-	/*
-	// Spawning new eagles
-	next_eagle_spawn -= elapsed_ms_since_last_update * current_speed;
-	if (registry.deadlys.components.size() <= MAX_EAGLES && next_eagle_spawn < 0.f) {
-		// Reset timer
-		next_eagle_spawn = (EAGLE_DELAY_MS / 2) + uniform_dist(rng) * (EAGLE_DELAY_MS / 2);
-		// Create eagle with random initial position
-        createEnemy(renderer, vec2(50.f + uniform_dist(rng) * (window_width_px - 100.f), 100.f));
-	}
-
-	// Spawning new bug
-	next_bug_spawn -= elapsed_ms_since_last_update * current_speed;
-	if (registry.eatables.components.size() <= MAX_BUG && next_bug_spawn < 0.f) {
-		// !!!  TODO A1: Create new bug with createBug({0,0}), as for the Eagles above
-	}
-	*/
-
-	/*
-	if (registry.deadlys.entities.size() > 0) {
-		Motion& motion = registry.motions.get(registry.deadlys.entities[0]);
-		if (motion.position.x < 32.f || motion.position.x > 380.f) { // Enemy spawn at (325, 550)
-	
-			motion.velocity.x = -motion.velocity.x;
-			motion.scale *= -1;
-		}
-	}
-	if (registry.deadlys.entities.size() > 0) { //UPDATED IN MERGE WITH ENEMYAI
-		Entity entity = registry.deadlys.entities[1];
-		Motion& eMotion = registry.motions.get(entity);
-		Motion& pMotion = registry.motions.get(registry.players.entities[0]); // Assuming there is only one player
-		if (pMotion.position.x - eMotion.position.x > 1.f) {
-			eMotion.velocity.x = eMotion.speed;
-			eMotion.scale = vec2(abs(eMotion.scale.x)*-1.f, abs(eMotion.scale.y));
-		}
-		else if (pMotion.position.x - eMotion.position.x < 1.f) {
-			eMotion.velocity.x = -eMotion.speed;
-			eMotion.scale = abs(eMotion.scale);
-		}
-		else {
-			eMotion.velocity.x = 0.f;
-		}
-	}*/
-
-	//// follow the player
-	//for (Entity entity : registry.deadlys.entities) {
-	//	Motion& eMotion = registry.motions.get(entity);
-	//	Motion& pMotion = registry.motions.get(registry.players.entities[0]); // Assuming there is only one player
-
-	//	eMotion.direction.x = pMotion.position.x - eMotion.position.x;
-	//	eMotion.direction.y = pMotion.position.y - eMotion.position.y;
-
-	//	float hyp = sqrt(eMotion.direction.x * eMotion.direction.x + eMotion.position.y * eMotion.direction.y);
-	//	eMotion.direction.x /= hyp;
-	//	eMotion.direction.y /= hyp;
-
-	//	eMotion.position.x += eMotion.direction.x * 2;
-	//	eMotion.position.y += eMotion.direction.y * 2;
-	//}
-
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-	// TODO A2: HANDLE EGG SPAWN HERE
-	// DON'T WORRY ABOUT THIS UNTIL ASSIGNMENT 2
-	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-  
 	// Processing the chicken state
 	assert(registry.screenStates.components.size() <= 1);
     ScreenState &screen = registry.screenStates.components[0];
@@ -301,6 +234,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			mob.dashRightCounter_ms = 0;
 		}
 	};*/
+
 	// Player stealth and invincibility timer 
 	for (Entity entity : registry.players.entities) {
 		if (registry.stealth.has(entity)) {
@@ -356,7 +290,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	}
 
-
 	for (Entity entity : registry.deadlys.entities) {
 		if (registry.motions.has(entity)) {
 			Physics& physics = registry.physicsObjs.get(entity);
@@ -382,7 +315,19 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			if (deadly.state == ENEMY_STATE_ID::ALERT && deadly.alertTimer > 0) {
 				deadly.alertTimer -= elapsed_ms_since_last_update;
 			}
+			if (deadly.state == ENEMY_STATE_ID::CHASE && deadly.attackTimer > 0) {
+				deadly.attackTimer -= elapsed_ms_since_last_update;
+			}
 			if (deadly.state == ENEMY_STATE_ID::CHASE && deadly.chaseTimer > 0) {
+				deadly.chaseTimer -= elapsed_ms_since_last_update;
+			}
+			if (deadly.alertTimer > 0) {
+				deadly.alertTimer -= elapsed_ms_since_last_update;
+			}
+			if (deadly.attackTimer > 0) {
+				deadly.attackTimer -= elapsed_ms_since_last_update;
+			}
+			if (deadly.chaseTimer > 0) {
 				deadly.chaseTimer -= elapsed_ms_since_last_update;
 			}
 		}
@@ -421,15 +366,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	//		}
 	//	);
 	//}
-
-
-
-	//if (!motion.on_solid && motion.velocity.y > 0) {
-	//	std::cout << "player is falling!" << std::endl;
-	//	std::cout << motion.on_solid << std::endl;
-	//	std::cout << motion.velocity.y << std::endl;
-	//}
-
 
 
 	//Player& playerStruct = registry.players.get(player);
@@ -565,13 +501,18 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 					createItem(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, true, false);
 				}
 				if (c == '3') {
-					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+					createTree(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
 					std::cout << "Creating enemy at " << (int)starting_x_coord << ", " << line_num * WALL_TILE_SIZE << std::endl;
 				}
 				if (c == '4') {
 					createCameraTether(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 1080, 720 }, 1.4);
 				}
-				
+				if (c == '6') {
+					createBirdo(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+				}
+				if (c == 'b') {
+					createBush(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
 			max_width = starting_x_coord > max_width ? starting_x_coord : max_width;
@@ -776,19 +717,15 @@ void WorldSystem::handle_collisions() {
 			Player& playerComponent = registry.players.get(entity);
 
 			if (registry.interactables.has(entity_other)) {
-				int state = glfwGetKey(window, GLFW_KEY_E);
-				if (state == GLFW_PRESS) {
-					if (registry.items.has(entity_other)) {
-						addToInventory(registry.items.get(entity_other));
-						checkQuests();
-					}
-					if (registry.interactables.get(entity_other).disappears == true) {
-						registry.stealth.emplace_with_duplicates(entity);
-						registry.stealth.get(entity).timer = PLAYER_STEALTH_TIMER;
-						registry.remove_all_components_of(entity_other); // does the entity need to be deleted somehow?
-					}
-					else if (registry.interactables.get(entity_other).changes == true) {
-						registry.motions.get(entity_other).scale = { 20, 20 };
+				if (playerComponent.key_interact) {
+					Interactable& interactable = registry.interactables.get(entity_other);
+					if (interactable.type == INTERACTABLE_TYPE_ID::STEALTH) {
+						if (!registry.stealth.has(entity)) {
+							registry.stealth.emplace_with_duplicates(entity);
+						}
+						else {
+							registry.stealth.remove(entity);
+						}		
 					}
 				}
 			}
@@ -812,8 +749,9 @@ void WorldSystem::handle_collisions() {
 
 			// Checking Player - Deadly collisions
 			//if (registry.deadlys.has(entity_other) && !registry.stealth.has(entity)) { //for future stealth
-			if (registry.deadlys.has(entity_other)) {
-				if (!playerComponent.is_dead && !registry.invincibilityTimers.has(entity)) {
+			if (registry.deadlys.has(entity_other) || registry.projectiles.has(entity_other)) {
+				if (!registry.stealth.has(player)){
+					if (!playerComponent.is_dead && !registry.invincibilityTimers.has(entity)) {
 					Physics& physics = registry.physicsObjs.get(entity);
 					physics.velocity.x = (physics.velocity.x > 0) ? -200: 200;
 					playerComponent.hurt = true;
@@ -830,12 +768,16 @@ void WorldSystem::handle_collisions() {
 						registry.jumpUpAnimations.remove(entity);
 						registry.attackAnimations.remove(entity);
 						registry.invincibilityTimers.remove(entity);
-						registry.deathAnimations.insert(entity, DeathAnimation(13, 4));						
-					}
-				}
+						registry.deathAnimations.insert(entity, DeathAnimation(13, 4));	
+            
+						if (registry.projectiles.has(entity)) {
+							registry.remove_all_components_of(entity_other);
+					  }
+				  }
+        }
 				else {
 					playerComponent.hurt = false;
-				}
+        }
 			}
 			// Checking Player - Eatable collisions
 			else if (registry.eatables.has(entity_other)) {
@@ -871,7 +813,19 @@ void WorldSystem::handle_collisions() {
 		} 
 	}
 
+	// If the projectile makes contact with a solid ** currently only floor **
+	for (auto& p: registry.projectiles.entities) {
+		Physics& physics = registry.physicsObjs.get(p);
+		if (physics.velocity.y == 0 || physics.velocity.x != 0) {
+			registry.remove_all_components_of(p);
+		}
+	
+	}
+
 	// Remove all collisions from this simulation step
+	
+	Player& player = registry.players.get(registry.players.entities[0]);
+	player.key_interact = false;
 	registry.collisions.clear();
 }
 
@@ -1009,28 +963,12 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 	}
 
-	/*
+	
 	// transitions
 	if (action == GLFW_PRESS && key == GLFW_KEY_E) {
-		auto& collisionsRegistry = registry.collisions;
-		for (uint i = 0; i < collisionsRegistry.components.size(); i++) {
-			// The entity and its collider
-			Entity entity = collisionsRegistry.entities[i];
-			Entity entity_other = collisionsRegistry.components[i].other;
-
-			// For now, we are only interested in collisions that involve the chicken
-			if (registry.players.has(entity)) {
-				// transitions
-				if (registry.transitions.has(entity_other)) {
-					if (registry.interactables.has(entity_other)) {
-						//RenderSystem::renderText("fps: " + frames_string, window_width_px - 200, window_height_px - 50, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
-							loadLevel(registry.transitions.get(entity_other).nextLocation);
-							registry.remove_all_components_of(entity_other);
-					}
-				}
-			}
-		}
-	}*/
+		Player& playerComp = registry.players.get(player);
+		playerComp.key_interact = true;
+	}
 
 	// Resetting game
 	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {

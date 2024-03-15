@@ -10,8 +10,8 @@ enum class TEXTURE_ASSET_ID;
 enum class ENEMY_TYPE_ID;
 enum class ENEMY_STATE_ID;
 enum class PLAYER_STATE_ID;
+enum class INTERACTABLE_TYPE_ID;
 const float ENEMY_ALERT_TIMER = 3000;
-const float PLAYER_STEALTH_TIMER = 10000;
 
 enum class GAME_STATE {
 	MENU = 0,
@@ -31,6 +31,7 @@ struct GameManager
 struct Player
 {
 	bool key_right, key_left, key_jump, key_down;
+	bool key_interact;
 	bool is_dead = false;
 	bool is_falling = false;
 	int health = 10;
@@ -39,7 +40,7 @@ struct Player
 
 struct Stealth
 {
-	float timer = 0;
+
 };
 
 // Enemy Component
@@ -48,8 +49,12 @@ struct Deadly
 	ENEMY_TYPE_ID type;
 	ENEMY_STATE_ID state;
 	float aggroDistance;
-	float chaseTimer = 0;
-	float alertTimer = 0;
+	float attackTimer = 0; // For spacing out attacks
+	float alertTimer = 0; // For retaining alert state
+	float chaseTimer = 0; // For some mobs that will calc position every X frames
+	bool attacking = false;
+	vec2 targetPosition = { 0, 0 };
+	vec2 originalPosition = { 0, 0 };
 	vec2 patrolPosition; //Position where deadly will patrol back and forth from (x-30 <= patrolPosition <= x+30)
 	int health = 3;
 	bool hurt = false;
@@ -129,6 +134,7 @@ struct Invisible
 struct Interactable {
 	bool disappears = true;
 	bool changes = false;
+	INTERACTABLE_TYPE_ID type;
 	std::string interactText = "E to interact";
 };
 
@@ -232,6 +238,10 @@ struct Mob {
 	bool on_solid = true;
 	float testVar = 0;
 	*/
+
+};
+
+struct Projectile {
 
 };
 
@@ -633,7 +643,9 @@ const int player_state_count = (int)PLAYER_STATE_ID::PLAYER_COUNT;
 
 enum class ENEMY_TYPE_ID {
 	TREE = 0,
-	ENEMY_TYPE_COUNT = TREE + 1
+	BIRDO = 1,
+	DIVE_BIRDO = 2,
+	ENEMY_TYPE_COUNT = DIVE_BIRDO + 1
 };
 const int enemy_type_count = (int)ENEMY_TYPE_ID::ENEMY_TYPE_COUNT;
 
@@ -644,6 +656,14 @@ enum class ENEMY_STATE_ID {
 	ENEMY_COUNT = CHASE + 1
 };
 const int enemy_state_count = (int)ENEMY_STATE_ID::ENEMY_COUNT;
+
+enum class INTERACTABLE_TYPE_ID {
+	ITEM = 0,
+	DOOR = 1,
+	STEALTH = 2,
+	INTERACTABLE_COUNT = STEALTH + 1
+};
+const int interactable_state_count = (int)INTERACTABLE_TYPE_ID::INTERACTABLE_COUNT;
 
 struct RenderRequest {
 	TEXTURE_ASSET_ID used_texture = TEXTURE_ASSET_ID::TEXTURE_COUNT;
