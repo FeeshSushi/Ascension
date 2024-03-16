@@ -62,6 +62,7 @@ private:
 	// inventory and quests
 	void checkQuests();
 	void addToInventory(Item& item);
+	void enterBattle(bool enter);
 
 	// OpenGL window handle
 	GLFWwindow* window;
@@ -80,7 +81,8 @@ private:
 	Entity changingItem;
 
 	// music references
-	Mix_Music* background_music;
+	Mix_Chunk* background_music;
+	Mix_Chunk* cabin_background_music;
 	Mix_Chunk* chicken_dead_sound;
 	Mix_Chunk* chicken_eat_sound;
 
@@ -90,4 +92,5 @@ private:
 	// C++ random number generator
 	std::default_random_engine rng;
 	std::uniform_real_distribution<float> uniform_dist; // number between 0..1
+
 };

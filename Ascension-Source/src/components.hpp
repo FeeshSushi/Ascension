@@ -32,6 +32,7 @@ struct Player
 {
 	bool key_right, key_left, key_jump, key_down;
 	bool key_interact;
+	bool in_battle = false;
 	bool is_dead = false;
 	bool is_falling = false;
 	int health = 10;
@@ -419,6 +420,7 @@ struct Level {
 	std::vector<Background> backgrounds; // include them in reverse render order: last background gets rendered first
 	std::vector<TransitionData> doors;
 	std::string background_track;
+	std::string second_background_track;
 };
 
 // component used in game
@@ -764,6 +766,7 @@ private:
 
 		// define music
 		forestLevel.background_track = "BEGINNINGS.wav";
+		forestLevel.second_background_track = "ASCENSION.wav";
 	}
 
 	void initCabin() {
@@ -785,6 +788,7 @@ private:
 
 		// define music
 		cabinLevel.background_track = "music.wav";
+		cabinLevel.second_background_track = "BEGINNINGS.wav";
 	}
 
 	void initLevels() {

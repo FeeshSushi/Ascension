@@ -122,7 +122,6 @@ void AISystem::handleTreeAI(Entity& entity, RenderSystem& renderer) {
 			physics.targetVelocity.x = -dir.x * (mob.moveSpeed + 100);
 			deadly.state = ENEMY_STATE_ID::CHASE;
 		}
-		
 		else { // RETURN TO POSITION
 			vec2 patrolVector = deadly.patrolPosition - motion.position;
 			vec2 dir2 = glm::normalize(patrolVector);
@@ -323,6 +322,7 @@ void AISystem::handleBirdAI(Entity& entity, RenderSystem& renderer) {
 	Motion& motion = registry.motions.get(entity);
 	Physics& physics = registry.physicsObjs.get(entity);
 	Entity& player = registry.players.entities[0];
+	Player& playerCom = registry.players.get(player);
 	bool stealth = registry.stealth.has(player);
 	vec2 playerPos = registry.motions.get(player).position;
 	vec2 distVector = motion.position - playerPos;
@@ -331,6 +331,7 @@ void AISystem::handleBirdAI(Entity& entity, RenderSystem& renderer) {
 
 	
 	if (deadly.state == ENEMY_STATE_ID::IDLE) {
+		playerCom.in_battle = false;
 		physics.targetVelocity.x = 0;
 		physics.targetVelocity.y = 0;
 		if (deadly.aggroDistance > dist && !stealth) { // CHASE
@@ -366,6 +367,7 @@ void AISystem::handleBirdAI(Entity& entity, RenderSystem& renderer) {
 		
 	}
 	else if (deadly.state == ENEMY_STATE_ID::CHASE) {
+		playerCom.in_battle = true;
 		if (deadly.aggroDistance < dist || stealth) {
 			deadly.state = ENEMY_STATE_ID::ALERT;
 			deadly.alertTimer = ENEMY_ALERT_TIMER;

@@ -35,7 +35,7 @@ WorldSystem::WorldSystem()
 WorldSystem::~WorldSystem() {
 	// Destroy music components
 	if (background_music != nullptr)
-		Mix_FreeMusic(background_music);
+		Mix_FreeChunk(background_music);
 	if (chicken_dead_sound != nullptr)
 		Mix_FreeChunk(chicken_dead_sound);
 	if (chicken_eat_sound != nullptr)
@@ -117,13 +117,15 @@ GLFWwindow* WorldSystem::create_window() {
 		return nullptr;
 	}
 
-	background_music = Mix_LoadMUS(audio_path("BEGINNINGS.wav").c_str());
+	background_music = Mix_LoadWAV(audio_path("BEGINNINGS.wav").c_str());
+	cabin_background_music = Mix_LoadWAV(audio_path("ASCENSION.wav").c_str());
 	chicken_dead_sound = Mix_LoadWAV(audio_path("chicken_dead.wav").c_str());
 	chicken_eat_sound = Mix_LoadWAV(audio_path("chicken_eat.wav").c_str());
 
 	if (background_music == nullptr || chicken_dead_sound == nullptr || chicken_eat_sound == nullptr) {
 		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n make sure the data directory is present",
 			audio_path("BEGINNINGS.wav").c_str(),
+			audio_path("ASCENSION.wav").c_str(),
 			audio_path("chicken_dead.wav").c_str(),
 			audio_path("chicken_eat.wav").c_str());
 		return nullptr;
@@ -135,7 +137,10 @@ GLFWwindow* WorldSystem::create_window() {
 void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels, QuestRegistry quests) {
 	this->renderer = renderer_arg;
 	// Playing background music indefinitely
-	Mix_PlayMusic(background_music, -1);
+	Mix_PlayChannel(6, background_music, -1); //CHANNEL 6: normal theme
+	Mix_PlayChannel(7, cabin_background_music, -1); //CHANNEL 7: battle theme
+	Mix_Volume(6, 128);
+	Mix_Volume(7, 0); // mute at start
 	fprintf(stderr, "Loaded music\n");
 
 	gameManager = createGameManager();
@@ -345,6 +350,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// assuming the player will always be present here
 	Player& playerStruct = registry.players.get(player);
 	Physics& physics = registry.physicsObjs.get(player);
+	enterBattle(playerStruct.in_battle);
 
 	//if (mob.falling && physics.inAir) {
 	//if (physics.inAir) {
@@ -687,12 +693,18 @@ void WorldSystem::transitionLevel(Level& level, vec2 startPosition) {
 	// maybe don't need halt, just try loading new track and playing
 
 	// Mix_FreeMusic(background_music);
-	background_music = Mix_LoadMUS(audio_path(targetLevel.background_track).c_str());
-	Mix_PlayMusic(background_music, -1);
+	background_music = Mix_LoadWAV(audio_path(targetLevel.background_track).c_str());
+	cabin_background_music = Mix_LoadWAV(audio_path(targetLevel.second_background_track).c_str());
+	Mix_PlayChannel(6, background_music, -1);
+	Mix_PlayChannel(7, cabin_background_music, -1);
+	Mix_Volume(6, 128);
+	Mix_Volume(7, 20);
+	
 	/************************/
 
 	registry.motions.get(player).position = startPosition;
 	registry.players.get(player).is_dead = false;
+	registry.players.get(player).in_battle= false;
 
 	// WE CAN DO LEVEL LOAD AND UNLOAD ANIMATIONS HERE IF YOU WANT
 	Camera& cam = registry.cameras.components[0];
@@ -1022,4 +1034,14 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 	(vec2)mouse_position; // dummy to avoid compiler warning
+}
+
+void WorldSystem::enterBattle(bool enter) {
+	if(enter){
+		Mix_Volume(7, 20);
+		Mix_Volume(6, 0);
+	} else {
+		Mix_Volume(7, 0);
+		Mix_Volume(6, 128);
+	}					
 }
