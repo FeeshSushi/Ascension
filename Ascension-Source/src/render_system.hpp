@@ -123,8 +123,21 @@ class RenderSystem {
 			player_attack_textures_path("Player_Attack_Frame_7.png"),
 			player_attack_textures_path("Player_Attack_Frame_8.png"),
 			player_attack_textures_path("Player_Attack_Frame_9.png"),
-			player_attack_textures_path("Player_Attack_Frame_10.png"),
-			player_attack_textures_path("Player_Attack_Frame_11.png")
+
+			player_attack_up_textures_path("Up_Attack_Frame_1.png"),
+			player_attack_up_textures_path("Up_Attack_Frame_2.png"),
+			player_attack_up_textures_path("Up_Attack_Frame_3.png"),
+			player_attack_up_textures_path("Up_Attack_Frame_4.png"),
+			player_attack_up_textures_path("Up_Attack_Frame_5.png"),
+			player_attack_up_textures_path("Up_Attack_Frame_6.png"),
+			player_attack_up_textures_path("Up_Attack_Frame_7.png"),
+
+			attack_slash_textures_path("Slash_Frame_1.png"),
+			attack_slash_textures_path("Slash_Frame_2.png"),
+			attack_slash_textures_path("Slash_Frame_3.png"),
+			attack_slash_textures_path("Slash_Frame_4.png"),
+			attack_slash_textures_path("Slash_Frame_5.png"),
+
 	};
 
 	std::array<GLuint, effect_count> effects;

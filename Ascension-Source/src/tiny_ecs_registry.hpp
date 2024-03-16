@@ -59,6 +59,8 @@ public:
 	ComponentContainer<InvincibilityTimer> invincibilityTimers;
 	ComponentContainer<DamageTimer> dmgTimers; 
 	ComponentContainer<AttackAnimation> attackAnimations;
+	ComponentContainer<AttackUpAnimation> attackUpAnimations;
+	ComponentContainer<SlashAnimation> slashAnimations;
 	ComponentContainer<DrawEnemyHP> drawEnemyHPs;
 
 	ComponentContainer<Quest> quests;
@@ -116,6 +118,8 @@ public:
 		registry_list.push_back(&invincibilityTimers);
 		registry_list.push_back(&dmgTimers);
 		registry_list.push_back(&attackAnimations);
+		registry_list.push_back(&attackUpAnimations);
+		registry_list.push_back(&slashAnimations);
 
 		registry_list.push_back(&quests);
 		registry_list.push_back(&questmanagers);
