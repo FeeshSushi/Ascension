@@ -2,46 +2,26 @@
 #include "common.hpp"
 #include <vector>
 #include <unordered_map>
-#include <string>
 #include "../ext/stb_image/stb_image.h"
-#include <map>
 
-enum class TEXTURE_ASSET_ID;
+
 enum class ENEMY_TYPE_ID;
 enum class ENEMY_STATE_ID;
 enum class PLAYER_STATE_ID;
-enum class INTERACTABLE_TYPE_ID;
 const float ENEMY_ALERT_TIMER = 3000;
-
-enum class GAME_STATE {
-	MENU = 0,
-	PLAY = MENU + 1,
-	PAUSE = PLAY + 1,
-	END = PAUSE + 1,
-	STATE_COUNT = END + 1,
-};
-const int state_count = (int) GAME_STATE::STATE_COUNT;
-
-struct GameManager
-{
-	GAME_STATE state;
-};
+const float PLAYER_STEALTH_TIMER = 10000;
 
 // Player component
 struct Player
 {
-	bool key_right, key_left, key_jump, key_down;
-	bool key_interact;
-	bool in_battle = false;
+	bool key_right, key_left, key_jump;
 	bool is_dead = false;
 	bool is_falling = false;
-	int health = 10;
-	bool hurt = false;
 };
 
 struct Stealth
 {
-
+	float timer = 0;
 };
 
 // Enemy Component
@@ -50,15 +30,9 @@ struct Deadly
 	ENEMY_TYPE_ID type;
 	ENEMY_STATE_ID state;
 	float aggroDistance;
-	float attackTimer = 0; // For spacing out attacks
-	float alertTimer = 0; // For retaining alert state
-	float chaseTimer = 0; // For some mobs that will calc position every X frames
-	bool attacking = false;
-	vec2 targetPosition = { 0, 0 };
-	vec2 originalPosition = { 0, 0 };
+	float chaseTimer = 0;
+	float alertTimer = 0;
 	vec2 patrolPosition; //Position where deadly will patrol back and forth from (x-30 <= patrolPosition <= x+30)
-	int health = 3;
-	bool hurt = false;
 };
  
 
@@ -76,8 +50,6 @@ struct Camera
 	float defaultZoom = 1.0;
 	float interpSpeed = 0.03;
 	float offsetDist = 196.f;
-
-	vec2 bounds = { window_width_px, window_height_px };
 };
 
 struct CameraTether
@@ -91,38 +63,6 @@ struct CameraTether
 struct Solid
 {
 	vec2 position = { 0, 0 };
-	bool topFaceOnly = false;
-};
-
-struct InvincibilityTimer {
-	float invinc_counter_ms;
-	float flash_counter_ms;
-	float flash_count;
-	bool flash = true;
-	int num_flash;
-	int curr_flash_count = 0;
-
-	InvincibilityTimer(float invinc_counter, int num_flashes) {
-		this->invinc_counter_ms = invinc_counter;
-		this->flash_counter_ms = invinc_counter / num_flashes;
-		this->flash_count = invinc_counter / num_flashes;
-		this->num_flash = num_flashes;
-	}
-};
-
-struct AttackAnimation {
-	int numFrames;
-	float frameSpeed = (1.f / 24.f) * 1000.f;
-	float currTime = 0.f;
-	int currentFrame = 0;
-	int runFrameVectorIndex;
-	int frameToRenderSwordMesh;
-
-	AttackAnimation(int numFrames, int index, int frameToRenderSwordMesh) {
-		this->numFrames = numFrames;
-		this->runFrameVectorIndex = index;
-		this->frameToRenderSwordMesh = frameToRenderSwordMesh;
-	};
 };
 
 // invisible things that show up only in debug mode
@@ -135,33 +75,11 @@ struct Invisible
 struct Interactable {
 	bool disappears = true;
 	bool changes = false;
-	INTERACTABLE_TYPE_ID type;
-	std::string interactText = "E to interact";
-};
-
-enum class ITEM {
-	NO_ITEM = 0,
-	APPLE = NO_ITEM + 1,
-	ROPE = APPLE + 1,
-	ITEM_COUNT = ROPE + 1,
-};
-const int item_count = (int) ITEM::ITEM_COUNT;
-
-struct Item {
-	ITEM item_id;
 };
 
 // All elements with gravity will fall
 struct Gravity {
 	float grav = 9.8f * 256;
-};
-
-struct Physics {
-	vec2 velocity = { 0.f, 0.f };
-	vec2 targetVelocity = { 0.f, 0.f };
-	bool inAir = false;
-	float airDrag = 0.002;
-	float groundDrag = 0.05;
 };
 
 // Define animator parameters
@@ -201,57 +119,46 @@ struct DeathAnimation {
 	};
 };
 
-// any entity with motion and can move (enemies, NPC, player)
-struct Mob {
-
-	float moveSpeed;
-	float jumpSpeed;
-	float hurtSpeed;
-
-
-	/*
-	vec2 targetVelocity = { 0, 0 };
-
-
-	
-	float fastFallMultiplier = 600.f;
-	float fallMultiplier = 18.f;
-	float lowJumpMultiplier = 10.f;
-	float highJumpMultiplier = 7.f;
-	float xFloorDrag = 0.7f;
-	float xAirDrag = 0.7f;
-	float dashMultiplier = 2.5f;
-	float maxSpeed = 512.f;
-
-	float dashLeftCounter_ms = 0.f;
-	float dashRightCounter_ms = 0.f;
-
-	bool applyGroundDrag = false;
-	bool applyAirDrag = false;
-	bool goingUp = false;
-	bool fastFall = false;
-	bool dashLeftTest = false;
-	bool dashRightTest = false;
-	bool moving = false;
-	bool jumpHeld = false;
-
-	bool falling = false;
-	bool on_solid = true;
-	float testVar = 0;
-	*/
-
-};
-
-struct Projectile {
-
+struct Background {
+	vec2 initPos = { 0.f, 0.f };
+	float dist = .9f;
 };
 
 // All data relevant to the shape and motion of entities
 struct Motion {
 	vec2 position = { 0, 0 };
 	float angle = 0;
+	vec2 velocity = { 0, 0 };
+	vec2 curVelocity = { 0, 0 };
 	vec2 direction = { 0, 0 };
 	vec2 scale = { 10, 10 };
+  
+	float fastFallMultiplier = 600.f;
+	float fallMultiplier = 18.f;
+	float lowJumpMultiplier = 10.f;
+	float highJumpMultiplier = 7.f;
+	float xFloorDrag = 0.7f;
+	float xAirDrag = 0.7f; 
+	float dashMultiplier = 2.5f;
+	float speed = 512.f;
+	float maxSpeed = 512.f;
+
+	float dashLeftCounter_ms = 0.f;
+	float dashRightCounter_ms = 0.f;
+	
+	bool applyGroundDrag = false;
+	bool applyAirDrag = false;
+	bool goingUp = false;
+	bool fastFall = false;
+	bool dashLeftTest = false;
+	bool dashRightTest = false;
+	bool inAir = false;
+	bool moving = false;
+	bool jumpHeld = false;
+
+	bool falling = false;
+	bool on_solid = true;
+	float testVar = 0;
 };
 
 // Stucture to store collision information
@@ -274,9 +181,14 @@ struct FPS {
 };
 extern FPS fps;
 
-struct drawHelp {
+struct Transition {
+	std::string nextLocation = "";
+	std::string appearsIn = "";
+	vec2 startPos = { 0, 0 };
+};
 
-	std::string text = "";
+struct drawHelp {
+	
 };
 
 struct drawInitial {
@@ -339,98 +251,6 @@ struct Collider
 	static std::vector<vec2> getSquareHull(Motion motion);
 	std::vector<vec2> hull; // this is the convex hull that constitutes the shape that the collider will interact with
 	std::vector<vec2> workingHull;
-};
-
-struct DamageTimer {
-	float counter_ms = 600;
-};
-
-struct DrawEnemyHP {
-
-};
-
-// QUESTS
-struct QuestManager {
-	// component that is held by the player?
-	int inventory[item_count] = { 0 };
-	std::vector<int> openQuests = { 0 };
-	std::vector<int> completedQuests;
-};
-
-enum class QUEST_STAGE {
-	START = 0,
-	DURING = 1,
-	END = 2,
-};
-
-struct Quest {
-	std::string name = "";
-	QUEST_STAGE stage = QUEST_STAGE::START;
-	std::map<ITEM, int> itemRequirements; // key items and how many of each
-	std::vector<int> childQuests;
-};
-
-// ALL DATA PERTAINING TO LEVELS
-
-struct Background {
-	vec2 initPos = { 0.f, 0.f };
-	vec2 position;
-	vec2 scale;
-	TEXTURE_ASSET_ID asset;
-	float dist = .9f;
-};
-
-struct BackgroundDecoration {
-
-};
-
-struct ForegroundDecoration {
-
-};
-
-struct BackLevelObj {
-
-};
-
-struct ForeLevelObj {
-
-};
-
-struct WorldUI {
-
-};
-
-struct LevelElement {
-	// so we can create a registry for level elements that get deleted on level reset
-};
-
-// data stored in a level to create the transitions on load
-struct TransitionData {
-	int levelIndex;
-	vec2 nextPos;
-	vec2 createPosition;
-	vec2 scale;
-	bool needsInteract;
-};
-
-// not a component in the same way that the other components are
-struct Level {
-	std::string levelFile;
-	vec2 startPos; // not used with level transitions, but can be used to starting the world or respawning on save
-	std::vector<Background> backgrounds; // include them in reverse render order: last background gets rendered first
-	std::vector<TransitionData> doors;
-	std::string background_track;
-	std::string second_background_track;
-};
-
-// component used in game
-struct Transition {
-	// std::string nextLocation = "";
-	// std::string appearsIn = "";
-	// vec2 scale;
-	Level nextLevel;
-	vec2 nextPos = { 0, 0 };
-	bool needsInteract;
 };
 
 /**
@@ -520,19 +340,8 @@ enum class TEXTURE_ASSET_ID {
 	PLAYER_DEATH_12 = PLAYER_DEATH_11 + 1,
 	PLAYER_DEATH_13 = PLAYER_DEATH_12 + 1,
 
-	PLAYER_ATTACK_1 = PLAYER_DEATH_13 + 1,
-	PLAYER_ATTACK_2 = PLAYER_ATTACK_1 + 1,
-	PLAYER_ATTACK_3 = PLAYER_ATTACK_2 + 1,
-	PLAYER_ATTACK_4 = PLAYER_ATTACK_3 + 1,
-	PLAYER_ATTACK_5 = PLAYER_ATTACK_4 + 1,
-	PLAYER_ATTACK_6 = PLAYER_ATTACK_5 + 1,
-	PLAYER_ATTACK_7 = PLAYER_ATTACK_6 + 1,
-	PLAYER_ATTACK_8 = PLAYER_ATTACK_7 + 1,
-	PLAYER_ATTACK_9 = PLAYER_ATTACK_8 + 1,
-	PLAYER_ATTACK_10 = PLAYER_ATTACK_9 + 1,
-	PLAYER_ATTACK_11 = PLAYER_ATTACK_10 + 1,
 
-	TEXTURE_COUNT = PLAYER_ATTACK_11 + 1,
+	TEXTURE_COUNT = PLAYER_DEATH_13 + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -590,20 +399,6 @@ const std::vector<TEXTURE_ASSET_ID> playerDeathFrames{
 	TEXTURE_ASSET_ID::PLAYER_DEATH_13
 };
 
-const std::vector<TEXTURE_ASSET_ID> playerAttackFrames{
-	TEXTURE_ASSET_ID::PLAYER_ATTACK_1,
-	TEXTURE_ASSET_ID::PLAYER_ATTACK_2,
-	TEXTURE_ASSET_ID::PLAYER_ATTACK_3,
-	TEXTURE_ASSET_ID::PLAYER_ATTACK_4,
-	TEXTURE_ASSET_ID::PLAYER_ATTACK_5,
-	TEXTURE_ASSET_ID::PLAYER_ATTACK_6,
-	TEXTURE_ASSET_ID::PLAYER_ATTACK_7,
-	TEXTURE_ASSET_ID::PLAYER_ATTACK_8,
-	TEXTURE_ASSET_ID::PLAYER_ATTACK_9,
-	TEXTURE_ASSET_ID::PLAYER_ATTACK_10,
-	TEXTURE_ASSET_ID::PLAYER_ATTACK_11
-};
-
 const std::vector< std::vector<TEXTURE_ASSET_ID>> allEntityRunFrameVectors{
 	//when initializing a RunAnimation component for an entity, make sure the vector number corresponds
 	// to the index here
@@ -611,8 +406,7 @@ const std::vector< std::vector<TEXTURE_ASSET_ID>> allEntityRunFrameVectors{
 	evilTreeRunFrames,
 	playerJumpUpFrames,
 	playerFallFrames,
-	playerDeathFrames,
-	playerAttackFrames
+	playerDeathFrames
 };
 
 enum class EFFECT_ASSET_ID {
@@ -645,9 +439,7 @@ const int player_state_count = (int)PLAYER_STATE_ID::PLAYER_COUNT;
 
 enum class ENEMY_TYPE_ID {
 	TREE = 0,
-	BIRDO = 1,
-	DIVE_BIRDO = 2,
-	ENEMY_TYPE_COUNT = DIVE_BIRDO + 1
+	ENEMY_TYPE_COUNT = TREE + 1
 };
 const int enemy_type_count = (int)ENEMY_TYPE_ID::ENEMY_TYPE_COUNT;
 
@@ -659,205 +451,10 @@ enum class ENEMY_STATE_ID {
 };
 const int enemy_state_count = (int)ENEMY_STATE_ID::ENEMY_COUNT;
 
-enum class INTERACTABLE_TYPE_ID {
-	ITEM = 0,
-	DOOR = 1,
-	STEALTH = 2,
-	INTERACTABLE_COUNT = STEALTH + 1
-};
-const int interactable_state_count = (int)INTERACTABLE_TYPE_ID::INTERACTABLE_COUNT;
-
 struct RenderRequest {
 	TEXTURE_ASSET_ID used_texture = TEXTURE_ASSET_ID::TEXTURE_COUNT;
 	EFFECT_ASSET_ID used_effect = EFFECT_ASSET_ID::EFFECT_COUNT;
 	GEOMETRY_BUFFER_ID used_geometry = GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
-	bool rendered = false;
 };
 
-/***********************************************/
-// NOTE: KEEP THIS IN SYNC WITH THE push_back order of the previous
-enum class LEVEL_INDEX {
-	CABIN = 0,
-	FOREST = CABIN + 1,
-	LEVEL_COUNT = FOREST + 1,
-};
-const int level_count = (int) LEVEL_INDEX::LEVEL_COUNT;
 
-/**************/
-class LevelRegistry {
-
-private:
-	static Background defineBackground(
-		vec2 pos, 
-		vec2 scale, 
-		TEXTURE_ASSET_ID asset, 
-		float parallax_dist
-	) {
-		Background back = Background();
-		back.initPos = pos;
-		back.position = pos;
-		back.scale = scale;
-		back.asset = asset;
-		back.dist = parallax_dist;
-		return back;
-	}
-
-	static TransitionData defineTransition(
-		vec2 createPos, 
-		vec2 scale, 
-		vec2 toPos, 
-		LEVEL_INDEX toLevel, 
-		bool interact
-	) {
-		TransitionData t = TransitionData();
-		t.levelIndex = (int) toLevel;
-		t.createPosition = createPos;
-		t.nextPos = toPos;
-		t.scale = scale;
-		t.needsInteract = interact;
-		return t;
-	}
-
-	void initForest_1() {
-		forestLevel.levelFile = "forest.txt";
-		forestLevel.startPos = { 256., 1088.};
-
-		// define backgrounds
-		Background farBack = defineBackground(
-			vec2(5748., 596.),
-			vec2(1.004 * 11520., 1.004 * 1216.),
-			TEXTURE_ASSET_ID::BG_FOREST_1_3,
-			0.8f
-		);
-		Background midBack = defineBackground(
-			vec2(5748., 596.),
-			vec2(1.004 * 11520., 1.004 * 1216.),
-			TEXTURE_ASSET_ID::BG_FOREST_1_2,
-			0.5f
-		);
-		Background closeBack = defineBackground(
-			vec2(5748., 596.),
-			vec2(1.004 * 11520., 1.004 * 1216.),
-			TEXTURE_ASSET_ID::BG_FOREST_1_1,
-			0.2f
-		);
-		Background foreground = defineBackground(
-			vec2(5748., 596.),
-			vec2(1.004 * 11520., 1.004 * 1216.),
-			TEXTURE_ASSET_ID::BG_FOREST_1_0,
-			0.0f
-		);
-
-		forestLevel.backgrounds.push_back(farBack);
-		forestLevel.backgrounds.push_back(midBack);
-		forestLevel.backgrounds.push_back(closeBack);
-		forestLevel.backgrounds.push_back(foreground);
-
-		// define transitions
-		TransitionData toCabin = defineTransition(
-			{ 500, 1088 },
-			{ 64., 128. },
-			{ 256, 628 },
-			LEVEL_INDEX::CABIN,
-			true
-		);
-
-		forestLevel.doors.push_back(toCabin);
-
-		// define music
-		forestLevel.background_track = "BEGINNINGS.wav";
-		forestLevel.second_background_track = "ASCENSION.wav";
-	}
-
-	void initCabin() {
-		cabinLevel.startPos = {256., 628.};
-		cabinLevel.levelFile = "level1.txt";
-
-		// define backgrounds
-
-		// define transitions
-		TransitionData toForest = defineTransition(
-			{ 512., 634. },
-			{ 64., 128. },
-			{ 256., 1066. },
-			LEVEL_INDEX::FOREST,
-			true
-		);
-
-		cabinLevel.doors.push_back(toForest);
-
-		// define music
-		cabinLevel.background_track = "music.wav";
-		cabinLevel.second_background_track = "BEGINNINGS.wav";
-	}
-
-	void initLevels() {
-		initForest_1();
-		initCabin();
-	}
-
-public:
-	std::vector<Level*> level_list;
-
-	Level forestLevel = Level();
-	Level cabinLevel = Level();
-
-	LevelRegistry() {
-		level_list.push_back(&cabinLevel);
-		level_list.push_back(&forestLevel);
-
-		initLevels();
-	}
-
-};
-/***********************************************/
-
-
-/***********************************************/
-enum class QUEST_INDEX {
-	GATHER_BERRIES = 0,
-	FIX_BRIDGE = GATHER_BERRIES + 1,
-	QUEST_COUNT = FIX_BRIDGE + 1,
-};
-/**************/
-// QUEST REGISTRY
-class QuestRegistry {
-private:
-
-	void initGatherBerries() {
-		//
-		gatherBerries = Quest();
-		gatherBerries.childQuests.push_back((int)QUEST_INDEX::FIX_BRIDGE);
-		gatherBerries.itemRequirements = {
-			{ITEM::APPLE, 3}
-		};
-		gatherBerries.name = "Gather Berries";
-	}
-
-	void initFixBridge() {
-		//
-		fixBridge = Quest();
-		fixBridge.itemRequirements = {
-			{ITEM::APPLE, 4}
-		};
-		fixBridge.name = "Fix Bridge";
-
-	}
-
-	void init() {
-		initGatherBerries();
-		initFixBridge();
-	}
-public:
-	std::vector<Quest*> quest_list;
-
-	Quest gatherBerries;
-	Quest fixBridge;
-
-	QuestRegistry() {
-		quest_list.push_back(&gatherBerries);
-		quest_list.push_back(&fixBridge);
-
-		init();
-	}
-};

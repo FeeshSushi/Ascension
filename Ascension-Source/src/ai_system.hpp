@@ -11,6 +11,4 @@ class AISystem
 public:
 	void step(float elapsed_ms, RenderSystem& renderer);
 	void handleTreeAI(Entity& entity, RenderSystem& renderer);
-	void handleBirdAI(Entity& entity, RenderSystem& renderer);
-	void handleDiveBirdAI(Entity& entity, RenderSystem& renderer);
 };

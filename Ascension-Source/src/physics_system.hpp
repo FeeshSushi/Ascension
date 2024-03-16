@@ -14,11 +14,4 @@ public:
 	PhysicsSystem()
 	{
 	}
-
-	void setPlayer(Entity& entity) {
-		//this.player = entity;
-	}
-
-private:
-
 };

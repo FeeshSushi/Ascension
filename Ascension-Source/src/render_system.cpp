@@ -31,7 +31,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	transform.scale(motion.scale);
 
 	assert(registry.renderRequests.has(entity));
-	RenderRequest &render_request = registry.renderRequests.get(entity);
+	const RenderRequest &render_request = registry.renderRequests.get(entity);
 
 	const GLuint used_effect_enum = (GLuint)render_request.used_effect;
 	assert(used_effect_enum != (GLuint)EFFECT_ASSET_ID::EFFECT_COUNT);
@@ -79,21 +79,6 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 
 		glBindTexture(GL_TEXTURE_2D, texture_id);
 		gl_has_errors();
-
-		GLint flash_uloc = glGetUniformLocation(program, "flash");
-		GLint initialHit_uloc = glGetUniformLocation(program, "initialHit");
-
-		assert(flash_uloc >= 0);
-
-		const int flash = registry.invincibilityTimers.has(entity) ? (registry.invincibilityTimers.get(entity).flash ? 1 : 0) : 0;
-
-		const int initialHit = registry.invincibilityTimers.has(entity) ? ((registry.invincibilityTimers.get(entity).curr_flash_count == 0) ? 1 : 0) : 0;
-
-		glUniform1i(flash_uloc, flash);
-		glUniform1i(initialHit_uloc, initialHit);
-
-		gl_has_errors();
-
 	}
 	else if (render_request.used_effect == EFFECT_ASSET_ID::CHICKEN || render_request.used_effect == EFFECT_ASSET_ID::EGG)
 	{
@@ -149,7 +134,9 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 
 		glBindTexture(GL_TEXTURE_2D, texture_id);
 		gl_has_errors();
-	} else {
+	}
+	else
+	{
 		assert(false && "Type of render request not supported");
 	}
 
@@ -179,8 +166,6 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	// Drawing of num_indices/3 triangles specified in the index buffer
 	glDrawElements(GL_TRIANGLES, num_indices, GL_UNSIGNED_SHORT, nullptr);
 	gl_has_errors();
-
-	render_request.rendered = true;
 }
 
 // draw the intermediate texture to the screen, with some distortion to simulate
@@ -250,8 +235,6 @@ double RenderSystem::clockToMilliseconds(clock_t ticks) {
 	return (ticks / (double)CLOCKS_PER_SEC) * 10000.0;
 }
 
-
-
 // Render our game world
 // http://www.opengl-tutorial.org/intermediate-tutorials/tutorial-14-render-to-texture/
 void RenderSystem::draw()
@@ -279,160 +262,16 @@ void RenderSystem::draw()
 	gl_has_errors();
 	mat3 projection_2D = createProjectionMatrix();
 	// Draw all textured meshes that have a position and size component
-
-/*************************/
-// LAYERS
-	for (RenderRequest& rr : registry.renderRequests.components)
+	for (Entity entity : registry.renderRequests.entities)
 	{
-		rr.rendered = false;
-	}
-	// background
-	
-	for (Entity entity : registry.backgrounds.entities) {
-		if (!registry.motions.has(entity) || 
-			!registry.renderRequests.has(entity) ||
-			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
+		if (!registry.motions.has(entity) || (registry.invisibles.has(entity) && !debugging.in_debug_mode)) {
 			continue;
+		}
 
-		RenderRequest& rr = registry.renderRequests.get(entity);
-		if (rr.rendered) continue;
-
-		rr.rendered = true;
-		
+		// Note, its not very efficient to access elements indirectly via the entity
+		// albeit iterating through all Sprites in sequence. A good point to optimize
 		drawTexturedMesh(entity, projection_2D);
 	}
-	// stealth
-	for (Entity entity : registry.stealth.entities) {
-		if (!registry.motions.has(entity) || 
-			!registry.renderRequests.has(entity) ||
-			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
-			continue;
-
-		RenderRequest& rr = registry.renderRequests.get(entity);
-		if (rr.rendered) continue;
-
-		rr.rendered = true;
-		
-		drawTexturedMesh(entity, projection_2D);
-	}
-	// background decor
-	for (Entity entity : registry.backgroundDecors.entities) {
-		if (!registry.motions.has(entity) || 
-			!registry.renderRequests.has(entity) ||
-			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
-			continue;
-
-		RenderRequest& rr = registry.renderRequests.get(entity);
-		if (rr.rendered) continue;
-
-		rr.rendered = true;
-		
-		drawTexturedMesh(entity, projection_2D);
-	}
-	// level objects (doors)
-	for (Entity entity : registry.backLevelObjs.entities) {
-		if (!registry.motions.has(entity) || 
-			!registry.renderRequests.has(entity) ||
-			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
-			continue;
-
-		RenderRequest& rr = registry.renderRequests.get(entity);
-		if (rr.rendered) continue;
-
-		rr.rendered = true;
-		
-		drawTexturedMesh(entity, projection_2D);
-	}
-	// deadlies
-	for (Entity entity : registry.deadlys.entities) {
-		if (!registry.motions.has(entity) || 
-			!registry.renderRequests.has(entity) ||
-			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
-			continue;
-
-		RenderRequest& rr = registry.renderRequests.get(entity);
-		if (rr.rendered) continue;
-
-		rr.rendered = true;
-		
-		drawTexturedMesh(entity, projection_2D);
-	}
-	// player
-	for (Entity entity : registry.players.entities) {
-		if (!registry.motions.has(entity) || 
-			!registry.renderRequests.has(entity) ||
-			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
-			continue;
-
-		RenderRequest& rr = registry.renderRequests.get(entity);
-		if (rr.rendered) continue;
-
-		rr.rendered = true;
-		
-		drawTexturedMesh(entity, projection_2D);
-	}
-	// foreground obj
-	for (Entity entity : registry.foreLevelObjs.entities) {
-		if (!registry.motions.has(entity) || 
-			!registry.renderRequests.has(entity) ||
-			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
-			continue;
-
-		RenderRequest& rr = registry.renderRequests.get(entity);
-		if (rr.rendered) continue;
-
-		rr.rendered = true;
-		
-		drawTexturedMesh(entity, projection_2D);
-	}
-	// foreground decore
-	for (Entity entity : registry.foregroundDecors.entities) {
-		if (!registry.motions.has(entity) || 
-			!registry.renderRequests.has(entity) ||
-			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
-			continue;
-
-		RenderRequest& rr = registry.renderRequests.get(entity);
-		if (rr.rendered) continue;
-
-		rr.rendered = true;
-		
-		drawTexturedMesh(entity, projection_2D);
-	}
-	// world UI
-	for (Entity entity : registry.worldUIelems.entities) {
-		if (!registry.motions.has(entity) || 
-			!registry.renderRequests.has(entity) ||
-			(registry.invisibles.has(entity) && !debugging.in_debug_mode))
-			continue;
-
-		RenderRequest& rr = registry.renderRequests.get(entity);
-		if (rr.rendered) continue;
-
-		rr.rendered = true;
-		
-		drawTexturedMesh(entity, projection_2D);
-	}
-
-	// debug boxes
-	for (Entity entity : registry.debugComponents.entities) {
-		if (!registry.motions.has(entity) ||
-			!registry.renderRequests.has(entity))
-			continue;
-
-		drawTexturedMesh(entity, projection_2D);
-	}
-
-	// for (Entity entity : registry.renderRequests.entities)
-	// {
-	// 	if (!registry.motions.has(entity) || (registry.invisibles.has(entity) && !debugging.in_debug_mode)) {
-	// 		continue;
-	// 	}
-
-	// 	// Note, its not very efficient to access elements indirectly via the entity
-	// 	// albeit iterating through all Sprites in sequence. A good point to optimize
-	// }
-/*************************/
 
 	// Truely render to the screen
 	drawToScreen();
@@ -442,9 +281,7 @@ void RenderSystem::draw()
 	// RENDER TEXT HERE!!!!! because glfwSwapBuffers clears screen 
 	// renderText("TEST - text blablabla", 0.0f, 0.0f, 5.0f, glm::vec3(1.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 
-	Player& player = registry.players.get(registry.players.entities[0]);
-	std::string lives_string = std::to_string(player.health);
-	renderText("HP: " + lives_string, 0.0f, window_height_px - 50, 1.0f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+
 	// time to execute draw -- turn clock ticks into ms and add to running counter
 	clock_t end_time = clock() - start_time;
 	double ms = clockToMilliseconds(end_time);
@@ -485,8 +322,9 @@ void RenderSystem::draw()
 	// display text above interactable when colliding
 	for (uint i = 0; i < registry.drawHelps.components.size(); i++) {
 		Entity entity = registry.drawHelps.entities[i];
-		vec2 position = worldToScreenCoords(registry.motions.get(entity).position);
-		renderText(registry.drawHelps.get(entity).text, position.x, position.y, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		float posx = registry.motions.get(entity).position.x + registry.motions.get(entity).scale.x / 2;
+		float posy = registry.motions.get(entity).position.y + registry.motions.get(entity).scale.y / 2;
+		renderText("E to open", posx, posy, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		registry.drawHelps.remove(entity);
 	}
 
@@ -495,22 +333,6 @@ void RenderSystem::draw()
 		renderText("fps: " + frames_string, window_width_px - 200, window_height_px - 50, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	}
 
-	//for (Entity entity : registry.drawEnemyHPs.entities) {
-	//	if (registry.motions.has(entity) && registry.deadlys.has(entity)) {
-	//		Deadly deadly = registry.deadlys.get(entity);
-	//		Motion motion = registry.motions.get(entity);
-
-	//		renderText("Lives: " + std::to_string(deadly.health), motion.position.x , motion.position.y - (motion.scale.y/2.0), 1, vec3(1, 1, 1), glm::mat4(1.0f));
-
-	//	}
-	//}
-
-
-	GameManager& gm = registry.gameManagers.components[0];
-	if (gm.state == GAME_STATE::PAUSE) {
-		renderText("GAME PAUSED", window_width_px / 2 - 220 + 4, window_height_px * 3 / 4 - 4, 1.2f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
-		renderText("GAME PAUSED", window_width_px / 2 - 220, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
-	}
 
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
@@ -544,11 +366,14 @@ mat3 RenderSystem::createProjectionMatrix()
 		}
 	}
 
+
 	int halfWidth = camera.zoom * camera.dims.x / 2, halfHeight = camera.zoom * camera.dims.y / 2;
 
-	camera.targetPosition[0] = fmin(camera.targetPosition[0], camera.bounds[0] - halfWidth);
-	camera.targetPosition[0] = fmax(camera.targetPosition[0], halfWidth - 32);
-	camera.targetPosition[1] = fmin(camera.targetPosition[1], camera.bounds[1] - halfHeight - 16);
+	float roomWidth = 11520, roomHeight = 1216;
+
+	camera.targetPosition[0] = fmin(camera.targetPosition[0], roomWidth - halfWidth - 64);
+	camera.targetPosition[0] = fmax(camera.targetPosition[0], halfWidth + 32);
+	camera.targetPosition[1] = fmin(camera.targetPosition[1], roomHeight - halfHeight - 16);
 	camera.targetPosition[1] = fmax(camera.targetPosition[1], halfHeight + 32);
 
 	camera.position += camera.interpSpeed * (camera.targetPosition - camera.position);
@@ -629,66 +454,6 @@ void RenderSystem::renderText(const std::string& text, float x, float y,
 		// now advance cursors for next glyph (note that advance is number of 1/64 pixels)
 		x += (ch.Advance >> 6) * scale; // bitshift by 6 to get value in pixels (2^6 = 64)
 	}
-
-	glBindVertexArray(0);
-	glBindTexture(GL_TEXTURE_2D, 0);
-
-}
-
-void RenderSystem::drawSpriteToScreen(const TEXTURE_ASSET_ID texture, vec2 position,
-	vec2 scale, const glm::vec3& color,
-	const glm::mat4& trans) {
-
-	// activate the shaders!
-	glUseProgram(m_font_shaderProgram);
-
-	unsigned int textColor_location =
-		glGetUniformLocation(
-			m_font_shaderProgram,
-			"textColor"
-		);
-	assert(textColor_location >= 0);
-	glUniform3f(textColor_location, color.x, color.y, color.z);
-
-	auto transform_location = glGetUniformLocation(
-		m_font_shaderProgram,
-		"transform"
-	);
-	assert(transform_location > -1);
-	glUniformMatrix4fv(transform_location, 1, GL_FALSE, glm::value_ptr(trans));
-
-	glBindVertexArray(m_font_VAO);
-
-	float xpos = position.x;
-	float ypos = position.y;
-
-	float w = scale.x;
-	float h = scale.y;
-
-	// update VBO for each character
-	float vertices[6][4] = {
-		{ xpos,     ypos + h,   0.0f, 0.0f },
-		{ xpos,     ypos,       0.0f, 1.0f },
-		{ xpos + w, ypos,       1.0f, 1.0f },
-
-		{ xpos,     ypos + h,   0.0f, 0.0f },
-		{ xpos + w, ypos,       1.0f, 1.0f },
-		{ xpos + w, ypos + h,   1.0f, 0.0f }
-	};
-
-	// render glyph texture over quad
-	GLuint texture_id =
-		texture_gl_handles[(GLuint) texture];
-	glBindTexture(GL_TEXTURE_2D, texture_id);
-	// std::cout << "binding texture: " << ch.character << " = " << ch.TextureID << std::endl;
-
-	// update content of VBO memory
-	glBindBuffer(GL_ARRAY_BUFFER, m_font_VBO);
-	glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
-	glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-	// render quad
-	glDrawArrays(GL_TRIANGLES, 0, 6);
 
 	glBindVertexArray(0);
 	glBindTexture(GL_TEXTURE_2D, 0);

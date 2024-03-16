@@ -64,7 +64,6 @@ class RenderSystem {
 			textures_path("grass.png"),
 			textures_path("spr_item.png"),
 			textures_path("door.png"),
-
 			player_run_textures_path("Player_frame_1.png"),
 			player_run_textures_path("Player_frame_2.png"),
 			player_run_textures_path("Player_frame_3.png"),
@@ -75,7 +74,6 @@ class RenderSystem {
 			player_run_textures_path("Player_frame_8.png"),
 			player_run_textures_path("Player_frame_9.png"),
 			player_run_textures_path("Player_frame_10.png"),
-
 			evil_tree_run_textures_path("Evil_Tree_Frame_1.png"),
 			evil_tree_run_textures_path("Evil_Tree_Frame_2.png"),
 			evil_tree_run_textures_path("Evil_Tree_Frame_3.png"),
@@ -84,7 +82,6 @@ class RenderSystem {
 			evil_tree_run_textures_path("Evil_Tree_Frame_6.png"),
 			evil_tree_run_textures_path("Evil_Tree_Frame_7.png"),
 			evil_tree_run_textures_path("Evil_Tree_Frame_8.png"),
-
 			player_jump_textures_path("Up_In_Air_Frame_1.png"),
 			player_jump_textures_path("Up_In_Air_Frame_2.png"),
 			player_jump_textures_path("Up_In_Air_Frame_3.png"),
@@ -95,11 +92,9 @@ class RenderSystem {
 			player_jump_textures_path("Falling_Frame_3.png"),
 			player_jump_textures_path("Falling_Frame_4.png"),
 			player_jump_textures_path("Falling_Frame_5.png"),
-
 			textures_path("apple.png"),
 			textures_path("blueberry.png"),
 			textures_path("breakable_box.png"),
-
 			player_death_textures_path("Death_Frame_1.png"),
 			player_death_textures_path("Death_Frame_2.png"),
 			player_death_textures_path("Death_Frame_3.png"),
@@ -112,19 +107,7 @@ class RenderSystem {
 			player_death_textures_path("Death_Frame_10.png"),
 			player_death_textures_path("Death_Frame_11.png"),
 			player_death_textures_path("Death_Frame_12.png"),
-			player_death_textures_path("Death_Frame_13.png"),
-
-			player_attack_textures_path("Player_Attack_Frame_1.png"),
-			player_attack_textures_path("Player_Attack_Frame_2.png"),
-			player_attack_textures_path("Player_Attack_Frame_3.png"),
-			player_attack_textures_path("Player_Attack_Frame_4.png"),
-			player_attack_textures_path("Player_Attack_Frame_5.png"),
-			player_attack_textures_path("Player_Attack_Frame_6.png"),
-			player_attack_textures_path("Player_Attack_Frame_7.png"),
-			player_attack_textures_path("Player_Attack_Frame_8.png"),
-			player_attack_textures_path("Player_Attack_Frame_9.png"),
-			player_attack_textures_path("Player_Attack_Frame_10.png"),
-			player_attack_textures_path("Player_Attack_Frame_11.png")
+			player_death_textures_path("Death_Frame_13.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -143,7 +126,7 @@ class RenderSystem {
 
 public:
 	// Initialize the window
-	bool init(GLFWwindow* window, QuestRegistry quests);
+	bool init(GLFWwindow* window);
 
 	template <class T>
 	void bindVBOandIBO(GEOMETRY_BUFFER_ID gid, std::vector<T> vertices, std::vector<uint16_t> indices);
@@ -172,7 +155,6 @@ public:
 	bool fontInit(const std::string& font_filename, unsigned int font_default_size);
 
 	void renderText(const std::string& text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans);
-	void drawSpriteToScreen(const TEXTURE_ASSET_ID texture, vec2 position, vec2 scale, const glm::vec3& color, const glm::mat4& trans);
 
 	double clockToMilliseconds(clock_t ticks);
 
@@ -184,8 +166,6 @@ private:
 	// Internal drawing functions for each entity type
 	void drawTexturedMesh(Entity entity, const mat3& projection);
 	void drawToScreen();
-
-	QuestRegistry quests;
 
 	// Window handle
 	GLFWwindow* window;

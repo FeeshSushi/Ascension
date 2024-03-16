@@ -24,8 +24,7 @@ public:
 	GLFWwindow* create_window();
 
 	// starts the game
-	void init(RenderSystem* renderer, LevelRegistry levels, QuestRegistry quests);
-	void initPlayer();
+	void init(RenderSystem* renderer);
 
 	// Releases all associated resources
 	~WorldSystem();
@@ -39,14 +38,6 @@ public:
 
 	// Should the game be over ?
 	bool is_over()const;
-
-	Entity getPlayer() {
-		return player;
-	}
-
-	Entity getGameManager() {
-		return gameManager;
-	}
 private:
 	// Input callback functions
 	void on_key(int key, int, int action, int mod);
@@ -54,15 +45,8 @@ private:
 
 	// restart level
 	void restart_game();
-	void transitionLevel(Level& level, vec2 startPosition);
 
 	void loadLevel(std::string filepath);
-	void loadLevel(Level& level);
-
-	// inventory and quests
-	void checkQuests();
-	void addToInventory(Item& item);
-	void enterBattle(bool enter);
 
 	// OpenGL window handle
 	GLFWwindow* window;
@@ -76,21 +60,15 @@ private:
 	float next_eagle_spawn;
 	float next_bug_spawn;
 	Entity player;
-	Entity gameManager;
 	Entity consumable;
 	Entity changingItem;
 
 	// music references
-	Mix_Chunk* background_music;
-	Mix_Chunk* cabin_background_music;
+	Mix_Music* background_music;
 	Mix_Chunk* chicken_dead_sound;
 	Mix_Chunk* chicken_eat_sound;
-
-	LevelRegistry levels;
-	QuestRegistry quests;
 
 	// C++ random number generator
 	std::default_random_engine rng;
 	std::uniform_real_distribution<float> uniform_dist; // number between 0..1
-
 };
