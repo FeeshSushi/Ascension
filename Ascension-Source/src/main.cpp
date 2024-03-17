@@ -5,12 +5,12 @@
 // stlib
 #include <chrono>
 
-
 // internal
 #include "physics_system.hpp"
 #include "render_system.hpp"
 #include "world_system.hpp"
 #include "ai_system.hpp"
+#include "animation_system.hpp"
 
 using Clock = std::chrono::high_resolution_clock;
 
@@ -22,6 +22,10 @@ int main()
 	RenderSystem renderer;
 	PhysicsSystem physics;
 	AISystem aiSystem;
+	AnimationSystem animationSystem;
+
+	LevelRegistry levels = LevelRegistry();
+	QuestRegistry quests = QuestRegistry();
 
 	// Initializing window
 	GLFWwindow* window = world.create_window();
@@ -34,8 +38,8 @@ int main()
 
 
 	// initialize the main systems
-	renderer.init(window);
-	world.init(&renderer);
+	renderer.init(window, quests);
+	world.init(&renderer, levels, quests);
 
 
 	// matrix transformation
@@ -63,6 +67,7 @@ int main()
 		physics.step(elapsed_ms);
 		world.handle_collisions();
 		aiSystem.step(elapsed_ms, renderer);
+		animationSystem.step(elapsed_ms, renderer);
 		renderer.draw();
 		
 	}
