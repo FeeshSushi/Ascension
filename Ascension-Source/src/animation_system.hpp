@@ -1,0 +1,17 @@
+#pragma once
+
+#include <vector>
+#include "tiny_ecs_registry.hpp"
+#include "render_system.hpp"
+#include "common.hpp"
+
+class AnimationSystem
+{
+public:
+    AnimationSystem() {
+
+    }
+
+    void step(float elapsed_ms, RenderSystem& renderer);
+
+};
