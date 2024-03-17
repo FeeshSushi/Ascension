@@ -250,8 +250,6 @@ double RenderSystem::clockToMilliseconds(clock_t ticks) {
 	return (ticks / (double)CLOCKS_PER_SEC) * 10000.0;
 }
 
-
-
 // Render our game world
 // http://www.opengl-tutorial.org/intermediate-tutorials/tutorial-14-render-to-texture/
 void RenderSystem::draw()
@@ -280,8 +278,8 @@ void RenderSystem::draw()
 	mat3 projection_2D = createProjectionMatrix();
 	// Draw all textured meshes that have a position and size component
 
-/*************************/
-// LAYERS
+	/*************************/
+	// LAYERS
 	for (RenderRequest& rr : registry.renderRequests.components)
 	{
 		rr.rendered = false;
@@ -432,7 +430,7 @@ void RenderSystem::draw()
 	// 	// Note, its not very efficient to access elements indirectly via the entity
 	// 	// albeit iterating through all Sprites in sequence. A good point to optimize
 	// }
-/*************************/
+	/*************************/
 
 	// Truely render to the screen
 	drawToScreen();
@@ -512,6 +510,8 @@ void RenderSystem::draw()
 		renderText("GAME PAUSED", window_width_px / 2 - 220, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	}
 
+	drawSpriteToScreen(TEXTURE_ASSET_ID::PLAYER, {window_width_px / 4, window_height_px / 3}, {window_width_px / 2, window_height_px / 5}, glm::mat4(1.0f));
+
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
 	gl_has_errors();
@@ -565,6 +565,10 @@ mat3 RenderSystem::createProjectionMatrix()
 	float tx = -(right + left) / (right - left);
 	float ty = -(top + bottom) / (top - bottom);
 	return {{sx, 0.f, 0.f}, {0.f, sy, 0.f}, {tx, ty, 1.f}};
+}
+
+void drawDialogue(const std::string& dialogue) {
+	//
 }
 
 void RenderSystem::renderText(const std::string& text, float x, float y,
@@ -636,22 +640,14 @@ void RenderSystem::renderText(const std::string& text, float x, float y,
 }
 
 void RenderSystem::drawSpriteToScreen(const TEXTURE_ASSET_ID texture, vec2 position,
-	vec2 scale, const glm::vec3& color,
+	vec2 scale, 
 	const glm::mat4& trans) {
 
 	// activate the shaders!
-	glUseProgram(m_font_shaderProgram);
-
-	unsigned int textColor_location =
-		glGetUniformLocation(
-			m_font_shaderProgram,
-			"textColor"
-		);
-	assert(textColor_location >= 0);
-	glUniform3f(textColor_location, color.x, color.y, color.z);
+	glUseProgram(m_screen_shaderProgram);
 
 	auto transform_location = glGetUniformLocation(
-		m_font_shaderProgram,
+		m_screen_shaderProgram,
 		"transform"
 	);
 	assert(transform_location > -1);

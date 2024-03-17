@@ -170,9 +170,12 @@ public:
 	mat3 createProjectionMatrix();
 
 	bool fontInit(const std::string& font_filename, unsigned int font_default_size);
+	bool initScreenSpace();
 
 	void renderText(const std::string& text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans);
-	void drawSpriteToScreen(const TEXTURE_ASSET_ID texture, vec2 position, vec2 scale, const glm::vec3& color, const glm::mat4& trans);
+	void drawSpriteToScreen(const TEXTURE_ASSET_ID texture, vec2 position, vec2 scale, const glm::mat4& trans);
+
+	void drawDialogue(const std::string& dialogue);
 
 	double clockToMilliseconds(clock_t ticks);
 
@@ -205,6 +208,10 @@ private:
 	GLuint m_font_shaderProgram;
 	GLuint m_font_VAO;
 	GLuint m_font_VBO;
+
+	GLuint m_screen_shaderProgram;
+	GLuint m_screen_VAO;
+	GLuint m_screen_VBO;
 
 };
 
