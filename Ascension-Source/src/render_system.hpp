@@ -56,6 +56,8 @@ class RenderSystem {
 			textures_path("bg_forest_1_1.png"),
 			textures_path("bg_forest_1_2.png"),
 			textures_path("bg_forest_1_3.png"),
+			
+			textures_path("dialogue_box.png"),
 
 			textures_path("eagle.png"),
 			textures_path("Player_standing.png"),

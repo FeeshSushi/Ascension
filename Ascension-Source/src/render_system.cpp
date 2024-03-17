@@ -510,7 +510,7 @@ void RenderSystem::draw()
 		renderText("GAME PAUSED", window_width_px / 2 - 220, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	}
 
-	drawSpriteToScreen(TEXTURE_ASSET_ID::PLAYER, {window_width_px / 4, window_height_px / 3}, {window_width_px / 2, window_height_px / 5}, glm::mat4(1.0f));
+	drawDialogue("The quick brown fox jumped over the lazy dog. Also, lorem ipsum i don't know the sequence of this. Making this really long to test text wrapping. Thanks for watching, don't forget to like, comment, and subscribe.");
 
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
@@ -567,8 +567,42 @@ mat3 RenderSystem::createProjectionMatrix()
 	return {{sx, 0.f, 0.f}, {0.f, sy, 0.f}, {tx, ty, 1.f}};
 }
 
-void drawDialogue(const std::string& dialogue) {
-	//
+void RenderSystem::drawDialogue(const std::string& dialogue) {
+	// draw text background
+	drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, {window_width_px / 4, 440}, {640, 240}, glm::mat4(1.0f));
+	// split the string up and render screen
+	float width_bounds = 460.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 620.f, scale = 0.6f;
+	float line_width = 0.f, word_width = 0.f;
+	std::string line = "", next_word = "";
+
+	for (char c : dialogue) {
+		Character ch = m_ftCharacters[c];
+
+		next_word += c;
+		word_width += scale * ch.Size.x;
+
+		if (c == ' ' || c == '\n') {
+			line_width += word_width;
+		}
+
+		if (line_width >= width_bounds) {
+			renderText(line, draw_x, draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+
+			line_width = word_width;
+			draw_y -= 32.f;
+			line = "";
+		}
+
+		if (c == ' ' || c == '\n') {
+			line += next_word;
+
+			word_width = 0.f;
+			next_word = "";
+		}
+	}
+	// termination, add last word and print last line.
+	line += next_word;
+	renderText(line, draw_x, draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 }
 
 void RenderSystem::renderText(const std::string& text, float x, float y,

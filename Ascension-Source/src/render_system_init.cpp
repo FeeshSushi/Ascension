@@ -105,7 +105,7 @@ bool RenderSystem::init(GLFWwindow* window_arg, QuestRegistry quests)
 	initScreenSpace();
 
 	// setup fonts
-	std::string font_filename = "..//..//..//data//fonts//Kenney_Pixel_Square.ttf";
+	std::string font_filename = "..//..//..//data//fonts//Neucha-Regular.ttf";
 	unsigned int font_default_size = 48;
 	fontInit(font_filename, font_default_size);
 	
