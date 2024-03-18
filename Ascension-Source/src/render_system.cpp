@@ -510,6 +510,18 @@ void RenderSystem::draw()
 		renderText("GAME PAUSED", window_width_px / 2 - 220, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	} else if (gm.state == GAME_STATE::DIALOGUE) {
 		drawDialogue(gm.dialogueText);
+	} else {
+		// quest display
+		QuestManager& qm = registry.questmanagers.components[0];
+		float startY = window_height_px - 128;
+		renderText("Open quests:", 16.f, startY, 0.5f, glm::vec3(1.0f, 1.0f, 0.5f), glm::mat4(1.0f));
+		for (int q : qm.openQuests) {
+			if (questRegistry.quest_list[q]->stage != QUEST_STAGE::START) {
+				startY -= 36;
+				std::string questName = questRegistry.quest_list[q]->name;
+				renderText(questName, 16.f, startY, 0.4f, glm::vec3(1.0f, 1.0f, 0.5f), glm::mat4(1.0f));
+			}
+		}	
 	}
 
 	// flicker-free display with a double buffer

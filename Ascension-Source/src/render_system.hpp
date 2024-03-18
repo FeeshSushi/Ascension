@@ -145,7 +145,7 @@ class RenderSystem {
 
 public:
 	// Initialize the window
-	bool init(GLFWwindow* window, QuestRegistry quests);
+	bool init(GLFWwindow* window);
 
 	template <class T>
 	void bindVBOandIBO(GEOMETRY_BUFFER_ID gid, std::vector<T> vertices, std::vector<uint16_t> indices);
@@ -189,8 +189,6 @@ private:
 	// Internal drawing functions for each entity type
 	void drawTexturedMesh(Entity entity, const mat3& projection);
 	void drawToScreen();
-
-	QuestRegistry quests;
 
 	// Window handle
 	GLFWwindow* window;

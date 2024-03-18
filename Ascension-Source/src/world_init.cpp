@@ -119,6 +119,7 @@ Entity createNPC(RenderSystem* renderer, NPCData data) {
 	auto& interactable = registry.interactables.emplace(entity);
 	interactable.disappears = false;
 	interactable.changes = false;
+	interactable.interactText = "Speak [E]";
 	interactable.type = INTERACTABLE_TYPE_ID::NPC;
 
 	Collider& collider = registry.colliders.emplace(entity);
@@ -128,9 +129,7 @@ Entity createNPC(RenderSystem* renderer, NPCData data) {
 	if (data.speaker != SPEAKER_ID::NO_SPEAKER) {
 		Speaker& speaker = registry.speakers.emplace(entity);
 		speaker.speaker = data.speaker;
-		/*
 		speaker.complexDialogueSequences = importDialogue.complexSequences[data.speaker];
-		*/
 		speaker.simpleDialogueLines = importDialogue.simpleLines[data.speaker];
 	}
 

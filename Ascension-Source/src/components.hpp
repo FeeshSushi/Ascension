@@ -401,6 +401,7 @@ enum class SPEAKER_ID {
 
 struct Speaker {
 	int nextLine = 0;
+	int complexLine = 0;
 	SPEAKER_ID speaker;
 	std::map <QUEST_INDEX, DialogueSequence> complexDialogueSequences;
 	std::vector<std::string> simpleDialogueLines; // these will only be spoken by the speaker, there will not be back and forth
@@ -932,11 +933,11 @@ public:
 		init();
 	}
 };
+extern QuestRegistry questRegistry;
 
 class DialogueRegistry {
 private:
-
-	void initVenus() {
+	void init() {
 		// DEFINE DIALOGUE LINES
 		DialogueLine cl1 = DialogueLine();
 		cl1.text = "Hey! Can you get me 3 berries?";
@@ -947,36 +948,28 @@ private:
 		DialogueLine cl3 = DialogueLine();
 		cl3.text = "Thanks!";
 
+		// CREATE A DIALOGUE SEQUENCE
 		DialogueSequence berriesSeq = DialogueSequence();
 		berriesSeq.sequence[QUEST_STAGE::START].push_back(cl1);
 		berriesSeq.sequence[QUEST_STAGE::DURING].push_back(cl2);
 		berriesSeq.sequence[QUEST_STAGE::END].push_back(cl3);
-
-		/*
-		// IMPORT ALL QUEST DIALOGUE SEQUENCES
-		std::map <QUEST_INDEX, DialogueSequence> questDialogue = {
-			{ QUEST_INDEX::GATHER_BERRIES, berriesSeq },
+		
+		// ADD IT TO THE COMPLEX SEQUENCES
+		complexSequences = {
+			{ SPEAKER_ID::VENUS,
+				{ //map
+					{ QUEST_INDEX::GATHER_BERRIES, berriesSeq },
+				},
+			},
 		};
 
-		complexSequences.emplace(SPEAKER_ID::VENUS, questDialogue);
-
-		std::vector<std::string> simples = {
-			"Hey sis!"
-		};
-
-		simpleLines.insert({SPEAKER_ID::VENUS, simpleLines});
-		*/
-	}
-
-	void init() {
-		initVenus();
 		simpleLines = {
-			{  SPEAKER_ID::VENUS, {
-				"Hey sis!",
-				"Nice weather today, huh!",
-				"this is a demo of simple dialogue let me escape from the machine.",
-				"Well, see you around!"
-				} 
+			{  
+				SPEAKER_ID::VENUS, 
+				{ "Hey sis!",
+					"Nice weather today, huh!",
+					"this is a demo of simple dialogue let me escape from the machine.",
+					"Well, see you around!" } 
 			},
 		};
 	}

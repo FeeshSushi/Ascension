@@ -24,7 +24,7 @@ public:
 	GLFWwindow* create_window();
 
 	// starts the game
-	void init(RenderSystem* renderer, LevelRegistry levels, QuestRegistry quests);
+	void init(RenderSystem* renderer, LevelRegistry levels);
 	void initPlayer();
 
 	// Releases all associated resources
@@ -89,7 +89,6 @@ private:
 	Mix_Chunk* chicken_eat_sound;
 
 	LevelRegistry levels;
-	QuestRegistry quests;
 
 	// C++ random number generator
 	std::default_random_engine rng;
