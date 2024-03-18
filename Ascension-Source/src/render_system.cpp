@@ -535,7 +535,17 @@ mat3 RenderSystem::createProjectionMatrix()
 	Camera& camera = registry.cameras.get(player);
 
 	camera.targetPosition = playerMotion.position;
-	camera.targetPosition[0] += (playerMotion.scale[0] / abs(playerMotion.scale[0])) * camera.offsetDist;
+	if (registry.gameManagers.components[0].state == GAME_STATE::DIALOGUE) {
+		float targetDialogueZoom = 0.8;
+		if (camera.zoom >= targetDialogueZoom) {
+			camera.zoom += 0.05 * (targetDialogueZoom - camera.zoom);
+		}
+	} else {
+		if (camera.zoom <= camera.defaultZoom) {
+			camera.zoom += 0.05 * (camera.defaultZoom - camera.zoom);
+		}
+		camera.targetPosition[0] += (playerMotion.scale[0] / abs(playerMotion.scale[0])) * camera.offsetDist;
+	}
 	camera.targetPosition[1] -= camera.offsetDist / 2;
 	for (int i = 0; i < registry.cameraTethers.size(); i++) {
 		auto& tether = registry.cameraTethers.components[i];

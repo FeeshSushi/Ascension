@@ -724,7 +724,6 @@ void WorldSystem::transitionLevel(Level& level, vec2 startPosition) {
 void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 	
 	Interactable& interactable = registry.interactables.get(entity_other);
-	std::cout << "interacted" << std::endl;
 
 	if (interactable.type == INTERACTABLE_TYPE_ID::STEALTH) {
 		if (!registry.stealth.has(entity)) {
@@ -740,7 +739,6 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 		Speaker& speaker = registry.speakers.get(entity_other);
 
 		GameManager& gm = registry.gameManagers.get(gameManager);
-		std::cout << "npc" << std::endl;
 
 		if (speaker.nextLine == 0 && gm.state == GAME_STATE::DIALOGUE) {
 			gm.state = GAME_STATE::PLAY;
