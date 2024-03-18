@@ -687,6 +687,11 @@ void WorldSystem::restart_game() {
 			GEOMETRY_BUFFER_ID::SPRITE
 		}
 	);
+	
+
+	registry.motions.get(player).position = levels.forestLevel.startPos;
+	registry.players.get(player).is_dead = false;
+	registry.players.get(player).in_battle = false;
 
 	// load level
 	loadLevel(levels.forestLevel); // default level

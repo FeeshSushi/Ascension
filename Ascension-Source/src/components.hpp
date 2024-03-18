@@ -792,7 +792,7 @@ private:
 
 	void initForest_1() {
 		forestLevel.levelFile = "forest.txt";
-		forestLevel.startPos = { 256., 1088.};
+		forestLevel.startPos = { 256., 1066.};
 
 		// define backgrounds
 		Background farBack = defineBackground(
