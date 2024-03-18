@@ -29,16 +29,26 @@ struct GameManager
 {
 	GAME_STATE state;
 	std::string dialogueText = "";
+
+
+	int enemiesInBattle = 0;
+	float musicTimer;
+	bool stealth;
 };
 
 // Player component
 struct Player
 {
+	// KEY CONTROLS
 	bool key_right, key_left, key_jump, key_down;
 	bool key_interact;
+
+	// STATES
 	bool in_battle = false;
 	bool is_dead = false;
 	bool is_falling = false;
+
+	// STATS
 	int health = 10;
 	bool hurt = false;
 };
@@ -836,8 +846,8 @@ private:
 		forestLevel.npcs.push_back(venus);
 
 		// define music
-		forestLevel.background_track = "BEGINNINGS.wav";
-		forestLevel.second_background_track = "ASCENSION.wav";
+		forestLevel.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+		forestLevel.second_background_track = "DANCE_OF_THE_PIXIES_-_CHASE.wav";
 	}
 
 	void initCabin() {
@@ -858,8 +868,8 @@ private:
 		cabinLevel.doors.push_back(toForest);
 
 		// define music
-		cabinLevel.background_track = "music.wav";
-		cabinLevel.second_background_track = "BEGINNINGS.wav";
+		cabinLevel.background_track = "BEGINNINGS.wav";
+		cabinLevel.second_background_track = "ASCENSION.wav";
 	}
 
 	void initLevels() {

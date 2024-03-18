@@ -117,15 +117,15 @@ GLFWwindow* WorldSystem::create_window() {
 		return nullptr;
 	}
 
-	background_music = Mix_LoadWAV(audio_path("BEGINNINGS.wav").c_str());
-	cabin_background_music = Mix_LoadWAV(audio_path("ASCENSION.wav").c_str());
+	background_music = Mix_LoadWAV(audio_path("DANCE_OF_THE_PIXIES_-_IDLE.wav").c_str());
+	cabin_background_music = Mix_LoadWAV(audio_path("DANCE_OF_THE_PIXIES_-_CHASE.wav").c_str());
 	chicken_dead_sound = Mix_LoadWAV(audio_path("chicken_dead.wav").c_str());
 	chicken_eat_sound = Mix_LoadWAV(audio_path("chicken_eat.wav").c_str());
 
 	if (background_music == nullptr || chicken_dead_sound == nullptr || chicken_eat_sound == nullptr) {
 		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n make sure the data directory is present",
-			audio_path("BEGINNINGS.wav").c_str(),
-			audio_path("ASCENSION.wav").c_str(),
+			audio_path("DANCE_OF_THE_PIXIES_-_IDLE.wav").c_str(),
+			audio_path("DANCE_OF_THE_PIXIES_-_CHASE.wav").c_str(),
 			audio_path("chicken_dead.wav").c_str(),
 			audio_path("chicken_eat.wav").c_str());
 		return nullptr;
@@ -165,18 +165,25 @@ void WorldSystem::initPlayer() {
 
 // Update our game world
 bool WorldSystem::step(float elapsed_ms_since_last_update) {
-
+	GameManager& gameManager = registry.gameManagers.components[0];
+	gameManager.stealth = registry.stealth.has(registry.players.entities[0]);
+	
+	Player& playerCom = registry.players.components[0];
+	if (gameManager.enemiesInBattle == 0) {
+		playerCom.in_battle = false;
+	}
+	else {
+		playerCom.in_battle = true;
+	}
 	stepBackgrounds();
 
 	// Updating window title with points
-	/*
+	
+	
 	std::stringstream title_ss;
-	title_ss << "Points: " << points;
-	*/
-	//Entity& player = registry.deadlys.entities[0];
-	//Motion& motion = registry.motions.get(player);
-	//title_ss << "Speed: " << motion.velocity.x;
-	//glfwSetWindowTitle(window, title_ss.str().c_str());
+	title_ss << "enemiesInBattle: " << gameManager.enemiesInBattle;
+	glfwSetWindowTitle(window, title_ss.str().c_str());
+	
 
 	// Remove debug info from the last step
 	while (registry.debugComponents.entities.size() > 0)
@@ -257,6 +264,12 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	
 	*/
+
+	///////////////////////////////////// TIMERS ////////////////////////////////////////////
+
+	if (gameManager.musicTimer > 0) {
+		gameManager.musicTimer -= elapsed_ms_since_last_update;
+	}
 
 	for (Entity entity : registry.invincibilityTimers.entities) {
 		InvincibilityTimer& invincibilityTimer = registry.invincibilityTimers.get(entity);
@@ -347,9 +360,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	Mob& mob = registry.mobs.get(player);
 
 	// assuming the player will always be present here
-	Player& playerStruct = registry.players.get(player);
 	Physics& physics = registry.physicsObjs.get(player);
-	enterBattle(playerStruct.in_battle);
+	enterBattle(playerCom.in_battle);
 
 	//if (mob.falling && physics.inAir) {
 	//if (physics.inAir) {
@@ -1119,11 +1131,27 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 }
 
 void WorldSystem::enterBattle(bool enter) {
+	GameManager& gm = registry.gameManagers.components[0];
 	if(enter){
-		Mix_Volume(7, 20);
-		Mix_Volume(6, 0);
+		if (gm.musicTimer > 0) {
+			int volume = static_cast<int> ((30.0 / 2000.0) * (2000.0 - gm.musicTimer));
+			Mix_Volume(7, volume);
+			Mix_Volume(6, 30-volume);
+		}
+		else {
+			Mix_Volume(6, 0);
+		}
 	} else {
-		Mix_Volume(7, 0);
-		Mix_Volume(6, 128);
+		if (gm.musicTimer > 0) {
+			int volume = static_cast<int> ((30.0 / 2000.0) * (2000.0 - gm.musicTimer));
+			Mix_Volume(7, 30 - volume);
+			Mix_Volume(6, volume);
+			
+		}
+		else {
+			Mix_Volume(7, 0);
+			Mix_Volume(6, 30);
+			
+		}
 	}					
 }
