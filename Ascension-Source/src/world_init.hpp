@@ -32,6 +32,8 @@ Entity createSpecificItem(RenderSystem* renderer, vec2 pos, vec2 scale, bool dis
 Entity createDoor(RenderSystem* renderer, vec2 createPosition, vec2 targetPlayerPosition, vec2 scale, Level targetLevel, bool needsInteract);
 // Entity renderDoor(Entity entity);
 
+Entity createNPC(RenderSystem* renderer, NPCData data);
+
 // the prey
 Entity createBug(RenderSystem* renderer, vec2 position);
 // the enemy

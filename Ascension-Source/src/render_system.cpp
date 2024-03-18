@@ -250,8 +250,6 @@ double RenderSystem::clockToMilliseconds(clock_t ticks) {
 	return (ticks / (double)CLOCKS_PER_SEC) * 10000.0;
 }
 
-
-
 // Render our game world
 // http://www.opengl-tutorial.org/intermediate-tutorials/tutorial-14-render-to-texture/
 void RenderSystem::draw()
@@ -280,8 +278,8 @@ void RenderSystem::draw()
 	mat3 projection_2D = createProjectionMatrix();
 	// Draw all textured meshes that have a position and size component
 
-/*************************/
-// LAYERS
+	/*************************/
+	// LAYERS
 	for (RenderRequest& rr : registry.renderRequests.components)
 	{
 		rr.rendered = false;
@@ -432,7 +430,7 @@ void RenderSystem::draw()
 	// 	// Note, its not very efficient to access elements indirectly via the entity
 	// 	// albeit iterating through all Sprites in sequence. A good point to optimize
 	// }
-/*************************/
+	/*************************/
 
 	// Truely render to the screen
 	drawToScreen();
@@ -510,6 +508,20 @@ void RenderSystem::draw()
 	if (gm.state == GAME_STATE::PAUSE) {
 		renderText("GAME PAUSED", window_width_px / 2 - 220 + 4, window_height_px * 3 / 4 - 4, 1.2f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 		renderText("GAME PAUSED", window_width_px / 2 - 220, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+	} else if (gm.state == GAME_STATE::DIALOGUE) {
+		drawDialogue(gm.dialogueText);
+	} else {
+		// quest display
+		QuestManager& qm = registry.questmanagers.components[0];
+		float startY = window_height_px - 128;
+		renderText("Open quests:", 16.f, startY, 0.5f, glm::vec3(1.0f, 1.0f, 0.5f), glm::mat4(1.0f));
+		for (int q : qm.openQuests) {
+			if (questRegistry.quest_list[q]->stage != QUEST_STAGE::START) {
+				startY -= 36;
+				std::string questName = questRegistry.quest_list[q]->name;
+				renderText(questName, 16.f, startY, 0.4f, glm::vec3(1.0f, 1.0f, 0.5f), glm::mat4(1.0f));
+			}
+		}	
 	}
 
 	// flicker-free display with a double buffer
@@ -535,7 +547,17 @@ mat3 RenderSystem::createProjectionMatrix()
 	Camera& camera = registry.cameras.get(player);
 
 	camera.targetPosition = playerMotion.position;
-	camera.targetPosition[0] += (playerMotion.scale[0] / abs(playerMotion.scale[0])) * camera.offsetDist;
+	if (registry.gameManagers.components[0].state == GAME_STATE::DIALOGUE) {
+		float targetDialogueZoom = 0.8;
+		if (camera.zoom >= targetDialogueZoom) {
+			camera.zoom += 0.05 * (targetDialogueZoom - camera.zoom);
+		}
+	} else {
+		if (camera.zoom <= camera.defaultZoom) {
+			camera.zoom += 0.05 * (camera.defaultZoom - camera.zoom);
+		}
+		camera.targetPosition[0] += (playerMotion.scale[0] / abs(playerMotion.scale[0])) * camera.offsetDist;
+	}
 	camera.targetPosition[1] -= camera.offsetDist / 2;
 	for (int i = 0; i < registry.cameraTethers.size(); i++) {
 		auto& tether = registry.cameraTethers.components[i];
@@ -565,6 +587,44 @@ mat3 RenderSystem::createProjectionMatrix()
 	float tx = -(right + left) / (right - left);
 	float ty = -(top + bottom) / (top - bottom);
 	return {{sx, 0.f, 0.f}, {0.f, sy, 0.f}, {tx, ty, 1.f}};
+}
+
+void RenderSystem::drawDialogue(const std::string& dialogue) {
+	// draw text background
+	drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, {window_width_px / 4, 440}, {640, 240}, glm::mat4(1.0f));
+	// split the string up and render screen
+	float width_bounds = 460.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 620.f, scale = 0.6f;
+	float line_width = 0.f, word_width = 0.f;
+	std::string line = "", next_word = "";
+
+	for (char c : dialogue) {
+		Character ch = m_ftCharacters[c];
+
+		next_word += c;
+		word_width += scale * ch.Size.x;
+
+		if (c == ' ' || c == '\n') {
+			line_width += word_width;
+		}
+
+		if (line_width >= width_bounds) {
+			renderText(line, draw_x, draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+
+			line_width = word_width;
+			draw_y -= 32.f;
+			line = "";
+		}
+
+		if (c == ' ' || c == '\n') {
+			line += next_word;
+
+			word_width = 0.f;
+			next_word = "";
+		}
+	}
+	// termination, add last word and print last line.
+	line += next_word;
+	renderText(line, draw_x, draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 }
 
 void RenderSystem::renderText(const std::string& text, float x, float y,
@@ -636,22 +696,14 @@ void RenderSystem::renderText(const std::string& text, float x, float y,
 }
 
 void RenderSystem::drawSpriteToScreen(const TEXTURE_ASSET_ID texture, vec2 position,
-	vec2 scale, const glm::vec3& color,
+	vec2 scale, 
 	const glm::mat4& trans) {
 
 	// activate the shaders!
-	glUseProgram(m_font_shaderProgram);
-
-	unsigned int textColor_location =
-		glGetUniformLocation(
-			m_font_shaderProgram,
-			"textColor"
-		);
-	assert(textColor_location >= 0);
-	glUniform3f(textColor_location, color.x, color.y, color.z);
+	glUseProgram(m_screen_shaderProgram);
 
 	auto transform_location = glGetUniformLocation(
-		m_font_shaderProgram,
+		m_screen_shaderProgram,
 		"transform"
 	);
 	assert(transform_location > -1);

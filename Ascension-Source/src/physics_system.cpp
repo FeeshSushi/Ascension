@@ -247,6 +247,9 @@ static bool SATCollidesAt(Entity targetEntity, Entity otherEntity, vec2 collidin
 }
 
 void stepPlayerMovement(float elapsed_ms) {
+	if (
+		registry.gameManagers.components[0].state == GAME_STATE::DIALOGUE
+	) return;
 	auto& player_registry = registry.players;
 	for (uint i = 0; i < player_registry.size(); i++) {
 		Entity playerEntity = player_registry.entities[i];

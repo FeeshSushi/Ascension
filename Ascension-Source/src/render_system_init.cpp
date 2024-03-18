@@ -13,7 +13,7 @@
 #include <iostream>
 #include <sstream>
 
-const char* fontVertexShaderSource =
+const char* screenVertexShaderSource =
 "#version 330 core\n"
 "layout(location = 0) in vec4 vertex; // <vec2 pos, vec2 tex>\n"
 "out vec2 TexCoords; \n"
@@ -41,11 +41,23 @@ const char* fontFragmentShaderSource =
 "    color = vec4(textColor, 1.0) * sampled;\n"
 "}\0";
 
+const char* screenFragmentShaderSource =
+"#version 330 core\n"
+"in vec2 TexCoords; \n"
+"out vec4 color; \n"
+"\n"
+"uniform sampler2D screenSprite; \n"
+"\n"
+"void main()\n"
+"{\n"
+"    vec4 sampled = vec4(texture(screenSprite, TexCoords).r, texture(screenSprite, TexCoords).g, texture(screenSprite, TexCoords).b, texture(screenSprite, TexCoords).a);\n"
+"    color = sampled;\n"
+"}\0";
+
 // World initialization
-bool RenderSystem::init(GLFWwindow* window_arg, QuestRegistry quests)
+bool RenderSystem::init(GLFWwindow* window_arg)
 {
 	this->window = window_arg;
-	this->quests = quests;
 
 	glfwMakeContextCurrent(window);
 	glfwSwapInterval(1); // vsync
@@ -89,8 +101,10 @@ bool RenderSystem::init(GLFWwindow* window_arg, QuestRegistry quests)
 	initializeGlEffects();
 	initializeGlGeometryBuffers();
 	
+	initScreenSpace();
+
 	// setup fonts
-	std::string font_filename = "..//..//..//data//fonts//Kenney_Pixel_Square.ttf";
+	std::string font_filename = "..//..//..//data//fonts//Neucha-Regular.ttf";
 	unsigned int font_default_size = 48;
 	fontInit(font_filename, font_default_size);
 	
@@ -423,7 +437,7 @@ bool RenderSystem::fontInit(const std::string& font_filename, unsigned int font_
 	// font vertex shader
 	unsigned int font_vertexShader;
 	font_vertexShader = glCreateShader(GL_VERTEX_SHADER);
-	glShaderSource(font_vertexShader, 1, &fontVertexShaderSource, NULL);
+	glShaderSource(font_vertexShader, 1, &screenVertexShaderSource, NULL);
 	glCompileShader(font_vertexShader);
 
 	// font fragement shader
@@ -538,3 +552,53 @@ bool RenderSystem::fontInit(const std::string& font_filename, unsigned int font_
 	return true;
 }
 
+bool RenderSystem::initScreenSpace() {
+
+	// font buffer setup
+	glGenVertexArrays(1, &m_screen_VAO);
+	glGenBuffers(1, &m_screen_VBO);
+
+	unsigned int screen_vertexShader;
+	screen_vertexShader = glCreateShader(GL_VERTEX_SHADER);
+	glShaderSource(screen_vertexShader, 1, &screenVertexShaderSource, NULL);
+	glCompileShader(screen_vertexShader);
+
+	unsigned int screen_fragmentShader;
+	screen_fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+	glShaderSource(screen_fragmentShader, 1, &screenFragmentShaderSource, NULL);
+	glCompileShader(screen_fragmentShader);
+
+	m_screen_shaderProgram = glCreateProgram();
+	glAttachShader(m_screen_shaderProgram, screen_vertexShader);
+	glAttachShader(m_screen_shaderProgram, screen_fragmentShader);
+	glLinkProgram(m_screen_shaderProgram);
+
+	// clean up shaders
+	glDeleteShader(screen_vertexShader);
+	glDeleteShader(screen_fragmentShader);
+
+	// use our new shader
+	glUseProgram(m_screen_shaderProgram);
+
+	// apply projection matrix for font
+	glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(window_width_px), 0.0f, static_cast<float>(window_height_px));
+	GLint screen_location = glGetUniformLocation(m_screen_shaderProgram, "projection");
+	assert(screen_location > -1);
+	std::cout << "project_location: " << screen_location << std::endl;
+	glUniformMatrix4fv(screen_location, 1, GL_FALSE, glm::value_ptr(projection));
+
+	glBindTexture(GL_TEXTURE_2D, 0);
+
+	// bind buffers
+	glBindVertexArray(m_screen_VAO);
+	glBindBuffer(GL_ARRAY_BUFFER, m_screen_VBO);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(float) * 6 * 4, NULL, GL_DYNAMIC_DRAW);
+	glEnableVertexAttribArray(0);
+	glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 0);
+
+	// release buffers
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	glBindVertexArray(0);
+
+	return true;
+}

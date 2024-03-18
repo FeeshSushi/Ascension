@@ -12,6 +12,8 @@ Debug debugging;
 FPS fps;
 float death_timer_counter_ms = 3000;
 
+class QuestRegistry;
+
 bool CWTest(vec2 a, vec2 b, vec2 c) {
 	vec2 ba = b - a, ca = c - a;
 
