@@ -11,6 +11,8 @@ enum class ENEMY_TYPE_ID;
 enum class ENEMY_STATE_ID;
 enum class PLAYER_STATE_ID;
 enum class INTERACTABLE_TYPE_ID;
+enum class QUEST_INDEX;
+enum class LEVEL_INDEX;
 const float ENEMY_ALERT_TIMER = 3000;
 
 enum class GAME_STATE {
@@ -26,6 +28,7 @@ const int state_count = (int) GAME_STATE::STATE_COUNT;
 struct GameManager
 {
 	GAME_STATE state;
+	std::string dialogueText = "";
 };
 
 // Player component
@@ -371,6 +374,38 @@ struct Quest {
 	std::vector<int> childQuests;
 };
 
+
+// NON COMPONENT HELPER STRUCTS FOR DIALOGUE
+
+struct DialogueLine {
+	std::string text;
+	bool playerSpeaking = false;
+};
+
+struct DialogueSequence {
+	// initialize map entries for each stage
+	std::map<QUEST_STAGE, std::vector<DialogueLine>> sequence = {
+		{QUEST_STAGE::START, std::vector<DialogueLine>()},
+		{QUEST_STAGE::DURING, std::vector<DialogueLine>()},
+		{QUEST_STAGE::END, std::vector<DialogueLine>()}
+	};
+};
+
+enum class SPEAKER_ID {
+	NO_SPEAKER = -1,
+
+	VENUS = NO_SPEAKER + 1,
+};
+
+// END NON COMPONENT HELPER STRUCTS FOR DIALOGUE
+
+struct Speaker {
+	int nextLine = 0;
+	SPEAKER_ID speaker;
+	std::map <QUEST_INDEX, DialogueSequence> complexDialogueSequences;
+	std::vector<std::string> simpleDialogueLines; // these will only be spoken by the speaker, there will not be back and forth
+};
+
 // ALL DATA PERTAINING TO LEVELS
 
 struct Background {
@@ -414,12 +449,20 @@ struct TransitionData {
 	bool needsInteract;
 };
 
+struct NPCData {
+	SPEAKER_ID speaker = SPEAKER_ID::NO_SPEAKER;
+	vec2 position;
+	vec2 scale;
+	TEXTURE_ASSET_ID sprite;
+};
+
 // not a component in the same way that the other components are
 struct Level {
 	std::string levelFile;
 	vec2 startPos; // not used with level transitions, but can be used to starting the world or respawning on save
 	std::vector<Background> backgrounds; // include them in reverse render order: last background gets rendered first
 	std::vector<TransitionData> doors;
+	std::vector<NPCData> npcs;
 	std::string background_track;
 	std::string second_background_track;
 };
@@ -664,9 +707,10 @@ const int enemy_state_count = (int)ENEMY_STATE_ID::ENEMY_COUNT;
 
 enum class INTERACTABLE_TYPE_ID {
 	ITEM = 0,
-	DOOR = 1,
-	STEALTH = 2,
-	INTERACTABLE_COUNT = STEALTH + 1
+	DOOR = ITEM + 1,
+	STEALTH = DOOR + 1,
+	NPC = STEALTH + 1,
+	INTERACTABLE_COUNT = NPC + 1
 };
 const int interactable_state_count = (int)INTERACTABLE_TYPE_ID::INTERACTABLE_COUNT;
 
@@ -678,7 +722,7 @@ struct RenderRequest {
 };
 
 /***********************************************/
-// NOTE: KEEP THIS IN SYNC WITH THE push_back order of the previous
+// NOTE: KEEP THIS IN SYNC WITH THE push_back order of the registry
 enum class LEVEL_INDEX {
 	CABIN = 0,
 	FOREST = CABIN + 1,
@@ -719,6 +763,20 @@ private:
 		t.scale = scale;
 		t.needsInteract = interact;
 		return t;
+	}
+
+	static NPCData defineNPC(
+		SPEAKER_ID speaker,
+		vec2 position,
+		vec2 scale,
+		TEXTURE_ASSET_ID sprite
+	) {
+		NPCData data = NPCData();
+		data.speaker = speaker;
+		data.position = position;
+		data.scale = scale;
+		data.sprite = sprite;
+		return data;
 	}
 
 	void initForest_1() {
@@ -766,6 +824,15 @@ private:
 		);
 
 		forestLevel.doors.push_back(toCabin);
+
+		// define NPCs
+		NPCData venus = defineNPC(
+			SPEAKER_ID::VENUS,
+			{ 1200., 1066. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::PLAYER
+		);
+		forestLevel.npcs.push_back(venus);
 
 		// define music
 		forestLevel.background_track = "BEGINNINGS.wav";
@@ -817,6 +884,7 @@ public:
 
 
 /***********************************************/
+// NOTE: KEEP THIS IN SYNC WITH THE push_back order of the registry
 enum class QUEST_INDEX {
 	GATHER_BERRIES = 0,
 	FIX_BRIDGE = GATHER_BERRIES + 1,
@@ -861,6 +929,63 @@ public:
 		quest_list.push_back(&gatherBerries);
 		quest_list.push_back(&fixBridge);
 
+		init();
+	}
+};
+
+class DialogueRegistry {
+private:
+
+	void initVenus() {
+		// DEFINE DIALOGUE LINES
+		DialogueLine cl1 = DialogueLine();
+		cl1.text = "Hey! Can you get me 3 berries?";
+
+		DialogueLine cl2 = DialogueLine();
+		cl2.text = "Good luck!";
+
+		DialogueLine cl3 = DialogueLine();
+		cl3.text = "Thanks!";
+
+		DialogueSequence berriesSeq = DialogueSequence();
+		berriesSeq.sequence[QUEST_STAGE::START].push_back(cl1);
+		berriesSeq.sequence[QUEST_STAGE::DURING].push_back(cl2);
+		berriesSeq.sequence[QUEST_STAGE::END].push_back(cl3);
+
+		/*
+		// IMPORT ALL QUEST DIALOGUE SEQUENCES
+		std::map <QUEST_INDEX, DialogueSequence> questDialogue = {
+			{ QUEST_INDEX::GATHER_BERRIES, berriesSeq },
+		};
+
+		complexSequences.emplace(SPEAKER_ID::VENUS, questDialogue);
+
+		std::vector<std::string> simples = {
+			"Hey sis!"
+		};
+
+		simpleLines.insert({SPEAKER_ID::VENUS, simpleLines});
+		*/
+	}
+
+	void init() {
+		initVenus();
+		simpleLines = {
+			{  SPEAKER_ID::VENUS, {
+				"Hey sis!",
+				"Nice weather today, huh!",
+				"this is a demo of simple dialogue let me escape from the machine.",
+				"Well, see you around!"
+				} 
+			},
+		};
+	}
+
+public:
+	std::map<SPEAKER_ID, std::map <QUEST_INDEX, DialogueSequence>> complexSequences;
+	std::map<SPEAKER_ID, std::vector<std::string> > simpleLines;
+
+	DialogueRegistry() {
 		init();
 	}
 };

@@ -87,10 +87,10 @@ GLFWwindow* WorldSystem::create_window() {
 	int height_px = mode->height;
 
 	// set 4th parameter to "glfwGetPrimaryMonitor()" to make it full screen
-	// window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
+	window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
 
 	// windowed version of create window for debugging purposes
-	window = glfwCreateWindow(1920, 1080, "Ascension", nullptr, nullptr);
+	// window = glfwCreateWindow(1920, 1080, "Ascension", nullptr, nullptr);
 
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
@@ -566,6 +566,10 @@ void WorldSystem::loadLevel(Level& level) {
 	for (auto& t : level.doors) {
 		createDoor(renderer, t.createPosition, t.nextPos, t.scale, *levels.level_list[t.levelIndex], t.needsInteract);
 	}
+
+	for (auto& n : level.npcs) {
+		createNPC(renderer, n);
+	}
 }
 
 void WorldSystem::loadLevel(string filepath) {
@@ -717,6 +721,42 @@ void WorldSystem::transitionLevel(Level& level, vec2 startPosition) {
 	loadLevel(targetLevel);
 }
 
+void WorldSystem::doInteract(Entity entity, Entity entity_other) {
+	
+	Interactable& interactable = registry.interactables.get(entity_other);
+	std::cout << "interacted" << std::endl;
+
+	if (interactable.type == INTERACTABLE_TYPE_ID::STEALTH) {
+		if (!registry.stealth.has(entity)) {
+			registry.stealth.emplace_with_duplicates(entity);
+		}
+		else {
+			registry.stealth.remove(entity);
+		}		
+	} else if (interactable.type == INTERACTABLE_TYPE_ID::DOOR) {
+		Transition& transition = registry.transitions.get(entity_other);
+		transitionLevel(transition.nextLevel, transition.nextPos);
+	} else if (interactable.type == INTERACTABLE_TYPE_ID::NPC) {
+		Speaker& speaker = registry.speakers.get(entity_other);
+
+		GameManager& gm = registry.gameManagers.get(gameManager);
+		std::cout << "npc" << std::endl;
+
+		if (speaker.nextLine == 0 && gm.state == GAME_STATE::DIALOGUE) {
+			gm.state = GAME_STATE::PLAY;
+		} else {
+			gm.dialogueText = speaker.simpleDialogueLines[speaker.nextLine];
+
+			speaker.nextLine++;
+
+			if (speaker.nextLine >= speaker.simpleDialogueLines.size()) {
+				speaker.nextLine = 0;
+			}
+			gm.state = GAME_STATE::DIALOGUE;
+		}
+	}
+}
+
 // Compute collisions between entities
 void WorldSystem::handle_collisions() {
 	// Loop over all collisions detected by the physics system
@@ -731,34 +771,16 @@ void WorldSystem::handle_collisions() {
 			Player& playerComponent = registry.players.get(entity);
 
 			if (registry.interactables.has(entity_other)) {
+				registry.drawHelps.emplace(entity_other);
+				registry.drawHelps.get(entity_other).text = registry.interactables.get(entity_other).interactText;
 				if (playerComponent.key_interact) {
-					Interactable& interactable = registry.interactables.get(entity_other);
-					if (interactable.type == INTERACTABLE_TYPE_ID::STEALTH) {
-						if (!registry.stealth.has(entity)) {
-							registry.stealth.emplace_with_duplicates(entity);
-						}
-						else {
-							registry.stealth.remove(entity);
-						}		
-					}
+					doInteract(entity, entity_other);
 				}
 			}
 
-			if (registry.transitions.has(entity_other)) {
-				if (registry.interactables.has(entity_other)) {
-					registry.drawHelps.emplace(entity_other);
-					registry.drawHelps.get(entity_other).text = registry.interactables.get(entity_other).interactText;
-					int state = glfwGetKey(window, GLFW_KEY_E);
-					if (state == GLFW_PRESS) {
-						Transition& transition = registry.transitions.get(entity_other);
-						transitionLevel(transition.nextLevel, transition.nextPos);
-					}
-				}
-				else {
-					Transition& transition = registry.transitions.get(entity_other);
-					transitionLevel(transition.nextLevel, transition.nextPos);
-				}
-				
+			if (registry.transitions.has(entity_other) && !registry.transitions.get(entity_other).needsInteract) {
+				Transition& transition = registry.transitions.get(entity_other);
+				transitionLevel(transition.nextLevel, transition.nextPos);
 			}
 
 			// Checking Player - Deadly collisions

@@ -1,6 +1,8 @@
 #include "world_init.hpp"
 #include "tiny_ecs_registry.hpp"
 
+DialogueRegistry importDialogue;
+
 Entity createGameManager() {
 	auto entity = Entity();
 
@@ -104,6 +106,47 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	return entity;
 }
 
+Entity createNPC(RenderSystem* renderer, NPCData data) {
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	Motion& npcMotion = registry.motions.emplace(entity);
+	npcMotion.position = data.position;
+	npcMotion.scale = data.scale;
+
+	auto& interactable = registry.interactables.emplace(entity);
+	interactable.disappears = false;
+	interactable.changes = false;
+	interactable.type = INTERACTABLE_TYPE_ID::NPC;
+
+	Collider& collider = registry.colliders.emplace(entity);
+	collider.hull = Collider::getSquareHull(npcMotion);
+	
+
+	if (data.speaker != SPEAKER_ID::NO_SPEAKER) {
+		Speaker& speaker = registry.speakers.emplace(entity);
+		speaker.speaker = data.speaker;
+		/*
+		speaker.complexDialogueSequences = importDialogue.complexSequences[data.speaker];
+		*/
+		speaker.simpleDialogueLines = importDialogue.simpleLines[data.speaker];
+	}
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::PLAYER,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+
+	registry.backLevelObjs.emplace(entity);
+	return entity;
+}
+
 Entity createSolid(RenderSystem* renderer, vec2 position, vec2 scale, bool oneWay) {
 	auto entity = Entity();
 
@@ -178,6 +221,8 @@ Entity createItem(RenderSystem* renderer, vec2 position, bool disappears, bool c
     auto& interactable = registry.interactables.emplace(entity);
 	interactable.disappears = disappears;
 	interactable.changes = changes;
+	interactable.type = INTERACTABLE_TYPE_ID::ITEM;
+
 	motion.position = position;
 	motion.angle = 0.0f;
 	motion.scale = { WALL_TILE_SIZE, WALL_TILE_SIZE };
@@ -221,6 +266,8 @@ Entity createSpecificItem(RenderSystem* renderer, vec2 position, vec2 scale, boo
 	auto& interactable = registry.interactables.emplace(entity);
 	interactable.disappears = disappears;
 	interactable.changes = changes;
+	interactable.type = INTERACTABLE_TYPE_ID::ITEM;
+
 	motion.position = position;
 	motion.angle = 0.0f;
 	motion.scale = scale;
@@ -277,11 +324,13 @@ Entity createDoor(RenderSystem* renderer,
 	 	auto& interactable = registry.interactables.emplace(entity);
 	 	interactable.disappears = false; // TODO: change this to set with parameters only if necessary but for now we're assuming things like doors open/close but dont' disappear
 	 	interactable.changes = true;
+		interactable.type = INTERACTABLE_TYPE_ID::DOOR;
 	 }
 
 	auto& transition = registry.transitions.emplace(entity);
 	transition.nextLevel = targetLevel;
 	transition.nextPos = targetPlayerPosition;
+	transition.needsInteract = needsInteract;
 
 	auto& motion = registry.motions.emplace(entity);
 	motion.position = createPosition;

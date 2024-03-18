@@ -22,6 +22,7 @@ public:
 	ComponentContainer<Physics> physicsObjs;
 	ComponentContainer<Gravity> gravityEntities;
 
+	ComponentContainer<Speaker> speakers;
 	ComponentContainer<Mob> mobs;
 	ComponentContainer<Player> players;
 	ComponentContainer<Deadly> deadlys;
@@ -80,6 +81,7 @@ public:
 		registry_list.push_back(&physicsObjs);
 		registry_list.push_back(&gravityEntities);
 
+		registry_list.push_back(&speakers);
 		registry_list.push_back(&mobs);
 		registry_list.push_back(&players);
 		registry_list.push_back(&deadlys);

@@ -64,6 +64,8 @@ private:
 	void addToInventory(Item& item);
 	void enterBattle(bool enter);
 
+	void doInteract(Entity entity, Entity entity_other);
+
 	// OpenGL window handle
 	GLFWwindow* window;
 
