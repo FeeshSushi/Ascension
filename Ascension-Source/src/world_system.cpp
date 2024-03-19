@@ -689,12 +689,12 @@ void WorldSystem::restart_game() {
 	);
 	
 
-	registry.motions.get(player).position = levels.forestLevel.startPos;
+	registry.motions.get(player).position = levels.cabin.startPos;
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).in_battle = false;
 
 	// load level
-	loadLevel(levels.forestLevel); // default level
+	loadLevel(levels.cabin); // default level
 
 }
 
@@ -781,10 +781,6 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 					std::cout << "break point" << std::endl;
 					Quest& tq = *questRegistry.quest_list[q];
 					QUEST_STAGE stage = tq.stage;
-
-					if (stage == QUEST_STAGE::DURING || stage == QUEST_STAGE::END) {
-						checkQuests();
-					}
 					
 					foundQuest = q;
 					foundDS = it->second;
@@ -802,6 +798,9 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 						// we've finished the dialogue sequence
 						if (stage == QUEST_STAGE::START) {
 							tq.stage = QUEST_STAGE::DURING;
+						}
+						if (stage == QUEST_STAGE::DURING || stage == QUEST_STAGE::END) {
+							checkQuests();
 						}
 
 						speaker.complexLine = 0;

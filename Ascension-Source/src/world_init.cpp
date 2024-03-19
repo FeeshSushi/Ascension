@@ -64,7 +64,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	auto entity = Entity();
 	auto& mob = registry.mobs.emplace(entity);
 	mob.moveSpeed = 512.f;
-	mob.jumpSpeed = -1300.f;
+	mob.jumpSpeed = -950.f;
 	mob.hurtSpeed = -200.f;
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::PLAYER);
 	registry.meshPtrs.emplace(entity, &mesh);
@@ -141,6 +141,8 @@ Entity createNPC(RenderSystem* renderer, NPCData data) {
 			GEOMETRY_BUFFER_ID::SPRITE
 		}
 	);
+
+	registry.levelElements.emplace(entity);
 
 	registry.backLevelObjs.emplace(entity);
 	return entity;

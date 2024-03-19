@@ -736,8 +736,13 @@ struct RenderRequest {
 // NOTE: KEEP THIS IN SYNC WITH THE push_back order of the registry
 enum class LEVEL_INDEX {
 	CABIN = 0,
-	FOREST = CABIN + 1,
-	LEVEL_COUNT = FOREST + 1,
+	FOREST_1 = CABIN + 1,
+	FOREST_2 = FOREST_1 + 1,
+	CANOPY = FOREST_2 + 1,
+	BRIDGE = CANOPY + 1,
+	TOWN = BRIDGE + 1,
+	PLAZA = TOWN + 1,
+	LEVEL_COUNT = PLAZA + 1,
 };
 const int level_count = (int) LEVEL_INDEX::LEVEL_COUNT;
 
@@ -791,8 +796,8 @@ private:
 	}
 
 	void initForest_1() {
-		forestLevel.levelFile = "forest.txt";
-		forestLevel.startPos = { 256., 1066.};
+		forest_1.levelFile = "forest_1.txt";
+		forest_1.startPos = { 1024., 1344. };
 
 		// define backgrounds
 		Background farBack = defineBackground(
@@ -820,72 +825,177 @@ private:
 			0.0f
 		);
 
-		forestLevel.backgrounds.push_back(farBack);
-		forestLevel.backgrounds.push_back(midBack);
-		forestLevel.backgrounds.push_back(closeBack);
-		forestLevel.backgrounds.push_back(foreground);
+		// forest_1.backgrounds.push_back(farBack);
+		// forest_1.backgrounds.push_back(midBack);
+		// forest_1.backgrounds.push_back(closeBack);
+		// forest_1.backgrounds.push_back(foreground);
 
 		// define transitions
 		TransitionData toCabin = defineTransition(
-			{ 500, 1088 },
+			{ 1024., 1344. },
 			{ 64., 128. },
-			{ 256, 628 },
+			{ 256., 628. },
 			LEVEL_INDEX::CABIN,
 			true
 		);
+		// TEMP, change to tree later
+		TransitionData toTree = defineTransition(
+			{ 5760., 1600. },
+			{ 64., 128. },
+			{ 200., 692. },
+			LEVEL_INDEX::CANOPY,
+			true
+		);
 
-		forestLevel.doors.push_back(toCabin);
+		forest_1.doors.push_back(toCabin);
+		forest_1.doors.push_back(toTree);
 
 		// define NPCs
-		NPCData venus = defineNPC(
-			SPEAKER_ID::VENUS,
-			{ 1200., 1066. },
-			{ 84., 84. },
-			TEXTURE_ASSET_ID::PLAYER
-		);
-		forestLevel.npcs.push_back(venus);
 
 		// define music
-		forestLevel.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
-		forestLevel.second_background_track = "DANCE_OF_THE_PIXIES_-_CHASE.wav";
+		forest_1.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+		forest_1.second_background_track = "DANCE_OF_THE_PIXIES_-_CHASE.wav";
 	}
 
 	void initCabin() {
-		cabinLevel.startPos = {256., 628.};
-		cabinLevel.levelFile = "level1.txt";
+		cabin.startPos = {256., 308. };
+		cabin.levelFile = "cabin.txt";
 
 		// define backgrounds
 
 		// define transitions
 		TransitionData toForest = defineTransition(
-			{ 512., 634. },
+			{ 256., 640. },
 			{ 64., 128. },
-			{ 256., 1066. },
-			LEVEL_INDEX::FOREST,
+			{ 1024., 1332. },
+			LEVEL_INDEX::FOREST_1,
 			true
 		);
 
-		cabinLevel.doors.push_back(toForest);
+		cabin.doors.push_back(toForest);
+
+		// define NPCs
+		NPCData venus = defineNPC(
+			SPEAKER_ID::VENUS,
+			{ 512., 310. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::PLAYER
+		);
+		cabin.npcs.push_back(venus);
 
 		// define music
-		cabinLevel.background_track = "BEGINNINGS.wav";
-		cabinLevel.second_background_track = "ASCENSION.wav";
+		cabin.background_track = "BEGINNINGS.wav";
+		cabin.second_background_track = "ASCENSION.wav";
 	}
 
+	void initForest_2() {
+
+	}
+
+	void initCanopy() {
+		canopy.startPos = { 200., 692. };
+		canopy.levelFile = "canopy.txt";
+
+		// define backgrounds
+
+		// define transitions
+		TransitionData toForest_1 = defineTransition(
+			{ 200., 704. },
+			{ 64., 128. },
+			{ 5760., 1588 },
+			LEVEL_INDEX::FOREST_1,
+			true
+		);
+
+		canopy.doors.push_back(toForest_1);
+
+		// define NPCs
+
+		canopy.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+		canopy.second_background_track = "DANCE_OF_THE_PIXIES_-_CHASE.wav";
+	}
+
+	void initBridge() {
+
+	}
+
+	void initTown() {
+
+	}
+
+	void initPlaza() {
+
+	}
+
+	/*
+	TEMPLATE void initNEWROOM() {
+		ROOM.startPos = { x., y. };
+		ROOM.levelFile = "file.txt";
+
+		// define backgrounds
+		Background BACKGROUND = defineBackground(
+			POSITION,
+			SCALE,
+			ASSET,
+			PARALLAX_DISTANCE
+		);
+
+		ROOM.backgrounds.push_back(BACKGROUND);
+
+		// define transitions
+		TransitionData TRANSITION = defineTransition(
+			CREATE_POSITION,
+			SCALE,
+			TARGET_POSITION,
+			TARGET_LEVEL,
+			NEEDS_INTERACT
+		);
+
+		ROOM.doors.push_back(TRANSITION);
+
+		// define NPCs
+		NPCData NPC = defineNPC(
+			SPEAKER_ID,
+			CREATE_POSITION,
+			SCALE,
+			SPRITE
+		);
+
+		ROOM.npcs.push_back(NPC);
+
+		ROOM.background_track = "TRACK_FILE.wav";
+	}
+	*/
+
 	void initLevels() {
-		initForest_1();
 		initCabin();
+		initForest_1();
+		initForest_2();
+		initCanopy();
+		initBridge();
+		initTown();
+		initPlaza();
 	}
 
 public:
 	std::vector<Level*> level_list;
 
-	Level forestLevel = Level();
-	Level cabinLevel = Level();
+	Level forest_1 = Level();
+	Level cabin = Level();
+	Level canopy = Level();
+	Level forest_2 = Level();
+	Level bridge = Level();
+	Level town = Level();
+	Level plaza = Level();
 
 	LevelRegistry() {
-		level_list.push_back(&cabinLevel);
-		level_list.push_back(&forestLevel);
+		level_list.push_back(&cabin);
+		level_list.push_back(&forest_1);
+		level_list.push_back(&forest_2);
+		level_list.push_back(&canopy);
+		level_list.push_back(&bridge);
+		level_list.push_back(&town);
+		level_list.push_back(&plaza);
 
 		initLevels();
 	}
@@ -949,20 +1059,26 @@ class DialogueRegistry {
 private:
 	void init() {
 		// DEFINE DIALOGUE LINES
-		DialogueLine cl1 = DialogueLine();
-		cl1.text = "Hey! Can you get me 3 berries?";
+		DialogueLine cl_s_1 = DialogueLine();
+		cl_s_1.text = "Hey! Can you get me 3 fruit?";
 
-		DialogueLine cl2 = DialogueLine();
-		cl2.text = "Good luck!";
+		DialogueLine cl_d_1 = DialogueLine();
+		DialogueLine cl_d_2 = DialogueLine();
+		DialogueLine cl_d_3 = DialogueLine();
+		cl_d_1.text = "They should be on the trees in the forest.";
+		cl_d_2.text = "You can find some outside!";
+		cl_d_3.text = "Good luck!";
 
-		DialogueLine cl3 = DialogueLine();
-		cl3.text = "Thanks!";
+		DialogueLine cl_e_1 = DialogueLine();
+		cl_e_1.text = "Aw thanks! I feel all better.";
 
 		// CREATE A DIALOGUE SEQUENCE
 		DialogueSequence berriesSeq = DialogueSequence();
-		berriesSeq.sequence[QUEST_STAGE::START].push_back(cl1);
-		berriesSeq.sequence[QUEST_STAGE::DURING].push_back(cl2);
-		berriesSeq.sequence[QUEST_STAGE::END].push_back(cl3);
+		berriesSeq.sequence[QUEST_STAGE::START].push_back(cl_s_1);
+		berriesSeq.sequence[QUEST_STAGE::DURING].push_back(cl_d_1);
+		berriesSeq.sequence[QUEST_STAGE::DURING].push_back(cl_d_2);
+		berriesSeq.sequence[QUEST_STAGE::DURING].push_back(cl_d_3);
+		berriesSeq.sequence[QUEST_STAGE::END].push_back(cl_e_1);
 		
 		// ADD IT TO THE COMPLEX SEQUENCES
 		complexSequences = {
