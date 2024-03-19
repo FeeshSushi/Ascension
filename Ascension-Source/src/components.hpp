@@ -175,8 +175,8 @@ struct Physics {
 	vec2 targetVelocity = { 0.f, 0.f };
 	bool inAir = false;
 	float elasticity = 0.0;// BETWEEN 0 and 1
-	float airDrag = 0.002;
-	float groundDrag = 0.05;
+	float airDrag = 0.02;
+	float groundDrag = 0.07;
 };
 
 // Define animator parameters

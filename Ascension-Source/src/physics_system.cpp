@@ -263,8 +263,14 @@ void stepPlayerMovement(float elapsed_ms) {
 			physics.targetVelocity.x = mob.moveSpeed * hdir;
 
 			if (player.key_jump && !physics.inAir) {
+				physics.velocity.x *= 1.2;
 				physics.velocity.y = mob.jumpSpeed;
 				physics.targetVelocity.y = mob.jumpSpeed;
+			}
+
+			if (player.key_down && physics.inAir) {
+				physics.velocity.y = -mob.jumpSpeed;
+				physics.targetVelocity.y = -mob.jumpSpeed;
 			}
 
 			if (player.hurt && !physics.inAir) {

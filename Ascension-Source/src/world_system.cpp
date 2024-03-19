@@ -181,7 +181,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	
 	
 	std::stringstream title_ss;
-	title_ss << "enemiesInBattle: " << gameManager.enemiesInBattle;
+	title_ss << "applyAirDrag: ";
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 	
 
@@ -1042,14 +1042,12 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Player& playerComp = registry.players.get(player);
 			playerComp.key_jump = false;
-			//mob.goingUp = false;
 		}
 	}
 
 	if (action == GLFW_PRESS && (key == GLFW_KEY_DOWN || key == GLFW_KEY_S)) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
-			//mob.fastFall = true;
 			Player& playerComp = registry.players.get(player);
 			playerComp.key_down = true;
 		}
@@ -1058,7 +1056,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_DOWN || key == GLFW_KEY_S)) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Player& playerComp = registry.players.get(player);
-			playerComp.key_down = true;
+			playerComp.key_down = false;
 		}
 	}
 	// player attacking
