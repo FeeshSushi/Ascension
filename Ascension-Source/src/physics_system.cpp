@@ -391,8 +391,8 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 					{
 						// if it's a solid, reset to the previous position
 						motion.position = positionBeforeMove;
-						physics.targetVelocity.y = 0;
-						physics.velocity.y = 0;
+						physics.targetVelocity.y = -(physics.elasticity * physics.targetVelocity.y);
+						physics.velocity.y = -(physics.elasticity * physics.velocity.y);
 
 						if (vsp > 0) {
 							physics.inAir = false;
@@ -418,8 +418,8 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 					{
 						motion.position[0] = positionBeforeMove[0];
 						// get the entity it's colliding with
-						physics.velocity.x = 0;
-						physics.targetVelocity.x = 0;
+						physics.targetVelocity.x = -(physics.elasticity * physics.targetVelocity.x);
+						physics.velocity.x = -(physics.elasticity * physics.velocity.x);
 
 						// while it's not touching the platform, move in the direction of motion towards the platform
 						

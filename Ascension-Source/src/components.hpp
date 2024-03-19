@@ -174,6 +174,7 @@ struct Physics {
 	vec2 velocity = { 0.f, 0.f };
 	vec2 targetVelocity = { 0.f, 0.f };
 	bool inAir = false;
+	float elasticity = 0.0;// BETWEEN 0 and 1
 	float airDrag = 0.002;
 	float groundDrag = 0.05;
 };
@@ -859,7 +860,7 @@ private:
 
 	void initCabin() {
 		cabin.startPos = {256., 308. };
-		cabin.levelFile = "cabin.txt";
+		cabin.levelFile = "town.txt";
 
 		// define backgrounds
 
