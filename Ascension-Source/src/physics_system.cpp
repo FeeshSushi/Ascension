@@ -380,7 +380,7 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 					Solid& solid = registry.solids.get(entity_j);
 					
 
-					if (SATCollidesAt(entity, entity_j, { 0., vsp + svsp }) &&
+					if (SATCollidesAt(entity, entity_j, { 0., vsp }) &&
 						!(
 							solid.topFaceOnly &&
 							motion.position.y > motion_j.position.y - 
@@ -414,7 +414,7 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 					}
 
 					// if they're colliding at the incremented position:
-					if (SATCollidesAt(entity, entity_j, { hsp + shsp, 0. }) && !solid.topFaceOnly)
+					if (SATCollidesAt(entity, entity_j, { hsp, 0. }) && !solid.topFaceOnly)
 					{
 						motion.position[0] = positionBeforeMove[0];
 						// get the entity it's colliding with
