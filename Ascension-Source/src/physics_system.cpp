@@ -269,8 +269,8 @@ void stepPlayerMovement(float elapsed_ms) {
 			}
 
 			if (player.key_down && physics.inAir) {
-				physics.velocity.y = -mob.jumpSpeed;
-				physics.targetVelocity.y = -mob.jumpSpeed;
+				if (physics.velocity.y <= -mob.jumpSpeed) 
+					physics.velocity.y = -mob.jumpSpeed;
 			}
 
 			if (player.hurt && !physics.inAir) {
@@ -308,8 +308,10 @@ void doGravity(float elapsed_ms, ECSRegistry& registry) {
 		Gravity& grav = gravity_registry.components[i];
 		Physics& physics = registry.physicsObjs.get(entity);
 
-		physics.targetVelocity.y += step_seconds * grav.grav;
-		physics.velocity.y += step_seconds * grav.grav;
+		if (abs(physics.targetVelocity.y) <= grav.terminalVelocity && abs(physics.velocity.y) <= grav.terminalVelocity) {
+			physics.targetVelocity.y += step_seconds * grav.grav;
+			physics.velocity.y += step_seconds * grav.grav;
+		}
 		
 
 		// prevent the player from mini-jumping infinitely
@@ -337,16 +339,11 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 
 		float step_seconds = elapsed_ms / 1000.f;
 
-		if (physics.targetVelocity.x != 0) {
-			physics.velocity += (physics.targetVelocity - physics.velocity) * 0.1f;
+		if (!physics.inAir || physics.targetVelocity.x != 0) {
+			physics.velocity += (physics.targetVelocity - physics.velocity) * physics.groundDrag;
 		}
 		else {
-			if (physics.inAir) {
-				physics.velocity += (physics.targetVelocity - physics.velocity) * physics.airDrag;
-			}
-			else {
-				physics.velocity += (physics.targetVelocity - physics.velocity) * physics.groundDrag;
-			}
+			physics.velocity += (physics.targetVelocity - physics.velocity) * physics.airDrag;
 		}
 		
 
@@ -377,6 +374,8 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 				
 				if (motion_j.position[1] >= motion.position[1] + 256 || 
 					motion_j.position[1] <= motion.position[1] - 256 ||
+					motion_j.position[0] + motion_j.scale[0] / 2 <= motion.position[0] - 256 ||
+					motion_j.position[0] - motion_j.scale[0] / 2 >= motion.position[0] + 256 ||
 					entity_j == entity) {
 					continue;
 				}
@@ -385,6 +384,8 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 				if (registry.solids.has(entity_j)) {
 					Solid& solid = registry.solids.get(entity_j);
 					
+					if (SATCollidesAt(entity, entity_j, { 0., 3. }) && vsp >= 0) 
+						physics.inAir = false;
 
 					if (SATCollidesAt(entity, entity_j, { 0., vsp }) &&
 						!(
@@ -395,47 +396,56 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 							)
 						)
 					{
-						// if it's a solid, reset to the previous position
-						motion.position = positionBeforeMove;
-						physics.targetVelocity.y = -(physics.elasticity * physics.targetVelocity.y);
-						physics.velocity.y = -(physics.elasticity * physics.velocity.y);
 
-						if (vsp > 0) {
-							physics.inAir = false;
-						}
+						int xplus = 0;
+						// use shsp to figure out direction of slipping, don't slip if you're moving in opposite direction
 
-						if (registry.players.has(entity)) {
-							//std::cout << "player on solid" << std::endl;
-							//std::cout << "on the ground, player has y velocity " << motion.velocity.y << std::endl;
-							//mob.falling = false;
-							//mob.on_solid = true;
+						while (SATCollidesAt(entity, entity_j, { vsp, xplus }) && 
+								abs(xplus) <= abs(physics.rampSpeed * vsp) && 
+								shsp != 0 &&
+								vsp >= 0) {
+							xplus += shsp; // move in the direction of current horizontal velocity
 						}
+						if (SATCollidesAt(entity, entity_j, { xplus, vsp })) {
+							// if it's a solid, reset to the previous position
+							motion.position = positionBeforeMove;
+							physics.targetVelocity.y = -(physics.elasticity * physics.targetVelocity.y);
+							physics.velocity.y = -(physics.elasticity * physics.velocity.y);
 
-						for (int i = 0; i < 2 * abs(vsp); i++) {
-							if (SATCollidesAt(entity, entity_j, { 0., svsp })) break;
-							motion.position[1] += svsp;
+							for (int i = 0; i < 2 * abs(vsp); i++) {
+								if (SATCollidesAt(entity, entity_j, { 0., svsp })) break;
+								motion.position[1] += svsp;
+							}
+							vsp = 0;
+						} else {
+							hsp = xplus;
 						}
-						vsp = 0;
 
 					}
 
 					// if they're colliding at the incremented position:
 					if (SATCollidesAt(entity, entity_j, { hsp, 0. }) && !solid.topFaceOnly)
 					{
-						motion.position[0] = positionBeforeMove[0];
-						// get the entity it's colliding with
-						physics.targetVelocity.x = -(physics.elasticity * physics.targetVelocity.x);
-						physics.velocity.x = -(physics.elasticity * physics.velocity.x);
+						// ADDED RAMP CHECK
+						int yplus = 0; // positive offset, so we subtract
 
-						// while it's not touching the platform, move in the direction of motion towards the platform
-						
-						// while it's not touching the platform, move in the direction of motion towards the platform
-						// TODO: ADD RAMPS AND SLIDING @ANDY
-						for (int i = 0; i < 2 * abs(vsp); i++) {
-							if (SATCollidesAt(entity, entity_j, { shsp, 0. })) break;
-							motion.position[0] += shsp;
+						while (SATCollidesAt(entity, entity_j, { hsp, -yplus }) && yplus <= abs(physics.rampSpeed * hsp)) {
+							yplus++;
 						}
-						hsp = 0;
+						if (SATCollidesAt(entity, entity_j, { hsp, -yplus })) {
+							motion.position[0] = positionBeforeMove[0];
+							// get the entity it's colliding with
+							physics.targetVelocity.x = -(physics.elasticity * physics.targetVelocity.x);
+							physics.velocity.x = -(physics.elasticity * physics.velocity.x);
+
+							for (int i = 0; i < 2 * abs(hsp); i++) {
+								if (SATCollidesAt(entity, entity_j, { shsp, 0. })) break;
+								motion.position[0] += shsp;
+							}
+							hsp = 0;
+						} else {
+							motion.position[1] -= yplus;
+						}
 					}
 				}
 			}

@@ -160,6 +160,15 @@ std::vector<vec2> Collider::getSquareHull(Motion motion) {
 	return { {1.0 / 2, 1.0 / 2}, {-1.0 / 2, 1.0 / 2}, {-1.0 / 2, -1.0 / 2}, {1.0 / 2, -1.0 / 2} };
 }
 
+std::vector<vec2> Collider::getSlopedHull(int direction) {
+	assert(direction != 0);
+	if (direction > 0) {
+		return { {1.0 / 2, 1.0 / 2}, {-1.0 / 2, 1.0 / 2}, {1.0 / 2, -1.0 / 2} };
+	} else {
+		return { {1.0 / 2, 1.0 / 2}, {-1.0 / 2, 1.0 / 2}, {-1.0 / 2, -1.0 / 2} };
+	}
+}
+
 // Very, VERY simple OBJ loader from https://github.com/opengl-tutorials/ogl tutorial 7
 // (modified to also read vertex color and omit uv and normals)
 bool Mesh::loadFromOBJFile(std::string obj_path, std::vector<ColoredVertex>& out_vertices, std::vector<uint16_t>& out_vertex_indices, vec2& out_size)

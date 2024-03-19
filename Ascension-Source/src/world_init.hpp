@@ -23,7 +23,7 @@ Entity createDamage(RenderSystem* renderer, vec2 position, vec2 scale);
 // level
 Entity createBackground(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID background_asset, vec2 background_scale, float dist);
 Entity createCameraTether(RenderSystem* renderer, vec2 pos, vec2 bounds, float zoom);
-Entity createSolid(RenderSystem* renderer, vec2 pos, vec2 scale, bool oneWay);
+Entity createSolid(RenderSystem* renderer, vec2 pos, vec2 scale, bool oneWay, int slope);
 Entity createGrass(RenderSystem* renderer, vec2 pos);
 
 // interactables

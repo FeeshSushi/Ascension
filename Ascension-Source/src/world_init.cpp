@@ -148,7 +148,7 @@ Entity createNPC(RenderSystem* renderer, NPCData data) {
 	return entity;
 }
 
-Entity createSolid(RenderSystem* renderer, vec2 position, vec2 scale, bool oneWay) {
+Entity createSolid(RenderSystem* renderer, vec2 position, vec2 scale, bool oneWay, int slope) {
 	auto entity = Entity();
 
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
@@ -169,7 +169,11 @@ Entity createSolid(RenderSystem* renderer, vec2 position, vec2 scale, bool oneWa
 	auto& physics = registry.physicsObjs.emplace(entity);
 
 	Collider& collider = registry.colliders.emplace(entity);
-	collider.hull = Collider::getSquareHull(motion);
+	if (slope != 0) {
+		collider.hull = Collider::getSlopedHull(slope);
+	} else {
+		collider.hull = Collider::getSquareHull(motion);
+	}
 
 	registry.renderRequests.insert(
 		entity,

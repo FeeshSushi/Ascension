@@ -90,7 +90,7 @@ GLFWwindow* WorldSystem::create_window() {
 	// window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
 
 	// windowed version of create window for debugging purposes
-	window = glfwCreateWindow(1920, 1080, "Ascension", nullptr, nullptr);
+	window = glfwCreateWindow(1600, 900, "Ascension", nullptr, nullptr);
 
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
@@ -506,7 +506,7 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 			//only expecting 0s and 1s
 			for (uint i = 0; i < stringLine.size(); i++) {
 				char c = stringLine[i];
-				if (c == '1' || c == '5') {
+				if (c == '1' || c == '5' || c == 'r' || c == 'l') {
 					int solidRowSize = 1;
 					uint j = i + 1;
 					float end_x_coord = starting_x_coord;
@@ -517,7 +517,12 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 					}
 					i = j - 1;
 					float centre_x = (starting_x_coord + end_x_coord) / 2, width = solidRowSize * WALL_TILE_SIZE;
-					Entity solid = createSolid(renderer, { centre_x, line_num * WALL_TILE_SIZE }, { width, WALL_TILE_SIZE }, c == '5');
+					Entity solid = createSolid(renderer, 
+							{ centre_x, line_num * WALL_TILE_SIZE }, 
+							{ width, WALL_TILE_SIZE }, 
+							c == '5', 
+							(c == 'r' || c == 'l') ? (int) (c == 'r') - (c == 'l') : 0
+						);
 					starting_x_coord += (solidRowSize - 1) * WALL_TILE_SIZE;
 					// registry.invisibles.emplace(solid);
 				}

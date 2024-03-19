@@ -101,6 +101,13 @@ struct CameraTether
 	float zoom;
 };
 
+enum class SOLID_TYPE {
+	BLOCK = 0,
+	TOP_FACE_ONLY = BLOCK + 1,
+	UP_RIGHT_SLOPE = TOP_FACE_ONLY + 1,
+	UP_LEFT_SLOPE = UP_RIGHT_SLOPE + 1
+};
+
 // all things that the player can platform with or collide on
 struct Solid
 {
@@ -168,6 +175,7 @@ struct Item {
 // All elements with gravity will fall
 struct Gravity {
 	float grav = 9.8f * 256;
+	float terminalVelocity = 2400;
 };
 
 struct Physics {
@@ -175,8 +183,9 @@ struct Physics {
 	vec2 targetVelocity = { 0.f, 0.f };
 	bool inAir = false;
 	float elasticity = 0.0;// BETWEEN 0 and 1
-	float airDrag = 0.02;
+	float airDrag = 0.01;
 	float groundDrag = 0.07;
+	float rampSpeed = 0.9; // BETWEEN 0 AND 1 
 };
 
 // Define animator parameters
@@ -352,6 +361,7 @@ struct Collider
 	*/
 	static std::vector<vec2> getConvexHull(Mesh mesh);
 	static std::vector<vec2> getSquareHull(Motion motion);
+	static std::vector<vec2> getSlopedHull(int direction);
 	std::vector<vec2> hull; // this is the convex hull that constitutes the shape that the collider will interact with
 	std::vector<vec2> workingHull;
 };
@@ -860,7 +870,7 @@ private:
 
 	void initCabin() {
 		cabin.startPos = {256., 308. };
-		cabin.levelFile = "town.txt";
+		cabin.levelFile = "cabin.txt";
 
 		// define backgrounds
 
