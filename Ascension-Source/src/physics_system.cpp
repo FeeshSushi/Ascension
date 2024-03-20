@@ -400,8 +400,7 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 						// use shsp to figure out direction of slipping, don't slip if you're moving in opposite direction
 
 						while (SATCollidesAt(entity, entity_j, { vsp, xplus }) && 
-								abs(xplus) <= abs(physics.rampSpeed * vsp) &&
-								vsp >= 0) {
+								abs(xplus) <= abs(physics.rampSpeed * vsp)) {
 							xplus += facing; // move in the direction of current horizontal velocity
 						}
 						if (SATCollidesAt(entity, entity_j, { xplus, vsp })) {
@@ -416,11 +415,11 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 								motion.position[1] += svsp;
 							}
 							vsp = 0;
-							/*
+						/*
 						} else {
 							motion.position[0] += xplus;
 						}
-							*/
+						*/
 
 					}
 

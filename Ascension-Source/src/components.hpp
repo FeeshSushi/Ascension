@@ -185,7 +185,7 @@ struct Physics {
 	float elasticity = 0.0;// BETWEEN 0 and 1
 	float airDrag = 0.01;
 	float groundDrag = 0.07;
-	float rampSpeed = 0.9; // BETWEEN 0 AND 1 
+	float rampSpeed = 1.0; // BETWEEN 0 AND 1 
 };
 
 // Define animator parameters
@@ -530,12 +530,13 @@ enum class TEXTURE_ASSET_ID {
 	BG_FOREST_1_3 = BG_FOREST_1_2 + 1,
 
 	DIALOGUE_BOX = BG_FOREST_1_3 + 1,
-	
+
 	EAGLE = DIALOGUE_BOX + 1,
 	PLAYER = EAGLE + 1,
 	ENEMY = PLAYER + 1,
 	SOLID = ENEMY + 1,
-	GRASS = SOLID + 1,
+	RAMP = SOLID + 1,
+	GRASS = RAMP + 1,
 	ITEM = GRASS + 1,
 	DOOR = ITEM + 1,
 	PLAYER_RUN_1 = DOOR + 1,

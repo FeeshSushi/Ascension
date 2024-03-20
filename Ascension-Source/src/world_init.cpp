@@ -171,18 +171,26 @@ Entity createSolid(RenderSystem* renderer, vec2 position, vec2 scale, bool oneWa
 	Collider& collider = registry.colliders.emplace(entity);
 	if (slope != 0) {
 		collider.hull = Collider::getSlopedHull(slope);
+		registry.renderRequests.insert(
+			entity,
+			{
+				TEXTURE_ASSET_ID::RAMP,
+				EFFECT_ASSET_ID::TEXTURED,
+				GEOMETRY_BUFFER_ID::SPRITE
+			}
+		);
 	} else {
 		collider.hull = Collider::getSquareHull(motion);
+		registry.renderRequests.insert(
+			entity,
+			{
+				TEXTURE_ASSET_ID::SOLID,
+				EFFECT_ASSET_ID::TEXTURED,
+				GEOMETRY_BUFFER_ID::SPRITE
+			}
+		);
 	}
 
-	registry.renderRequests.insert(
-		entity,
-		{
-			TEXTURE_ASSET_ID::SOLID,
-			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE
-		}
-	);
 
 	registry.backLevelObjs.emplace(entity);
 	registry.levelElements.emplace(entity);

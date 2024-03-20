@@ -63,6 +63,7 @@ class RenderSystem {
 			textures_path("Player_standing.png"),
 			textures_path("evil_tree.png"),
 			textures_path("spr_greybox_solid.png"),
+			textures_path("spr_greybox_ramp.png"),
 			textures_path("grass.png"),
 			textures_path("spr_item.png"),
 			textures_path("door.png"),
