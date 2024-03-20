@@ -165,7 +165,7 @@ std::vector<vec2> Collider::getSlopedHull(int direction) {
 	if (direction > 0) {
 		return { {1.0 / 2, 1.0 / 2}, {-1.0 / 2, 1.0 / 2}, {1.0 / 2, -1.0 / 2} };
 	} else {
-		return { {1.0 / 2, 1.0 / 2}, {-1.0 / 2, 1.0 / 2}, {-1.0 / 2, -1.0 / 2} };
+		return { {-1.0 / 2, -1.0 / 2}, {1.0 / 2, 1.0 / 2}, {-1.0 / 2, 1.0 / 2} };
 	}
 }
 

@@ -164,7 +164,7 @@ Entity createSolid(RenderSystem* renderer, vec2 position, vec2 scale, bool oneWa
 	motion.angle = 0.0f;
 	motion.scale = scale; // vec2({ WALL_TILE_SIZE, WALL_TILE_SIZE });
 
-	// if (oneWay) motion.scale.y = 0.1;
+	if (slope < 0) motion.scale.x = -motion.scale.x;
 	
 	auto& physics = registry.physicsObjs.emplace(entity);
 

@@ -388,25 +388,24 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 						physics.inAir = false;
 
 					if (SATCollidesAt(entity, entity_j, { 0., vsp }) &&
-						!(
-							solid.topFaceOnly &&
-							motion.position.y > motion_j.position.y - 
-							abs(motion_j.scale.y) / 2 - 
-							abs(motion.scale.y) / 2
+							!(
+								solid.topFaceOnly &&
+								motion.position.y > motion_j.position.y - abs(motion_j.scale.y) / 2 - abs(motion.scale.y) / 2
 							)
 						)
 					{
-
+						/*
 						int xplus = 0;
+						int facing = (motion.scale.x > 0) - (motion.scale.x < 0);
 						// use shsp to figure out direction of slipping, don't slip if you're moving in opposite direction
 
 						while (SATCollidesAt(entity, entity_j, { vsp, xplus }) && 
-								abs(xplus) <= abs(physics.rampSpeed * vsp) && 
-								shsp != 0 &&
+								abs(xplus) <= abs(physics.rampSpeed * vsp) &&
 								vsp >= 0) {
-							xplus += shsp; // move in the direction of current horizontal velocity
+							xplus += facing; // move in the direction of current horizontal velocity
 						}
 						if (SATCollidesAt(entity, entity_j, { xplus, vsp })) {
+						*/
 							// if it's a solid, reset to the previous position
 							motion.position = positionBeforeMove;
 							physics.targetVelocity.y = -(physics.elasticity * physics.targetVelocity.y);
@@ -417,9 +416,11 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 								motion.position[1] += svsp;
 							}
 							vsp = 0;
+							/*
 						} else {
-							hsp = xplus;
+							motion.position[0] += xplus;
 						}
+							*/
 
 					}
 
@@ -453,7 +454,7 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 
 		// physics.inAir = vsp != 0;
 
-		motion.position += vec2({ (int)hsp, (int)vsp });
+		motion.position += vec2({ hsp, vsp });
 		if (collider_registry.has(entity) && debugging.in_debug_mode && inCameraRange(motion)) {
 			drawTranslatedHull(entity);
 		}
