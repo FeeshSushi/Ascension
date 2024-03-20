@@ -56,6 +56,7 @@ Entity createCameraTether(RenderSystem* renderer, vec2 pos, vec2 bounds, float z
 	tether.bounds = bounds;
 	tether.zoom = zoom;
 
+	registry.levelElements.emplace(entity);
 	return entity;
 }
 

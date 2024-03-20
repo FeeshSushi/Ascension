@@ -90,7 +90,7 @@ GLFWwindow* WorldSystem::create_window() {
 	// window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
 
 	// windowed version of create window for debugging purposes
-	window = glfwCreateWindow(1600, 900, "Ascension", nullptr, nullptr);
+	window = glfwCreateWindow(1920, 1080, "Ascension", nullptr, nullptr);
 
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");

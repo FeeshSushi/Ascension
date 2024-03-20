@@ -97,10 +97,13 @@ std::vector<vec2> Collider::getConvexHull(Mesh mesh) {
 
 	for (ColoredVertex v : mesh.vertices) {
 		points.push_back({ v.position[0], v.position[1] });
-		points.push_back({ -v.position[0], v.position[1] });
 		minXPoint = v.position[0] < minXPoint[0] ? vec2({ v.position[0], v.position[1] }) : minXPoint;
 	}
 
+	for (ColoredVertex v : mesh.vertices) {
+		points.push_back({ -v.position[0], v.position[1] });
+		minXPoint = -v.position[0] < minXPoint[0] ? vec2({ -v.position[0], v.position[1] }) : minXPoint;
+	}
 	// sort
 	int n = points.size();
 

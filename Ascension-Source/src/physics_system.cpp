@@ -454,9 +454,6 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 		// physics.inAir = vsp != 0;
 
 		motion.position += vec2({ hsp, vsp });
-		if (collider_registry.has(entity) && debugging.in_debug_mode && inCameraRange(motion)) {
-			drawTranslatedHull(entity);
-		}
 	}
 
 }
@@ -517,6 +514,9 @@ void PhysicsSystem::step(float elapsed_ms)
 	//Debug boxes
 	for (auto& m : registry.colliders.entities) {
 		if (debugging.in_debug_mode && registry.motions.has(m)) {
+			if (inCameraRange(registry.motions.get(m))) {
+				drawTranslatedHull(m);
+			}
 
 			draw_hitbox(m, get_bounding_box(registry.motions.get(m)));
 		}

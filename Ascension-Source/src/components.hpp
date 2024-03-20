@@ -416,6 +416,8 @@ enum class SPEAKER_ID {
 	NO_SPEAKER = -1,
 
 	VENUS = NO_SPEAKER + 1,
+	STAR_SEEKER = VENUS + 1,
+	RESEARCHER = STAR_SEEKER + 1,
 };
 
 // END NON COMPONENT HELPER STRUCTS FOR DIALOGUE
@@ -754,7 +756,8 @@ enum class LEVEL_INDEX {
 	BRIDGE = CANOPY + 1,
 	TOWN = BRIDGE + 1,
 	PLAZA = TOWN + 1,
-	LEVEL_COUNT = PLAZA + 1,
+	SEWERS = PLAZA + 1,
+	LEVEL_COUNT = SEWERS + 1,
 };
 const int level_count = (int) LEVEL_INDEX::LEVEL_COUNT;
 
@@ -901,6 +904,53 @@ private:
 	}
 
 	void initForest_2() {
+		forest_2.startPos = { 640., 630. };
+		forest_2.levelFile = "forest_2.txt";
+
+		// define backgrounds
+		/*
+		Background BACKGROUND = defineBackground(
+			POSITION,
+			SCALE,
+			ASSET,
+			PARALLAX_DISTANCE
+		);
+
+		forest_2.backgrounds.push_back(BACKGROUND);
+		*/
+
+		// define transitions
+		TransitionData toTown = defineTransition(
+			{ 11600., 256. },
+			{ 64., 256. },
+			{ 192., 1500. },
+			LEVEL_INDEX::TOWN,
+			false
+		);
+		TransitionData toCanopy = defineTransition(
+			{ 640., 632. },
+			{ 64., 128. },
+			{ 6912., 832. },
+			LEVEL_INDEX::CANOPY,
+			true
+		);
+
+		forest_2.doors.push_back(toTown);
+		forest_2.doors.push_back(toCanopy);
+
+		// define NPCs
+		/*
+		NPCData NPC = defineNPC(
+			SPEAKER_ID,
+			CREATE_POSITION,
+			SCALE,
+			SPRITE
+		);
+
+		ROOM.npcs.push_back(NPC);
+		*/
+
+		forest_2.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 
 	}
 
@@ -918,8 +968,16 @@ private:
 			LEVEL_INDEX::FOREST_1,
 			true
 		);
+		TransitionData toForest_2 = defineTransition(
+			{ 6912., 832. },
+			{ 64., 128. },
+			{ 640., 630. },
+			LEVEL_INDEX::FOREST_2,
+			true
+		);
 
 		canopy.doors.push_back(toForest_1);
+		canopy.doors.push_back(toForest_2);
 
 		// define NPCs
 
@@ -932,11 +990,92 @@ private:
 	}
 
 	void initTown() {
+		town.startPos = { 192., 1500. };
+		town.levelFile = "town.txt";
+
+		// define backgrounds
+		/*
+		Background BACKGROUND = defineBackground(
+			POSITION,
+			SCALE,
+			ASSET,
+			PARALLAX_DISTANCE
+		);
+
+		ROOM.backgrounds.push_back(BACKGROUND);
+		*/
+
+		// define transitions
+		TransitionData toForest_2 = defineTransition(
+			{ 48., 1500. },
+			{ 128., 256. },
+			{ 11500., 300. },
+			LEVEL_INDEX::FOREST_2,
+			false
+		);
+
+		TransitionData toSewers = defineTransition(
+			{ 864., 2176. },
+			{ 256., 128. },
+			{ 3968., 0. },
+			LEVEL_INDEX::SEWERS,
+			false
+		);
+
+		town.doors.push_back(toForest_2);
+		town.doors.push_back(toSewers);
+
+		// define NPCs
+		/*
+		NPCData NPC = defineNPC(
+			SPEAKER_ID,
+			CREATE_POSITION,
+			SCALE,
+			SPRITE
+		);
+
+		ROOM.npcs.push_back(NPC);
+		*/
+
+		town.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 
 	}
 
 	void initPlaza() {
 
+	}
+
+	void initSewers() {
+		sewers.startPos = { 3968., 0. };
+		sewers.levelFile = "sewers.txt";
+
+		// define backgrounds
+
+		// define transitions
+		TransitionData toForest_2 = defineTransition(
+			{ 128., -64. },
+			{ 256., 128. },
+			{ 3580., 768. },
+			LEVEL_INDEX::FOREST_2,
+			false
+		);
+
+		sewers.doors.push_back(toForest_2);
+
+		// define NPCs
+		/*
+		NPCData venus = defineNPC(
+			SPEAKER_ID::VENUS,
+			{ 512., 310. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::PLAYER
+		);
+		cabin.npcs.push_back(venus);
+		*/
+
+		// define music
+		sewers.background_track = "BEGINNINGS.wav";
+		sewers.second_background_track = "ASCENSION.wav";
 	}
 
 	/*
@@ -987,6 +1126,7 @@ private:
 		initBridge();
 		initTown();
 		initPlaza();
+		initSewers();
 	}
 
 public:
@@ -999,6 +1139,7 @@ public:
 	Level bridge = Level();
 	Level town = Level();
 	Level plaza = Level();
+	Level sewers = Level();
 
 	LevelRegistry() {
 		level_list.push_back(&cabin);
@@ -1008,6 +1149,7 @@ public:
 		level_list.push_back(&bridge);
 		level_list.push_back(&town);
 		level_list.push_back(&plaza);
+		level_list.push_back(&sewers);
 
 		initLevels();
 	}
