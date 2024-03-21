@@ -327,6 +327,7 @@ Entity createDoor(RenderSystem* renderer,
 					vec2 targetPlayerPosition,
 					vec2 scale,
 					Level targetLevel,
+					LEVEL_INDEX targetLevelIndex,
 					bool needsInteract
 				) {
 	auto entity = Entity();
@@ -345,6 +346,7 @@ Entity createDoor(RenderSystem* renderer,
 	transition.nextLevel = targetLevel;
 	transition.nextPos = targetPlayerPosition;
 	transition.needsInteract = needsInteract;
+	transition.nextLevelIndex = targetLevelIndex;
 
 	auto& motion = registry.motions.emplace(entity);
 	motion.position = createPosition;

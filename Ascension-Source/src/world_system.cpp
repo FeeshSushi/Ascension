@@ -144,6 +144,7 @@ void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 	fprintf(stderr, "Loaded music\n");
 
 	gameManager = createGameManager();
+	registry.gameManagers.get(gameManager).currentLevel = LEVEL_INDEX::CABIN;
 
 	levels = levels;
 
@@ -177,9 +178,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 	stepBackgrounds();
 
-	// Updating window title with points
-	
-	
 	std::stringstream title_ss;
 	title_ss << "applyAirDrag: ";
 	glfwSetWindowTitle(window, title_ss.str().c_str());
@@ -403,6 +401,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	//	);
 
 	//}
+	
+	if (registry.motions.get(player).position.y > gameManager.bounds.y + 256.) {
+		restart_game();
+	}
+
 	// reduce window brightness if any of the present chickens is dying
 	screen.darken_screen_factor = 1 - min_counter_ms / 3000;
 
@@ -556,7 +559,9 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 	file.close();
 
 	Camera& cam = registry.cameras.components[0];
+	GameManager& game = registry.gameManagers.components[0];
 	cam.bounds = { max_width, line_num * WALL_TILE_SIZE };
+	game.bounds = cam.bounds;
 }
 
 
@@ -588,7 +593,7 @@ void WorldSystem::loadLevel(Level& level) {
 
 	// load transitions
 	for (auto& t : level.doors) {
-		createDoor(renderer, t.createPosition, t.nextPos, t.scale, *levels.level_list[t.levelIndex], t.needsInteract);
+		createDoor(renderer, t.createPosition, t.nextPos, t.scale, *levels.level_list[t.levelIndex], (LEVEL_INDEX) t.levelIndex, t.needsInteract);
 	}
 
 	for (auto& n : level.npcs) {
@@ -693,23 +698,22 @@ void WorldSystem::restart_game() {
 		}
 	);
 	
+	Level& levelToLoad = *levels.level_list[(int) registry.gameManagers.get(gameManager).currentLevel];
 
-	registry.motions.get(player).position = levels.cabin.startPos;
+	registry.motions.get(player).position = levelToLoad.startPos;
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).in_battle = false;
 
 	// load level
-	loadLevel(levels.cabin); // default level
+	loadLevel(levelToLoad); // default level
 
 }
 
-void WorldSystem::transitionLevel(Level& level, vec2 startPosition) {
+void WorldSystem::transitionLevel(Transition& t) {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
-	printf("Transitioning\n");
-	std::cout << level.levelFile << std::endl;
 
-	Level targetLevel = level;
+	Level targetLevel = t.nextLevel;
 
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
@@ -735,14 +739,16 @@ void WorldSystem::transitionLevel(Level& level, vec2 startPosition) {
 	
 	/************************/
 
-	registry.motions.get(player).position = startPosition;
+	registry.motions.get(player).position = t.nextPos;
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).in_battle= false;
+
+	registry.gameManagers.get(gameManager).currentLevel = t.nextLevelIndex;
 
 	// WE CAN DO LEVEL LOAD AND UNLOAD ANIMATIONS HERE IF YOU WANT
 	Camera& cam = registry.cameras.components[0];
 	Motion& playerMotion = registry.motions.get(player);
-	cam.position = startPosition;
+	cam.position = t.nextPos;
 	cam.position[0] += (playerMotion.scale[0] / abs(playerMotion.scale[0])) * cam.offsetDist;
 	cam.position[1] -= cam.offsetDist / 2;
 
@@ -764,7 +770,7 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 	} 
 	else if (interactable.type == INTERACTABLE_TYPE_ID::DOOR) {
 		Transition& transition = registry.transitions.get(entity_other);
-		transitionLevel(transition.nextLevel, transition.nextPos);
+		transitionLevel(transition);
 
 	} 
 	else if (interactable.type == INTERACTABLE_TYPE_ID::NPC) {
@@ -861,7 +867,7 @@ void WorldSystem::handle_collisions() {
 
 			if (registry.transitions.has(entity_other) && !registry.transitions.get(entity_other).needsInteract) {
 				Transition& transition = registry.transitions.get(entity_other);
-				transitionLevel(transition.nextLevel, transition.nextPos);
+				transitionLevel(transition);
 			}
 
 			// Checking Player - Deadly collisions

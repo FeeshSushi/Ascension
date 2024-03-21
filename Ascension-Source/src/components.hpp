@@ -29,11 +29,12 @@ struct GameManager
 {
 	GAME_STATE state;
 	std::string dialogueText = "";
-
+	LEVEL_INDEX currentLevel;
 
 	int enemiesInBattle = 0;
 	float musicTimer;
 	bool stealth;
+	vec2 bounds;
 };
 
 // Player component
@@ -497,6 +498,7 @@ struct Transition {
 	// std::string appearsIn = "";
 	// vec2 scale;
 	Level nextLevel;
+	LEVEL_INDEX nextLevelIndex;
 	vec2 nextPos = { 0, 0 };
 	bool needsInteract;
 };
