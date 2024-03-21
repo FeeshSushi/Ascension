@@ -8,7 +8,6 @@
 #include <fstream>		// for reading text files
 #include <iostream>
 #include <string>
-
 #include "physics_system.hpp"
 // #include "render_system.hpp"
 
