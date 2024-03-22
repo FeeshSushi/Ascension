@@ -529,11 +529,13 @@ struct Transition {
 
 enum class TEXTURE_ASSET_ID {
 	BG_FOREST_1_0 = 0,
-	BG_FOREST_1_1 = BG_FOREST_1_0 + 1,
-	BG_FOREST_1_2 = BG_FOREST_1_1 + 1,
-	BG_FOREST_1_3 = BG_FOREST_1_2 + 1,
+	BG_FOREST_2_0 = BG_FOREST_1_0 + 1,
+	BG_CANOPY = BG_FOREST_2_0 + 1,
+	BG_CABIN = BG_CANOPY + 1,
+	BG_TOWN = BG_CABIN + 1,
+	BG_SEWERS = BG_TOWN + 1,
 
-	DIALOGUE_BOX = BG_FOREST_1_3 + 1,
+	DIALOGUE_BOX = BG_SEWERS + 1,
 
 	EAGLE = DIALOGUE_BOX + 1,
 	PLAYER = EAGLE + 1,
@@ -817,6 +819,7 @@ private:
 		forest_1.startPos = { 1024., 1344. };
 
 		// define backgrounds
+		/*
 		Background farBack = defineBackground(
 			vec2(5748., 596.),
 			vec2(1.004 * 11520., 1.004 * 1216.),
@@ -835,9 +838,10 @@ private:
 			TEXTURE_ASSET_ID::BG_FOREST_1_1,
 			0.2f
 		);
+		*/
 		Background foreground = defineBackground(
-			vec2(5748., 596.),
-			vec2(1.004 * 11520., 1.004 * 1216.),
+			vec2(3106., 842.),
+			vec2(7616. - 68, 2448. - 32),
 			TEXTURE_ASSET_ID::BG_FOREST_1_0,
 			0.0f
 		);
@@ -845,7 +849,7 @@ private:
 		// forest_1.backgrounds.push_back(farBack);
 		// forest_1.backgrounds.push_back(midBack);
 		// forest_1.backgrounds.push_back(closeBack);
-		// forest_1.backgrounds.push_back(foreground);
+		forest_1.backgrounds.push_back(foreground);
 
 		// define transitions
 		TransitionData toCabin = defineTransition(
@@ -879,6 +883,14 @@ private:
 		cabin.levelFile = "cabin.txt";
 
 		// define backgrounds
+		Background foreground = defineBackground(
+			vec2(704., 384.),
+			vec2(2496., 1424.),
+			TEXTURE_ASSET_ID::BG_CABIN,
+			0.0f
+		);
+		cabin.backgrounds.push_back(foreground);
+
 
 		// define transitions
 		TransitionData toForest = defineTransition(
@@ -908,6 +920,13 @@ private:
 	void initForest_2() {
 		forest_2.startPos = { 640., 630. };
 		forest_2.levelFile = "forest_2.txt";
+		Background foreground = defineBackground(
+			vec2(6432. - 74., 416. + 94.),
+			vec2(14144. - 48, 1552.),
+			TEXTURE_ASSET_ID::BG_FOREST_2_0,
+			0.0f
+		);
+		forest_2.backgrounds.push_back(foreground);
 
 		// define backgrounds
 		/*
@@ -961,6 +980,13 @@ private:
 		canopy.levelFile = "canopy.txt";
 
 		// define backgrounds
+		Background foreground = defineBackground(
+			vec2(3584. - 64, 544. - 28),
+			vec2(8448. - 80, 1808. - 28),
+			TEXTURE_ASSET_ID::BG_CANOPY,
+			0.0f
+		);
+		canopy.backgrounds.push_back(foreground);
 
 		// define transitions
 		TransitionData toForest_1 = defineTransition(
@@ -996,6 +1022,13 @@ private:
 		town.levelFile = "town.txt";
 
 		// define backgrounds
+		Background foreground = defineBackground(
+			vec2(3040. - 64., 992. + 234.),
+			vec2(7360. - 88, 2704. - 36.),
+			TEXTURE_ASSET_ID::BG_TOWN,
+			0.0f
+		);
+		town.backgrounds.push_back(foreground);
 		/*
 		Background BACKGROUND = defineBackground(
 			POSITION,
@@ -1052,6 +1085,13 @@ private:
 		sewers.levelFile = "sewers.txt";
 
 		// define backgrounds
+		Background foreground = defineBackground(
+			vec2(3392. - 64., 512. - 26.),
+			vec2(6784. - 64., 1024. - 8.),
+			TEXTURE_ASSET_ID::BG_SEWERS,
+			0.0f
+		);
+		sewers.backgrounds.push_back(foreground);
 
 		// define transitions
 		TransitionData toForest_2 = defineTransition(
