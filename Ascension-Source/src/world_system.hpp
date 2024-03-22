@@ -36,6 +36,7 @@ public:
 	void stepBackgrounds();
 	// Check for collisions
 	void handle_collisions();
+	void handleDeath();
 
 	// Should the game be over ?
 	bool is_over()const;

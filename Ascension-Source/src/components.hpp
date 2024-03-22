@@ -5,6 +5,7 @@
 #include <string>
 #include "../ext/stb_image/stb_image.h"
 #include <map>
+#include <unordered_set>
 
 enum class TEXTURE_ASSET_ID;
 enum class ENEMY_TYPE_ID;
@@ -30,10 +31,11 @@ struct GameManager
 	GAME_STATE state;
 	std::string dialogueText = "";
 
-
-	int enemiesInBattle = 0;
+	std::unordered_set<unsigned int> enemiesInBattle;
 	float musicTimer;
 	bool stealth;
+	vec2 decoyPosition;
+	float decoyTimer;
 };
 
 // Player component
@@ -64,6 +66,7 @@ struct Deadly
 	ENEMY_TYPE_ID type;
 	ENEMY_STATE_ID state;
 	float aggroDistance;
+	float alertDistance;
 	float attackTimer = 0; // For spacing out attacks
 	float alertTimer = 0; // For retaining alert state
 	float chaseTimer = 0; // For some mobs that will calc position every X frames
@@ -267,7 +270,9 @@ struct Mob {
 };
 
 struct Projectile {
-
+	bool enemy = false;
+	bool landed = false;
+	float timer;
 };
 
 // All data relevant to the shape and motion of entities
@@ -714,11 +719,19 @@ enum class PLAYER_STATE_ID {
 };
 const int player_state_count = (int)PLAYER_STATE_ID::PLAYER_COUNT;
 
+enum class PROJECTILE_TYPE_ID {
+	ENEMY_EGG = 0,
+	DECOY = 1,
+	PROJECTILE_COUNT = DECOY + 1
+};
+const int projectile_type_count = (int)PROJECTILE_TYPE_ID::PROJECTILE_COUNT;
+
 enum class ENEMY_TYPE_ID {
 	TREE = 0,
 	BIRDO = 1,
 	DIVE_BIRDO = 2,
-	ENEMY_TYPE_COUNT = DIVE_BIRDO + 1
+	GUARD = 3,
+	ENEMY_TYPE_COUNT = GUARD + 1
 };
 const int enemy_type_count = (int)ENEMY_TYPE_ID::ENEMY_TYPE_COUNT;
 
