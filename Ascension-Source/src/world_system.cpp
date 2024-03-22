@@ -764,6 +764,69 @@ void WorldSystem::transitionLevel(Transition& t) {
 	loadLevel(targetLevel);
 }
 
+void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
+	Speaker& speaker = registry.speakers.get(entity_other);
+
+	GameManager& gm = registry.gameManagers.get(gameManager);
+	QuestManager& qm = registry.questmanagers.get(gameManager);
+	// break into complex dialogue
+	int foundQuest = -1;
+	std::map <QUEST_INDEX, DialogueSequence>::iterator it;
+
+	// ELSE: SIMPLE DIALOGUE
+	if (speaker.nextLine == 0 && speaker.complexLine == 0 && gm.state == GAME_STATE::DIALOGUE) {
+		gm.state = GAME_STATE::PLAY;
+	}
+	else {
+		DialogueSequence foundDS;
+		for (int q : qm.openQuests) {
+			if ((it = speaker.complexDialogueSequences.find((QUEST_INDEX)q)) != speaker.complexDialogueSequences.end()) {
+				std::cout << "break point" << std::endl;
+				Quest& tq = *questRegistry.quest_list[q];
+				QUEST_STAGE stage = tq.stage;
+
+				foundQuest = q;
+				foundDS = it->second;
+
+				// found a quest, now choose which one to display
+				// get the current line
+				DialogueLine dl = foundDS.sequence[stage][speaker.complexLine];
+				// get the text from that line
+				gm.dialogueText = dl.text;
+				// if dl.playerSpeaking, draw the players name, otherwise draw the NPCs name
+
+				speaker.complexLine++;
+				if (speaker.complexLine >= foundDS.sequence[stage].size()) {
+					std::cout << "Finished this sequence" << std::endl;
+					// we've finished the dialogue sequence
+					if (stage == QUEST_STAGE::START) {
+						tq.stage = QUEST_STAGE::DURING;
+					}
+					if (stage == QUEST_STAGE::DURING || stage == QUEST_STAGE::END) {
+						checkQuests();
+					}
+
+					speaker.complexLine = 0;
+				}
+				break;
+			}
+		}
+
+		if (foundQuest == -1) {
+			gm.dialogueText = speaker.simpleDialogueLines[speaker.nextLine];
+
+			speaker.nextLine++;
+
+			if (speaker.nextLine >= speaker.simpleDialogueLines.size()) {
+				speaker.nextLine = 0;
+			}
+		}
+		gm.state = GAME_STATE::DIALOGUE;
+	}
+
+
+}
+
 void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 	
 	Interactable& interactable = registry.interactables.get(entity_other);
@@ -782,64 +845,7 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 
 	} 
 	else if (interactable.type == INTERACTABLE_TYPE_ID::NPC) {
-		Speaker& speaker = registry.speakers.get(entity_other);
-
-		GameManager& gm = registry.gameManagers.get(gameManager);
-		QuestManager& qm = registry.questmanagers.get(gameManager);
-		// break into complex dialogue
-		int foundQuest = -1;
-		std::map <QUEST_INDEX, DialogueSequence>::iterator it;
-
-		// ELSE: SIMPLE DIALOGUE
-		if (speaker.nextLine == 0 && speaker.complexLine == 0 && gm.state == GAME_STATE::DIALOGUE) {
-			gm.state = GAME_STATE::PLAY;
-		} else {
-			DialogueSequence foundDS;
-			for (int q : qm.openQuests) {
-				if ((it = speaker.complexDialogueSequences.find((QUEST_INDEX) q)) != speaker.complexDialogueSequences.end()) {
-					std::cout << "break point" << std::endl;
-					Quest& tq = *questRegistry.quest_list[q];
-					QUEST_STAGE stage = tq.stage;
-					
-					foundQuest = q;
-					foundDS = it->second;
-
-					// found a quest, now choose which one to display
-					// get the current line
-					DialogueLine dl = foundDS.sequence[stage][speaker.complexLine];
-					// get the text from that line
-					gm.dialogueText = dl.text;
-					// if dl.playerSpeaking, draw the players name, otherwise draw the NPCs name
-
-					speaker.complexLine++;
-					if (speaker.complexLine >= foundDS.sequence[stage].size()) {
-						std::cout << "Finished this sequence" << std::endl;
-						// we've finished the dialogue sequence
-						if (stage == QUEST_STAGE::START) {
-							tq.stage = QUEST_STAGE::DURING;
-						}
-						if (stage == QUEST_STAGE::DURING || stage == QUEST_STAGE::END) {
-							checkQuests();
-						}
-
-						speaker.complexLine = 0;
-					}
-					break;
-				}
-			}
-			
-			if (foundQuest == -1) {
-				gm.dialogueText = speaker.simpleDialogueLines[speaker.nextLine];
-
-				speaker.nextLine++;
-
-				if (speaker.nextLine >= speaker.simpleDialogueLines.size()) {
-					speaker.nextLine = 0;
-				}
-			}
-			gm.state = GAME_STATE::DIALOGUE;
-		}
-
+		doDialogue(entity, entity_other);
 	}
 	else if (interactable.type == INTERACTABLE_TYPE_ID::ITEM) {
 		Item& item = registry.items.get(entity_other);

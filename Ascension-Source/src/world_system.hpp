@@ -65,6 +65,8 @@ private:
 	void enterBattle(bool enter);
 
 	void doInteract(Entity entity, Entity entity_other);
+	void doDialogue(Entity entity, Entity entity_other);
+	void stepAutoSpeakerSystem();
 
 	// OpenGL window handle
 	GLFWwindow* window;

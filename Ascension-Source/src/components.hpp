@@ -423,6 +423,7 @@ struct Quest {
 	QUEST_STAGE stage = QUEST_STAGE::START;
 	std::map<ITEM, int> itemRequirements; // key items and how many of each
 	std::vector<int> childQuests;
+	std::vector<QUEST_INDEX> questsToClose;
 };
 
 
@@ -440,6 +441,28 @@ struct DialogueSequence {
 		{QUEST_STAGE::DURING, std::vector<DialogueLine>()},
 		{QUEST_STAGE::END, std::vector<DialogueLine>()}
 	};
+
+	/*
+	two booleans: one for auto trigger, one for yes/no
+	*/
+	bool autoTrigger = false;
+	bool conditional = false;
+
+	// two branches:
+	/*
+	std::map<QUEST_STAGE, std::vector<DialogueLine>> yesSequence = {
+		{QUEST_STAGE::START, std::vector<DialogueLine>()},
+		{QUEST_STAGE::DURING, std::vector<DialogueLine>()},
+		{QUEST_STAGE::END, std::vector<DialogueLine>()}
+	};
+
+	std::map<QUEST_STAGE, std::vector<DialogueLine>> noSequence = {
+		{QUEST_STAGE::START, std::vector<DialogueLine>()},
+		{QUEST_STAGE::DURING, std::vector<DialogueLine>()},
+		{QUEST_STAGE::END, std::vector<DialogueLine>()}
+	};
+	*/
+
 };
 
 enum class SPEAKER_ID {
@@ -458,6 +481,7 @@ struct Speaker {
 	SPEAKER_ID speaker;
 	std::map <QUEST_INDEX, DialogueSequence> complexDialogueSequences;
 	std::vector<std::string> simpleDialogueLines; // these will only be spoken by the speaker, there will not be back and forth
+	vec2 autoTriggerBB = { 640., 640.};
 };
 
 // ALL DATA PERTAINING TO LEVELS
