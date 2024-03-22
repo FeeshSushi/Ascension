@@ -52,6 +52,7 @@ struct Player
 	// STATS
 	int health = 10;
 	bool hurt = false;
+	bool is_up = false;
 };
 
 struct Stealth
@@ -147,6 +148,21 @@ struct AttackAnimation {
 	};
 };
 
+struct AttackUpAnimation {
+	int numFrames;
+	float frameSpeed = (1.f / 24.f) * 1000.f;
+	float currTime = 0.f;
+	int currentFrame = 0;
+	int runFrameVectorIndex;
+	int frameToRenderSwordMesh;
+
+	AttackUpAnimation(int numFrames, int index, int frameToRenderSwordMesh) {
+		this->numFrames = numFrames;
+		this->runFrameVectorIndex = index;
+		this->frameToRenderSwordMesh = frameToRenderSwordMesh;
+	};
+};
+
 // invisible things that show up only in debug mode
 struct Invisible
 {
@@ -221,6 +237,19 @@ struct DeathAnimation {
 	int currentFrame = 0;
 	int runFrameVectorIndex;
 	DeathAnimation(int numFrames, int index) {
+		this->numFrames = numFrames;
+		this->runFrameVectorIndex = index;
+	};
+};
+
+
+struct SlashAnimation {
+	int numFrames;
+	float frameSpeed = (1.f / 24.f) * 1000.f;
+	float currTime = 0.f;
+	int currentFrame = 0;
+	int runFrameVectorIndex;
+	SlashAnimation(int numFrames, int index) {
 		this->numFrames = numFrames;
 		this->runFrameVectorIndex = index;
 	};
@@ -368,7 +397,7 @@ struct Collider
 };
 
 struct DamageTimer {
-	float counter_ms = 600;
+	float counter_ms = 350;
 };
 
 struct DrawEnemyHP {
@@ -602,10 +631,22 @@ enum class TEXTURE_ASSET_ID {
 	PLAYER_ATTACK_7 = PLAYER_ATTACK_6 + 1,
 	PLAYER_ATTACK_8 = PLAYER_ATTACK_7 + 1,
 	PLAYER_ATTACK_9 = PLAYER_ATTACK_8 + 1,
-	PLAYER_ATTACK_10 = PLAYER_ATTACK_9 + 1,
-	PLAYER_ATTACK_11 = PLAYER_ATTACK_10 + 1,
 
-	TEXTURE_COUNT = PLAYER_ATTACK_11 + 1,
+	PLAYER_ATTACK_UP_1 = PLAYER_ATTACK_9 + 1,
+	PLAYER_ATTACK_UP_2 = PLAYER_ATTACK_UP_1 + 1,
+	PLAYER_ATTACK_UP_3 = PLAYER_ATTACK_UP_2 + 1,
+	PLAYER_ATTACK_UP_4 = PLAYER_ATTACK_UP_3 + 1,
+	PLAYER_ATTACK_UP_5 = PLAYER_ATTACK_UP_4 + 1,
+	PLAYER_ATTACK_UP_6 = PLAYER_ATTACK_UP_5 + 1,
+	PLAYER_ATTACK_UP_7 = PLAYER_ATTACK_UP_6 + 1,
+
+	SLASH_1 = PLAYER_ATTACK_UP_7 + 1,
+	SLASH_2 = SLASH_1 + 1,
+	SLASH_3 = SLASH_2 + 1,
+	SLASH_4 = SLASH_3 + 1,
+	SLASH_5 = SLASH_4 + 1,
+
+	TEXTURE_COUNT = SLASH_5 + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -673,8 +714,24 @@ const std::vector<TEXTURE_ASSET_ID> playerAttackFrames{
 	TEXTURE_ASSET_ID::PLAYER_ATTACK_7,
 	TEXTURE_ASSET_ID::PLAYER_ATTACK_8,
 	TEXTURE_ASSET_ID::PLAYER_ATTACK_9,
-	TEXTURE_ASSET_ID::PLAYER_ATTACK_10,
-	TEXTURE_ASSET_ID::PLAYER_ATTACK_11
+};
+
+const std::vector<TEXTURE_ASSET_ID> playerAttackUpFrames{
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_UP_1,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_UP_2,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_UP_3,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_UP_4,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_UP_5,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_UP_6,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_UP_7
+};
+
+const std::vector<TEXTURE_ASSET_ID> attackSlashFrames{
+	TEXTURE_ASSET_ID::SLASH_1,
+	TEXTURE_ASSET_ID::SLASH_2,
+	TEXTURE_ASSET_ID::SLASH_3,
+	TEXTURE_ASSET_ID::SLASH_4,
+	TEXTURE_ASSET_ID::SLASH_5
 };
 
 const std::vector< std::vector<TEXTURE_ASSET_ID>> allEntityRunFrameVectors{
@@ -685,7 +742,9 @@ const std::vector< std::vector<TEXTURE_ASSET_ID>> allEntityRunFrameVectors{
 	playerJumpUpFrames,
 	playerFallFrames,
 	playerDeathFrames,
-	playerAttackFrames
+	playerAttackFrames,
+	playerAttackUpFrames,
+	attackSlashFrames
 };
 
 enum class EFFECT_ASSET_ID {
