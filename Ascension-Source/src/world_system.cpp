@@ -8,7 +8,6 @@
 #include <fstream>		// for reading text files
 #include <iostream>
 #include <string>
-
 #include "physics_system.hpp"
 // #include "render_system.hpp"
 
@@ -536,7 +535,7 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 							(c == 'r' || c == 'l') ? (int) (c == 'r') - (c == 'l') : 0
 						);
 					starting_x_coord += (solidRowSize - 1) * WALL_TILE_SIZE;
-					// registry.invisibles.emplace(solid);
+					registry.invisibles.emplace(solid);
 				}
 				if (c == '2') {
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
@@ -615,11 +614,11 @@ void WorldSystem::loadLevel(string filepath) {
 	
 
 	/*
-	*/
 	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_3, vec2(1.004 * 11520., 1.004 * 1216.), 0.8);
 	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_2, vec2(1.004 * 11520., 1.004 * 1216.), 0.5);
 	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_1, vec2(1.004 * 11520., 1.004 * 1216.), 0.2);
 	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_0, vec2(1.004 * 11520., 1.004 * 1216.), 0.0);
+	*/
 
 	// create transitions
 	/*for (Entity entity : registry.transitions.entities) {
