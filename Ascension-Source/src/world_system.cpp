@@ -294,13 +294,22 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	for (Entity entity : registry.dmgTimers.entities) {
 		DamageTimer& dmgTimer = registry.dmgTimers.get(entity);
+		Player& playerStr = registry.players.get(player);
 		if (dmgTimer.counter_ms > 0) {
 			dmgTimer.counter_ms -= elapsed_ms_since_last_update;
 			Motion& motion = registry.motions.get(entity);
-			Motion& player_motion = registry.motions.get(registry.players.entities[0]);
-			motion.position.x = player_motion.position.x + player_motion.scale.x/2;
-			motion.position.y = player_motion.position.y;
+			Motion& player_motion = registry.motions.get(player);
+			// up attacks
+			if (playerStr.is_up && registry.attackUpAnimations.has(player)) {
+				motion.position.x = player_motion.position.x;
+				motion.position.y = player_motion.position.y - (player_motion.scale.y / 2.0);
+			}
+			else if (registry.attackAnimations.has(player)) { // side attacks
+				motion.position.x = player_motion.position.x + (player_motion.scale.x / 2.0);
+				motion.position.y = player_motion.position.y;
+			}
 			
+	
 		} else {
 			registry.remove_all_components_of(entity);
 		}
@@ -1029,7 +1038,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 	}
 
-	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
+	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE)) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			Player& playerComp = registry.players.get(player);
@@ -1048,7 +1057,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 	}
 
-	if (action == GLFW_RELEASE && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_SPACE)) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Player& playerComp = registry.players.get(player);
 			playerComp.key_jump = false;
@@ -1069,17 +1078,41 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			playerComp.key_down = false;
 		}
 	}
+	// setting upwards attack if 'w' or up pressed
+	if (action == GLFW_PRESS && (key == GLFW_KEY_UP || key == GLFW_KEY_W)) {
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Player& playerComp = registry.players.get(player);
+			playerComp.is_up = true;
+		}
+	}
+/*
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_UP || key == GLFW_KEY_W)) {
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Player& playerComp = registry.players.get(player);
+			playerComp.is_up = false;
+		}
+	} */
+
 	// player attacking
-	if (action == GLFW_RELEASE && key == GLFW_KEY_Z) {
+	if (action == GLFW_PRESS && key == GLFW_KEY_Z) {
 		if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
 			if (registry.dmgTimers.entities.size() == 0) {
-				Motion motion = registry.motions.get(player);
-				if (!registry.attackAnimations.has(player)) {
-					// don't make the run and attack animations clash
-					registry.runAnimations.remove(player);
-					registry.attackAnimations.insert(player, AttackAnimation(11, 5, 5));
-					//createDamage(renderer, { motion.position.x + (motion.scale.x / 2.0), motion.position.y }, { 60, 30 });
+				Player p = registry.players.get(player);
+				Motion& m = registry.motions.get(player);
+				if (!registry.attackUpAnimations.has(player) && !registry.attackAnimations.has(player)) {
+					if (p.is_up) {
+						registry.runAnimations.remove(player);
+						registry.attackUpAnimations.insert(player, AttackUpAnimation(7, 6, 1));
+						// run the upwards animation here
+
+					}
+					else {
+						registry.runAnimations.remove(player);
+						registry.attackAnimations.insert(player, AttackAnimation(9, 5, 1));
+						// don't make the run and attack animations clash
+					}
 				}
+				
 			}
 		}
 	}
