@@ -52,6 +52,7 @@ struct Player
 	// STATS
 	int health = 10;
 	bool hurt = false;
+	bool is_up = false;
 };
 
 struct Stealth
@@ -147,6 +148,21 @@ struct AttackAnimation {
 	};
 };
 
+struct AttackUpAnimation {
+	int numFrames;
+	float frameSpeed = (1.f / 24.f) * 1000.f;
+	float currTime = 0.f;
+	int currentFrame = 0;
+	int runFrameVectorIndex;
+	int frameToRenderSwordMesh;
+
+	AttackUpAnimation(int numFrames, int index, int frameToRenderSwordMesh) {
+		this->numFrames = numFrames;
+		this->runFrameVectorIndex = index;
+		this->frameToRenderSwordMesh = frameToRenderSwordMesh;
+	};
+};
+
 // invisible things that show up only in debug mode
 struct Invisible
 {
@@ -221,6 +237,19 @@ struct DeathAnimation {
 	int currentFrame = 0;
 	int runFrameVectorIndex;
 	DeathAnimation(int numFrames, int index) {
+		this->numFrames = numFrames;
+		this->runFrameVectorIndex = index;
+	};
+};
+
+
+struct SlashAnimation {
+	int numFrames;
+	float frameSpeed = (1.f / 24.f) * 1000.f;
+	float currTime = 0.f;
+	int currentFrame = 0;
+	int runFrameVectorIndex;
+	SlashAnimation(int numFrames, int index) {
 		this->numFrames = numFrames;
 		this->runFrameVectorIndex = index;
 	};
@@ -368,7 +397,7 @@ struct Collider
 };
 
 struct DamageTimer {
-	float counter_ms = 600;
+	float counter_ms = 350;
 };
 
 struct DrawEnemyHP {
@@ -529,11 +558,13 @@ struct Transition {
 
 enum class TEXTURE_ASSET_ID {
 	BG_FOREST_1_0 = 0,
-	BG_FOREST_1_1 = BG_FOREST_1_0 + 1,
-	BG_FOREST_1_2 = BG_FOREST_1_1 + 1,
-	BG_FOREST_1_3 = BG_FOREST_1_2 + 1,
+	BG_FOREST_2_0 = BG_FOREST_1_0 + 1,
+	BG_CANOPY = BG_FOREST_2_0 + 1,
+	BG_CABIN = BG_CANOPY + 1,
+	BG_TOWN = BG_CABIN + 1,
+	BG_SEWERS = BG_TOWN + 1,
 
-	DIALOGUE_BOX = BG_FOREST_1_3 + 1,
+	DIALOGUE_BOX = BG_SEWERS + 1,
 
 	EAGLE = DIALOGUE_BOX + 1,
 	PLAYER = EAGLE + 1,
@@ -602,10 +633,22 @@ enum class TEXTURE_ASSET_ID {
 	PLAYER_ATTACK_7 = PLAYER_ATTACK_6 + 1,
 	PLAYER_ATTACK_8 = PLAYER_ATTACK_7 + 1,
 	PLAYER_ATTACK_9 = PLAYER_ATTACK_8 + 1,
-	PLAYER_ATTACK_10 = PLAYER_ATTACK_9 + 1,
-	PLAYER_ATTACK_11 = PLAYER_ATTACK_10 + 1,
 
-	TEXTURE_COUNT = PLAYER_ATTACK_11 + 1,
+	PLAYER_ATTACK_UP_1 = PLAYER_ATTACK_9 + 1,
+	PLAYER_ATTACK_UP_2 = PLAYER_ATTACK_UP_1 + 1,
+	PLAYER_ATTACK_UP_3 = PLAYER_ATTACK_UP_2 + 1,
+	PLAYER_ATTACK_UP_4 = PLAYER_ATTACK_UP_3 + 1,
+	PLAYER_ATTACK_UP_5 = PLAYER_ATTACK_UP_4 + 1,
+	PLAYER_ATTACK_UP_6 = PLAYER_ATTACK_UP_5 + 1,
+	PLAYER_ATTACK_UP_7 = PLAYER_ATTACK_UP_6 + 1,
+
+	SLASH_1 = PLAYER_ATTACK_UP_7 + 1,
+	SLASH_2 = SLASH_1 + 1,
+	SLASH_3 = SLASH_2 + 1,
+	SLASH_4 = SLASH_3 + 1,
+	SLASH_5 = SLASH_4 + 1,
+
+	TEXTURE_COUNT = SLASH_5 + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -673,8 +716,24 @@ const std::vector<TEXTURE_ASSET_ID> playerAttackFrames{
 	TEXTURE_ASSET_ID::PLAYER_ATTACK_7,
 	TEXTURE_ASSET_ID::PLAYER_ATTACK_8,
 	TEXTURE_ASSET_ID::PLAYER_ATTACK_9,
-	TEXTURE_ASSET_ID::PLAYER_ATTACK_10,
-	TEXTURE_ASSET_ID::PLAYER_ATTACK_11
+};
+
+const std::vector<TEXTURE_ASSET_ID> playerAttackUpFrames{
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_UP_1,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_UP_2,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_UP_3,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_UP_4,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_UP_5,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_UP_6,
+	TEXTURE_ASSET_ID::PLAYER_ATTACK_UP_7
+};
+
+const std::vector<TEXTURE_ASSET_ID> attackSlashFrames{
+	TEXTURE_ASSET_ID::SLASH_1,
+	TEXTURE_ASSET_ID::SLASH_2,
+	TEXTURE_ASSET_ID::SLASH_3,
+	TEXTURE_ASSET_ID::SLASH_4,
+	TEXTURE_ASSET_ID::SLASH_5
 };
 
 const std::vector< std::vector<TEXTURE_ASSET_ID>> allEntityRunFrameVectors{
@@ -685,7 +744,9 @@ const std::vector< std::vector<TEXTURE_ASSET_ID>> allEntityRunFrameVectors{
 	playerJumpUpFrames,
 	playerFallFrames,
 	playerDeathFrames,
-	playerAttackFrames
+	playerAttackFrames,
+	playerAttackUpFrames,
+	attackSlashFrames
 };
 
 enum class EFFECT_ASSET_ID {
@@ -817,6 +878,7 @@ private:
 		forest_1.startPos = { 1024., 1344. };
 
 		// define backgrounds
+		/*
 		Background farBack = defineBackground(
 			vec2(5748., 596.),
 			vec2(1.004 * 11520., 1.004 * 1216.),
@@ -835,9 +897,10 @@ private:
 			TEXTURE_ASSET_ID::BG_FOREST_1_1,
 			0.2f
 		);
+		*/
 		Background foreground = defineBackground(
-			vec2(5748., 596.),
-			vec2(1.004 * 11520., 1.004 * 1216.),
+			vec2(3106., 842.),
+			vec2(7616. - 68, 2448. - 32),
 			TEXTURE_ASSET_ID::BG_FOREST_1_0,
 			0.0f
 		);
@@ -845,7 +908,7 @@ private:
 		// forest_1.backgrounds.push_back(farBack);
 		// forest_1.backgrounds.push_back(midBack);
 		// forest_1.backgrounds.push_back(closeBack);
-		// forest_1.backgrounds.push_back(foreground);
+		forest_1.backgrounds.push_back(foreground);
 
 		// define transitions
 		TransitionData toCabin = defineTransition(
@@ -879,6 +942,14 @@ private:
 		cabin.levelFile = "cabin.txt";
 
 		// define backgrounds
+		Background foreground = defineBackground(
+			vec2(704., 384.),
+			vec2(2496., 1424.),
+			TEXTURE_ASSET_ID::BG_CABIN,
+			0.0f
+		);
+		cabin.backgrounds.push_back(foreground);
+
 
 		// define transitions
 		TransitionData toForest = defineTransition(
@@ -908,6 +979,13 @@ private:
 	void initForest_2() {
 		forest_2.startPos = { 640., 630. };
 		forest_2.levelFile = "forest_2.txt";
+		Background foreground = defineBackground(
+			vec2(6432. - 74., 416. + 94.),
+			vec2(14144. - 48, 1552.),
+			TEXTURE_ASSET_ID::BG_FOREST_2_0,
+			0.0f
+		);
+		forest_2.backgrounds.push_back(foreground);
 
 		// define backgrounds
 		/*
@@ -961,6 +1039,13 @@ private:
 		canopy.levelFile = "canopy.txt";
 
 		// define backgrounds
+		Background foreground = defineBackground(
+			vec2(3584. - 64, 544. - 28),
+			vec2(8448. - 80, 1808. - 28),
+			TEXTURE_ASSET_ID::BG_CANOPY,
+			0.0f
+		);
+		canopy.backgrounds.push_back(foreground);
 
 		// define transitions
 		TransitionData toForest_1 = defineTransition(
@@ -996,6 +1081,13 @@ private:
 		town.levelFile = "town.txt";
 
 		// define backgrounds
+		Background foreground = defineBackground(
+			vec2(3040. - 64., 992. + 234.),
+			vec2(7360. - 88, 2704. - 36.),
+			TEXTURE_ASSET_ID::BG_TOWN,
+			0.0f
+		);
+		town.backgrounds.push_back(foreground);
 		/*
 		Background BACKGROUND = defineBackground(
 			POSITION,
@@ -1052,6 +1144,13 @@ private:
 		sewers.levelFile = "sewers.txt";
 
 		// define backgrounds
+		Background foreground = defineBackground(
+			vec2(3392. - 64., 512. - 26.),
+			vec2(6784. - 64., 1024. - 8.),
+			TEXTURE_ASSET_ID::BG_SEWERS,
+			0.0f
+		);
+		sewers.backgrounds.push_back(foreground);
 
 		// define transitions
 		TransitionData toForest_2 = defineTransition(
