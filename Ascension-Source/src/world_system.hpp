@@ -12,6 +12,7 @@
 #include <SDL_mixer.h>
 
 #include "render_system.hpp"
+#include "save_system.hpp"
 
 // Container for all our entities and game logic. Individual rendering / update is
 // deferred to the relative update() methods
@@ -57,7 +58,7 @@ private:
 	void transitionLevel(Transition& t);
 
 	void loadLevel(std::string filepath);
-	void loadLevel(Level& level);
+	void loadLevel(Level& level, LEVEL_INDEX li);
 
 	// inventory and quests
 	void checkQuests();

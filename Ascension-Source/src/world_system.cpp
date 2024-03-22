@@ -142,15 +142,59 @@ void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 	Mix_Volume(7, 0); // mute at start
 	fprintf(stderr, "Loaded music\n");
 
+	initPlayer();
 	gameManager = createGameManager();
 	registry.gameManagers.get(gameManager).currentLevel = LEVEL_INDEX::CABIN;
+	json data = saveData.getGameData();
+	if (data.find("current_level") != data.end()) {
+		registry.gameManagers.get(gameManager).currentLevel = (LEVEL_INDEX) data["current_level"];
+		
+	}
+
+	restart_game();
+
+	if(data.contains("player")){
+		json playerData = data["player"];
+		Player& playerStr = registry.players.get(player);
+		playerStr.health = playerData["health"];
+
+		Motion& playerMotion = registry.motions.get(player);
+		json position = playerData["position"];
+		playerMotion.position = {position["x"], position["y"]};
+	}
+
+	QuestManager& qm = registry.questmanagers.get(gameManager);
+
+	if (data.contains("quests")) {
+		for (int i = 0; i < data["quests"]["inventory"].size(); i++) {
+			int item = data["quests"]["inventory"][i];
+			qm.inventory[i] = item;
+		}
+		for (json quest : data["quests"]["open_quests"]) {
+			auto quest_pair = quest.items().begin();
+			int quest_index = std::stoi(quest_pair.key());
+			qm.openQuests = {};
+
+			qm.openQuests.push_back(quest_index);
+			questRegistry.quest_list[quest_index]->stage = (QUEST_STAGE) quest_pair.value();
+		}
+		for (int closed_quest : data["quests"]["closed_quests"]) {
+			qm.completedQuests.push_back(closed_quest);
+		}
+	}
+
+	// Player& playerStr = registry.players.get(player);
+	// playerStr.health = data["player"]["health"];
+
+	// Motion& playerMotion = registry.motions.get(player);
+	// json position = data["player"]["position"];
+	// playerMotion.position = {position["x"], position["y"]};
 
 	levels = levels;
 
-	initPlayer();
+	// initPlayer();
 
 	// Set all states to default
-    restart_game();
 }
 
 void WorldSystem::initPlayer() {
@@ -502,7 +546,7 @@ void WorldSystem::stepBackgrounds() {
 	return;
 }
 
-void loadGeometryFile(RenderSystem* renderer, string levelFile) {
+void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew) {
 	
 	fstream file(levelFile);
 	float starting_x_coord = 0.0, max_width = 0.0;
@@ -540,17 +584,17 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 				if (c == '2') {
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
 				}
-				if (c == 'i') {
+				if (c == 'i' && loadFromNew) {
 					createItem(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, true, false);
 				}
-				if (c == '3') {
+				if (c == '3' && loadFromNew) {
 					createTree(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
 					std::cout << "Creating enemy at " << (int)starting_x_coord << ", " << line_num * WALL_TILE_SIZE << std::endl;
 				}
 				if (c == '4') {
 					createCameraTether(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 1080, 720 }, 1.4);
 				}
-				if (c == '6') {
+				if (c == '6' && loadFromNew) {
 					createBirdo(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
 				}
 				if (c == 'b') {
@@ -573,7 +617,7 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 }
 
 
-void WorldSystem::loadLevel(Level& level) {
+void WorldSystem::loadLevel(Level& level, LEVEL_INDEX li) {
 	// with the current window size, this function expects an 11 x 21 rectangle of 0s and 1s
 
 	for (auto& b : level.backgrounds) {
@@ -596,8 +640,20 @@ void WorldSystem::loadLevel(Level& level) {
 		registry.drawInits.get(player).y = registry.motions.get(player).position.y;
 	}
 
+	json data = saveData.getGameData();
+
 	string level_file = level_path(level.levelFile);
-	loadGeometryFile(renderer, level_file);
+	if ((int) li >= data["levels"].size() || data["levels"][(int) li] == nullptr) {
+		loadGeometryFile(renderer, level_file, true);
+	}
+	else {
+		json thisLevel = data["levels"][(int)li];
+		loadGeometryFile(renderer, level_file, false);
+		for (json item : thisLevel["items"]) {
+			vec2 pos = { item["position"]["x"], item["position"]["y"] };
+			createItem(renderer, pos, true, false);
+		}
+	}
 
 	// load transitions
 	for (auto& t : level.doors) {
@@ -661,7 +717,7 @@ void WorldSystem::loadLevel(string filepath) {
 	// 	createDoor(renderer, { 250, 250 }, "../../../src/levels/milestone1.txt", "../../../src/levels/level1.txt");
 	// }
 
-	loadGeometryFile(renderer, level_file);
+	loadGeometryFile(renderer, level_file, true);
 
 	// hard coding interactables ;-; for now at least -- items from top to bottom are left to right in game
 	
@@ -706,14 +762,15 @@ void WorldSystem::restart_game() {
 		}
 	);
 	
-	Level& levelToLoad = *levels.level_list[(int) registry.gameManagers.get(gameManager).currentLevel];
+	LEVEL_INDEX li = registry.gameManagers.get(gameManager).currentLevel;
+	Level& levelToLoad = *levels.level_list[(int) li];
 
 	registry.motions.get(player).position = levelToLoad.startPos;
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).in_battle = false;
 
 	// load level
-	loadLevel(levelToLoad); // default level
+	loadLevel(levelToLoad, li); // default level
 
 }
 
@@ -722,6 +779,8 @@ void WorldSystem::transitionLevel(Transition& t) {
 	registry.list_all_components();
 
 	Level targetLevel = t.nextLevel;
+
+	saveData.saveLevel();
 
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
@@ -747,7 +806,6 @@ void WorldSystem::transitionLevel(Transition& t) {
 	
 	/************************/
 
-	registry.motions.get(player).position = t.nextPos;
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).in_battle= false;
 
@@ -756,12 +814,18 @@ void WorldSystem::transitionLevel(Transition& t) {
 	// WE CAN DO LEVEL LOAD AND UNLOAD ANIMATIONS HERE IF YOU WANT
 	Camera& cam = registry.cameras.components[0];
 	Motion& playerMotion = registry.motions.get(player);
+
+	playerMotion.position = t.nextPos;
+
 	cam.position = t.nextPos;
 	cam.position[0] += (playerMotion.scale[0] / abs(playerMotion.scale[0])) * cam.offsetDist;
 	cam.position[1] -= cam.offsetDist / 2;
 
 	// load level
-	loadLevel(targetLevel);
+	loadLevel(targetLevel, t.nextLevelIndex);
+	saveData.savePlayer();
+	// writing to file 
+	saveData.saveGame();
 }
 
 void WorldSystem::doInteract(Entity entity, Entity entity_other) {
@@ -970,6 +1034,8 @@ bool WorldSystem::is_over() const {
 void WorldSystem::on_key(int key, int, int action, int mod) {
 	// QUIT GAME ON ESCAPE: NECESSARY FOR FULL SCREEN
 	if (action == GLFW_REPEAT && key == GLFW_KEY_ESCAPE) {
+		saveData.savePlayer();
+		saveData.saveGame();
 		glfwSetWindowShouldClose(window, 1);
 	}
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {

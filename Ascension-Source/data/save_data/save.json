@@ -1,0 +1,38 @@
+{
+    "current_level": 1,
+    "levels": [
+        {
+            "enemy": [],
+            "items": []
+        },
+        {
+            "enemy": [],
+            "items": []
+        },
+        null,
+        {
+            "enemy": [],
+            "items": []
+        }
+    ],
+    "player": {
+        "health": 10,
+        "position": {
+            "x": 1005.2976684570313,
+            "y": 1333.995361328125
+        }
+    },
+    "quests": {
+        "closed_quests": [],
+        "inventory": [
+            0,
+            0,
+            0
+        ],
+        "open_quests": [
+            {
+                "1": 0
+            }
+        ]
+    }
+}
