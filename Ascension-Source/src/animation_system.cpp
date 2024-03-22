@@ -9,6 +9,7 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 	auto& renderRequestsContainer = registry.renderRequests;
 	auto& deathAnimationContainer = registry.deathAnimations;
 	auto& attackAnimationContainer = registry.attackAnimations;
+	auto& attackUpAnimationContainer = registry.attackUpAnimations;
 
 	for (Entity entity : deathAnimationContainer.entities) {
 		DeathAnimation& deathAnimation = deathAnimationContainer.get(entity);
@@ -37,6 +38,7 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 
 	for (Entity entity : attackAnimationContainer.entities) {
 		AttackAnimation& attackAnimation = attackAnimationContainer.get(entity);
+		Motion& player_motion = registry.motions.get(registry.players.entities[0]);
 		if (attackAnimation.currTime >= attackAnimation.frameSpeed) {
 			renderRequestsContainer.remove(entity);
 			renderRequestsContainer.insert(entity, {
@@ -54,13 +56,21 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 					EFFECT_ASSET_ID::TEXTURED,
 					GEOMETRY_BUFFER_ID::SPRITE
 					});
+				if (registry.players.has(entity)) {
+					Player& playerStruct = registry.players.get(entity);
+					playerStruct.is_up = false;
+				}
 			}
 			else {
 				attackAnimation.currentFrame++;
 				if (attackAnimation.currentFrame == attackAnimation.frameToRenderSwordMesh && registry.players.has(entity)) {
 					if (registry.motions.has(entity)) {
+						int direction = 1;
 						Motion motion = registry.motions.get(entity);
-						createDamage(&renderer, { motion.position.x + (motion.scale.x / 2.0), motion.position.y }, { 60, 30 });
+						if (player_motion.scale.x <= 0) {
+							direction = -1;
+						}
+						createDamage(&renderer, { motion.position.x + (motion.scale.x / 2.0),  motion.position.y + (motion.scale.y / 5.0) }, {120 * direction, 40}, 0);
 					}
 				}
 			}
@@ -71,7 +81,72 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 		}
 	}
 
+	for (Entity entity : attackUpAnimationContainer.entities) {
+		AttackUpAnimation& attackUpAnimation = attackUpAnimationContainer.get(entity);
+		if (attackUpAnimation.currTime >= attackUpAnimation.frameSpeed) {
+			renderRequestsContainer.remove(entity);
+			renderRequestsContainer.insert(entity, {
+				allEntityRunFrameVectors[attackUpAnimation.runFrameVectorIndex][attackUpAnimation.currentFrame],
+							EFFECT_ASSET_ID::TEXTURED,
+							GEOMETRY_BUFFER_ID::SPRITE
+				});
+			//end of attack animation cycle, we do not want it to loop
+			if (attackUpAnimation.currentFrame + 1 >= attackUpAnimation.numFrames) {
+				attackUpAnimationContainer.remove(entity);
+				// reset to standing sprite
+				renderRequestsContainer.remove(entity);
+				renderRequestsContainer.insert(entity, {
+					TEXTURE_ASSET_ID::PLAYER,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+					});
+				if (registry.players.has(entity)) {
+					Player& playerStruct = registry.players.get(entity);
+					playerStruct.is_up = false;
+				}
+			}
+			else {
+				attackUpAnimation.currentFrame++;
+				if (attackUpAnimation.currentFrame == attackUpAnimation.frameToRenderSwordMesh && registry.players.has(entity)) {
+					if (registry.motions.has(entity)) {
+						Motion motion = registry.motions.get(entity);
+						createDamage(&renderer, { motion.position.x , motion.position.y - (motion.scale.y / 2.0)}, { 80, 90 }, -M_PI / 2);
+					}
+				}
+			}
+			attackUpAnimation.currTime = 0;
+		}
+		else {
+			attackUpAnimation.currTime += elapsed_ms;
+		}
+	}
 
+	auto& slashAnimations = registry.slashAnimations;
+
+	for (Entity entity : slashAnimations.entities) {
+		SlashAnimation& slashAnimation = slashAnimations.get(entity);
+		if (slashAnimation.currTime >= slashAnimation.frameSpeed) {
+			renderRequestsContainer.remove(entity);
+			renderRequestsContainer.insert(entity, {
+				allEntityRunFrameVectors[slashAnimation.runFrameVectorIndex][slashAnimation.currentFrame],
+				EFFECT_ASSET_ID::TEXTURED,
+				GEOMETRY_BUFFER_ID::SPRITE
+				});
+
+			if (slashAnimation.currentFrame + 1 >= slashAnimation.numFrames) {
+				// reset
+				slashAnimations.remove(entity);
+				renderRequestsContainer.remove(entity);
+			}
+			else {
+				slashAnimation.currentFrame++;
+			}
+			slashAnimation.currTime = 0;
+		}
+		else {
+			slashAnimation.currTime += elapsed_ms;
+		}
+	}
 
 	//for (Entity entity : jumpUpAnimationContainer.entities) {
 	//	JumpUpAnimation& jumpUpAnimation = jumpUpAnimationContainer.get(entity);

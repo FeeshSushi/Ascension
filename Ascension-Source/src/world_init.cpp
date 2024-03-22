@@ -306,17 +306,30 @@ Entity createSpecificItem(RenderSystem* renderer, vec2 position, vec2 scale, boo
 	return entity;
 }
 // creates a damage hitbox in front of the player
-Entity createDamage(RenderSystem* renderer, vec2 position, vec2 scale) {
+Entity createDamage(RenderSystem* renderer, vec2 position, vec2 scale, float angle) {
 	auto entity = Entity();
 	auto& motion = registry.motions.emplace(entity);
 	motion.position = position;
 	motion.scale = scale;
+	motion.angle = angle;
 
 	Collider& collider = registry.colliders.emplace(entity);
 	collider.hull = Collider::getSquareHull(motion);
 	auto& physics = registry.physicsObjs.emplace(entity);
 
+	//registry.renderRequests.insert(
+	//	entity,
+	//	{
+	//		TEXTURE_ASSET_ID::APPLE,
+	//		EFFECT_ASSET_ID::TEXTURED,
+	//		GEOMETRY_BUFFER_ID::SPRITE
+	//	}
+	//);
+
+	registry.foreLevelObjs.emplace(entity);
 	registry.dmgTimers.emplace(entity);
+
+	registry.slashAnimations.insert(entity, SlashAnimation(4, 7));
 
 	return entity;
 }
@@ -327,6 +340,7 @@ Entity createDoor(RenderSystem* renderer,
 					vec2 targetPlayerPosition,
 					vec2 scale,
 					Level targetLevel,
+					LEVEL_INDEX targetLevelIndex,
 					bool needsInteract
 				) {
 	auto entity = Entity();
@@ -345,6 +359,7 @@ Entity createDoor(RenderSystem* renderer,
 	transition.nextLevel = targetLevel;
 	transition.nextPos = targetPlayerPosition;
 	transition.needsInteract = needsInteract;
+	transition.nextLevelIndex = targetLevelIndex;
 
 	auto& motion = registry.motions.emplace(entity);
 	motion.position = createPosition;

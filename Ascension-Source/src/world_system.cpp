@@ -8,7 +8,6 @@
 #include <fstream>		// for reading text files
 #include <iostream>
 #include <string>
-
 #include "physics_system.hpp"
 // #include "render_system.hpp"
 
@@ -144,6 +143,7 @@ void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 	fprintf(stderr, "Loaded music\n");
 
 	gameManager = createGameManager();
+	registry.gameManagers.get(gameManager).currentLevel = LEVEL_INDEX::CABIN;
 
 	levels = levels;
 
@@ -179,9 +179,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 	stepBackgrounds();
 
-	// Updating window title with points
-	
-	
 	std::stringstream title_ss;
 
 	title_ss << gameManager.enemiesInBattle.size();
@@ -302,13 +299,22 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	for (Entity entity : registry.dmgTimers.entities) {
 		DamageTimer& dmgTimer = registry.dmgTimers.get(entity);
+		Player& playerStr = registry.players.get(player);
 		if (dmgTimer.counter_ms > 0) {
 			dmgTimer.counter_ms -= elapsed_ms_since_last_update;
 			Motion& motion = registry.motions.get(entity);
-			Motion& player_motion = registry.motions.get(registry.players.entities[0]);
-			motion.position.x = player_motion.position.x + player_motion.scale.x/2;
-			motion.position.y = player_motion.position.y;
+			Motion& player_motion = registry.motions.get(player);
+			// up attacks
+			if (playerStr.is_up && registry.attackUpAnimations.has(player)) {
+				motion.position.x = player_motion.position.x;
+				motion.position.y = player_motion.position.y - (player_motion.scale.y / 2.0);
+			}
+			else if (registry.attackAnimations.has(player)) { // side attacks
+				motion.position.x = player_motion.position.x + (player_motion.scale.x / 2.0);
+				motion.position.y = player_motion.position.y;
+			}
 			
+	
 		} else {
 			registry.remove_all_components_of(entity);
 		}
@@ -409,6 +415,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	//	);
 
 	//}
+	
+	if (registry.motions.get(player).position.y > gameManager.bounds.y + 256.) {
+		restart_game();
+	}
+
 	// reduce window brightness if any of the present chickens is dying
 	screen.darken_screen_factor = 1 - min_counter_ms / 3000;
 
@@ -530,7 +541,7 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 							(c == 'r' || c == 'l') ? (int) (c == 'r') - (c == 'l') : 0
 						);
 					starting_x_coord += (solidRowSize - 1) * WALL_TILE_SIZE;
-					// registry.invisibles.emplace(solid);
+					registry.invisibles.emplace(solid);
 				}
 				if (c == '2') {
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
@@ -564,7 +575,9 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 	file.close();
 
 	Camera& cam = registry.cameras.components[0];
+	GameManager& game = registry.gameManagers.components[0];
 	cam.bounds = { max_width, line_num * WALL_TILE_SIZE };
+	game.bounds = cam.bounds;
 }
 
 
@@ -596,7 +609,7 @@ void WorldSystem::loadLevel(Level& level) {
 
 	// load transitions
 	for (auto& t : level.doors) {
-		createDoor(renderer, t.createPosition, t.nextPos, t.scale, *levels.level_list[t.levelIndex], t.needsInteract);
+		createDoor(renderer, t.createPosition, t.nextPos, t.scale, *levels.level_list[t.levelIndex], (LEVEL_INDEX) t.levelIndex, t.needsInteract);
 	}
 
 	for (auto& n : level.npcs) {
@@ -609,11 +622,11 @@ void WorldSystem::loadLevel(string filepath) {
 	
 
 	/*
-	*/
 	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_3, vec2(1.004 * 11520., 1.004 * 1216.), 0.8);
 	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_2, vec2(1.004 * 11520., 1.004 * 1216.), 0.5);
 	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_1, vec2(1.004 * 11520., 1.004 * 1216.), 0.2);
 	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_0, vec2(1.004 * 11520., 1.004 * 1216.), 0.0);
+	*/
 
 	// create transitions
 	/*for (Entity entity : registry.transitions.entities) {
@@ -701,23 +714,22 @@ void WorldSystem::restart_game() {
 		}
 	);
 	
+	Level& levelToLoad = *levels.level_list[(int) registry.gameManagers.get(gameManager).currentLevel];
 
-	registry.motions.get(player).position = levels.cabin.startPos;
+	registry.motions.get(player).position = levelToLoad.startPos;
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).in_battle = false;
 
 	// load level
-	loadLevel(levels.cabin); // default level
+	loadLevel(levelToLoad); // default level
 
 }
 
-void WorldSystem::transitionLevel(Level& level, vec2 startPosition) {
+void WorldSystem::transitionLevel(Transition& t) {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
-	printf("Transitioning\n");
-	std::cout << level.levelFile << std::endl;
 
-	Level targetLevel = level;
+	Level targetLevel = t.nextLevel;
 
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
@@ -743,14 +755,16 @@ void WorldSystem::transitionLevel(Level& level, vec2 startPosition) {
 	
 	/************************/
 
-	registry.motions.get(player).position = startPosition;
+	registry.motions.get(player).position = t.nextPos;
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).in_battle= false;
+
+	registry.gameManagers.get(gameManager).currentLevel = t.nextLevelIndex;
 
 	// WE CAN DO LEVEL LOAD AND UNLOAD ANIMATIONS HERE IF YOU WANT
 	Camera& cam = registry.cameras.components[0];
 	Motion& playerMotion = registry.motions.get(player);
-	cam.position = startPosition;
+	cam.position = t.nextPos;
 	cam.position[0] += (playerMotion.scale[0] / abs(playerMotion.scale[0])) * cam.offsetDist;
 	cam.position[1] -= cam.offsetDist / 2;
 
@@ -775,7 +789,7 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 	} 
 	else if (interactable.type == INTERACTABLE_TYPE_ID::DOOR) {
 		Transition& transition = registry.transitions.get(entity_other);
-		transitionLevel(transition.nextLevel, transition.nextPos);
+		transitionLevel(transition);
 
 	} 
 	else if (interactable.type == INTERACTABLE_TYPE_ID::NPC) {
@@ -873,7 +887,7 @@ void WorldSystem::handle_collisions() {
 
 			if (registry.transitions.has(entity_other) && !registry.transitions.get(entity_other).needsInteract) {
 				Transition& transition = registry.transitions.get(entity_other);
-				transitionLevel(transition.nextLevel, transition.nextPos);
+				transitionLevel(transition);
 			}
 
 			// Checking Player - Deadly collisions
@@ -1042,7 +1056,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 	}
 
-	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
+	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE)) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			Player& playerComp = registry.players.get(player);
@@ -1061,7 +1075,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 	}
 
-	if (action == GLFW_RELEASE && (key == GLFW_KEY_SPACE || key == GLFW_KEY_W || key == GLFW_KEY_UP)) {
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_SPACE)) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Player& playerComp = registry.players.get(player);
 			playerComp.key_jump = false;
@@ -1082,17 +1096,41 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			playerComp.key_down = false;
 		}
 	}
+	// setting upwards attack if 'w' or up pressed
+	if (action == GLFW_PRESS && (key == GLFW_KEY_UP || key == GLFW_KEY_W)) {
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Player& playerComp = registry.players.get(player);
+			playerComp.is_up = true;
+		}
+	}
+/*
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_UP || key == GLFW_KEY_W)) {
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Player& playerComp = registry.players.get(player);
+			playerComp.is_up = false;
+		}
+	} */
+
 	// player attacking
-	if (action == GLFW_RELEASE && key == GLFW_KEY_Z) {
+	if (action == GLFW_PRESS && key == GLFW_KEY_Z) {
 		if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
 			if (registry.dmgTimers.entities.size() == 0) {
-				Motion motion = registry.motions.get(player);
-				if (!registry.attackAnimations.has(player)) {
-					// don't make the run and attack animations clash
-					registry.runAnimations.remove(player);
-					registry.attackAnimations.insert(player, AttackAnimation(11, 5, 5));
-					//createDamage(renderer, { motion.position.x + (motion.scale.x / 2.0), motion.position.y }, { 60, 30 });
+				Player p = registry.players.get(player);
+				Motion& m = registry.motions.get(player);
+				if (!registry.attackUpAnimations.has(player) && !registry.attackAnimations.has(player)) {
+					if (p.is_up) {
+						registry.runAnimations.remove(player);
+						registry.attackUpAnimations.insert(player, AttackUpAnimation(7, 6, 1));
+						// run the upwards animation here
+
+					}
+					else {
+						registry.runAnimations.remove(player);
+						registry.attackAnimations.insert(player, AttackAnimation(9, 5, 1));
+						// don't make the run and attack animations clash
+					}
 				}
+				
 			}
 		}
 	}

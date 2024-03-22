@@ -53,9 +53,11 @@ class RenderSystem {
 	// Make sure these paths remain in sync with the associated enumerators.
 	const std::array<std::string, texture_count> texture_paths = {
 			textures_path("bg_forest_1_0.png"),
-			textures_path("bg_forest_1_1.png"),
-			textures_path("bg_forest_1_2.png"),
-			textures_path("bg_forest_1_3.png"),
+			textures_path("bg_forest_2_0.png"),
+			textures_path("bg_canopy_0.png"),
+			textures_path("bg_cabin_0.png"),
+			textures_path("bg_town_0.png"),
+			textures_path("bg_sewers.png"),
 			
 			textures_path("dialogue_box.png"),
 
@@ -126,8 +128,21 @@ class RenderSystem {
 			player_attack_textures_path("Player_Attack_Frame_7.png"),
 			player_attack_textures_path("Player_Attack_Frame_8.png"),
 			player_attack_textures_path("Player_Attack_Frame_9.png"),
-			player_attack_textures_path("Player_Attack_Frame_10.png"),
-			player_attack_textures_path("Player_Attack_Frame_11.png")
+
+			player_attack_up_textures_path("Up_Attack_Frame_1.png"),
+			player_attack_up_textures_path("Up_Attack_Frame_2.png"),
+			player_attack_up_textures_path("Up_Attack_Frame_3.png"),
+			player_attack_up_textures_path("Up_Attack_Frame_4.png"),
+			player_attack_up_textures_path("Up_Attack_Frame_5.png"),
+			player_attack_up_textures_path("Up_Attack_Frame_6.png"),
+			player_attack_up_textures_path("Up_Attack_Frame_7.png"),
+
+			attack_slash_textures_path("Slash_Frame_1.png"),
+			attack_slash_textures_path("Slash_Frame_2.png"),
+			attack_slash_textures_path("Slash_Frame_3.png"),
+			attack_slash_textures_path("Slash_Frame_4.png"),
+			attack_slash_textures_path("Slash_Frame_5.png"),
+
 	};
 
 	std::array<GLuint, effect_count> effects;

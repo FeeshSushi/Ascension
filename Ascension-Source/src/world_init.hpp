@@ -17,7 +17,7 @@ Entity createGameManager();
 
 // the player
 Entity createPlayer(RenderSystem* renderer, vec2 pos);
-Entity createDamage(RenderSystem* renderer, vec2 position, vec2 scale);
+Entity createDamage(RenderSystem* renderer, vec2 position, vec2 scale, float angle);
 
 // level
 Entity createBackground(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID background_asset, vec2 background_scale, float dist);
@@ -29,7 +29,7 @@ Entity createHidingSpot(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID asset
 // interactables
 Entity createItem(RenderSystem* renderer, vec2 pos, bool disappears, bool changes);
 Entity createSpecificItem(RenderSystem* renderer, vec2 pos, vec2 scale, bool disappears, bool changes, TEXTURE_ASSET_ID id);
-Entity createDoor(RenderSystem* renderer, vec2 createPosition, vec2 targetPlayerPosition, vec2 scale, Level targetLevel, bool needsInteract);
+Entity createDoor(RenderSystem* renderer, vec2 createPosition, vec2 targetPlayerPosition, vec2 scale, Level targetLevel, LEVEL_INDEX targetLevelIndex, bool needsInteract);
 // Entity renderDoor(Entity entity);
 
 Entity createNPC(RenderSystem* renderer, NPCData data);

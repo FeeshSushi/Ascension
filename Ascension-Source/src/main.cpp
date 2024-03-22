@@ -12,10 +12,15 @@
 #include "ai_system.hpp"
 #include "animation_system.hpp"
 #include "components.hpp"
+#include "save_system.hpp"
+
+#include <nlohmann/json.hpp>
 
 using Clock = std::chrono::high_resolution_clock;
+using json = nlohmann::json;
 
 QuestRegistry questRegistry;
+SaveData saveData;
 
 // Entry point
 int main()
