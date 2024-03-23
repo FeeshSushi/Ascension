@@ -46,6 +46,10 @@ struct Player
 	// KEY CONTROLS
 	bool key_right, key_left, key_jump, key_down;
 	bool key_interact;
+	float key_right_release_timer = 0;
+	float key_left_release_timer = 0;
+	bool start_key_right_timer = false;
+	bool start_key_left_timer = false;
 
 	// STATES
 	bool in_battle = false;
@@ -144,11 +148,13 @@ struct AttackAnimation {
 	int currentFrame = 0;
 	int runFrameVectorIndex;
 	int frameToRenderSwordMesh;
+	int frameToImpulse;
 
-	AttackAnimation(int numFrames, int index, int frameToRenderSwordMesh) {
+	AttackAnimation(int numFrames, int index, int frameToRenderSwordMesh, int frameToImpulse) {
 		this->numFrames = numFrames;
 		this->runFrameVectorIndex = index;
 		this->frameToRenderSwordMesh = frameToRenderSwordMesh;
+		this->frameToImpulse = frameToImpulse;
 	};
 };
 

@@ -5,7 +5,7 @@
 
 void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 	auto& runAnimationContainer = registry.runAnimations;
-	//auto& jumpUpAnimationContainer = registry.jumpUpAnimations;
+	auto& jumpUpAnimationContainer = registry.jumpUpAnimations;
 	auto& renderRequestsContainer = registry.renderRequests;
 	auto& deathAnimationContainer = registry.deathAnimations;
 	auto& attackAnimationContainer = registry.attackAnimations;
@@ -70,7 +70,14 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 						if (player_motion.scale.x <= 0) {
 							direction = -1;
 						}
-						createDamage(&renderer, { motion.position.x + (motion.scale.x / 2.0),  motion.position.y + (motion.scale.y / 5.0) }, {120 * direction, 40}, 0);
+						createDamage(&renderer, { motion.position.x + (motion.scale.x / 1.5),  motion.position.y + (motion.position.y/5.0)}, {120 * direction, 40}, 0);
+					}
+				}
+				if (attackAnimation.currentFrame == attackAnimation.frameToImpulse && registry.players.has(entity)) {
+					if (registry.physicsObjs.has(entity) && registry.motions.has(entity)) {
+						Physics& physics = registry.physicsObjs.get(entity);
+						Motion motion = registry.motions.get(entity);
+						physics.velocity.x = motion.scale.x > 0 ? 500 : -500;
 					}
 				}
 			}
@@ -110,7 +117,11 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 				if (attackUpAnimation.currentFrame == attackUpAnimation.frameToRenderSwordMesh && registry.players.has(entity)) {
 					if (registry.motions.has(entity)) {
 						Motion motion = registry.motions.get(entity);
-						createDamage(&renderer, { motion.position.x , motion.position.y - (motion.scale.y / 2.0)}, { 80, 90 }, -M_PI / 2);
+						int direction = -1;
+						if (motion.scale.x <= 0) {
+							direction = 1;
+						}
+						createDamage(&renderer, { motion.position.x , motion.position.y - (motion.scale.y / 2.0)}, { 80, 90*direction }, -M_PI / 2);
 					}
 				}
 			}
@@ -148,30 +159,36 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 		}
 	}
 
-	//for (Entity entity : jumpUpAnimationContainer.entities) {
-	//	JumpUpAnimation& jumpUpAnimation = jumpUpAnimationContainer.get(entity);
-	//	if (jumpUpAnimation.currTime >= jumpUpAnimation.frameSpeed) {
-	//		/*std::cout << "current frame: " << runAnimation.currentFrame << std::endl;*/
-	//		renderRequestsContainer.remove(entity);
-	//		renderRequestsContainer.insert(entity, {
-	//			allEntityRunFrameVectors[jumpUpAnimation.runFrameVectorIndex][jumpUpAnimation.currentFrame],
-	//						EFFECT_ASSET_ID::TEXTURED,
-	//						GEOMETRY_BUFFER_ID::SPRITE
-	//			});
+	for (Entity entity : jumpUpAnimationContainer.entities) {
+		JumpUpAnimation& jumpUpAnimation = jumpUpAnimationContainer.get(entity);
+		if (jumpUpAnimation.currTime >= jumpUpAnimation.frameSpeed) {
+			/*std::cout << "current frame: " << runAnimation.currentFrame << std::endl;*/
+			renderRequestsContainer.remove(entity);
+			renderRequestsContainer.insert(entity, {
+				allEntityRunFrameVectors[jumpUpAnimation.runFrameVectorIndex][jumpUpAnimation.currentFrame],
+							EFFECT_ASSET_ID::TEXTURED,
+							GEOMETRY_BUFFER_ID::SPRITE
+				});
 
+			if (jumpUpAnimation.currentFrame + 1 >= jumpUpAnimation.numFrames) {
+				jumpUpAnimation.currentFrame = 0;
+			}
+			else {
+				jumpUpAnimation.currentFrame++;
+			}
+			jumpUpAnimation.currTime = 0;
+			if (registry.physicsObjs.get(entity).inAir) {
+				std::cout << "in air in frame " << jumpUpAnimation.currentFrame << std::endl;
+			}
+			else {
+				std::cout << "not in air in frame " << jumpUpAnimation.currentFrame << std::endl;
 
-	//		if (jumpUpAnimation.currentFrame + 1 >= jumpUpAnimation.numFrames) {
-	//			jumpUpAnimation.currentFrame = 0;
-	//		}
-	//		else {
-	//			jumpUpAnimation.currentFrame++;
-	//		}
-	//		jumpUpAnimation.currTime = 0;
-	//	}
-	//	else {
-	//		jumpUpAnimation.currTime += elapsed_ms;
-	//	}
-	//}
+			}
+		}
+		else {
+			jumpUpAnimation.currTime += elapsed_ms;
+		}
+	}
 
 	for (Entity entity : runAnimationContainer.entities) {
 		RunAnimation& runAnimation = runAnimationContainer.get(entity);

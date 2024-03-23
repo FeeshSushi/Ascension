@@ -259,7 +259,12 @@ void stepPlayerMovement(float elapsed_ms) {
 		Mob& mob = registry.mobs.get(playerEntity);
 
 		if (!player.is_dead && !registry.stealth.has(playerEntity)) {
+			int attacking = registry.attackAnimations.has(playerEntity) - registry.attackUpAnimations.has(playerEntity);
 			int hdir = player.key_right - player.key_left;
+			// if attacking, we should not move until the attack animation completes
+			if (attacking) {
+				hdir = 0;
+			}
 			physics.targetVelocity.x = mob.moveSpeed * hdir;
 
 			if (player.key_jump && !physics.inAir) {
@@ -313,7 +318,6 @@ void doGravity(float elapsed_ms, ECSRegistry& registry) {
 			physics.velocity.y += step_seconds * grav.grav;
 		}
 		
-
 		// prevent the player from mini-jumping infinitely
 		if (registry.players.has(entity) && (physics.velocity.y <= 0)) {
 			Player& playerStr = registry.players.get(entity);
