@@ -475,7 +475,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 void WorldSystem::checkQuests() {
 	QuestManager& qm = registry.questmanagers.get(gameManager);
 
-	std::vector<int> completedQuests;
+	std::vector<int> completedQuests; // indexes of open quests in openQuests
+	std::vector<int> questsToClose;
 	// 
 	for (int i = qm.openQuests.size() - 1; i >= 0; i--) {
 		int q = qm.openQuests[i];
@@ -511,7 +512,15 @@ void WorldSystem::checkQuests() {
 				}
 
 				// if the quest is already ended, prepare it for deletion
-				completedQuests.push_back(i);
+				// completedQuests.push_back(i);
+				questsToClose.push_back(q);
+
+				// add quest to completed quests list
+				qm.completedQuests.push_back(q); // add quest_index q to completedQuests
+				for (QUEST_INDEX qi : tq.questsToClose) {
+					// find their index in 
+					questsToClose.push_back((int) qi);
+				}
 			} else {
 				// otherwise, end it
 				tq.stage = QUEST_STAGE::END;
@@ -524,9 +533,15 @@ void WorldSystem::checkQuests() {
 
 	}
 
-	for (int cq : completedQuests) {
-		qm.openQuests.erase(qm.openQuests.begin() + cq);
+	for (int qtc : questsToClose) {
+		std::vector<int>::iterator it;
+
+		// if the quest is open, close it
+		if ( (it = std::find(qm.openQuests.begin(), qm.openQuests.end(), qtc)) != qm.openQuests.end() ) {
+			qm.openQuests.erase(it);
+		}
 	}
+
 }
 
 void WorldSystem::addToInventory(Item& item) {
