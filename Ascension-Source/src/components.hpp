@@ -889,7 +889,7 @@ private:
 
 	void initForest_1() {
 		forest_1.levelFile = "forest_1.txt";
-		forest_1.startPos = { 1024., 1344. };
+		forest_1.startPos = { 1024., 1332. };
 
 		// define backgrounds
 		/*
@@ -925,7 +925,7 @@ private:
 		forest_1.backgrounds.push_back(foreground);
 
 		// define transitions
-		TransitionData toCabin = defineTransition(
+		const TransitionData toCabin = defineTransition(
 			{ 1024., 1344. },
 			{ 64., 128. },
 			{ 256., 628. },
@@ -933,7 +933,7 @@ private:
 			true
 		);
 		// TEMP, change to tree later
-		TransitionData toTree = defineTransition(
+		const TransitionData toCanopy = defineTransition(
 			{ 5760., 1600. },
 			{ 64., 128. },
 			{ 200., 692. },
@@ -942,7 +942,7 @@ private:
 		);
 
 		forest_1.doors.push_back(toCabin);
-		forest_1.doors.push_back(toTree);
+		forest_1.doors.push_back(toCanopy);
 
 		// define NPCs
 
@@ -966,7 +966,7 @@ private:
 
 
 		// define transitions
-		TransitionData toForest = defineTransition(
+		const TransitionData toForest = defineTransition(
 			{ 256., 640. },
 			{ 64., 128. },
 			{ 1024., 1332. },
@@ -1014,14 +1014,14 @@ private:
 		*/
 
 		// define transitions
-		TransitionData toTown = defineTransition(
+		const TransitionData toTown = defineTransition(
 			{ 11600., 256. },
 			{ 64., 256. },
 			{ 192., 1500. },
 			LEVEL_INDEX::TOWN,
 			false
 		);
-		TransitionData toCanopy = defineTransition(
+		const TransitionData toCanopy = defineTransition(
 			{ 640., 632. },
 			{ 64., 128. },
 			{ 6912., 832. },
@@ -1062,14 +1062,14 @@ private:
 		canopy.backgrounds.push_back(foreground);
 
 		// define transitions
-		TransitionData toForest_1 = defineTransition(
+		const TransitionData toForest_1 = defineTransition(
 			{ 200., 704. },
 			{ 64., 128. },
 			{ 5760., 1588 },
 			LEVEL_INDEX::FOREST_1,
 			true
 		);
-		TransitionData toForest_2 = defineTransition(
+		const TransitionData toForest_2 = defineTransition(
 			{ 6912., 832. },
 			{ 64., 128. },
 			{ 640., 630. },
@@ -1114,7 +1114,7 @@ private:
 		*/
 
 		// define transitions
-		TransitionData toForest_2 = defineTransition(
+		const TransitionData toForest_2 = defineTransition(
 			{ 48., 1500. },
 			{ 128., 256. },
 			{ 11500., 300. },
@@ -1122,7 +1122,7 @@ private:
 			false
 		);
 
-		TransitionData toSewers = defineTransition(
+		const TransitionData toSewers = defineTransition(
 			{ 864., 2176. },
 			{ 256., 128. },
 			{ 3968., 0. },
@@ -1167,7 +1167,7 @@ private:
 		sewers.backgrounds.push_back(foreground);
 
 		// define transitions
-		TransitionData toForest_2 = defineTransition(
+		const TransitionData toForest_2 = defineTransition(
 			{ 128., -64. },
 			{ 256., 128. },
 			{ 3580., 768. },

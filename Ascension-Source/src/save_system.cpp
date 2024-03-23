@@ -8,10 +8,13 @@ SaveData saveData;
 void SaveData::init() {
 	// try loading game file
 	std::fstream gameFile(save_path("save.json"));
-	
-	gameFile >> gameData;
 
-	gameFile.close();
+	if (gameFile.is_open()) {
+		gameFile >> gameData;
+
+		gameFile.close();
+	}
+	
 
 }
 

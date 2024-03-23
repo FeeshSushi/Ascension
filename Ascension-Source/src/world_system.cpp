@@ -791,9 +791,9 @@ void WorldSystem::transitionLevel(Transition& t) {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
-	Level targetLevel = t.nextLevel;
-
 	saveData.saveLevel();
+
+	Level targetLevel = t.nextLevel;
 
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
@@ -820,7 +820,7 @@ void WorldSystem::transitionLevel(Transition& t) {
 	/************************/
 
 	registry.players.get(player).is_dead = false;
-	registry.players.get(player).in_battle= false;
+	registry.players.get(player).in_battle = false;
 
 	registry.gameManagers.get(gameManager).currentLevel = t.nextLevelIndex;
 
@@ -1264,7 +1264,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		camera.zoom += 0.05f;
 	}
 	camera.zoom = fmax(0.7f, camera.zoom);
-	camera.zoom = fmin(1.3f, camera.zoom);
+	camera.zoom = fmin(2.0f, camera.zoom);
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
