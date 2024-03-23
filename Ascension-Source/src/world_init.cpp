@@ -461,156 +461,6 @@ Entity createBug(RenderSystem* renderer, vec2 position)
 }
 */
 
-// TODO: CHANGE TO FLYING MOB
-Entity createEagle(RenderSystem* renderer, vec2 position)
-{
-	auto entity = Entity();
-
-	// Store a reference to the potentially re-used mesh object (the value is stored in the resource cache)
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
-	registry.meshPtrs.emplace(entity, &mesh);
-
-	// Initialize the motion
-	auto& motion = registry.motions.emplace(entity);
-	auto& grav = registry.gravityEntities.emplace(entity);
-	motion.angle = 0.f;
-	motion.position = position;
-
-	// Setting initial values, scale is negative to make it face the opposite way
-	motion.scale = vec2({ -EAGLE_BB_WIDTH, EAGLE_BB_HEIGHT });
-
-	// Create and (empty) Eagle component to be able to refer to all eagles
-	registry.deadlys.emplace(entity);
-	registry.renderRequests.insert(
-		entity,
-		{ TEXTURE_ASSET_ID::EAGLE,
-		 EFFECT_ASSET_ID::TEXTURED,
-		 GEOMETRY_BUFFER_ID::SPRITE });
-
-	registry.levelElements.emplace(entity);
-	return entity;
-}
-Entity createBirdo(RenderSystem* renderer, vec2 pos)
-{
-	auto entity = Entity();
-	auto& mob = registry.mobs.emplace(entity);
-	mob.moveSpeed = 400.f;
-	mob.jumpSpeed = 0.f;
-
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
-	registry.meshPtrs.emplace(entity, &mesh);
-
-	auto& motion = registry.motions.emplace(entity);
-
-	auto& deadly = registry.deadlys.emplace(entity);
-	deadly.type = ENEMY_TYPE_ID::BIRDO;
-	deadly.state = ENEMY_STATE_ID::IDLE;
-	deadly.aggroDistance = 500;
-	deadly.patrolPosition = pos;
-
-	motion.angle = 0.f;
-	motion.position = pos;
-	motion.scale = { ENEMY_BB_SIZE, ENEMY_BB_SIZE };
-
-	auto& physics = registry.physicsObjs.emplace(entity);
-
-	Collider& collider = registry.colliders.emplace(entity);
-	collider.hull = Collider::getSquareHull(motion);
-
-	registry.renderRequests.insert(
-		entity,
-		{
-			TEXTURE_ASSET_ID::ENEMY,
-			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE
-		}
-	);
-
-	registry.levelElements.emplace(entity);
-	return entity;
-}
-
-Entity createDiveBirdo(RenderSystem* renderer, vec2 pos)
-{
-	auto entity = Entity();
-	auto& mob = registry.mobs.emplace(entity);
-	mob.moveSpeed = 400.f;
-	mob.jumpSpeed = 0.f;
-
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
-	registry.meshPtrs.emplace(entity, &mesh);
-
-	auto& motion = registry.motions.emplace(entity);
-
-	auto& deadly = registry.deadlys.emplace(entity);
-	deadly.type = ENEMY_TYPE_ID::DIVE_BIRDO;
-	deadly.state = ENEMY_STATE_ID::IDLE;
-	deadly.aggroDistance = 500;
-	deadly.patrolPosition = pos;
-
-	motion.angle = 0.f;
-	motion.position = pos;
-	motion.scale = { ENEMY_BB_SIZE, ENEMY_BB_SIZE };
-
-	auto& physics = registry.physicsObjs.emplace(entity);
-
-	Collider& collider = registry.colliders.emplace(entity);
-	collider.hull = Collider::getSquareHull(motion);
-
-	registry.renderRequests.insert(
-		entity,
-		{
-			TEXTURE_ASSET_ID::ENEMY,
-			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE
-		}
-	);
-
-	registry.levelElements.emplace(entity);
-	return entity;
-}
-
-Entity createTree(RenderSystem* renderer, vec2 pos)
-{
-	auto entity = Entity();
-	auto& mob = registry.mobs.emplace(entity);
-	mob.moveSpeed = 150.f;
-	mob.jumpSpeed = -1000.f;
-
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
-	registry.meshPtrs.emplace(entity, &mesh);
-
-	auto& motion = registry.motions.emplace(entity);
-	registry.gravityEntities.emplace(entity);
-
-	auto& deadly = registry.deadlys.emplace(entity);
-	deadly.type = ENEMY_TYPE_ID::TREE;
-	deadly.state = ENEMY_STATE_ID::IDLE;
-	deadly.aggroDistance = 300;
-	deadly.patrolPosition = pos;
-
-	motion.angle = 0.f;
-	motion.position = pos;
-	motion.scale = { ENEMY_BB_SIZE, ENEMY_BB_SIZE };
-
-	auto& physics = registry.physicsObjs.emplace(entity);
-
-	Collider& collider = registry.colliders.emplace(entity);
-	collider.hull = Collider::getSquareHull(motion);
-
-	registry.renderRequests.insert(
-		entity,
-		{
-			TEXTURE_ASSET_ID::ENEMY,
-			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE
-		}
-	);
-
-	registry.levelElements.emplace(entity);
-	return entity;
-}
-
 Entity createLine(vec2 position, vec2 scale)
 {
 	Entity entity = Entity();
@@ -632,60 +482,169 @@ Entity createLine(vec2 position, vec2 scale)
 	return entity;
 }
 
-Entity createEgg(vec2 pos, vec2 size)
-{
+Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 	auto entity = Entity();
 
-	// Setting initial motion values
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	auto& mob = registry.mobs.emplace(entity);
+
+	auto& motion = registry.motions.emplace(entity);
+	motion.angle = 0.f;
+	motion.position = pos;
+	motion.scale = { ENEMY_BB_SIZE, ENEMY_BB_SIZE };
+
+	auto& deadly = registry.deadlys.emplace(entity); 
+	deadly.type = enemyType;
+	deadly.state = ENEMY_STATE_ID::IDLE;
+	deadly.patrolPosition = pos;
+
+	auto& physics = registry.physicsObjs.emplace(entity);
+
+	Collider& collider = registry.colliders.emplace(entity);
+	collider.hull = Collider::getSquareHull(motion);
+	
+	switch (enemyType) {
+		case ENEMY_TYPE_ID::BIRDO:
+			deadly.aggroDistance = 500;
+			mob.moveSpeed = 400.f;
+			mob.jumpSpeed = 0.f; 
+			registry.renderRequests.insert(
+				entity,
+				{
+					TEXTURE_ASSET_ID::ENEMY,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				}
+			);
+			break;
+		case ENEMY_TYPE_ID::DIVE_BIRDO:
+			deadly.aggroDistance = 500;
+			mob.moveSpeed = 400.f;
+			mob.jumpSpeed = 0.f;
+			registry.renderRequests.insert(
+				entity,
+				{
+					TEXTURE_ASSET_ID::ENEMY,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				}
+			);
+			break;
+		case ENEMY_TYPE_ID::TREE:
+			deadly.aggroDistance = 300;
+			mob.moveSpeed = 350.f;
+			mob.jumpSpeed = -1000.f;
+			registry.gravityEntities.emplace(entity);
+			registry.renderRequests.insert(
+				entity,
+				{
+					TEXTURE_ASSET_ID::ENEMY,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				}
+			);
+			break;
+		case ENEMY_TYPE_ID::GUARD:
+			deadly.aggroDistance = 300;
+			deadly.alertDistance = 800;
+			mob.moveSpeed = 300.f;
+			mob.jumpSpeed = -1000.f;
+			registry.gravityEntities.emplace(entity);
+			registry.renderRequests.insert(
+				entity,
+				{
+					TEXTURE_ASSET_ID::APPLE,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				}
+			);
+			break;
+	}
+	registry.levelElements.emplace(entity);
+	return entity;
+}
+
+Entity createProjectile(RenderSystem* renderer, vec2 pos, float hdir, PROJECTILE_TYPE_ID projType) {
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
 	Motion& motion = registry.motions.emplace(entity);
 	motion.position = pos;
 	motion.angle = 0.f;
-	motion.scale = size;
-	registry.gravityEntities.emplace(entity);
-	Physics& physics = registry.physicsObjs.emplace(entity);
-	physics.velocity.y = 100.f;
 
-	// Create and (empty) Chicken component to be able to refer to all eagles
-	registry.projectiles.emplace(entity);
+	registry.gravityEntities.emplace(entity);
+
+	Physics& physics = registry.physicsObjs.emplace(entity);
+
+	Projectile& projectile = registry.projectiles.emplace(entity);
+
 	Collider& collider = registry.colliders.emplace(entity);
 	collider.hull = Collider::getSquareHull(motion);
-	registry.renderRequests.insert(
-		entity,
-		{ TEXTURE_ASSET_ID::APPLE,
-			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE
-		});
+
+
+	switch (projType) {
+		case PROJECTILE_TYPE_ID::ENEMY_EGG:
+			motion.scale = { 30, 30 };
+			physics.velocity = { 0.f, 100.f };
+			projectile.enemy = true;
+			registry.renderRequests.insert(
+				entity,
+				{ TEXTURE_ASSET_ID::APPLE,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				});
+			break;
+		case PROJECTILE_TYPE_ID::DECOY:
+			motion.scale = { 30, 30 }; 
+			if (hdir > 0) physics.velocity = { 1250.f, -750.f };
+			if (hdir < 0) physics.velocity = { -1250.f, -750.f };
+			projectile.enemy = false;
+			registry.renderRequests.insert(
+				entity,
+				{ TEXTURE_ASSET_ID::BLUEBERRY,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				});
+			break;
+	}
 
 	registry.foreLevelObjs.emplace(entity);
 	registry.levelElements.emplace(entity);
 	return entity;
 }
 
-Entity createBush(RenderSystem* renderer, vec2 position)
-{
-auto entity = Entity();
+Entity createHidingSpot(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID asset) {
+	auto entity = Entity();
 
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	auto& motion = registry.motions.emplace(entity);
-    auto& interactable = registry.interactables.emplace(entity);
-	motion.position = position;
+	auto& interactable = registry.interactables.emplace(entity);
+	motion.position = pos;
 	motion.angle = 0.0f;
 	motion.scale = { WALL_TILE_SIZE, WALL_TILE_SIZE };
 	interactable.type = INTERACTABLE_TYPE_ID::STEALTH;
 
-	Collider& collider = registry.colliders.emplace(entity);	
+	Collider& collider = registry.colliders.emplace(entity);
 	collider.hull = Collider::getSquareHull(motion);
 
-	registry.renderRequests.insert(
-		entity,
-		{
-			TEXTURE_ASSET_ID::BLUEBERRY,
-			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE
-		}
-	);
+	switch (asset) {
+		case TEXTURE_ASSET_ID:: BLUEBERRY:
+			registry.renderRequests.insert(
+				entity,
+				{
+					TEXTURE_ASSET_ID::BLUEBERRY,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				}
+			);
+			break;
+	}
 
 	registry.backLevelObjs.emplace(entity);
 	registry.levelElements.emplace(entity);
