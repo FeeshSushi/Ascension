@@ -31,13 +31,14 @@ void SaveData::saveLevel() {
 		}
 
 		if (registry.deadlys.has(entity)) {
-			json enemyData = { 
+			Deadly& deadly = registry.deadlys.get(entity);
+			json enemyData = {
 				{ "position", {
 						{"x", ePos.x},
 						{"y", ePos.y}
-				}}, 
+				}},
 				{
-					"type", ""
+					"type", (int)deadly.type
 				}
 			};
 			enemy_array.push_back(enemyData);

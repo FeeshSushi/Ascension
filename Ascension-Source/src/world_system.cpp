@@ -605,7 +605,7 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 				if (c == 'b') {
 					createHidingSpot(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, TEXTURE_ASSET_ID::BLUEBERRY);
 				}
-				if (c == '7') {
+				if (c == '7' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::GUARD);
 				}
 				starting_x_coord += WALL_TILE_SIZE;
@@ -660,6 +660,11 @@ void WorldSystem::loadLevel(Level& level, LEVEL_INDEX li) {
 		for (json item : thisLevel["items"]) {
 			vec2 pos = { item["position"]["x"], item["position"]["y"] };
 			createItem(renderer, pos, true, false);
+		}
+		for (json enemy : thisLevel["enemy"]) {
+			vec2 pos = { enemy["position"]["x"], enemy["position"]["y"] };
+			int enemyType = enemy["type"];
+			createEnemy(renderer, pos, (ENEMY_TYPE_ID) enemyType);
 		}
 	}
 
@@ -1057,6 +1062,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	// QUIT GAME ON ESCAPE: NECESSARY FOR FULL SCREEN
 	if (action == GLFW_REPEAT && key == GLFW_KEY_ESCAPE) {
 		saveData.savePlayer();
+		saveData.saveLevel();
 		saveData.saveGame();
 		glfwSetWindowShouldClose(window, 1);
 	}
