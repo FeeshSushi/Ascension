@@ -534,7 +534,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 			break;
 		case ENEMY_TYPE_ID::TREE:
 			deadly.aggroDistance = 300;
-			mob.moveSpeed = 300.f;
+			mob.moveSpeed = 350.f;
 			mob.jumpSpeed = -1000.f;
 			registry.gravityEntities.emplace(entity);
 			registry.renderRequests.insert(
@@ -549,7 +549,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 		case ENEMY_TYPE_ID::GUARD:
 			deadly.aggroDistance = 300;
 			deadly.alertDistance = 800;
-			mob.moveSpeed = 250.f;
+			mob.moveSpeed = 300.f;
 			mob.jumpSpeed = -1000.f;
 			registry.gravityEntities.emplace(entity);
 			registry.renderRequests.insert(
@@ -587,7 +587,8 @@ Entity createProjectile(RenderSystem* renderer, vec2 pos, float hdir, PROJECTILE
 
 
 	switch (projType) {
-		case PROJECTILE_TYPE_ID::ENEMY_EGG: 
+		case PROJECTILE_TYPE_ID::ENEMY_EGG:
+			motion.scale = { 30, 30 };
 			physics.velocity = { 0.f, 100.f };
 			projectile.enemy = true;
 			registry.renderRequests.insert(

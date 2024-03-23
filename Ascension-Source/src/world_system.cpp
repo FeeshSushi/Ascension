@@ -953,6 +953,10 @@ void WorldSystem::handle_collisions() {
 						enemy.health--;
 						// if enemy hp is 0 we delete it
 						if (enemy.health <= 0) {
+							if (gm.enemiesInBattle.size() == 1 && gm.musicTimer <= 0) {
+								gm.musicTimer = 2000;
+							}
+							gm.enemiesInBattle.erase(entity);
 							registry.remove_all_components_of(entity);
 						}
 						std::cout << "Enemy health is currently: " << enemy.health << std::endl;

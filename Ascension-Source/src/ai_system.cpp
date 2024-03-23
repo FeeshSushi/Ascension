@@ -483,6 +483,10 @@ void AISystem::handleGuardAI(Entity& entity) {
 		if (deadly.aggroDistance > dist && !stealth) {
 			physics.targetVelocity.x = -dir.x * (mob.moveSpeed + 100);
 			deadly.state = ENEMY_STATE_ID::CHASE;
+			if (gm.enemiesInBattle.size() == 0 && gm.musicTimer <= 0) {
+				gm.musicTimer = 2000;
+			}
+			gm.enemiesInBattle.insert(entity);
 		}
 		else if (gm.decoyTimer > 0) {
 			if (abs(motion.position.x - gm.decoyPosition.x) > 50) {
@@ -499,9 +503,13 @@ void AISystem::handleGuardAI(Entity& entity) {
 		else std::cout << deadly.alertTimer << std::endl;
 	}
 	else if (deadly.state == ENEMY_STATE_ID::CHASE) {
-		if (deadly.aggroDistance < dist || gm.stealth) {
+		if (deadly.aggroDistance*1.3 < dist || gm.stealth) {
 			deadly.state = ENEMY_STATE_ID::ALERT;
 			deadly.alertTimer = ENEMY_ALERT_TIMER;
+		}
+		if (deadly.chaseTimer <= 0) {
+			physics.targetVelocity.x = -dir.x * (mob.moveSpeed + 100);
+			deadly.chaseTimer = 500;
 		}
 	}
 

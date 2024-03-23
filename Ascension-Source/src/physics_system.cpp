@@ -270,7 +270,7 @@ void stepPlayerMovement(float elapsed_ms) {
 
 			if (player.key_down && physics.inAir) {
 				if (physics.velocity.y <= -mob.jumpSpeed) 
-					physics.velocity.y = -mob.jumpSpeed;
+					physics.velocity.y = -mob.jumpSpeed*1.1;
 			}
 
 			if (player.hurt && !physics.inAir) {
