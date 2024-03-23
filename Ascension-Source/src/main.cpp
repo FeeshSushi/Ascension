@@ -20,7 +20,6 @@ using Clock = std::chrono::high_resolution_clock;
 using json = nlohmann::json;
 
 QuestRegistry questRegistry;
-SaveData saveData;
 
 // Entry point
 int main()
@@ -73,7 +72,7 @@ int main()
 		world.step(elapsed_ms);
 		physics.step(elapsed_ms);
 		world.handle_collisions();
-		aiSystem.step(elapsed_ms, renderer);
+		aiSystem.step(elapsed_ms, &renderer);
 		animationSystem.step(elapsed_ms, renderer);
 		renderer.draw();
 		

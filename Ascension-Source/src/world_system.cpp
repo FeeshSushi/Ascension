@@ -142,15 +142,59 @@ void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 	Mix_Volume(7, 0); // mute at start
 	fprintf(stderr, "Loaded music\n");
 
+	initPlayer();
 	gameManager = createGameManager();
 	registry.gameManagers.get(gameManager).currentLevel = LEVEL_INDEX::CABIN;
+	json data = saveData.getGameData();
+	if (data.find("current_level") != data.end()) {
+		registry.gameManagers.get(gameManager).currentLevel = (LEVEL_INDEX) data["current_level"];
+		
+	}
+
+	restart_game();
+
+	if(data.contains("player")){
+		json playerData = data["player"];
+		Player& playerStr = registry.players.get(player);
+		playerStr.health = playerData["health"];
+
+		Motion& playerMotion = registry.motions.get(player);
+		json position = playerData["position"];
+		playerMotion.position = {position["x"], position["y"]};
+	}
+
+	QuestManager& qm = registry.questmanagers.get(gameManager);
+
+	if (data.contains("quests")) {
+		for (int i = 0; i < data["quests"]["inventory"].size(); i++) {
+			int item = data["quests"]["inventory"][i];
+			qm.inventory[i] = item;
+		}
+		for (json quest : data["quests"]["open_quests"]) {
+			auto quest_pair = quest.items().begin();
+			int quest_index = std::stoi(quest_pair.key());
+			qm.openQuests = {};
+
+			qm.openQuests.push_back(quest_index);
+			questRegistry.quest_list[quest_index]->stage = (QUEST_STAGE) quest_pair.value();
+		}
+		for (int closed_quest : data["quests"]["closed_quests"]) {
+			qm.completedQuests.push_back(closed_quest);
+		}
+	}
+
+	// Player& playerStr = registry.players.get(player);
+	// playerStr.health = data["player"]["health"];
+
+	// Motion& playerMotion = registry.motions.get(player);
+	// json position = data["player"]["position"];
+	// playerMotion.position = {position["x"], position["y"]};
 
 	levels = levels;
 
-	initPlayer();
+	// initPlayer();
 
 	// Set all states to default
-    restart_game();
 }
 
 void WorldSystem::initPlayer() {
@@ -168,17 +212,21 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	GameManager& gameManager = registry.gameManagers.components[0];
 	gameManager.stealth = registry.stealth.has(registry.players.entities[0]);
 	
+	
 	Player& playerCom = registry.players.components[0];
-	if (gameManager.enemiesInBattle == 0) {
+	
+	if (gameManager.enemiesInBattle.size() == 0) {
 		playerCom.in_battle = false;
-	}
+	} 
 	else {
 		playerCom.in_battle = true;
 	}
 	stepBackgrounds();
 
 	std::stringstream title_ss;
-	title_ss << "applyAirDrag: ";
+
+	title_ss << gameManager.enemiesInBattle.size();
+	
 	glfwSetWindowTitle(window, title_ss.str().c_str());
 	
 
@@ -267,6 +315,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	if (gameManager.musicTimer > 0) {
 		gameManager.musicTimer -= elapsed_ms_since_last_update;
 	}
+	if (gameManager.decoyTimer > 0) {
+		gameManager.decoyTimer -= elapsed_ms_since_last_update;
+	}
 
 	for (Entity entity : registry.invincibilityTimers.entities) {
 		InvincibilityTimer& invincibilityTimer = registry.invincibilityTimers.get(entity);
@@ -289,8 +340,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			registry.invincibilityTimers.remove(entity);
 		}
 	}
-
-
 
 	for (Entity entity : registry.dmgTimers.entities) {
 		DamageTimer& dmgTimer = registry.dmgTimers.get(entity);
@@ -337,15 +386,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			}
 
 			Deadly& deadly = registry.deadlys.get(entity);
-			if (deadly.state == ENEMY_STATE_ID::ALERT && deadly.alertTimer > 0) {
-				deadly.alertTimer -= elapsed_ms_since_last_update;
-			}
-			if (deadly.state == ENEMY_STATE_ID::CHASE && deadly.attackTimer > 0) {
-				deadly.attackTimer -= elapsed_ms_since_last_update;
-			}
-			if (deadly.state == ENEMY_STATE_ID::CHASE && deadly.chaseTimer > 0) {
-				deadly.chaseTimer -= elapsed_ms_since_last_update;
-			}
 			if (deadly.alertTimer > 0) {
 				deadly.alertTimer -= elapsed_ms_since_last_update;
 			}
@@ -360,6 +400,16 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	if (!registry.physicsObjs.get(player).inAir) {
 		registry.jumpUpAnimations.remove(player);
+	}
+
+	for (auto& p : registry.projectiles.entities) {
+		Projectile& proj = registry.projectiles.get(p);
+		if (proj.timer > 0) {
+			proj.timer -= elapsed_ms_since_last_update;
+		}
+		else if (proj.landed) {
+			registry.remove_all_components_of(p);
+		}
 	}
 
 	Motion& motion = registry.motions.get(player);
@@ -502,7 +552,7 @@ void WorldSystem::stepBackgrounds() {
 	return;
 }
 
-void loadGeometryFile(RenderSystem* renderer, string levelFile) {
+void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew) {
 	
 	fstream file(levelFile);
 	float starting_x_coord = 0.0, max_width = 0.0;
@@ -540,21 +590,23 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 				if (c == '2') {
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
 				}
-				if (c == 'i') {
+				if (c == 'i' && loadFromNew) {
 					createItem(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, true, false);
 				}
-				if (c == '3') {
-					createTree(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
-					std::cout << "Creating enemy at " << (int)starting_x_coord << ", " << line_num * WALL_TILE_SIZE << std::endl;
+				if (c == '3' && loadFromNew) {
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::TREE);
 				}
 				if (c == '4') {
 					createCameraTether(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 1080, 720 }, 1.4);
 				}
-				if (c == '6') {
-					createBirdo(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+				if (c == '6' && loadFromNew) {
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::BIRDO);
 				}
 				if (c == 'b') {
-					createBush(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
+					createHidingSpot(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, TEXTURE_ASSET_ID::BLUEBERRY);
+				}
+				if (c == '7' && loadFromNew) {
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::GUARD);
 				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
@@ -573,7 +625,7 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 }
 
 
-void WorldSystem::loadLevel(Level& level) {
+void WorldSystem::loadLevel(Level& level, LEVEL_INDEX li) {
 	// with the current window size, this function expects an 11 x 21 rectangle of 0s and 1s
 
 	for (auto& b : level.backgrounds) {
@@ -596,8 +648,25 @@ void WorldSystem::loadLevel(Level& level) {
 		registry.drawInits.get(player).y = registry.motions.get(player).position.y;
 	}
 
+	json data = saveData.getGameData();
+
 	string level_file = level_path(level.levelFile);
-	loadGeometryFile(renderer, level_file);
+	if ((int) li >= data["levels"].size() || data["levels"][(int) li] == nullptr) {
+		loadGeometryFile(renderer, level_file, true);
+	}
+	else {
+		json thisLevel = data["levels"][(int)li];
+		loadGeometryFile(renderer, level_file, false);
+		for (json item : thisLevel["items"]) {
+			vec2 pos = { item["position"]["x"], item["position"]["y"] };
+			createItem(renderer, pos, true, false);
+		}
+		for (json enemy : thisLevel["enemy"]) {
+			vec2 pos = { enemy["position"]["x"], enemy["position"]["y"] };
+			int enemyType = enemy["type"];
+			createEnemy(renderer, pos, (ENEMY_TYPE_ID) enemyType);
+		}
+	}
 
 	// load transitions
 	for (auto& t : level.doors) {
@@ -661,7 +730,7 @@ void WorldSystem::loadLevel(string filepath) {
 	// 	createDoor(renderer, { 250, 250 }, "../../../src/levels/milestone1.txt", "../../../src/levels/level1.txt");
 	// }
 
-	loadGeometryFile(renderer, level_file);
+	loadGeometryFile(renderer, level_file, true);
 
 	// hard coding interactables ;-; for now at least -- items from top to bottom are left to right in game
 	
@@ -706,20 +775,23 @@ void WorldSystem::restart_game() {
 		}
 	);
 	
-	Level& levelToLoad = *levels.level_list[(int) registry.gameManagers.get(gameManager).currentLevel];
+	LEVEL_INDEX li = registry.gameManagers.get(gameManager).currentLevel;
+	Level& levelToLoad = *levels.level_list[(int) li];
 
 	registry.motions.get(player).position = levelToLoad.startPos;
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).in_battle = false;
 
 	// load level
-	loadLevel(levelToLoad); // default level
+	loadLevel(levelToLoad, li); // default level
 
 }
 
 void WorldSystem::transitionLevel(Transition& t) {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
+
+	saveData.saveLevel();
 
 	Level targetLevel = t.nextLevel;
 
@@ -747,21 +819,29 @@ void WorldSystem::transitionLevel(Transition& t) {
 	
 	/************************/
 
-	registry.motions.get(player).position = t.nextPos;
 	registry.players.get(player).is_dead = false;
-	registry.players.get(player).in_battle= false;
+	registry.players.get(player).in_battle = false;
 
 	registry.gameManagers.get(gameManager).currentLevel = t.nextLevelIndex;
 
 	// WE CAN DO LEVEL LOAD AND UNLOAD ANIMATIONS HERE IF YOU WANT
 	Camera& cam = registry.cameras.components[0];
 	Motion& playerMotion = registry.motions.get(player);
+
+	playerMotion.position = t.nextPos;
+
 	cam.position = t.nextPos;
 	cam.position[0] += (playerMotion.scale[0] / abs(playerMotion.scale[0])) * cam.offsetDist;
 	cam.position[1] -= cam.offsetDist / 2;
 
+	GameManager& gm = registry.gameManagers.components[0];
+	gm.enemiesInBattle.clear();
+
 	// load level
-	loadLevel(targetLevel);
+	loadLevel(targetLevel, t.nextLevelIndex);
+	saveData.savePlayer();
+	// writing to file 
+	saveData.saveGame();
 }
 
 void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
@@ -861,6 +941,7 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 void WorldSystem::handle_collisions() {
 	// Loop over all collisions detected by the physics system
 	auto& collisionsRegistry = registry.collisions;
+	GameManager& gm = registry.gameManagers.components[0];
 	for (uint i = 0; i < collisionsRegistry.components.size(); i++) {
 		// The entity and its collider
 		Entity entity = collisionsRegistry.entities[i];
@@ -886,7 +967,7 @@ void WorldSystem::handle_collisions() {
 
 			// Checking Player - Deadly collisions
 			//if (registry.deadlys.has(entity_other) && !registry.stealth.has(entity)) { //for future stealth
-			if (registry.deadlys.has(entity_other) || registry.projectiles.has(entity_other)) {
+			if (registry.deadlys.has(entity_other)) {
 				if (!registry.stealth.has(player)) {
 					if (!playerComponent.is_dead && !registry.invincibilityTimers.has(entity)) {
 						Physics& physics = registry.physicsObjs.get(entity);
@@ -895,27 +976,32 @@ void WorldSystem::handle_collisions() {
 						std::cout << "player collided with enemy, should jump back" << std::endl;
 						registry.invincibilityTimers.insert(entity, InvincibilityTimer(1000, 6));
 						playerComponent.health--;
-						if (playerComponent.health <= 0) {
-							if (!registry.deathTimers.has(entity)) {
-								registry.deathTimers.emplace(entity);
-								Mix_PlayChannel(-1, chicken_dead_sound, 0);
-							}
-							playerComponent.is_dead = true;
-							registry.runAnimations.remove(entity);
-							registry.jumpUpAnimations.remove(entity);
-							registry.attackAnimations.remove(entity);
-							registry.invincibilityTimers.remove(entity);
-							registry.deathAnimations.insert(entity, DeathAnimation(13, 4));
-
-							if (registry.projectiles.has(entity)) {
-								registry.remove_all_components_of(entity_other);
-							}
+						handleDeath();
+					}
+				}
+				else {
+					playerComponent.hurt = false;
+				}
+			}
+			else if (registry.projectiles.has(entity_other)) {
+				Projectile& proj = registry.projectiles.get(entity_other);
+				if (!registry.stealth.has(player) && proj.enemy) {
+					if (!playerComponent.is_dead && !registry.invincibilityTimers.has(entity)) {
+						Physics& physics = registry.physicsObjs.get(entity);
+						physics.velocity.x = (physics.velocity.x > 0) ? -200 : 200;
+						playerComponent.hurt = true;
+						std::cout << "player collided with enemy, should jump back" << std::endl;
+						registry.invincibilityTimers.insert(entity, InvincibilityTimer(1000, 6));
+						playerComponent.health--;
+						handleDeath();
+						if (registry.projectiles.has(entity)) {
+							registry.remove_all_components_of(entity_other);
 						}
 					}
 				}
 				else {
 					playerComponent.hurt = false;
-        }
+				}
 			}
 			// Checking Player - Eatable collisions
 			else if (registry.eatables.has(entity_other)) {
@@ -942,6 +1028,10 @@ void WorldSystem::handle_collisions() {
 						enemy.health--;
 						// if enemy hp is 0 we delete it
 						if (enemy.health <= 0) {
+							if (gm.enemiesInBattle.size() == 1 && gm.musicTimer <= 0) {
+								gm.musicTimer = 2000;
+							}
+							gm.enemiesInBattle.erase(entity);
 							registry.remove_all_components_of(entity);
 						}
 						std::cout << "Enemy health is currently: " << enemy.health << std::endl;
@@ -952,6 +1042,7 @@ void WorldSystem::handle_collisions() {
 	}
 
 	// If the projectile makes contact with a solid ** currently only floor **
+	/*
 	for (auto& p: registry.projectiles.entities) {
 		Physics& physics = registry.physicsObjs.get(p);
 		if (physics.velocity.y == 0 || physics.velocity.x != 0) {
@@ -959,7 +1050,7 @@ void WorldSystem::handle_collisions() {
 		}
 	
 	}
-
+	*/
 	// Remove all collisions from this simulation step
 	
 	Player& playerComponent = registry.players.get(player);
@@ -976,6 +1067,9 @@ bool WorldSystem::is_over() const {
 void WorldSystem::on_key(int key, int, int action, int mod) {
 	// QUIT GAME ON ESCAPE: NECESSARY FOR FULL SCREEN
 	if (action == GLFW_REPEAT && key == GLFW_KEY_ESCAPE) {
+		saveData.savePlayer();
+		saveData.saveLevel();
+		saveData.saveGame();
 		glfwSetWindowShouldClose(window, 1);
 	}
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
@@ -1123,6 +1217,14 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 	}
 
+	// temp throwable
+	if (action == GLFW_RELEASE && key == GLFW_KEY_X) {
+		if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
+			Motion& motion = registry.motions.get(player);
+			createProjectile(renderer, motion.position, motion.scale.x, PROJECTILE_TYPE_ID::DECOY);
+		}
+	}
+
 	
 	// transitions
 	if (action == GLFW_PRESS && key == GLFW_KEY_E) {
@@ -1168,7 +1270,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		camera.zoom += 0.05f;
 	}
 	camera.zoom = fmax(0.7f, camera.zoom);
-	camera.zoom = fmin(1.3f, camera.zoom);
+	camera.zoom = fmin(2.0f, camera.zoom);
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
@@ -1205,4 +1307,20 @@ void WorldSystem::enterBattle(bool enter) {
 			
 		}
 	}					
+}
+
+void WorldSystem::handleDeath() {
+	Player& playerComponent = registry.players.components[0];
+	if (playerComponent.health <= 0) {
+		if (!registry.deathTimers.has(player)) {
+			registry.deathTimers.emplace(player);
+			Mix_PlayChannel(-1, chicken_dead_sound, 0);
+		}
+		playerComponent.is_dead = true;
+		registry.runAnimations.remove(player);
+		registry.jumpUpAnimations.remove(player);
+		registry.attackAnimations.remove(player);
+		registry.invincibilityTimers.remove(player);
+		registry.deathAnimations.insert(player, DeathAnimation(13, 4));
+	}
 }

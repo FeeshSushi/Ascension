@@ -5,6 +5,7 @@
 #include <string>
 #include "../ext/stb_image/stb_image.h"
 #include <map>
+#include <unordered_set>
 
 enum class TEXTURE_ASSET_ID;
 enum class ENEMY_TYPE_ID;
@@ -31,9 +32,11 @@ struct GameManager
 	std::string dialogueText = "";
 	LEVEL_INDEX currentLevel;
 
-	int enemiesInBattle = 0;
+	std::unordered_set<unsigned int> enemiesInBattle;
 	float musicTimer;
 	bool stealth;
+	vec2 decoyPosition;
+	float decoyTimer;
 	vec2 bounds;
 };
 
@@ -66,6 +69,7 @@ struct Deadly
 	ENEMY_TYPE_ID type;
 	ENEMY_STATE_ID state;
 	float aggroDistance;
+	float alertDistance;
 	float attackTimer = 0; // For spacing out attacks
 	float alertTimer = 0; // For retaining alert state
 	float chaseTimer = 0; // For some mobs that will calc position every X frames
@@ -297,7 +301,9 @@ struct Mob {
 };
 
 struct Projectile {
-
+	bool enemy = false;
+	bool landed = false;
+	float timer;
 };
 
 // All data relevant to the shape and motion of entities
@@ -801,11 +807,19 @@ enum class PLAYER_STATE_ID {
 };
 const int player_state_count = (int)PLAYER_STATE_ID::PLAYER_COUNT;
 
+enum class PROJECTILE_TYPE_ID {
+	ENEMY_EGG = 0,
+	DECOY = 1,
+	PROJECTILE_COUNT = DECOY + 1
+};
+const int projectile_type_count = (int)PROJECTILE_TYPE_ID::PROJECTILE_COUNT;
+
 enum class ENEMY_TYPE_ID {
 	TREE = 0,
 	BIRDO = 1,
 	DIVE_BIRDO = 2,
-	ENEMY_TYPE_COUNT = DIVE_BIRDO + 1
+	GUARD = 3,
+	ENEMY_TYPE_COUNT = GUARD + 1
 };
 const int enemy_type_count = (int)ENEMY_TYPE_ID::ENEMY_TYPE_COUNT;
 
@@ -899,7 +913,7 @@ private:
 
 	void initForest_1() {
 		forest_1.levelFile = "forest_1.txt";
-		forest_1.startPos = { 1024., 1344. };
+		forest_1.startPos = { 1024., 1332. };
 
 		// define backgrounds
 		/*
@@ -935,7 +949,7 @@ private:
 		forest_1.backgrounds.push_back(foreground);
 
 		// define transitions
-		TransitionData toCabin = defineTransition(
+		const TransitionData toCabin = defineTransition(
 			{ 1024., 1344. },
 			{ 64., 128. },
 			{ 256., 628. },
@@ -943,7 +957,7 @@ private:
 			true
 		);
 		// TEMP, change to tree later
-		TransitionData toTree = defineTransition(
+		const TransitionData toCanopy = defineTransition(
 			{ 5760., 1600. },
 			{ 64., 128. },
 			{ 200., 692. },
@@ -952,7 +966,7 @@ private:
 		);
 
 		forest_1.doors.push_back(toCabin);
-		forest_1.doors.push_back(toTree);
+		forest_1.doors.push_back(toCanopy);
 
 		// define NPCs
 
@@ -976,7 +990,7 @@ private:
 
 
 		// define transitions
-		TransitionData toForest = defineTransition(
+		const TransitionData toForest = defineTransition(
 			{ 256., 640. },
 			{ 64., 128. },
 			{ 1024., 1332. },
@@ -1024,14 +1038,14 @@ private:
 		*/
 
 		// define transitions
-		TransitionData toTown = defineTransition(
+		const TransitionData toTown = defineTransition(
 			{ 11600., 256. },
 			{ 64., 256. },
 			{ 192., 1500. },
 			LEVEL_INDEX::TOWN,
 			false
 		);
-		TransitionData toCanopy = defineTransition(
+		const TransitionData toCanopy = defineTransition(
 			{ 640., 632. },
 			{ 64., 128. },
 			{ 6912., 832. },
@@ -1072,14 +1086,14 @@ private:
 		canopy.backgrounds.push_back(foreground);
 
 		// define transitions
-		TransitionData toForest_1 = defineTransition(
+		const TransitionData toForest_1 = defineTransition(
 			{ 200., 704. },
 			{ 64., 128. },
 			{ 5760., 1588 },
 			LEVEL_INDEX::FOREST_1,
 			true
 		);
-		TransitionData toForest_2 = defineTransition(
+		const TransitionData toForest_2 = defineTransition(
 			{ 6912., 832. },
 			{ 64., 128. },
 			{ 640., 630. },
@@ -1124,7 +1138,7 @@ private:
 		*/
 
 		// define transitions
-		TransitionData toForest_2 = defineTransition(
+		const TransitionData toForest_2 = defineTransition(
 			{ 48., 1500. },
 			{ 128., 256. },
 			{ 11500., 300. },
@@ -1132,7 +1146,7 @@ private:
 			false
 		);
 
-		TransitionData toSewers = defineTransition(
+		const TransitionData toSewers = defineTransition(
 			{ 864., 2176. },
 			{ 256., 128. },
 			{ 3968., 0. },
@@ -1177,7 +1191,7 @@ private:
 		sewers.backgrounds.push_back(foreground);
 
 		// define transitions
-		TransitionData toForest_2 = defineTransition(
+		const TransitionData toForest_2 = defineTransition(
 			{ 128., -64. },
 			{ 256., 128. },
 			{ 3580., 768. },
