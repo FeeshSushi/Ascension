@@ -182,10 +182,10 @@ struct Interactable {
 };
 
 enum class ITEM_CONDITION_ID {
-	NO_ITEM = 0,
-	FRUIT = NO_ITEM + 1,
-	ROPE = FRUIT + 1,
-	BROOCH = ROPE + 1,
+	NO_ITEM = 0, // 0
+	FRUIT = NO_ITEM + 1, // 1
+	ROPE = FRUIT + 1, // 2
+	BROOCH = ROPE + 1, // 3
 	SCALE = BROOCH + 1,
 	COIN = SCALE + 1,
 	MEDICINE = COIN + 1,
@@ -502,7 +502,7 @@ struct Speaker {
 	SPEAKER_ID speaker;
 	std::map <QUEST_INDEX, DialogueSequence> complexDialogueSequences;
 	std::vector<std::string> simpleDialogueLines; // these will only be spoken by the speaker, there will not be back and forth
-	vec2 autoTriggerRadii = { 128., 64.};
+	vec2 autoTriggerRadii = { 256., 64.};
 };
 
 // ALL DATA PERTAINING TO LEVELS
@@ -1018,7 +1018,7 @@ private:
 		// define NPCs
 		NPCData venus = defineNPC(
 			SPEAKER_ID::VENUS,
-			{ 512., 310. },
+			{ 600., 628. },
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::PLAYER
 		);
@@ -1192,11 +1192,19 @@ private:
 		*/
 		NPCData leo = defineNPC(
 			SPEAKER_ID::LEO,
-			{ 2000., 1528. },
+			{ 2064., 1528. },
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::PLAYER
 		);
 		town.npcs.push_back(leo);
+
+		NPCData apothecary = defineNPC(
+			SPEAKER_ID::APOTHECARY,
+			{ 1900., 1910. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::PLAYER
+		);
+		town.npcs.push_back(apothecary);
 
 		town.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 
@@ -1371,7 +1379,7 @@ private:
 		findBrooch.requirements = {
 			{ITEM_CONDITION_ID::BROOCH, 1}
 		};
-		findBrooch.childQuests.push_back((int)QUEST_INDEX::STEAL_MONEY);
+		findBrooch.childQuests.push_back((int)QUEST_INDEX::COINS_FROM_ORION);
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::BUY_MEDICINE);
 		findBrooch.name = "Find the bird who stole Venus's brooch";
 	}
@@ -1382,8 +1390,8 @@ private:
 		getCoinsFromOrion.rewards = {
 			{ITEM_CONDITION_ID::COIN, 50}
 		};
-		getCoinsFromOrion.childQuests.push_back((int)QUEST_INDEX::STEAL_MONEY);
 		getCoinsFromOrion.childQuests.push_back((int)QUEST_INDEX::SCALE_TO_ORION);
+		getCoinsFromOrion.childQuests.push_back((int)QUEST_INDEX::STEAL_MONEY);
 		getCoinsFromOrion.name = "Talk to Orion";
 	}
 
@@ -1415,7 +1423,6 @@ private:
 		scaleForResearcher.requirements = {
 			{ITEM_CONDITION_ID::SCALE, 1}
 		};
-		scaleForResearcher.childQuests.push_back((int)QUEST_INDEX::GIVE_GADGET);
 		scaleForResearcher.questsToClose.push_back(QUEST_INDEX::SCALE_TO_ORION);
 		scaleForResearcher.name = "Find a scale in the sewers for Leo";
 	}
@@ -1601,7 +1608,7 @@ private:
 
 		DialogueLine gadgetStart_P1, gadgetStart_P2;
 		gadgetStart_P1.text = "Look, I found this strange contraption while rummaging through the cabinets. It looks interesting, but it has me stumped.";
-		gadgetStart_P1.text = "I was wondering if you could find some use for it?";
+		gadgetStart_P2.text = "I was wondering if you could find some use for it?";
 
 		gadgetStart.primary.push_back(gadgetStart_P1);
 		gadgetStart.primary.push_back(gadgetStart_P2);
@@ -1617,16 +1624,24 @@ private:
 
 		/****************************/
 
-		DialogueStage& gadgetEndLeo = gadgetSeqLeo.sequence[QUEST_STAGE::END];
+		DialogueStage& gadgetDuringLeo = gadgetSeqLeo.sequence[QUEST_STAGE::DURING];
 
-		DialogueLine gadgetEndLeo_P1, gadgetEndLeo_P2, gadgetEndLeo_P3;
-		gadgetEndLeo_P1.text = "Hey, what's that you have there?";
-		gadgetEndLeo_P2.text = "It looks like I might be able to use it on my newest invention. Would you let me have it?";
-		gadgetEndLeo_P3.text = "Name's Leo, by the way. I like interesting things! And also making interesting things.";
+		DialogueLine gadgetDuringLeo_P1, gadgetDuringLeo_P2;
+		gadgetDuringLeo_P1.text = "Hey, what's that you have there?";
+		gadgetDuringLeo_P2.text = "It looks like I might be able to use it on my newest invention. Would you let me have it?";
+
+		gadgetDuringLeo.primary.push_back(gadgetDuringLeo_P1);
+		gadgetDuringLeo.primary.push_back(gadgetDuringLeo_P2);
+
+		/****************************/
+
+		DialogueStage& gadgetEndLeo = gadgetSeqLeo.sequence[QUEST_STAGE::END];
+		gadgetEndLeo.autoTrigger = true;
+
+		DialogueLine gadgetEndLeo_P1;
+		gadgetEndLeo_P1.text = "Name's Leo, by the way. I like interesting things! And also making interesting things.";
 
 		gadgetEndLeo.primary.push_back(gadgetEndLeo_P1);
-		gadgetEndLeo.primary.push_back(gadgetEndLeo_P2);
-		gadgetEndLeo.primary.push_back(gadgetEndLeo_P3);
 
 		/****************************/
 
@@ -1635,6 +1650,7 @@ private:
 		/****************************/
 
 		DialogueStage& leoScaleStart = leoScaleSeq.sequence[QUEST_STAGE::START];
+		leoScaleStart.autoTrigger = true;
 
 		DialogueLine leoScaleStart_P1, leoScaleStart_P2, leoScaleStart_P3;
 		leoScaleStart_P1.text = "Say, if you're not busy. Hear me out?";
@@ -1740,6 +1756,53 @@ private:
 		orionScaleEnd.noBranch.push_back(orionScaleEnd_N1);
 
 	/*********** END LEO ***********/
+
+	/*********** APOTHECARY ***********/
+		// DEFINE DIALOGUE LINES
+		DialogueSequence apothecarySeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& apothecaryStart = apothecarySeq.sequence[QUEST_STAGE::START];
+		
+		DialogueLine apothecaryStart_P1, apothecaryStart_P2, apothecaryStart_P3, apothecaryStart_P4;
+		apothecaryStart_P1.text = "What can I do for you?";
+		apothecaryStart_P2.text = "Medicine, is that right? It'll be 50  scales. I hate to raise  the price, but the woods have been getting real dangerous recently.";
+		apothecaryStart_P3.text = "As you can imagine, nobody is willing to chance it in there just for some herbs";
+		apothecaryStart_P4.text = "(I really need that medicine. There must be something I can do around town).";
+		apothecaryStart_P4.playerSpeaking = true;
+
+		apothecaryStart.primary.push_back(apothecaryStart_P1);
+		apothecaryStart.primary.push_back(apothecaryStart_P2);
+		apothecaryStart.primary.push_back(apothecaryStart_P3);
+		apothecaryStart.primary.push_back(apothecaryStart_P4);
+
+		/****************************/
+
+		DialogueStage& apothecaryDuring = apothecarySeq.sequence[QUEST_STAGE::DURING];
+
+		DialogueLine apothecaryDuring_P1;
+		apothecaryDuring_P1.text = "Sorry, miss. Like I said, it's 50 scales for the medicine.";
+
+		apothecaryDuring.primary.push_back(apothecaryDuring_P1);
+
+		/****************************/
+
+		DialogueStage& apothecaryEnd = apothecarySeq.sequence[QUEST_STAGE::END];
+
+		DialogueLine apothecaryEnd_P1, apothecaryEnd_P2, apothecaryEnd_P3;
+		apothecaryEnd_P1.text = "Yep, that sure looks like 50 scales. Here you go.";
+		apothecaryEnd_P2.text = "You don't seem like you're from very high up, didn't think you could afford it.";
+		apothecaryEnd_P3.text = "Won't ask you where you got it from though.";
+
+		apothecaryEnd.primary.push_back(apothecaryEnd_P1);
+		apothecaryEnd.primary.push_back(apothecaryEnd_P2);
+		apothecaryEnd.primary.push_back(apothecaryEnd_P3);
+
+		/****************************/
+
+
+	/*********** END APOTHECARY ***********/
 		
 		// ADD IT TO THE COMPLEX SEQUENCES
 		complexSequences = {
@@ -1763,6 +1826,12 @@ private:
 					{ QUEST_INDEX::SCALE_TO_ORION, orionScaleSeq },
 				},
 			},
+			{
+				SPEAKER_ID::APOTHECARY,
+				{
+					{ QUEST_INDEX::STEAL_MONEY, apothecarySeq },
+				}
+			},
 		};
 
 		simpleLines = {
@@ -1779,6 +1848,11 @@ private:
 			{
 				SPEAKER_ID::ORION,
 				{ "Oh, hello again. What are you up to? "}
+			},
+			{
+				SPEAKER_ID::APOTHECARY,
+				{ "Off on your adventures again, eh?",
+					"Stay safe out there." }
 			},
 		};
 	}

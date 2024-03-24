@@ -514,12 +514,14 @@ void RenderSystem::draw()
 		// quest display
 		QuestManager& qm = registry.questmanagers.components[0];
 		float startY = window_height_px - 128;
-		renderText("Open quests:", 16.f, startY, 0.5f, glm::vec3(1.0f, 1.0f, 0.5f), glm::mat4(1.0f));
+		renderText("Open quests:", 16.f, startY, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		for (int q : qm.openQuests) {
 			if (questRegistry.quest_list[q]->stage != QUEST_STAGE::START) {
 				startY -= 36;
 				std::string questName = questRegistry.quest_list[q]->name;
-				renderText(questName, 16.f, startY, 0.4f, glm::vec3(1.0f, 1.0f, 0.5f), glm::mat4(1.0f));
+				vec3 renderColour = { 1.0, 1.0, 0.0 };
+				if (questRegistry.quest_list[q]->stage == QUEST_STAGE::END) renderColour = { 0.0, 1.0, 0.3 };
+				renderText(questName, 16.f, startY, 0.4f, renderColour, glm::mat4(1.0f));
 			}
 		}	
 	}
