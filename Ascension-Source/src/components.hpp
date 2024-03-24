@@ -45,7 +45,7 @@ struct Player
 {
 	// KEY CONTROLS
 	bool key_right, key_left, key_jump, key_down;
-	bool key_interact;
+	bool key_interact, key_decline;
 
 	// STATES
 	bool in_battle = false;
@@ -440,35 +440,40 @@ struct DialogueLine {
 	bool playerSpeaking = false;
 };
 
+enum class DIALOGUE_BRANCH {
+	PRIMARY = 0,
+	YES = 1,
+	NO = 2,
+};
+
+struct DialogueStage {
+	/*
+	DIALOGUE STAGE STRUCTURE:
+	primary: what the main text of each dialogue line is
+	autoTrigger: true if it will start when you're in range, false if not
+	conditional: true if the dialogue has a yes/no option, false if not
+	yesBranch: if conditional==true, and the player chooses yes, then go down this branch
+	noBranch: if conditional==true, and the player chooses no, then go down this branch
+	dialogue stage can loop primary, does not loop yes or no branch
+	*/
+	DIALOGUE_BRANCH cur_stage = DIALOGUE_BRANCH::PRIMARY;
+
+	std::vector<DialogueLine> primary;
+
+	std::vector<DialogueLine> yesBranch;
+	std::vector<DialogueLine> noBranch;
+
+	bool conditional = false;
+	bool autoTrigger = false;
+};
+
 struct DialogueSequence {
 	// initialize map entries for each stage
-	std::map<QUEST_STAGE, std::vector<DialogueLine>> sequence = {
-		{QUEST_STAGE::START, std::vector<DialogueLine>()},
-		{QUEST_STAGE::DURING, std::vector<DialogueLine>()},
-		{QUEST_STAGE::END, std::vector<DialogueLine>()}
+	std::map<QUEST_STAGE, DialogueStage> sequence = {
+		{QUEST_STAGE::START, DialogueStage()},
+		{QUEST_STAGE::DURING, DialogueStage()},
+		{QUEST_STAGE::END, DialogueStage()}
 	};
-
-	/*
-	two booleans: one for auto trigger, one for yes/no
-	*/
-	bool autoTrigger = false;
-	bool conditional = false;
-
-	// two branches:
-	/*
-	std::map<QUEST_STAGE, std::vector<DialogueLine>> yesSequence = {
-		{QUEST_STAGE::START, std::vector<DialogueLine>()},
-		{QUEST_STAGE::DURING, std::vector<DialogueLine>()},
-		{QUEST_STAGE::END, std::vector<DialogueLine>()}
-	};
-
-	std::map<QUEST_STAGE, std::vector<DialogueLine>> noSequence = {
-		{QUEST_STAGE::START, std::vector<DialogueLine>()},
-		{QUEST_STAGE::DURING, std::vector<DialogueLine>()},
-		{QUEST_STAGE::END, std::vector<DialogueLine>()}
-	};
-	*/
-
 };
 
 enum class SPEAKER_ID {
@@ -487,7 +492,7 @@ struct Speaker {
 	SPEAKER_ID speaker;
 	std::map <QUEST_INDEX, DialogueSequence> complexDialogueSequences;
 	std::vector<std::string> simpleDialogueLines; // these will only be spoken by the speaker, there will not be back and forth
-	vec2 autoTriggerBB = { 640., 640.};
+	vec2 autoTriggerRadii = { 128., 64.};
 };
 
 // ALL DATA PERTAINING TO LEVELS
@@ -1352,8 +1357,30 @@ class DialogueRegistry {
 private:
 	void init() {
 		// DEFINE DIALOGUE LINES
+		DialogueSequence berriesSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& cl_st_s = berriesSeq.sequence[QUEST_STAGE::START];
+		cl_st_s.conditional = true;
+
 		DialogueLine cl_s_1 = DialogueLine();
+		DialogueLine cl_s_0 = DialogueLine();
+		DialogueLine cl_s_2 = DialogueLine();
+		DialogueLine cl_s_3 = DialogueLine();
 		cl_s_1.text = "Hey! Can you get me 3 fruit?";
+		cl_s_0.text = "I'm really hungry";
+		cl_s_2.text = "Thanks! You can find some outside on the trees!";
+		cl_s_3.text = "Aww, no worries. Maybe next time.";
+
+		cl_st_s.primary.push_back(cl_s_1);
+		cl_st_s.primary.push_back(cl_s_0);
+		cl_st_s.yesBranch.push_back(cl_s_2);
+		cl_st_s.noBranch.push_back(cl_s_3);
+
+		/****************************/
+
+		DialogueStage& cl_st_d = berriesSeq.sequence[QUEST_STAGE::DURING];
 
 		DialogueLine cl_d_1 = DialogueLine();
 		DialogueLine cl_d_2 = DialogueLine();
@@ -1362,16 +1389,27 @@ private:
 		cl_d_2.text = "You can find some outside!";
 		cl_d_3.text = "Good luck!";
 
-		DialogueLine cl_e_1 = DialogueLine();
-		cl_e_1.text = "Aw thanks! I feel all better.";
+		cl_st_d.primary.push_back(cl_d_1);
+		cl_st_d.primary.push_back(cl_d_2);
+		cl_st_d.primary.push_back(cl_d_3);
 
-		// CREATE A DIALOGUE SEQUENCE
-		DialogueSequence berriesSeq = DialogueSequence();
-		berriesSeq.sequence[QUEST_STAGE::START].push_back(cl_s_1);
-		berriesSeq.sequence[QUEST_STAGE::DURING].push_back(cl_d_1);
-		berriesSeq.sequence[QUEST_STAGE::DURING].push_back(cl_d_2);
-		berriesSeq.sequence[QUEST_STAGE::DURING].push_back(cl_d_3);
-		berriesSeq.sequence[QUEST_STAGE::END].push_back(cl_e_1);
+		/****************************/
+
+		DialogueStage& cl_st_e = berriesSeq.sequence[QUEST_STAGE::END];
+		// cl_st_e.conditional = true;
+		cl_st_e.autoTrigger = true;
+
+		DialogueLine cl_e_1 = DialogueLine();
+		DialogueLine cl_e_2 = DialogueLine();
+		DialogueLine cl_e_3 = DialogueLine();
+		cl_e_1.text = "Nice! You found all the berries!";
+		cl_e_1.text = "Nice! You found all the berries!";
+		cl_e_1.text = "Nice! You found all the berries!";
+
+		cl_st_e.primary.push_back(cl_e_1);
+
+		/****************************/
+
 		
 		// ADD IT TO THE COMPLEX SEQUENCES
 		complexSequences = {
