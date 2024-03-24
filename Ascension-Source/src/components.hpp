@@ -465,6 +465,7 @@ struct DialogueStage {
 
 	bool conditional = false;
 	bool autoTrigger = false;
+	std::string yesOption = "Confirm", noOption = "Decline";
 };
 
 struct DialogueSequence {

@@ -960,7 +960,7 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 						// check if this is the primary, yes, or no branch
 						// if primary, check 
 						if (dStage.cur_stage == DIALOGUE_BRANCH::PRIMARY && dStage.conditional) {
-							gm.dialogueText = gm.dialogueText + " [E] for yes, [Q] for no";
+							gm.dialogueText = gm.dialogueText + " [E] " + dStage.yesOption + " - [Q] " + dStage.noOption;
 							speaker.complexLine = -1;
 						} else {
 							// not conditional, or if conditional, we've finished a different branch
