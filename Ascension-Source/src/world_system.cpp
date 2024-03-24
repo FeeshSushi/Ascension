@@ -166,9 +166,9 @@ void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 	QuestManager& qm = registry.questmanagers.get(gameManager);
 
 	if (data.contains("quests")) {
-		for (int i = 0; i < data["quests"]["inventory"].size(); i++) {
-			int item = data["quests"]["inventory"][i];
-			qm.inventory[i] = item;
+		for (int i = 0; i < data["quests"]["conditions"].size(); i++) {
+			int item = data["quests"]["conditions"][i];
+			qm.conditions[i] = item;
 		}
 		for (json quest : data["quests"]["open_quests"]) {
 			auto quest_pair = quest.items().begin();
@@ -509,23 +509,28 @@ void WorldSystem::checkQuests() {
 
 		if (tq.stage == QUEST_STAGE::START) continue;
 		
-		map<ITEM, int>::iterator it;
+		map<ITEM_CONDITION_ID, int>::iterator it;
 		std::cout << "Checking quest " << tq.name << "...";
 
-		for (it = tq.itemRequirements.begin(); it != tq.itemRequirements.end(); it++) {
-			if (qm.inventory[(int) it->first] < it->second) {
+		for (it = tq.requirements.begin(); it != tq.requirements.end(); it++) {
+			if (qm.conditions[(int) it->first] < it->second) {
 				questComplete = false;
 			}
 		}
 
 		if (questComplete) {
-			// set inventory for deletion
+			// set conditions for deletion
 			if (tq.stage == QUEST_STAGE::END) {
 				std::cout << " quest Complete!" << std::endl;
-				// subtract from inventory
-				for (it = tq.itemRequirements.begin(); it != tq.itemRequirements.end(); it++) {
-					qm.inventory[(int)it->first] -= it->second;
+				// subtract from conditions
+				for (it = tq.requirements.begin(); it != tq.requirements.end(); it++) {
+					qm.conditions[(int)it->first] -= it->second;
 				}
+				// add rewards
+				for (it = tq.rewards.begin(); it != tq.rewards.end(); it++) {
+					qm.conditions[(int)it->first] += it->second;
+				}
+
 				// unlock new quests
 
 				for (int nq : tq.childQuests) {
@@ -570,7 +575,7 @@ void WorldSystem::checkQuests() {
 void WorldSystem::addToInventory(Item& item) {
 	QuestManager& qm = registry.questmanagers.get(gameManager);
 
-	qm.inventory[(int)item.item_id]++;
+	qm.conditions[(int)item.item_id]++;
 }
 
 void WorldSystem::stepBackgrounds() {

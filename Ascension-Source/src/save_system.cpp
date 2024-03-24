@@ -80,7 +80,7 @@ void SaveData::savePlayer() {
 	json questData = {
 		{"open_quests", quest_array},
 		{"closed_quests", qm.completedQuests},
-		{"inventory", qm.inventory}
+		{"conditions", qm.conditions}
 	};
 	gameData["quests"] = questData;
 
