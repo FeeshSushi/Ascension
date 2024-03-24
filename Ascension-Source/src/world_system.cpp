@@ -510,9 +510,10 @@ void WorldSystem::checkQuests() {
 		if (tq.stage == QUEST_STAGE::START) continue;
 		
 		map<ITEM_CONDITION_ID, int>::iterator it;
-		std::cout << "Checking quest " << tq.name << "...";
+		std::cout << "Checking quest " << tq.name << "..." << std::endl;
 
 		for (it = tq.requirements.begin(); it != tq.requirements.end(); it++) {
+			std::cout << "  Checking inventory for " << (int)it->first << ": has " << qm.conditions[(int)it->first] << ", needs " << it->second;
 			if (qm.conditions[(int) it->first] < it->second) {
 				questComplete = false;
 			}
@@ -521,7 +522,7 @@ void WorldSystem::checkQuests() {
 		if (questComplete) {
 			// set conditions for deletion
 			if (tq.stage == QUEST_STAGE::END) {
-				std::cout << " quest Complete!" << std::endl;
+				std::cout << " Quest Complete!" << std::endl;
 				// subtract from conditions
 				for (it = tq.requirements.begin(); it != tq.requirements.end(); it++) {
 					qm.conditions[(int)it->first] -= it->second;
@@ -552,11 +553,11 @@ void WorldSystem::checkQuests() {
 			} else {
 				// otherwise, end it
 				tq.stage = QUEST_STAGE::END;
-				std::cout << " entering end stage" << std::endl;
+				std::cout << "Entering end stage" << std::endl;
 			}
 		}
 		else {
-			std::cout << " still not done" << std::endl;
+			std::cout << "Still not done" << std::endl;
 		}
 
 	}
@@ -576,6 +577,10 @@ void WorldSystem::addToInventory(Item& item) {
 	QuestManager& qm = registry.questmanagers.get(gameManager);
 
 	qm.conditions[(int)item.item_id]++;
+
+	for (int item_id = 0; item_id < sizeof(qm.conditions) / sizeof(int); item_id++) {
+		std::cout << "   ITEM_" << item_id << ": " << qm.conditions[item_id] << std::endl;
+	}
 }
 
 void WorldSystem::stepBackgrounds() {
@@ -630,26 +635,52 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 					starting_x_coord += (solidRowSize - 1) * WALL_TILE_SIZE;
 					registry.invisibles.emplace(solid);
 				}
-				if (c == '2') {
+				else if (c == '2') {
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
 				}
-				if (c == 'i' && loadFromNew) {
+				else if (c == 'i' && loadFromNew) {
 					createItem(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, true, false);
 				}
-				if (c == '3' && loadFromNew) {
+				else if (c == '3' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::TREE);
 				}
-				if (c == '4') {
+				else if (c == '4') {
 					createCameraTether(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 1080, 720 }, 1.4);
 				}
-				if (c == '6' && loadFromNew) {
+				else if (c == '6' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::BIRDO);
 				}
-				if (c == 'b') {
+				else if (c == 'b') {
 					createHidingSpot(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, TEXTURE_ASSET_ID::BLUEBERRY);
 				}
-				if (c == '7' && loadFromNew) {
+				else if (c == '7' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::GUARD);
+				}
+				else if (c == 'B' && loadFromNew) {
+					createSpecificItem(renderer, 
+						{ starting_x_coord, line_num * WALL_TILE_SIZE }, 
+						{ 64, 64 }, 
+						true, false, 
+						TEXTURE_ASSET_ID::BLUEBERRY,
+						ITEM_CONDITION_ID::BROOCH);
+				}
+				/*
+				else if (c == 'R' && loadFromNew) {
+					createSpecificItem(renderer,
+						{ starting_x_coord, line_num * WALL_TILE_SIZE },
+						{ 64, 64 },
+						true, false,
+						TEXTURE_ASSET_ID::APPLE,
+						ITEM_CONDITION_ID::ROPE);
+				}
+				*/
+				else if (c == 'S' && loadFromNew) {
+					createSpecificItem(renderer,
+						{ starting_x_coord, line_num * WALL_TILE_SIZE },
+						{ 64, 64 },
+						true, false,
+						TEXTURE_ASSET_ID::BLUEBERRY,
+						ITEM_CONDITION_ID::SCALE);
 				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
@@ -702,7 +733,13 @@ void WorldSystem::loadLevel(Level& level, LEVEL_INDEX li) {
 		loadGeometryFile(renderer, level_file, false);
 		for (json item : thisLevel["items"]) {
 			vec2 pos = { item["position"]["x"], item["position"]["y"] };
-			createItem(renderer, pos, true, false);
+			createSpecificItem(renderer, 
+				pos, 
+				{ 64., 64. }, 
+				true, false, 
+				(TEXTURE_ASSET_ID) item["sprite"],
+				(ITEM_CONDITION_ID) item["type"]
+			);
 		}
 		for (json enemy : thisLevel["enemy"]) {
 			vec2 pos = { enemy["position"]["x"], enemy["position"]["y"] };
@@ -1048,7 +1085,7 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 			registry.remove_all_components_of(entity_other);
 		}
 		addToInventory(item);
-		checkQuests();
+		// checkQuests();
 	}
 }
 

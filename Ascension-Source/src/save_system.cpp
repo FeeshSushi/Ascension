@@ -50,6 +50,7 @@ void SaveData::saveLevel() {
 		if (registry.items.has(entity)) {
 			json itemData = {
 				{ "type", (int) registry.items.get(entity).item_id },
+				{ "sprite", (int)registry.renderRequests.get(entity).used_texture },
 				{ "position", {
 					{"x", ePos.x},
 					{"y", ePos.y}

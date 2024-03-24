@@ -182,10 +182,10 @@ struct Interactable {
 };
 
 enum class ITEM_CONDITION_ID {
-	NO_ITEM = 0,
-	FRUIT = NO_ITEM + 1,
-	ROPE = FRUIT + 1,
-	BROOCH = ROPE + 1,
+	NO_ITEM = 0, // 0
+	FRUIT = NO_ITEM + 1, // 1
+	ROPE = FRUIT + 1, // 2
+	BROOCH = ROPE + 1, // 3
 	SCALE = BROOCH + 1,
 	COIN = SCALE + 1,
 	MEDICINE = COIN + 1,
@@ -1192,11 +1192,19 @@ private:
 		*/
 		NPCData leo = defineNPC(
 			SPEAKER_ID::LEO,
-			{ 2000., 1528. },
+			{ 2064., 1528. },
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::PLAYER
 		);
 		town.npcs.push_back(leo);
+
+		NPCData apothecary = defineNPC(
+			SPEAKER_ID::APOTHECARY,
+			{ 1900., 1910. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::PLAYER
+		);
+		town.npcs.push_back(apothecary);
 
 		town.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 
@@ -1371,7 +1379,7 @@ private:
 		findBrooch.requirements = {
 			{ITEM_CONDITION_ID::BROOCH, 1}
 		};
-		findBrooch.childQuests.push_back((int)QUEST_INDEX::STEAL_MONEY);
+		findBrooch.childQuests.push_back((int)QUEST_INDEX::COINS_FROM_ORION);
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::BUY_MEDICINE);
 		findBrooch.name = "Find the bird who stole Venus's brooch";
 	}
@@ -1382,8 +1390,8 @@ private:
 		getCoinsFromOrion.rewards = {
 			{ITEM_CONDITION_ID::COIN, 50}
 		};
-		getCoinsFromOrion.childQuests.push_back((int)QUEST_INDEX::STEAL_MONEY);
 		getCoinsFromOrion.childQuests.push_back((int)QUEST_INDEX::SCALE_TO_ORION);
+		getCoinsFromOrion.childQuests.push_back((int)QUEST_INDEX::STEAL_MONEY);
 		getCoinsFromOrion.name = "Talk to Orion";
 	}
 
@@ -1415,7 +1423,6 @@ private:
 		scaleForResearcher.requirements = {
 			{ITEM_CONDITION_ID::SCALE, 1}
 		};
-		scaleForResearcher.childQuests.push_back((int)QUEST_INDEX::GIVE_GADGET);
 		scaleForResearcher.questsToClose.push_back(QUEST_INDEX::SCALE_TO_ORION);
 		scaleForResearcher.name = "Find a scale in the sewers for Leo";
 	}
@@ -1740,6 +1747,53 @@ private:
 		orionScaleEnd.noBranch.push_back(orionScaleEnd_N1);
 
 	/*********** END LEO ***********/
+
+	/*********** APOTHECARY ***********/
+		// DEFINE DIALOGUE LINES
+		DialogueSequence apothecarySeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& apothecaryStart = apothecarySeq.sequence[QUEST_STAGE::START];
+		
+		DialogueLine apothecaryStart_P1, apothecaryStart_P2, apothecaryStart_P3, apothecaryStart_P4;
+		apothecaryStart_P1.text = "What can I do for you?";
+		apothecaryStart_P2.text = "Medicine, is that right? It'll be 50  scales. I hate to raise  the price, but the woods have been getting real dangerous recently.";
+		apothecaryStart_P3.text = "As you can imagine, nobody is willing to chance it in there just for some herbs";
+		apothecaryStart_P4.text = "(I really need that medicine. There must be something I can do around town).";
+		apothecaryStart_P4.playerSpeaking = true;
+
+		apothecaryStart.primary.push_back(apothecaryStart_P1);
+		apothecaryStart.primary.push_back(apothecaryStart_P2);
+		apothecaryStart.primary.push_back(apothecaryStart_P3);
+		apothecaryStart.primary.push_back(apothecaryStart_P4);
+
+		/****************************/
+
+		DialogueStage& apothecaryDuring = apothecarySeq.sequence[QUEST_STAGE::DURING];
+
+		DialogueLine apothecaryDuring_P1;
+		apothecaryDuring_P1.text = "Sorry, miss. Like I said, it's 50 scales for the medicine.";
+
+		apothecaryDuring.primary.push_back(apothecaryDuring_P1);
+
+		/****************************/
+
+		DialogueStage& apothecaryEnd = apothecarySeq.sequence[QUEST_STAGE::END];
+
+		DialogueLine apothecaryEnd_P1, apothecaryEnd_P2, apothecaryEnd_P3;
+		apothecaryEnd_P1.text = "Yep, that sure looks like 50 scales. Here you go.";
+		apothecaryEnd_P2.text = "You don't seem like you're from very high up, didn't think you could afford it.";
+		apothecaryEnd_P3.text = "Won't ask you where you got it form though.";
+
+		apothecaryEnd.primary.push_back(apothecaryEnd_P1);
+		apothecaryEnd.primary.push_back(apothecaryEnd_P2);
+		apothecaryEnd.primary.push_back(apothecaryEnd_P3);
+
+		/****************************/
+
+
+	/*********** END APOTHECARY ***********/
 		
 		// ADD IT TO THE COMPLEX SEQUENCES
 		complexSequences = {
