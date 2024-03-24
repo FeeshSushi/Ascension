@@ -877,6 +877,12 @@ void WorldSystem::transitionLevel(Transition& t) {
 
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
+	while (registry.transitions.entities.size() > 0)
+		registry.remove_all_components_of(registry.transitions.entities.back());
+
+	while (registry.speakers.entities.size() > 0)
+		registry.remove_all_components_of(registry.speakers.entities.back());
+
 	while (registry.levelElements.entities.size() > 0)
 		registry.remove_all_components_of(registry.levelElements.entities.back());
 
@@ -993,6 +999,7 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 					else if (dStage.cur_stage == DIALOGUE_BRANCH::NO) {
 						branch = dStage.noBranch;
 					}
+					dStage.autoTrigger = false;
 					gm.dialogueText = branch[speaker.complexLine].text;
 					gm.state = GAME_STATE::DIALOGUE;
 
@@ -1009,14 +1016,13 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 							if (stage == QUEST_STAGE::START && dStage.cur_stage != DIALOGUE_BRANCH::NO) {
 								// if we've finished the starting branch and we're not on a "no" branch
 								tq.stage = QUEST_STAGE::DURING;
-							}
-							if (stage == QUEST_STAGE::DURING) {
+							} else if (stage == QUEST_STAGE::DURING) {
 								checkQuests();
-							}
-							if (stage == QUEST_STAGE::END && dStage.cur_stage != DIALOGUE_BRANCH::NO) {
+							} else if (stage == QUEST_STAGE::END && dStage.cur_stage != DIALOGUE_BRANCH::NO) {
 								checkQuests();
 							}
 
+							playerComp.key_interact = false;
 							speaker.complexLine = 0;
 						}
 					}
@@ -1059,7 +1065,6 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 		}
 	}
 
-
 }
 
 void WorldSystem::doInteract(Entity entity, Entity entity_other) {
@@ -1085,7 +1090,7 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 			registry.remove_all_components_of(entity_other);
 		}
 		addToInventory(item);
-		// checkQuests();
+		checkQuests();
 	}
 }
 
