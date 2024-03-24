@@ -3,6 +3,7 @@
 #include "world_init.hpp"
 #include <iostream>
 
+
 // Returns the local bounding coordinates scaled by the current size of the entity
 vec2 get_bounding_box(const Motion& motion)
 {
@@ -305,11 +306,21 @@ void doGravity(float elapsed_ms, ECSRegistry& registry) {
 		physics.targetVelocity.y += step_seconds * grav.grav;
 		physics.velocity.y += step_seconds * grav.grav;
 		
-
+		if (registry.players.has(entity)) {
+			std::cout << physics.velocity.y << std::endl;
+		}
 		// prevent the player from mini-jumping infinitely
 		if (registry.players.has(entity) && (physics.velocity.y <= 0)) {
 			Player& playerStr = registry.players.get(entity);
 			playerStr.hurt = false;
+			
+		}
+		// play a jump sound when falling a big distance (850 big enough so sound wont play if you fall down one block)
+		if (registry.players.has(entity) && physics.velocity.y > 750) {
+			// abs(physics.velocity.y) > 850 will play a sound for sure when you hit space bar but will make a sound on ceilings
+			Player& playerStr = registry.players.get(entity);
+			std::cout << physics.velocity.y << " should play sound on landing" << std::endl;
+			playerStr.jump_sound = true;
 		}
 	}
 }

@@ -51,6 +51,9 @@ struct Player
 	// STATS
 	int health = 10;
 	bool hurt = false;
+
+	// sound effects
+	bool jump_sound = false;
 };
 
 struct Stealth

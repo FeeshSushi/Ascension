@@ -33,6 +33,7 @@ inline std::string player_death_textures_path(const std::string& name) { return 
 inline std::string player_attack_textures_path(const std::string& name) { return data_path() + "/textures/player_attack/" + std::string(name); };
 inline std::string evil_tree_run_textures_path(const std::string& name) { return data_path() + "/textures/evil_tree_run/" + std::string(name); };
 inline std::string audio_path(const std::string& name) {return data_path() + "/audio/" + std::string(name);};
+inline std::string sfx_audio_path(const std::string& name) { return data_path() + "/audio/sfx/" + std::string(name);};
 inline std::string mesh_path(const std::string& name) {return data_path() + "/meshes/" + std::string(name);};
 inline std::string level_path(const std::string& name) { return data_path() + "/levels/" + std::string(name); };
 

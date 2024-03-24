@@ -88,6 +88,15 @@ private:
 	Mix_Chunk* chicken_dead_sound;
 	Mix_Chunk* chicken_eat_sound;
 
+	// sound effects
+	Mix_Chunk* door_open;
+	Mix_Chunk* door_close;
+	Mix_Chunk* door_shop;
+	Mix_Chunk* sword_swing;
+	Mix_Chunk* interactable_item;
+	Mix_Chunk* landing;
+	Mix_Chunk* damage_taken;
+
 	LevelRegistry levels;
 
 	// C++ random number generator
