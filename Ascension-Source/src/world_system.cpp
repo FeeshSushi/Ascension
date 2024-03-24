@@ -471,9 +471,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// reduce window brightness if any of the present chickens is dying
 	screen.darken_screen_factor = 1 - min_counter_ms / 3000;
 
-
-
-
 	return true;
 }
 
@@ -570,7 +567,6 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 	if (file.is_open()) {
 		string stringLine;
 		while (getline(file, stringLine)) {
-			//only expecting 0s and 1s
 			for (uint i = 0; i < stringLine.size(); i++) {
 				char c = stringLine[i];
 				if (c == '1' || c == '5' || c == 'r' || c == 'l') {
@@ -613,6 +609,9 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 				}
 				if (c == '7') {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::GUARD);
+				}
+				if (c == 's') {
+					createSpecificItem(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 84.f, 84.f }, true, false, TEXTURE_ASSET_ID::SPARKLE_1);
 				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
@@ -997,7 +996,7 @@ void WorldSystem::handle_collisions() {
 				if (!registry.invincibilityTimers.has(entity)) {
 					if (enemy.health > 0) {
 						// decrement hp and knock back
-						registry.invincibilityTimers.insert(entity, InvincibilityTimer(1000, 6));
+						registry.invincibilityTimers.insert(entity, InvincibilityTimer(500, 4));
 						physics.velocity.x = (physics.velocity.x > 0) ? -1000 : 1000;
 						enemy.hurt = true;
 						enemy.health--;

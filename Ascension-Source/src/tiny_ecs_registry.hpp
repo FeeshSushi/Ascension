@@ -63,7 +63,7 @@ public:
 	ComponentContainer<AttackAnimation> attackAnimations;
 	ComponentContainer<AttackUpAnimation> attackUpAnimations;
 	ComponentContainer<SlashAnimation> slashAnimations;
-	ComponentContainer<DrawEnemyHP> drawEnemyHPs;
+	ComponentContainer<SparkleAnimation> sparkleAnimations;
 
 	ComponentContainer<Quest> quests;
 	ComponentContainer<QuestManager> questmanagers;
@@ -124,6 +124,7 @@ public:
 		registry_list.push_back(&attackAnimations);
 		registry_list.push_back(&attackUpAnimations);
 		registry_list.push_back(&slashAnimations);
+		registry_list.push_back(&sparkleAnimations);
 
 		registry_list.push_back(&quests);
 		registry_list.push_back(&questmanagers);

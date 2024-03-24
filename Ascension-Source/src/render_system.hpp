@@ -143,6 +143,22 @@ class RenderSystem {
 			attack_slash_textures_path("Slash_Frame_4.png"),
 			attack_slash_textures_path("Slash_Frame_5.png"),
 
+			textures_path("orion.png"),
+			textures_path("starseeker_statue.png"),
+
+			sparkle_textures_path("Sparkle_Frame_1.png"),
+			sparkle_textures_path("Sparkle_Frame_2.png"),
+			sparkle_textures_path("Sparkle_Frame_3.png"),
+			sparkle_textures_path("Sparkle_Frame_4.png"),
+			sparkle_textures_path("Sparkle_Frame_5.png"),
+			sparkle_textures_path("Sparkle_Frame_6.png"),
+			sparkle_textures_path("Sparkle_Frame_7.png"),
+			sparkle_textures_path("Sparkle_Frame_8.png"),
+			sparkle_textures_path("Sparkle_Frame_9.png"),
+			sparkle_textures_path("Sparkle_Frame_10.png"),
+			sparkle_textures_path("Sparkle_Frame_11.png"),
+			sparkle_textures_path("Sparkle_Frame_12.png"),
+			sparkle_textures_path("Sparkle_Frame_13.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
