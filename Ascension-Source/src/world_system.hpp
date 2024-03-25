@@ -96,6 +96,8 @@ private:
 	Mix_Chunk* interactable_item;
 	Mix_Chunk* landing;
 	Mix_Chunk* damage_taken;
+	Mix_Chunk* run_grass;
+	Mix_Chunk* run_stone;
 
 	LevelRegistry levels;
 

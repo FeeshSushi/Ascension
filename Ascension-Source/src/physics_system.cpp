@@ -282,6 +282,14 @@ void stepPlayerMovement(float elapsed_ms) {
 			physics.targetVelocity = { 0.f, 0.f };
 			physics.velocity = { 0.f, 0.f };
 		}
+
+		// running sound fx
+		if (!physics.inAir && abs(physics.velocity.x) > 100) {
+			player.is_running = true;
+		}
+		else {
+			player.is_running = false;
+		}
 	}
 }
 
@@ -306,9 +314,6 @@ void doGravity(float elapsed_ms, ECSRegistry& registry) {
 		physics.targetVelocity.y += step_seconds * grav.grav;
 		physics.velocity.y += step_seconds * grav.grav;
 		
-		if (registry.players.has(entity)) {
-			std::cout << physics.velocity.y << std::endl;
-		}
 		// prevent the player from mini-jumping infinitely
 		if (registry.players.has(entity) && (physics.velocity.y <= 0)) {
 			Player& playerStr = registry.players.get(entity);
@@ -319,7 +324,6 @@ void doGravity(float elapsed_ms, ECSRegistry& registry) {
 		if (registry.players.has(entity) && physics.velocity.y > 750) {
 			// abs(physics.velocity.y) > 850 will play a sound for sure when you hit space bar but will make a sound on ceilings
 			Player& playerStr = registry.players.get(entity);
-			std::cout << physics.velocity.y << " should play sound on landing" << std::endl;
 			playerStr.jump_sound = true;
 		}
 	}

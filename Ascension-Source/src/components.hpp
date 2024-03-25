@@ -54,6 +54,7 @@ struct Player
 
 	// sound effects
 	bool jump_sound = false;
+	bool is_running = false;
 };
 
 struct Stealth

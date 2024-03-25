@@ -119,7 +119,6 @@ GLFWwindow* WorldSystem::create_window() {
 
 	// music
 	background_music = Mix_LoadWAV(audio_path("DANCE_OF_THE_PIXIES_-_IDLE.wav").c_str());
-	std::cout << audio_path("DANCE_OF_THE_PIXIES_-_IDLE.wav").c_str() << std::endl;
 	cabin_background_music = Mix_LoadWAV(audio_path("DANCE_OF_THE_PIXIES_-_CHASE.wav").c_str());
 	chicken_dead_sound = Mix_LoadWAV(audio_path("chicken_dead.wav").c_str());
 	chicken_eat_sound = Mix_LoadWAV(audio_path("chicken_eat.wav").c_str());
@@ -141,10 +140,12 @@ GLFWwindow* WorldSystem::create_window() {
 	interactable_item = Mix_LoadWAV(sfx_audio_path("sfx_interactable_item.wav").c_str());
 	landing = Mix_LoadWAV(sfx_audio_path("sfx_landing.wav").c_str());
 	damage_taken = Mix_LoadWAV(sfx_audio_path("sfx_damage_taken.wav").c_str());
+	run_grass = Mix_LoadWAV(sfx_audio_path("sfx_run_grass.wav").c_str());
+	run_stone = Mix_LoadWAV(sfx_audio_path("sfx_run_stone.wav").c_str());
 
 	// TODO: add other sound fx to printed string
 	if (door_open == nullptr || door_close == nullptr || door_shop == nullptr || sword_swing == nullptr || interactable_item == nullptr ||
-		landing == nullptr || damage_taken == nullptr) {
+		landing == nullptr || damage_taken == nullptr || run_grass == nullptr || run_stone == nullptr) {
 		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n %s\n make sure the data directory is present\n",
 			sfx_audio_path("sfx_door_open.wav").c_str(),
 			sfx_audio_path("sfx_door_close.wav").c_str(),
@@ -200,9 +201,17 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	stepBackgrounds();
 	Physics& playerPhys = registry.physicsObjs.get(registry.players.entities[0]);
 	if (playerPhys.velocity.y == 0 && playerCom.jump_sound) {
-		Mix_PlayChannel(-1, landing, 0);
-		std::cout << "sound played, stop" << std::endl;
+		Mix_PlayChannel(1, landing, 0);
 		playerCom.jump_sound = false;
+	}
+
+	if (playerCom.is_running) {
+		if (Mix_Playing(0) == 0) {
+			Mix_PlayChannel(0, run_grass, -1);
+		}
+	} 
+	else {
+		Mix_HaltChannel(0);
 	}
 
 	// Updating window title with points
@@ -913,7 +922,7 @@ void WorldSystem::handle_collisions() {
 								registry.remove_all_components_of(entity_other);
 							}
 						}
-						Mix_PlayChannel(-1, damage_taken, 0);
+						Mix_PlayChannel(3, damage_taken, 0);
 					}
 				}
 				else {
@@ -1101,7 +1110,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 					//createDamage(renderer, { motion.position.x + (motion.scale.x / 2.0), motion.position.y }, { 60, 30 });
 				}
 			}
-			Mix_PlayChannel(-1, sword_swing, 0);
+			Mix_PlayChannel(2, sword_swing, 0);
 		}
 	}
 
