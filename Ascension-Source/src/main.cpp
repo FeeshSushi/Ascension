@@ -20,7 +20,6 @@ using Clock = std::chrono::high_resolution_clock;
 using json = nlohmann::json;
 
 QuestRegistry questRegistry;
-SaveData saveData;
 
 // Entry point
 int main()

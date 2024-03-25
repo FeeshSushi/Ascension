@@ -509,17 +509,19 @@ void RenderSystem::draw()
 		renderText("GAME PAUSED", window_width_px / 2 - 220 + 4, window_height_px * 3 / 4 - 4, 1.2f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 		renderText("GAME PAUSED", window_width_px / 2 - 220, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	} else if (gm.state == GAME_STATE::DIALOGUE) {
-		drawDialogue(gm.dialogueText);
+		drawDialogue(gm.dialogueText, "test", false);
 	} else {
 		// quest display
 		QuestManager& qm = registry.questmanagers.components[0];
 		float startY = window_height_px - 128;
-		renderText("Open quests:", 16.f, startY, 0.5f, glm::vec3(1.0f, 1.0f, 0.5f), glm::mat4(1.0f));
+		renderText("Open quests:", 16.f, startY, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		for (int q : qm.openQuests) {
 			if (questRegistry.quest_list[q]->stage != QUEST_STAGE::START) {
 				startY -= 36;
 				std::string questName = questRegistry.quest_list[q]->name;
-				renderText(questName, 16.f, startY, 0.4f, glm::vec3(1.0f, 1.0f, 0.5f), glm::mat4(1.0f));
+				vec3 renderColour = { 1.0, 1.0, 0.0 };
+				if (questRegistry.quest_list[q]->stage == QUEST_STAGE::END) renderColour = { 0.0, 1.0, 0.3 };
+				renderText(questName, 16.f, startY, 0.4f, renderColour, glm::mat4(1.0f));
 			}
 		}	
 	}
@@ -589,11 +591,11 @@ mat3 RenderSystem::createProjectionMatrix()
 	return {{sx, 0.f, 0.f}, {0.f, sy, 0.f}, {tx, ty, 1.f}};
 }
 
-void RenderSystem::drawDialogue(const std::string& dialogue) {
+void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& speaker, bool conditional) {
 	// draw text background
 	drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, {window_width_px / 4, 440}, {640, 240}, glm::mat4(1.0f));
 	// split the string up and render screen
-	float width_bounds = 460.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 620.f, scale = 0.6f;
+	float width_bounds = 440.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 620.f, scale = 0.6f;
 	float line_width = 0.f, word_width = 0.f;
 	std::string line = "", next_word = "";
 

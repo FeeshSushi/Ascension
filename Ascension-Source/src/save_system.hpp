@@ -11,14 +11,21 @@ class SaveData
 {
 public:
 	SaveData() {
-
+		init();
 	}
 	void init();
 	void saveGame();
-	void saveLevel(Level& level);
+	void saveLevel();
+	void savePlayer();
+	void loadGame(); // load from file into gameData
+
+	json getGameData() {
+		return gameData;
+	}
 private:
 	json gameData;
-	json levelData;
 
 
 };
+
+extern SaveData saveData;

@@ -137,7 +137,7 @@ Entity createNPC(RenderSystem* renderer, NPCData data) {
 	registry.renderRequests.insert(
 		entity,
 		{
-			TEXTURE_ASSET_ID::PLAYER,
+			data.sprite,
 			EFFECT_ASSET_ID::TEXTURED,
 			GEOMETRY_BUFFER_ID::SPRITE
 		}
@@ -251,7 +251,7 @@ Entity createItem(RenderSystem* renderer, vec2 position, bool disappears, bool c
 	Item& item = registry.items.insert(
 		entity,
 		{
-			ITEM::APPLE
+			ITEM_CONDITION_ID::FRUIT
 		}
 	);
 	/******************TEMPORARY CODE*******************/
@@ -270,8 +270,15 @@ Entity createItem(RenderSystem* renderer, vec2 position, bool disappears, bool c
 	return entity;
 }
 
-Entity createSpecificItem(RenderSystem* renderer, vec2 position, vec2 scale, bool disappears, bool changes, TEXTURE_ASSET_ID id) {
-	auto entity = Entity();
+Entity createSpecificItem(RenderSystem* renderer, 
+							vec2 position, 
+							vec2 scale, 
+							bool disappears, 
+							bool changes, 
+							TEXTURE_ASSET_ID sprite,
+							ITEM_CONDITION_ID id
+						) {
+	Entity entity;
 
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
@@ -292,10 +299,13 @@ Entity createSpecificItem(RenderSystem* renderer, vec2 position, vec2 scale, boo
 	Collider& collider = registry.colliders.emplace(entity);
 	collider.hull = Collider::getSquareHull(motion);
 
+	Item& item = registry.items.emplace(entity);
+	item.item_id = id;
+
 	registry.renderRequests.insert(
 		entity,
 		{
-			id,
+			sprite,
 			EFFECT_ASSET_ID::TEXTURED,
 			GEOMETRY_BUFFER_ID::SPRITE
 		}

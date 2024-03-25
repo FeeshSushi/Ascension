@@ -142,15 +142,59 @@ void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 	Mix_Volume(7, 0); // mute at start
 	fprintf(stderr, "Loaded music\n");
 
+	initPlayer();
 	gameManager = createGameManager();
 	registry.gameManagers.get(gameManager).currentLevel = LEVEL_INDEX::CABIN;
+	json data = saveData.getGameData();
+	if (data.find("current_level") != data.end()) {
+		registry.gameManagers.get(gameManager).currentLevel = (LEVEL_INDEX) data["current_level"];
+		
+	}
+
+	restart_game();
+
+	if(data.contains("player")){
+		json playerData = data["player"];
+		Player& playerStr = registry.players.get(player);
+		playerStr.health = playerData["health"];
+
+		Motion& playerMotion = registry.motions.get(player);
+		json position = playerData["position"];
+		playerMotion.position = {position["x"], position["y"]};
+	}
+
+	QuestManager& qm = registry.questmanagers.get(gameManager);
+
+	if (data.contains("quests")) {
+		for (int i = 0; i < data["quests"]["conditions"].size(); i++) {
+			int item = data["quests"]["conditions"][i];
+			qm.conditions[i] = item;
+		}
+		qm.openQuests = {};
+		for (json quest : data["quests"]["open_quests"]) {
+			auto quest_pair = quest.items().begin();
+			int quest_index = std::stoi(quest_pair.key());
+
+			qm.openQuests.push_back(quest_index);
+			questRegistry.quest_list[quest_index]->stage = (QUEST_STAGE) quest_pair.value();
+		}
+		for (int closed_quest : data["quests"]["closed_quests"]) {
+			qm.completedQuests.push_back(closed_quest);
+		}
+	}
+
+	// Player& playerStr = registry.players.get(player);
+	// playerStr.health = data["player"]["health"];
+
+	// Motion& playerMotion = registry.motions.get(player);
+	// json position = data["player"]["position"];
+	// playerMotion.position = {position["x"], position["y"]};
 
 	levels = levels;
 
-	initPlayer();
+	// initPlayer();
 
 	// Set all states to default
-    restart_game();
 }
 
 void WorldSystem::initPlayer() {
@@ -423,6 +467,34 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	Physics& physics = registry.physicsObjs.get(player);
 	enterBattle(playerCom.in_battle);
 
+	// check speakers here
+	for (auto entity_speaker : registry.speakers.entities) {
+		// if in range, do dialogue. let doDialogue handle key check vs. no key check
+		Motion& playerMotion = registry.motions.get(player);
+		Motion& speakerMotion = registry.motions.get(entity_speaker);
+		Speaker& speaker = registry.speakers.get(entity_speaker);
+
+		vec2 playerPos = playerMotion.position, speakerPos = speakerMotion.position;
+
+		if (
+			playerPos.x > speakerPos.x - speaker.autoTriggerRadii.x &&
+			playerPos.x < speakerPos.x + speaker.autoTriggerRadii.x &&
+			playerPos.y > speakerPos.y - speaker.autoTriggerRadii.y &&
+			playerPos.y < speakerPos.y + speaker.autoTriggerRadii.y &&
+			gameManager.state == GAME_STATE::PLAY
+			) {
+			doDialogue(player, entity_speaker);
+		}
+		else if (
+			playerPos.x > speakerPos.x - speaker.autoTriggerRadii.x &&
+			playerPos.x < speakerPos.x + speaker.autoTriggerRadii.x &&
+			playerPos.y > speakerPos.y - speaker.autoTriggerRadii.y &&
+			playerPos.y < speakerPos.y + speaker.autoTriggerRadii.y && 
+			(playerCom.key_interact || playerCom.key_decline) && gameManager.state == GAME_STATE::DIALOGUE) {
+			doDialogue(player, entity_speaker);
+		}
+	}
+
 	//if (mob.falling && physics.inAir) {
 	//if (physics.inAir) {
 	//	//std::cout << "world system detected that the player is falling " << elapsed_ms_since_last_update << std::endl;
@@ -475,10 +547,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 }
 
 
-void WorldSystem::checkQuests() {
+void WorldSystem::checkQuests(bool canComplete) {
 	QuestManager& qm = registry.questmanagers.get(gameManager);
 
-	std::vector<int> completedQuests;
+	std::vector<int> completedQuests; // indexes of open quests in openQuests
+	std::vector<int> questsToClose;
 	// 
 	for (int i = qm.openQuests.size() - 1; i >= 0; i--) {
 		int q = qm.openQuests[i];
@@ -488,54 +561,82 @@ void WorldSystem::checkQuests() {
 
 		if (tq.stage == QUEST_STAGE::START) continue;
 		
-		map<ITEM, int>::iterator it;
-		std::cout << "Checking quest " << tq.name << "...";
+		map<ITEM_CONDITION_ID, int>::iterator it;
+		std::cout << "Checking quest " << tq.name << "..." << std::endl;
 
-		for (it = tq.itemRequirements.begin(); it != tq.itemRequirements.end(); it++) {
-			if (qm.inventory[(int) it->first] < it->second) {
+		for (it = tq.requirements.begin(); it != tq.requirements.end(); it++) {
+			std::cout << "  Checking inventory for " << (int)it->first << ": has " << qm.conditions[(int)it->first] << ", needs " << it->second;
+			if (qm.conditions[(int) it->first] < it->second) {
 				questComplete = false;
 			}
 		}
 
 		if (questComplete) {
-			// set inventory for deletion
-			if (tq.stage == QUEST_STAGE::END) {
-				std::cout << " quest Complete!" << std::endl;
-				// subtract from inventory
-				for (it = tq.itemRequirements.begin(); it != tq.itemRequirements.end(); it++) {
-					qm.inventory[(int)it->first] -= it->second;
+			// set conditions for deletion
+			if (tq.stage == QUEST_STAGE::END && canComplete) {
+				std::cout << " Quest Complete!" << std::endl;
+				// subtract from conditions
+				for (it = tq.requirements.begin(); it != tq.requirements.end(); it++) {
+					qm.conditions[(int)it->first] -= it->second;
 				}
+				// add rewards
+				for (it = tq.rewards.begin(); it != tq.rewards.end(); it++) {
+					qm.conditions[(int)it->first] += it->second;
+				}
+
 				// unlock new quests
 
 				for (int nq : tq.childQuests) {
 					Quest openQuest = *questRegistry.quest_list[nq];
 					std::cout << "New quest unlocked: " << openQuest.name << std::endl;
-					qm.openQuests.push_back(nq);
+					if (std::find(qm.openQuests.begin(), qm.openQuests.end(), nq) == qm.openQuests.end())
+						// if quest doesn't exist, add it
+						qm.openQuests.push_back(nq);
 				}
 
 				// if the quest is already ended, prepare it for deletion
-				completedQuests.push_back(i);
+				// completedQuests.push_back(i);
+				questsToClose.push_back(q);
+
+				// add quest to completed quests list
+				qm.completedQuests.push_back(q); // add quest_index q to completedQuests
+				for (QUEST_INDEX qi : tq.questsToClose) {
+					// find their index in 
+					questsToClose.push_back((int) qi);
+				}
 			} else {
 				// otherwise, end it
 				tq.stage = QUEST_STAGE::END;
-				std::cout << " entering end stage" << std::endl;
+				std::cout << "Entering end stage" << std::endl;
 			}
 		}
 		else {
-			std::cout << " still not done" << std::endl;
+			std::cout << "Still not done" << std::endl;
 		}
 
 	}
 
-	for (int cq : completedQuests) {
-		qm.openQuests.erase(qm.openQuests.begin() + cq);
+	for (int qtc : questsToClose) {
+		std::vector<int>::iterator it;
+
+		// if the quest is open, close it
+		if ( (it = std::find(qm.openQuests.begin(), qm.openQuests.end(), qtc)) != qm.openQuests.end() ) {
+			qm.openQuests.erase(it);
+		}
 	}
+
+	saveData.savePlayer();
+	saveData.saveGame();
 }
 
 void WorldSystem::addToInventory(Item& item) {
 	QuestManager& qm = registry.questmanagers.get(gameManager);
 
-	qm.inventory[(int)item.item_id]++;
+	qm.conditions[(int)item.item_id]++;
+
+	for (int item_id = 0; item_id < sizeof(qm.conditions) / sizeof(int); item_id++) {
+		std::cout << "   ITEM_" << item_id << ": " << qm.conditions[item_id] << std::endl;
+	}
 }
 
 void WorldSystem::stepBackgrounds() {
@@ -555,7 +656,7 @@ void WorldSystem::stepBackgrounds() {
 	return;
 }
 
-void loadGeometryFile(RenderSystem* renderer, string levelFile) {
+void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew) {
 	
 	fstream file(levelFile);
 	float starting_x_coord = 0.0, max_width = 0.0;
@@ -589,29 +690,52 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 					starting_x_coord += (solidRowSize - 1) * WALL_TILE_SIZE;
 					registry.invisibles.emplace(solid);
 				}
-				if (c == '2') {
+				else if (c == '2') {
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
 				}
-				if (c == 'i') {
+				else if (c == 'i' && loadFromNew) {
 					createItem(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, true, false);
 				}
-				if (c == '3') {
+				else if (c == '3' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::TREE);
 				}
-				if (c == '4') {
+				else if (c == '4') {
 					createCameraTether(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 1080, 720 }, 1.4);
 				}
-				if (c == '6') {
+				else if (c == '6' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::BIRDO);
 				}
-				if (c == 'b') {
+				else if (c == 'b') {
 					createHidingSpot(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, TEXTURE_ASSET_ID::BLUEBERRY);
 				}
-				if (c == '7') {
+				else if (c == '7' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::GUARD);
 				}
-				if (c == 's') {
+				else if (c == 's') {
 					createSpecificItem(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 84.f, 84.f }, true, false, TEXTURE_ASSET_ID::SPARKLE_1);
+				else if (c == 'B' && loadFromNew) {
+					createSpecificItem(renderer,
+						{ starting_x_coord, line_num * WALL_TILE_SIZE }, 
+						{ 64, 64 }, 
+						true, false, 
+						TEXTURE_ASSET_ID::BLUEBERRY,
+						ITEM_CONDITION_ID::BROOCH);
+				}
+				else if (c == 'R' && loadFromNew) {
+					createSpecificItem(renderer,
+						{ starting_x_coord, line_num * WALL_TILE_SIZE },
+						{ 64, 64 },
+						true, false,
+						TEXTURE_ASSET_ID::APPLE,
+						ITEM_CONDITION_ID::ROPE);
+				}
+				else if (c == 'S' && loadFromNew) {
+					createSpecificItem(renderer,
+						{ starting_x_coord, line_num * WALL_TILE_SIZE },
+						{ 64, 64 },
+						true, false,
+						TEXTURE_ASSET_ID::PLAYER_ATTACK_1,
+						ITEM_CONDITION_ID::SCALE);
 				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
@@ -630,7 +754,7 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile) {
 }
 
 
-void WorldSystem::loadLevel(Level& level) {
+void WorldSystem::loadLevel(Level& level, LEVEL_INDEX li) {
 	// with the current window size, this function expects an 11 x 21 rectangle of 0s and 1s
 
 	for (auto& b : level.backgrounds) {
@@ -653,8 +777,31 @@ void WorldSystem::loadLevel(Level& level) {
 		registry.drawInits.get(player).y = registry.motions.get(player).position.y;
 	}
 
+	json data = saveData.getGameData();
+
 	string level_file = level_path(level.levelFile);
-	loadGeometryFile(renderer, level_file);
+	if ((int) li >= data["levels"].size() || data["levels"][(int) li] == nullptr) {
+		loadGeometryFile(renderer, level_file, true);
+	}
+	else {
+		json thisLevel = data["levels"][(int)li];
+		loadGeometryFile(renderer, level_file, false);
+		for (json item : thisLevel["items"]) {
+			vec2 pos = { item["position"]["x"], item["position"]["y"] };
+			createSpecificItem(renderer, 
+				pos, 
+				{ 64., 64. }, 
+				true, false, 
+				(TEXTURE_ASSET_ID) item["sprite"],
+				(ITEM_CONDITION_ID) item["type"]
+			);
+		}
+		for (json enemy : thisLevel["enemy"]) {
+			vec2 pos = { enemy["position"]["x"], enemy["position"]["y"] };
+			int enemyType = enemy["type"];
+			createEnemy(renderer, pos, (ENEMY_TYPE_ID) enemyType);
+		}
+	}
 
 	// load transitions
 	for (auto& t : level.doors) {
@@ -718,7 +865,7 @@ void WorldSystem::loadLevel(string filepath) {
 	// 	createDoor(renderer, { 250, 250 }, "../../../src/levels/milestone1.txt", "../../../src/levels/level1.txt");
 	// }
 
-	loadGeometryFile(renderer, level_file);
+	loadGeometryFile(renderer, level_file, true);
 
 	// hard coding interactables ;-; for now at least -- items from top to bottom are left to right in game
 	
@@ -763,14 +910,15 @@ void WorldSystem::restart_game() {
 		}
 	);
 	
-	Level& levelToLoad = *levels.level_list[(int) registry.gameManagers.get(gameManager).currentLevel];
+	LEVEL_INDEX li = registry.gameManagers.get(gameManager).currentLevel;
+	Level& levelToLoad = *levels.level_list[(int) li];
 
 	registry.motions.get(player).position = levelToLoad.startPos;
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).in_battle = false;
 
 	// load level
-	loadLevel(levelToLoad); // default level
+	loadLevel(levelToLoad, li); // default level
 
 }
 
@@ -778,10 +926,18 @@ void WorldSystem::transitionLevel(Transition& t) {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
+	saveData.saveLevel();
+
 	Level targetLevel = t.nextLevel;
 
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
+	while (registry.transitions.entities.size() > 0)
+		registry.remove_all_components_of(registry.transitions.entities.back());
+
+	while (registry.speakers.entities.size() > 0)
+		registry.remove_all_components_of(registry.speakers.entities.back());
+
 	while (registry.levelElements.entities.size() > 0)
 		registry.remove_all_components_of(registry.levelElements.entities.back());
 
@@ -804,15 +960,17 @@ void WorldSystem::transitionLevel(Transition& t) {
 	
 	/************************/
 
-	registry.motions.get(player).position = t.nextPos;
 	registry.players.get(player).is_dead = false;
-	registry.players.get(player).in_battle= false;
+	registry.players.get(player).in_battle = false;
 
 	registry.gameManagers.get(gameManager).currentLevel = t.nextLevelIndex;
 
 	// WE CAN DO LEVEL LOAD AND UNLOAD ANIMATIONS HERE IF YOU WANT
 	Camera& cam = registry.cameras.components[0];
 	Motion& playerMotion = registry.motions.get(player);
+
+	playerMotion.position = t.nextPos;
+
 	cam.position = t.nextPos;
 	cam.position[0] += (playerMotion.scale[0] / abs(playerMotion.scale[0])) * cam.offsetDist;
 	cam.position[1] -= cam.offsetDist / 2;
@@ -821,7 +979,157 @@ void WorldSystem::transitionLevel(Transition& t) {
 	gm.enemiesInBattle.clear();
 
 	// load level
-	loadLevel(targetLevel);
+	loadLevel(targetLevel, t.nextLevelIndex);
+	saveData.savePlayer();
+	// writing to file 
+	saveData.saveGame();
+}
+
+void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
+	Speaker& speaker = registry.speakers.get(entity_other);
+
+	GameManager& gm = registry.gameManagers.get(gameManager);
+	QuestManager& qm = registry.questmanagers.get(gameManager);
+	// break into complex dialogue
+	int foundQuest = -1;
+	std::map <QUEST_INDEX, DialogueSequence>::iterator it;
+
+	if (speaker.nextLine == 0 && 
+		speaker.complexLine == 0 && 
+		!registry.players.get(player).key_decline && 
+		registry.players.get(player).key_interact &&
+		gm.state == GAME_STATE::DIALOGUE) {
+		gm.state = GAME_STATE::PLAY;
+	}
+	else {
+		for (int q : qm.openQuests) {
+			if ((it = speaker.complexDialogueSequences.find((QUEST_INDEX)q)) != speaker.complexDialogueSequences.end()) {
+
+				/**************************** CHECK THIS QUEST ****************************/
+				Quest& tq = *questRegistry.quest_list[q];
+				QUEST_STAGE stage = tq.stage;
+
+				// check quests 
+				if (stage == QUEST_STAGE::DURING) {
+					checkQuests(true);
+				}
+				stage = tq.stage;
+
+				foundQuest = q;
+
+				//
+				DialogueSequence& foundDS = it->second;
+
+				// found a quest, now choose which one to display
+				// get the current line
+				DialogueStage& dStage = foundDS.sequence[stage];
+
+				Player& playerComp = registry.players.get(player);
+
+				if (
+					playerComp.key_interact || 
+					dStage.autoTrigger || 
+					(
+						playerComp.key_decline && 
+						dStage.cur_stage == DIALOGUE_BRANCH::PRIMARY
+					)
+				) {
+					std::cout << "Starting dialogue" << std::endl;
+					vector<DialogueLine> branch;
+					// trigger next dialogue stage
+					if (dStage.cur_stage == DIALOGUE_BRANCH::PRIMARY) {
+						branch = dStage.primary;
+						if (speaker.complexLine == -1) {
+							std::cout << "End of dialogue" << std::endl;
+							if (playerComp.key_interact) {
+								dStage.cur_stage = DIALOGUE_BRANCH::YES;
+								std::cout << "Player chose yes" << std::endl;
+								branch = dStage.yesBranch;
+
+							} else if (playerComp.key_decline) {
+								dStage.cur_stage = DIALOGUE_BRANCH::NO;
+								std::cout << "Player chose no" << std::endl;
+								branch = dStage.noBranch;
+
+							}
+							speaker.complexLine = 0;
+						} else {
+							if (playerComp.key_decline) break;
+						}
+					}
+					// isolate this from previous if
+					if (dStage.cur_stage == DIALOGUE_BRANCH::YES) {
+						branch = dStage.yesBranch;
+					}
+					else if (dStage.cur_stage == DIALOGUE_BRANCH::NO) {
+						branch = dStage.noBranch;
+					}
+					dStage.autoTrigger = false;
+					gm.dialogueText = branch[speaker.complexLine].text;
+					gm.state = GAME_STATE::DIALOGUE;
+
+					speaker.complexLine++;
+
+					if (speaker.complexLine >= branch.size()) {
+						// check if this is the primary, yes, or no branch
+						// if primary, check 
+						if (dStage.cur_stage == DIALOGUE_BRANCH::PRIMARY && dStage.conditional) {
+							gm.dialogueText = gm.dialogueText + " [E] " + dStage.yesOption + " - [Q] " + dStage.noOption;
+							speaker.complexLine = -1;
+						} else {
+							// not conditional, or if conditional, we've finished a different branch
+							if (stage == QUEST_STAGE::START && dStage.cur_stage != DIALOGUE_BRANCH::NO) {
+								// if we've finished the starting branch and we're not on a "no" branch
+								tq.stage = QUEST_STAGE::DURING;
+							} else if (stage == QUEST_STAGE::DURING) {
+								checkQuests(true);
+							} else if (stage == QUEST_STAGE::END && dStage.cur_stage != DIALOGUE_BRANCH::NO) {
+								checkQuests(true);
+							}
+
+							playerComp.key_interact = false;
+							speaker.complexLine = 0;
+						}
+					}
+				}
+
+				/*
+				// get the text from that line
+				gm.dialogueText = dl.text;
+				// if dl.playerSpeaking, draw the players name, otherwise draw the NPCs name
+
+				speaker.complexLine++;
+				if (speaker.complexLine >= foundDS.sequence[stage].size()) {
+					std::cout << "Finished this sequence" << std::endl;
+					// we've finished the dialogue sequence
+					if (stage == QUEST_STAGE::START) {
+						tq.stage = QUEST_STAGE::DURING;
+					}
+					if (stage == QUEST_STAGE::DURING || stage == QUEST_STAGE::END) {
+						checkQuests();
+					}
+
+					speaker.complexLine = 0;
+				}
+				*/
+				/**************************** CHECK THIS QUEST ****************************/
+				break;
+			}
+		}
+
+		// ELSE: SIMPLE DIALOGUE
+		if (foundQuest == -1 && registry.players.get(player).key_interact) {
+			gm.dialogueText = speaker.simpleDialogueLines[speaker.nextLine];
+
+			speaker.nextLine++;
+
+			if (speaker.nextLine >= speaker.simpleDialogueLines.size()) {
+				speaker.nextLine = 0;
+			}
+			gm.state = GAME_STATE::DIALOGUE;
+		}
+	}
+
 }
 
 void WorldSystem::doInteract(Entity entity, Entity entity_other) {
@@ -841,73 +1149,13 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 		transitionLevel(transition);
 
 	} 
-	else if (interactable.type == INTERACTABLE_TYPE_ID::NPC) {
-		Speaker& speaker = registry.speakers.get(entity_other);
-
-		GameManager& gm = registry.gameManagers.get(gameManager);
-		QuestManager& qm = registry.questmanagers.get(gameManager);
-		// break into complex dialogue
-		int foundQuest = -1;
-		std::map <QUEST_INDEX, DialogueSequence>::iterator it;
-
-		// ELSE: SIMPLE DIALOGUE
-		if (speaker.nextLine == 0 && speaker.complexLine == 0 && gm.state == GAME_STATE::DIALOGUE) {
-			gm.state = GAME_STATE::PLAY;
-		} else {
-			DialogueSequence foundDS;
-			for (int q : qm.openQuests) {
-				if ((it = speaker.complexDialogueSequences.find((QUEST_INDEX) q)) != speaker.complexDialogueSequences.end()) {
-					std::cout << "break point" << std::endl;
-					Quest& tq = *questRegistry.quest_list[q];
-					QUEST_STAGE stage = tq.stage;
-					
-					foundQuest = q;
-					foundDS = it->second;
-
-					// found a quest, now choose which one to display
-					// get the current line
-					DialogueLine dl = foundDS.sequence[stage][speaker.complexLine];
-					// get the text from that line
-					gm.dialogueText = dl.text;
-					// if dl.playerSpeaking, draw the players name, otherwise draw the NPCs name
-
-					speaker.complexLine++;
-					if (speaker.complexLine >= foundDS.sequence[stage].size()) {
-						std::cout << "Finished this sequence" << std::endl;
-						// we've finished the dialogue sequence
-						if (stage == QUEST_STAGE::START) {
-							tq.stage = QUEST_STAGE::DURING;
-						}
-						if (stage == QUEST_STAGE::DURING || stage == QUEST_STAGE::END) {
-							checkQuests();
-						}
-
-						speaker.complexLine = 0;
-					}
-					break;
-				}
-			}
-			
-			if (foundQuest == -1) {
-				gm.dialogueText = speaker.simpleDialogueLines[speaker.nextLine];
-
-				speaker.nextLine++;
-
-				if (speaker.nextLine >= speaker.simpleDialogueLines.size()) {
-					speaker.nextLine = 0;
-				}
-			}
-			gm.state = GAME_STATE::DIALOGUE;
-		}
-
-	}
 	else if (interactable.type == INTERACTABLE_TYPE_ID::ITEM) {
 		Item& item = registry.items.get(entity_other);
+		addToInventory(item);
+		checkQuests(false);
 		if (interactable.disappears) {
 			registry.remove_all_components_of(entity_other);
 		}
-		addToInventory(item);
-		checkQuests();
 	}
 }
 
@@ -1029,6 +1277,7 @@ void WorldSystem::handle_collisions() {
 	
 	Player& playerComponent = registry.players.get(player);
 	playerComponent.key_interact = false;
+	playerComponent.key_decline = false;
 	registry.collisions.clear();
 }
 
@@ -1041,6 +1290,9 @@ bool WorldSystem::is_over() const {
 void WorldSystem::on_key(int key, int, int action, int mod) {
 	// QUIT GAME ON ESCAPE: NECESSARY FOR FULL SCREEN
 	if (action == GLFW_REPEAT && key == GLFW_KEY_ESCAPE) {
+		saveData.savePlayer();
+		saveData.saveLevel();
+		saveData.saveGame();
 		glfwSetWindowShouldClose(window, 1);
 	}
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
@@ -1192,6 +1444,11 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		Player& playerComp = registry.players.get(player);
 		playerComp.key_interact = true;
 	}
+	
+	if (action == GLFW_PRESS && key == GLFW_KEY_Q) {
+		Player& playerComp = registry.players.get(player);
+		playerComp.key_decline = true;
+	}
 
 	// Resetting game
 	if (action == GLFW_RELEASE && key == GLFW_KEY_R) {
@@ -1231,7 +1488,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		camera.zoom += 0.05f;
 	}
 	camera.zoom = fmax(0.7f, camera.zoom);
-	camera.zoom = fmin(1.3f, camera.zoom);
+	camera.zoom = fmin(2.0f, camera.zoom);
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {

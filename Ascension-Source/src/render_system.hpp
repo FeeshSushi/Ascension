@@ -213,7 +213,7 @@ public:
 	void renderText(const std::string& text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans);
 	void drawSpriteToScreen(const TEXTURE_ASSET_ID texture, vec2 position, vec2 scale, const glm::mat4& trans);
 
-	void drawDialogue(const std::string& dialogue);
+	void drawDialogue(const std::string& dialogue, const std::string& speaker, bool conditional);
 
 	double clockToMilliseconds(clock_t ticks);
 
@@ -248,7 +248,6 @@ private:
 	GLuint m_screen_shaderProgram;
 	GLuint m_screen_VAO;
 	GLuint m_screen_VBO;
-
 };
 
 bool loadEffectFromFile(
