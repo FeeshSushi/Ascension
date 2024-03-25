@@ -724,7 +724,7 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 						{ starting_x_coord, line_num * WALL_TILE_SIZE },
 						{ 64, 64 },
 						true, false,
-						TEXTURE_ASSET_ID::APPLE,
+						TEXTURE_ASSET_ID::ROPE,
 						ITEM_CONDITION_ID::ROPE);
 				}
 				else if (c == 'S' && loadFromNew) {
@@ -1007,8 +1007,10 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 				Quest& tq = *questRegistry.quest_list[q];
 				QUEST_STAGE stage = tq.stage;
 
+				Player& playerComp = registry.players.get(player);
+
 				// check quests 
-				if (stage == QUEST_STAGE::DURING) {
+				if (stage == QUEST_STAGE::DURING && playerComp.key_interact) {
 					checkQuests(true);
 				}
 				stage = tq.stage;
@@ -1021,8 +1023,6 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 				// found a quest, now choose which one to display
 				// get the current line
 				DialogueStage& dStage = foundDS.sequence[stage];
-
-				Player& playerComp = registry.players.get(player);
 
 				if (
 					playerComp.key_interact || 
