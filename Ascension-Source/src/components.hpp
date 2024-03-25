@@ -734,8 +734,9 @@ enum class TEXTURE_ASSET_ID {
 	LEO = SPARKLE_13 + 1,
 	APOTHECARY = LEO + 1,
 	VENUS = APOTHECARY + 1,
+	ROPE = VENUS + 1,
 
-	TEXTURE_COUNT = VENUS + 1
+	TEXTURE_COUNT = ROPE + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
