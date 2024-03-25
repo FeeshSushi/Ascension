@@ -711,14 +711,12 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 				else if (c == '7' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::GUARD);
 				}
-				else if (c == 's') {
-					createSpecificItem(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 84.f, 84.f }, true, false, TEXTURE_ASSET_ID::SPARKLE_1);
 				else if (c == 'B' && loadFromNew) {
 					createSpecificItem(renderer,
 						{ starting_x_coord, line_num * WALL_TILE_SIZE }, 
 						{ 64, 64 }, 
 						true, false, 
-						TEXTURE_ASSET_ID::BLUEBERRY,
+						TEXTURE_ASSET_ID::SPARKLE_1,
 						ITEM_CONDITION_ID::BROOCH);
 				}
 				else if (c == 'R' && loadFromNew) {
@@ -734,7 +732,7 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 						{ starting_x_coord, line_num * WALL_TILE_SIZE },
 						{ 64, 64 },
 						true, false,
-						TEXTURE_ASSET_ID::PLAYER_ATTACK_1,
+						TEXTURE_ASSET_ID::SPARKLE_1,
 						ITEM_CONDITION_ID::SCALE);
 				}
 				starting_x_coord += WALL_TILE_SIZE;

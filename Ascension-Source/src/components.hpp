@@ -1079,7 +1079,7 @@ private:
 			SPEAKER_ID::VENUS,
 			{ 600., 628. },
 			{ 84., 84. },
-			TEXTURE_ASSET_ID::PLAYER
+			TEXTURE_ASSET_ID::VENUS
 		);
 		cabin.npcs.push_back(venus);
 
@@ -1145,7 +1145,7 @@ private:
 			SPEAKER_ID::ORION,
 			{ 11000., 308. },
 			{ 84., 84. },
-			TEXTURE_ASSET_ID::PLAYER
+			TEXTURE_ASSET_ID::ORION
 		);
 		forest_2.npcs.push_back(orion);
 
@@ -1253,7 +1253,7 @@ private:
 			SPEAKER_ID::LEO,
 			{ 2064., 1528. },
 			{ 84., 84. },
-			TEXTURE_ASSET_ID::PLAYER
+			TEXTURE_ASSET_ID::LEO
 		);
 		town.npcs.push_back(leo);
 
@@ -1261,7 +1261,7 @@ private:
 			SPEAKER_ID::APOTHECARY,
 			{ 1900., 1910. },
 			{ 84., 84. },
-			TEXTURE_ASSET_ID::PLAYER
+			TEXTURE_ASSET_ID::APOTHECARY
 		);
 		town.npcs.push_back(apothecary);
 

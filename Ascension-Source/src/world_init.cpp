@@ -311,7 +311,7 @@ Entity createSpecificItem(RenderSystem* renderer,
 		}
 	);
 
-	if (id == TEXTURE_ASSET_ID::SPARKLE_1) {
+	if (sprite == TEXTURE_ASSET_ID::SPARKLE_1) {
 		std::cout << "should add to sparkle animation component container" << std::endl;
 		// pause time for SparkleAnimation is in ms
 		registry.sparkleAnimations.insert(entity, SparkleAnimation(13, 8, 2300));
