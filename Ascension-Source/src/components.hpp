@@ -1745,25 +1745,33 @@ private:
 
 		DialogueStage& leoScaleDuring = leoScaleSeq.sequence[QUEST_STAGE::DURING];
 
-		DialogueLine leoScaleDuring_P1, leoScaleDuring_P2;
+		DialogueLine leoScaleDuring_P1, leoScaleDuring_P2, leoScaleDuring_P3;
 		leoScaleDuring_P1.text = "You find anything yet?";
-		leoScaleDuring_P2.text = "I know it might be a lost cause... I really liked that scale though.";
+		leoScaleDuring_P2.text = "I know it might be a lost cause.";
+		leoScaleDuring_P3.text = "I liked that scale though.";
+		// selene, upon picking up the scale: (looks like I won’t be able to get out of here the same way I came in.)
 
 		leoScaleDuring.primary.push_back(leoScaleDuring_P1);
 		leoScaleDuring.primary.push_back(leoScaleDuring_P2);
+		leoScaleDuring.primary.push_back(leoScaleDuring_P3);
 
 		/****************************/
 
 		DialogueStage& leoScaleEnd = leoScaleSeq.sequence[QUEST_STAGE::END];
 
-		DialogueLine leoScaleEnd_P1, leoScaleEnd_P2, leoScaleEnd_P3;
+		DialogueLine leoScaleEnd_P1, leoScaleEnd_P2, leoScaleEnd_P3, leoScaleEnd_P4, leoScaleEnd_P5;
 		leoScaleEnd_P1.text = "Oh, you've returned! Would it be bad if I said I didn't expect you to?";
 		leoScaleEnd_P2.text = "Well, no matter. You're here now, and with that scale intact too.";
-		leoScaleEnd_P3.text = "Here, take these. I fixed up somethign fun with that trinket you gave me earlier. As a thanks";
+		leoScaleEnd_P3.text = "Here, take these.";
+		leoScaleEnd_P4.text = "I fixed up something fun with that trinket you gave me earlier.";
+		leoScaleEnd_P5.text = "As thanks.";
+		// TODO: add the no scale dialogue (check that the player has given the scale away)
 
 		leoScaleEnd.primary.push_back(leoScaleEnd_P1);
 		leoScaleEnd.primary.push_back(leoScaleEnd_P2);
 		leoScaleEnd.primary.push_back(leoScaleEnd_P3);
+		leoScaleEnd.primary.push_back(leoScaleEnd_P4);
+		leoScaleEnd.primary.push_back(leoScaleEnd_P5);
 
 		/****************************/
 	/*********** END LEO ***********/
@@ -1778,9 +1786,10 @@ private:
 
 		DialogueLine coinsEndOrion_P1, coinsEndOrion_P2, coinsEndOrion_P3, coinsEndOrion_P4;
 		coinsEndOrion_P1.text = "Hey, don't believe I've seen your face 'round here before.";
-		coinsEndOrion_P2.text = "Well, I guess I don't come down here that often...";
+		coinsEndOrion_P2.text = "Well, I guess I don't come down here that often.";
 		coinsEndOrion_P3.text = "I'm Orion, a starseeker from up above. What might you be up to today?";
-		coinsEndOrion_P4.text = "Medicine, is it? I'm afraid I don't have any on hand, but I can offer you a few scales.";
+		coinsEndOrion_P4.text = "...Medicine, is it? I'm afraid I don't have any on hand, but I can offer you a few scales.";
+		// world dialogue: "Orion hands you 10 scales."
 
 		coinsEndOrion.primary.push_back(coinsEndOrion_P1);
 		coinsEndOrion.primary.push_back(coinsEndOrion_P2);
@@ -1810,7 +1819,7 @@ private:
 		DialogueStage& orionScaleDuring = orionScaleSeq.sequence[QUEST_STAGE::DURING];
 		
 		DialogueLine orionScaleDuring_P1;
-		orionScaleDuring_P1.text = "Oh, hello again. What are you up to? "; // default line
+		orionScaleDuring_P1.text = "Oh, hello again. What are you up to?"; // default line
 
 		orionScaleDuring.primary.push_back(orionScaleDuring_P1);
 
@@ -1822,12 +1831,12 @@ private:
 
 		DialogueLine orionScaleEnd_P1, orionScaleEnd_P2, orionScaleEnd_Y1, orionScaleEnd_Y2, orionScaleEnd_Y3, orionScaleEnd_Y4, orionScaleEnd_Y5, orionScaleEnd_N1;
 		orionScaleEnd_P1.text = "My, what's that you're holding? It's so... pretty. Is it important to you?";
-		orionScaleEnd_P2.text = "Might you consider parting with it? I think my little girl would really like that.";
+		orionScaleEnd_P2.text = "If not, might you consider parting with it? I think my little girl would really like it.";
 
 		orionScaleEnd_Y1.text = "You have my gratitude. Little Callie's going to be thrilled to receive this.";
-		orionScaleEnd_Y2.text = "Here, how about I give you this? It's somethign of a good luck charm to me.";
+		orionScaleEnd_Y2.text = "Here, how about I give you this? It's something of a good luck charm to me.";
 		orionScaleEnd_Y3.text = "This is a small painting of our kingdom under the sun. Seems simple, but it's the story that captured my heart.";
-		orionScaleEnd_Y4.text = "They say that, in a time of despair, when the land was torn apart, the king--we called him the sunseeker--the king himself held the kingdom together and rebuilt it form the ground up.";
+		orionScaleEnd_Y4.text = "They say that, in a time of despair, when the land was torn apart, the king himself held the kingdom together and rebuilt it from the ground up.";
 		orionScaleEnd_Y5.text = "Anyways, what I'm saying is, mayhap it will bring you hope as well.";
 
 		orionScaleEnd_N1.text = "I see. That's a shame.";
@@ -1855,7 +1864,7 @@ private:
 		
 		DialogueLine apothecaryStart_P1, apothecaryStart_P2, apothecaryStart_P3, apothecaryStart_P4;
 		apothecaryStart_P1.text = "What can I do for you?";
-		apothecaryStart_P2.text = "Medicine, is that right? It'll be 50  scales. I hate to raise  the price, but the woods have been getting real dangerous recently.";
+		apothecaryStart_P2.text = "Medicine, is that right? It'll be 50 scales. I hate to raise the price, but the woods have been getting real dangerous recently.";
 		apothecaryStart_P3.text = "As you can imagine, nobody is willing to chance it in there just for some herbs";
 		apothecaryStart_P4.text = "(I really need that medicine. There must be something I can do around town).";
 		apothecaryStart_P4.playerSpeaking = true;
@@ -1871,6 +1880,7 @@ private:
 
 		DialogueLine apothecaryDuring_P1;
 		apothecaryDuring_P1.text = "Sorry, miss. Like I said, it's 50 scales for the medicine.";
+		// optional dialogue from selene: (I'll have to find a way to pay for it somehow)
 
 		apothecaryDuring.primary.push_back(apothecaryDuring_P1);
 
@@ -1880,7 +1890,8 @@ private:
 
 		DialogueLine apothecaryEnd_P1, apothecaryEnd_P2, apothecaryEnd_P3;
 		apothecaryEnd_P1.text = "Yep, that sure looks like 50 scales. Here you go.";
-		apothecaryEnd_P2.text = "You don't seem like you're from very high up, didn't think you could afford it.";
+		// world dialogue: "The apothecary hands you a small pouch."
+		apothecaryEnd_P2.text = "You don't seem like you're from very high up, so I didn't think you could afford it.";
 		apothecaryEnd_P3.text = "Won't ask you where you got it from though.";
 
 		apothecaryEnd.primary.push_back(apothecaryEnd_P1);
