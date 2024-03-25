@@ -299,10 +299,10 @@ void stepPlayerMovement(float elapsed_ms) {
 		}
 
 		// running sound fx
+		GameManager& gm = registry.gameManagers.components[0];
 		if (!physics.inAir && abs(physics.velocity.x) > 100) {
 			player.is_running = true;
-		}
-		else {
+		} else {
 			player.is_running = false;
 		}
 	}

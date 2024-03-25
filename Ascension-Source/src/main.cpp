@@ -74,8 +74,7 @@ int main()
 		world.handle_collisions();
 		aiSystem.step(elapsed_ms, &renderer);
 		animationSystem.step(elapsed_ms, renderer);
-		renderer.draw();
-		
+		renderer.draw();		
 	}
 
 	return EXIT_SUCCESS;
