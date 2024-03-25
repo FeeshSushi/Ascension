@@ -158,7 +158,11 @@ class RenderSystem {
 			sparkle_textures_path("Sparkle_Frame_10.png"),
 			sparkle_textures_path("Sparkle_Frame_11.png"),
 			sparkle_textures_path("Sparkle_Frame_12.png"),
-			sparkle_textures_path("Sparkle_Frame_13.png")
+			sparkle_textures_path("Sparkle_Frame_13.png"),
+
+			textures_path("leo.png"),
+			textures_path("apothecary.png"),
+			textures_path("venus.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
