@@ -166,7 +166,7 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 			/*std::cout << "current frame: " << runAnimation.currentFrame << std::endl;*/
 			renderRequestsContainer.remove(entity);
 			renderRequestsContainer.insert(entity, {
-				allEntityRunFrameVectors[jumpUpAnimation.runFrameVectorIndex][jumpUpAnimation.currentFrame],
+				allAnimationsVector[jumpUpAnimation.runFrameVectorIndex][jumpUpAnimation.currentFrame],
 							EFFECT_ASSET_ID::TEXTURED,
 							GEOMETRY_BUFFER_ID::SPRITE
 				});

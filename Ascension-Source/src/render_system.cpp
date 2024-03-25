@@ -595,7 +595,7 @@ void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& 
 	// draw text background
 	drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, {window_width_px / 4, 440}, {640, 240}, glm::mat4(1.0f));
 	// split the string up and render screen
-	float width_bounds = 440.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 620.f, scale = 0.6f;
+	float width_bounds = 420.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 620.f, scale = 0.6f;
 	float line_width = 0.f, word_width = 0.f;
 	std::string line = "", next_word = "";
 
