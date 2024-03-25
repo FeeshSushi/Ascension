@@ -143,6 +143,27 @@ class RenderSystem {
 			attack_slash_textures_path("Slash_Frame_4.png"),
 			attack_slash_textures_path("Slash_Frame_5.png"),
 
+			textures_path("orion.png"),
+			textures_path("starseeker_statue.png"),
+
+			sparkle_textures_path("Sparkle_Frame_1.png"),
+			sparkle_textures_path("Sparkle_Frame_2.png"),
+			sparkle_textures_path("Sparkle_Frame_3.png"),
+			sparkle_textures_path("Sparkle_Frame_4.png"),
+			sparkle_textures_path("Sparkle_Frame_5.png"),
+			sparkle_textures_path("Sparkle_Frame_6.png"),
+			sparkle_textures_path("Sparkle_Frame_7.png"),
+			sparkle_textures_path("Sparkle_Frame_8.png"),
+			sparkle_textures_path("Sparkle_Frame_9.png"),
+			sparkle_textures_path("Sparkle_Frame_10.png"),
+			sparkle_textures_path("Sparkle_Frame_11.png"),
+			sparkle_textures_path("Sparkle_Frame_12.png"),
+			sparkle_textures_path("Sparkle_Frame_13.png"),
+
+			textures_path("leo.png"),
+			textures_path("apothecary.png"),
+			textures_path("venus.png"),
+			textures_path("rope.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -193,7 +214,7 @@ public:
 	void renderText(const std::string& text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans);
 	void drawSpriteToScreen(const TEXTURE_ASSET_ID texture, vec2 position, vec2 scale, const glm::mat4& trans);
 
-	void drawDialogue(const std::string& dialogue);
+	void drawDialogue(const std::string& dialogue, const std::string& speaker, bool conditional);
 
 	double clockToMilliseconds(clock_t ticks);
 
@@ -228,7 +249,6 @@ private:
 	GLuint m_screen_shaderProgram;
 	GLuint m_screen_VAO;
 	GLuint m_screen_VBO;
-
 };
 
 bool loadEffectFromFile(

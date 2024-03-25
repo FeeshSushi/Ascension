@@ -137,7 +137,7 @@ Entity createNPC(RenderSystem* renderer, NPCData data) {
 	registry.renderRequests.insert(
 		entity,
 		{
-			TEXTURE_ASSET_ID::PLAYER,
+			data.sprite,
 			EFFECT_ASSET_ID::TEXTURED,
 			GEOMETRY_BUFFER_ID::SPRITE
 		}
@@ -278,7 +278,7 @@ Entity createSpecificItem(RenderSystem* renderer,
 							TEXTURE_ASSET_ID sprite,
 							ITEM_CONDITION_ID id
 						) {
-	auto entity = Entity();
+	Entity entity;
 
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
@@ -298,14 +298,9 @@ Entity createSpecificItem(RenderSystem* renderer,
 
 	Collider& collider = registry.colliders.emplace(entity);
 	collider.hull = Collider::getSquareHull(motion);
-	/******************TEMPORARY CODE*******************/
-	Item& item = registry.items.insert(
-		entity,
-		{
-			id
-		}
-	);
-	/******************TEMPORARY CODE*******************/
+
+	Item& item = registry.items.emplace(entity);
+	item.item_id = id;
 
 	registry.renderRequests.insert(
 		entity,
@@ -315,6 +310,12 @@ Entity createSpecificItem(RenderSystem* renderer,
 			GEOMETRY_BUFFER_ID::SPRITE
 		}
 	);
+
+	if (sprite == TEXTURE_ASSET_ID::SPARKLE_1) {
+		std::cout << "should add to sparkle animation component container" << std::endl;
+		// pause time for SparkleAnimation is in ms
+		registry.sparkleAnimations.insert(entity, SparkleAnimation(13, 8, 2300));
+	}
 
 	registry.foreLevelObjs.emplace(entity);
 	registry.levelElements.emplace(entity);
@@ -331,15 +332,6 @@ Entity createDamage(RenderSystem* renderer, vec2 position, vec2 scale, float ang
 	Collider& collider = registry.colliders.emplace(entity);
 	collider.hull = Collider::getSquareHull(motion);
 	auto& physics = registry.physicsObjs.emplace(entity);
-
-	//registry.renderRequests.insert(
-	//	entity,
-	//	{
-	//		TEXTURE_ASSET_ID::APPLE,
-	//		EFFECT_ASSET_ID::TEXTURED,
-	//		GEOMETRY_BUFFER_ID::SPRITE
-	//	}
-	//);
 
 	registry.foreLevelObjs.emplace(entity);
 	registry.dmgTimers.emplace(entity);

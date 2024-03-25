@@ -141,18 +141,35 @@ struct InvincibilityTimer {
 	}
 };
 
+struct SparkleAnimation {
+	int numFrames;
+	int animationVectorIndex;
+	float frameSpeed = (1.f / 24.f) * 1000.f;
+	float currTime = 0.f;
+	int currentFrame = 0;
+	float pauseTimeMs = 4000;
+	float pauseTimer = 0;
+	bool paused = false;
+
+	SparkleAnimation(int numFrames, int index, float pauseTime) {
+		this->numFrames = numFrames;
+		this->animationVectorIndex = index;
+		this->pauseTimeMs = pauseTime;
+	}
+};
+
 struct AttackAnimation {
 	int numFrames;
 	float frameSpeed = (1.f / 24.f) * 1000.f;
 	float currTime = 0.f;
 	int currentFrame = 0;
-	int runFrameVectorIndex;
+	int animationVectorIndex;
 	int frameToRenderSwordMesh;
 	int frameToImpulse;
 
 	AttackAnimation(int numFrames, int index, int frameToRenderSwordMesh, int frameToImpulse) {
 		this->numFrames = numFrames;
-		this->runFrameVectorIndex = index;
+		this->animationVectorIndex = index;
 		this->frameToRenderSwordMesh = frameToRenderSwordMesh;
 		this->frameToImpulse = frameToImpulse;
 	};
@@ -698,8 +715,28 @@ enum class TEXTURE_ASSET_ID {
 	SLASH_3 = SLASH_2 + 1,
 	SLASH_4 = SLASH_3 + 1,
 	SLASH_5 = SLASH_4 + 1,
+	ORION = SLASH_5 + 1,
+	STATUE = ORION + 1,
+	SPARKLE_1 = STATUE + 1,
+	SPARKLE_2 = SPARKLE_1 + 1,
+	SPARKLE_3 = SPARKLE_2 + 1,
+	SPARKLE_4 = SPARKLE_3 + 1,
+	SPARKLE_5 = SPARKLE_4 + 1,
+	SPARKLE_6 = SPARKLE_5 + 1,
+	SPARKLE_7 = SPARKLE_6 + 1,
+	SPARKLE_8 = SPARKLE_7 + 1,
+	SPARKLE_9 = SPARKLE_8 + 1,
+	SPARKLE_10 = SPARKLE_9 + 1,
+	SPARKLE_11 = SPARKLE_10 + 1,
+	SPARKLE_12 = SPARKLE_11 + 1,
+	SPARKLE_13 = SPARKLE_12 + 1,
 
-	TEXTURE_COUNT = SLASH_5 + 1,
+	LEO = SPARKLE_13 + 1,
+	APOTHECARY = LEO + 1,
+	VENUS = APOTHECARY + 1,
+	ROPE = VENUS + 1,
+
+	TEXTURE_COUNT = ROPE + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -787,8 +824,24 @@ const std::vector<TEXTURE_ASSET_ID> attackSlashFrames{
 	TEXTURE_ASSET_ID::SLASH_5
 };
 
-const std::vector< std::vector<TEXTURE_ASSET_ID>> allEntityRunFrameVectors{
-	//when initializing a RunAnimation component for an entity, make sure the vector number corresponds
+const std::vector<TEXTURE_ASSET_ID> itemSparkleFrames{
+	TEXTURE_ASSET_ID::SPARKLE_1,
+	TEXTURE_ASSET_ID::SPARKLE_2,
+	TEXTURE_ASSET_ID::SPARKLE_3,
+	TEXTURE_ASSET_ID::SPARKLE_4,
+	TEXTURE_ASSET_ID::SPARKLE_5,
+	TEXTURE_ASSET_ID::SPARKLE_6,
+	TEXTURE_ASSET_ID::SPARKLE_7,
+	TEXTURE_ASSET_ID::SPARKLE_8,
+	TEXTURE_ASSET_ID::SPARKLE_9,
+	TEXTURE_ASSET_ID::SPARKLE_10,
+	TEXTURE_ASSET_ID::SPARKLE_11,
+	TEXTURE_ASSET_ID::SPARKLE_12,
+	TEXTURE_ASSET_ID::SPARKLE_13
+};
+
+const std::vector< std::vector<TEXTURE_ASSET_ID>> allAnimationsVector{
+	//when initializing an animation component for an entity, make sure the vector number corresponds
 	// to the index here
 	playerRunFrames,
 	evilTreeRunFrames,
@@ -797,7 +850,8 @@ const std::vector< std::vector<TEXTURE_ASSET_ID>> allEntityRunFrameVectors{
 	playerDeathFrames,
 	playerAttackFrames,
 	playerAttackUpFrames,
-	attackSlashFrames
+	attackSlashFrames,
+	itemSparkleFrames
 };
 
 enum class EFFECT_ASSET_ID {
@@ -924,7 +978,7 @@ private:
 		vec2 scale,
 		TEXTURE_ASSET_ID sprite
 	) {
-		NPCData data = NPCData();
+		NPCData data;
 		data.speaker = speaker;
 		data.position = position;
 		data.scale = scale;
@@ -1026,7 +1080,7 @@ private:
 			SPEAKER_ID::VENUS,
 			{ 600., 628. },
 			{ 84., 84. },
-			TEXTURE_ASSET_ID::PLAYER
+			TEXTURE_ASSET_ID::VENUS
 		);
 		cabin.npcs.push_back(venus);
 
@@ -1092,7 +1146,7 @@ private:
 			SPEAKER_ID::ORION,
 			{ 11000., 308. },
 			{ 84., 84. },
-			TEXTURE_ASSET_ID::PLAYER
+			TEXTURE_ASSET_ID::ORION
 		);
 		forest_2.npcs.push_back(orion);
 
@@ -1200,7 +1254,7 @@ private:
 			SPEAKER_ID::LEO,
 			{ 2064., 1528. },
 			{ 84., 84. },
-			TEXTURE_ASSET_ID::PLAYER
+			TEXTURE_ASSET_ID::LEO
 		);
 		town.npcs.push_back(leo);
 
@@ -1208,7 +1262,7 @@ private:
 			SPEAKER_ID::APOTHECARY,
 			{ 1900., 1910. },
 			{ 84., 84. },
-			TEXTURE_ASSET_ID::PLAYER
+			TEXTURE_ASSET_ID::APOTHECARY
 		);
 		town.npcs.push_back(apothecary);
 
@@ -1387,6 +1441,7 @@ private:
 		};
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::COINS_FROM_ORION);
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::BUY_MEDICINE);
+		findBrooch.childQuests.push_back((int)QUEST_INDEX::STEAL_MONEY);
 		findBrooch.name = "Find the bird who stole Venus's brooch";
 	}
 
@@ -1731,6 +1786,17 @@ private:
 		orionScaleStart.primary.push_back(orionScaleStart_P1);
 		orionScaleStart.primary.push_back(orionScaleStart_P2);
 		orionScaleStart.primary.push_back(orionScaleStart_P3);
+
+		/****************************/
+
+		DialogueStage& orionScaleDuring = orionScaleSeq.sequence[QUEST_STAGE::DURING];
+		
+		DialogueLine orionScaleDuring_P1, orionScaleDuring_P2;
+		orionScaleDuring_P1.text = "Hey! Any luck finding anything?";
+		orionScaleDuring_P2.text = "No? Ah, thanks for trying. Of course, do let me know if you do find anything worth writing home about.";
+
+		orionScaleDuring.primary.push_back(orionScaleDuring_P1);
+		orionScaleDuring.primary.push_back(orionScaleDuring_P2);
 
 		/****************************/
 
