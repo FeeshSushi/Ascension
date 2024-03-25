@@ -1566,8 +1566,9 @@ private:
 		berriesStart.autoTrigger = true;
 
 		DialogueLine berriesStart_P1, berriesStart_P2, berriesStart_P3;
-		berriesStart_P1.text = "Rise and shine! I've prepared some bread and fruit on the table, if you'd like to join me for breakfast.";
-		berriesStart_P2.text = "We're running low on supplies again... could you please help me gather some more fruit?";
+		berriesStart_P1.text = "Rise and shine. I’ve prepared bread and fruit on the table, if you’d like to join me for breakfast.";
+		// world dialogue after inspecting table: "You grab an apple and a loaf of bread off the table and start eating."
+		berriesStart_P2.text = "We're running low on supplies again... Could you please help me gather some more fruit?";
 		berriesStart_P3.text = "I would love to go outside with you and enjoy the sun, but I'm feeling a bit under the weather again today... Sorry.";
 
 		berriesStart.primary.push_back(berriesStart_P1);
@@ -1578,21 +1579,17 @@ private:
 
 		DialogueStage& berriesDuring = berriesSeq.sequence[QUEST_STAGE::DURING];
 
-		DialogueLine berriesDuring_P1, berriesDuring_P2, berriesDuring_P3;
+		DialogueLine berriesDuring_P1;
 		berriesDuring_P1.text = "All we need are a few apples and berries. I can take care of the baking for you here!";
-		berriesDuring_P2.text = "There should be some on the trees outside, if you take a look.";
-		berriesDuring_P3.text = "Good luck!";
 
 		berriesDuring.primary.push_back(berriesDuring_P1);
-		berriesDuring.primary.push_back(berriesDuring_P2);
-		berriesDuring.primary.push_back(berriesDuring_P3);
 
 		/****************************/
 
 		DialogueStage& berriesEnd = berriesSeq.sequence[QUEST_STAGE::END];
 
 		DialogueLine berriesEnd_P1;
-		berriesEnd_P1.text = "Nice! You found all the berries!";
+		berriesEnd_P1.text = "Oh, thank you. We can make do for the next couple of days with this much.";
 
 		berriesEnd.primary.push_back(berriesEnd_P1);
 
@@ -1607,8 +1604,8 @@ private:
 
 		DialogueLine broochStart_P1, broochStart_P2, broochStart_P3;
 		broochStart_P1.text = "Oh, before you leave!";
-		broochStart_P2.text = "My brooch, I left it by the window for a moment, and I think a bird flew away with it.";
-		broochStart_P3.text = "It's a bit hefty for a bird of that size, so I can't imagine it got very far. Please let me know if you see it out there!";
+		broochStart_P2.text = "My brooch, I left it by the window for a moment, and a bird flew away with it.";
+		broochStart_P3.text = "It's a bit hefty for a bird of that size, so I can't imagine it got very far. Please let me know if you see it out there.";
 
 		broochStart.primary.push_back(broochStart_P1);
 		broochStart.primary.push_back(broochStart_P2);
@@ -1619,7 +1616,7 @@ private:
 		DialogueStage& broochDuring = broochSeq.sequence[QUEST_STAGE::DURING];
 		
 		DialogueLine broochDuring_P1;
-		broochDuring_P1.text = "I hope my brooch is still nearby...";
+		broochDuring_P1.text = "I hope it’s still nearby… Hm? Oh, I mean my brooch.";
 
 		broochDuring.primary.push_back(broochDuring_P1);
 
@@ -1628,8 +1625,9 @@ private:
 		DialogueStage& broochEnd = broochSeq.sequence[QUEST_STAGE::END];
 
 		DialogueLine broochEnd_P1, broochEnd_P2, broochEnd_P3;
-		broochEnd_P1.text = "Ah, you found it! You're always so reliable. I can't imagine what I'd do without you!";
+		broochEnd_P1.text = "Ah, you found it! You're always so reliable. I can't imagine what I'd do without you.";
 		broochEnd_P2.text = "It's all dusty... I suppose I'll have to clean and polish it later.";
+		// world dialogue: "Venus coughs lightly."
 		broochEnd_P3.text = "Ahaha, it looks like that was a bit too much excitement for the day.";
 
 		broochEnd.primary.push_back(broochEnd_P1);
@@ -1672,8 +1670,9 @@ private:
 		gadgetStart.autoTrigger = true;
 
 		DialogueLine gadgetStart_P1, gadgetStart_P2;
-		gadgetStart_P1.text = "Look, I found this strange contraption while rummaging through the cabinets. It looks interesting, but it has me stumped.";
-		gadgetStart_P2.text = "I was wondering if you could find some use for it?";
+		gadgetStart_P1.text = "Look, I found this strange contraption while rummaging through the cabinets.";
+		gadgetStart_P2.text = "It looks interesting, but it has me stumped. Maybe you could find some use for it?";
+		// selene: "(...I have nothing better to do. Might as well head into town)"
 
 		gadgetStart.primary.push_back(gadgetStart_P1);
 		gadgetStart.primary.push_back(gadgetStart_P2);
@@ -1703,10 +1702,14 @@ private:
 		DialogueStage& gadgetEndLeo = gadgetSeqLeo.sequence[QUEST_STAGE::END];
 		gadgetEndLeo.autoTrigger = true;
 
-		DialogueLine gadgetEndLeo_P1;
-		gadgetEndLeo_P1.text = "Name's Leo, by the way. I like interesting things! And also making interesting things.";
+		DialogueLine gadgetEndLeo_P1, gadgetEndLeo_P2, gadgetEndLeo_P3;
+		gadgetEndLeo_P1.text = "Name's Leo, by the way.";
+		gadgetEndLeo_P2.text = "I like interesting things.";
+		gadgetEndLeo_P3.text = "And also making interesting things.";
 
 		gadgetEndLeo.primary.push_back(gadgetEndLeo_P1);
+		gadgetEndLeo.primary.push_back(gadgetEndLeo_P2);
+		gadgetEndLeo.primary.push_back(gadgetEndLeo_P3);
 
 		/****************************/
 
@@ -1717,14 +1720,26 @@ private:
 		DialogueStage& leoScaleStart = leoScaleSeq.sequence[QUEST_STAGE::START];
 		leoScaleStart.autoTrigger = true;
 
-		DialogueLine leoScaleStart_P1, leoScaleStart_P2, leoScaleStart_P3;
-		leoScaleStart_P1.text = "Say, if you're not busy. Hear me out?";
-		leoScaleStart_P2.text = "I was studying this glittering blue scale I found the other day, but I dropped it. Down the drain. When I went to clean it. Oops.";
-		leoScaleStart_P3.text = "Anyways, here's the key to the sewers. Could you take a look for me? Best of luck!";
+		DialogueLine leoScaleStart_P1, leoScaleStart_P2, leoScaleStart_P3, leoScaleStart_P4, leoScaleStart_P5, leoScaleStart_P6, leoScaleStart_P7, leoScaleStart_P8, leoScaleStart_P9;
+		leoScaleStart_P1.text = "Say, if you're not busy.";
+		leoScaleStart_P2.text = "Hear me out ?";
+		leoScaleStart_P3.text = "I was studying this, this glittering blue scale I found the other day.";
+		leoScaleStart_P4.text = "But I dropped it.";
+		leoScaleStart_P5.text = "Down the drain.";
+		leoScaleStart_P6.text = "When I went to clean it.";
+		leoScaleStart_P7.text = "Oops.";
+		leoScaleStart_P8.text = "Anyways, here's the key to the sewers.";
+		leoScaleStart_P9.text = "Best of luck!";
 
 		leoScaleStart.primary.push_back(leoScaleStart_P1);
 		leoScaleStart.primary.push_back(leoScaleStart_P2);
 		leoScaleStart.primary.push_back(leoScaleStart_P3);
+		leoScaleStart.primary.push_back(leoScaleStart_P4);
+		leoScaleStart.primary.push_back(leoScaleStart_P5);
+		leoScaleStart.primary.push_back(leoScaleStart_P6);
+		leoScaleStart.primary.push_back(leoScaleStart_P7);
+		leoScaleStart.primary.push_back(leoScaleStart_P8);
+		leoScaleStart.primary.push_back(leoScaleStart_P9);
 
 		/****************************/
 
@@ -1734,9 +1749,8 @@ private:
 		leoScaleDuring_P1.text = "You find anything yet?";
 		leoScaleDuring_P2.text = "I know it might be a lost cause... I really liked that scale though.";
 
-		leoScaleDuring.primary.push_back(berriesDuring_P1);
-		leoScaleDuring.primary.push_back(berriesDuring_P2);
-		leoScaleDuring.primary.push_back(berriesDuring_P3);
+		leoScaleDuring.primary.push_back(leoScaleDuring_P1);
+		leoScaleDuring.primary.push_back(leoScaleDuring_P2);
 
 		/****************************/
 
@@ -1795,12 +1809,10 @@ private:
 
 		DialogueStage& orionScaleDuring = orionScaleSeq.sequence[QUEST_STAGE::DURING];
 		
-		DialogueLine orionScaleDuring_P1, orionScaleDuring_P2;
-		orionScaleDuring_P1.text = "Hey! Any luck finding anything?";
-		orionScaleDuring_P2.text = "No? Ah, thanks for trying. Of course, do let me know if you do find anything worth writing home about.";
+		DialogueLine orionScaleDuring_P1;
+		orionScaleDuring_P1.text = "Oh, hello again. What are you up to? "; // default line
 
 		orionScaleDuring.primary.push_back(orionScaleDuring_P1);
-		orionScaleDuring.primary.push_back(orionScaleDuring_P2);
 
 		/****************************/
 
@@ -1913,22 +1925,20 @@ private:
 		simpleLines = {
 			{  
 				SPEAKER_ID::VENUS, 
-				{ "Taking a break from your adventures?",
-					"Remember to get some rest, yeah?" }
+				{ "Taking a break from your adventures?" }
 			},
 			{
 				SPEAKER_ID::LEO,
-				{ "Hmm.. what if I..",
-					"No, no.. that's not right. How about..."}
+				{ "Hmm.. What if I..",
+					"No, no.. that's not right. How about-"}
 			},
 			{
 				SPEAKER_ID::ORION,
-				{ "Oh, hello again. What are you up to? "}
+				{ "Oh, hello again. What are you up to? "} // make sure this is not triggered before his introductory dialogue
 			},
 			{
 				SPEAKER_ID::APOTHECARY,
-				{ "Off on your adventures again, eh?",
-					"Stay safe out there." }
+				{ "What can I help you with?" }
 			},
 		};
 	}
