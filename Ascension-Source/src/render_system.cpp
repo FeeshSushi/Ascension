@@ -443,16 +443,6 @@ void RenderSystem::draw()
 	Player& player = registry.players.get(registry.players.entities[0]);
 	std::string lives_string = std::to_string(player.health);
 	renderText("HP: " + lives_string, 0.0f, window_height_px - 50, 1.0f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
-	// time to execute draw -- turn clock ticks into ms and add to running counter
-	clock_t end_time = clock() - start_time;
-	double ms = clockToMilliseconds(end_time);
-	delta_t += ms;
-	frames++;
-	if (delta_t > 1000.0) {
-		frames_string = std::to_string(frames);
-		delta_t -= CLOCKS_PER_SEC;
-		frames = 0;
-	}
 	
 	// display initial movement controls
 
@@ -488,11 +478,6 @@ void RenderSystem::draw()
 		registry.drawHelps.remove(entity);
 	}
 
-	// display fps counter if option turned on
-	if (fps.show_fps) {
-		renderText("fps: " + frames_string, window_width_px - 200, window_height_px - 50, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
-	}
-
 	//for (Entity entity : registry.drawEnemyHPs.entities) {
 	//	if (registry.motions.has(entity) && registry.deadlys.has(entity)) {
 	//		Deadly deadly = registry.deadlys.get(entity);
@@ -524,6 +509,22 @@ void RenderSystem::draw()
 				renderText(questName, 16.f, startY, 0.4f, renderColour, glm::mat4(1.0f));
 			}
 		}	
+	}
+
+	// time to execute draw -- turn clock ticks into ms and add to running counter
+	clock_t end_time = clock() - start_time;
+	double ms = clockToMilliseconds(end_time);
+	delta_t += ms;
+	frames++;
+	if (delta_t > 1000.0) {
+		frames_string = std::to_string(frames);
+		delta_t -= CLOCKS_PER_SEC;
+		frames = 0;
+	}
+
+	// display fps counter if option turned on
+	if (fps.show_fps) {
+		renderText("fps: " + frames_string, window_width_px - 200, window_height_px - 50, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	}
 
 	// flicker-free display with a double buffer
@@ -595,7 +596,7 @@ void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& 
 	// draw text background
 	drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, {window_width_px / 4, 440}, {640, 240}, glm::mat4(1.0f));
 	// split the string up and render screen
-	float width_bounds = 420.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 620.f, scale = 0.6f;
+	float width_bounds = 430.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 620.f, scale = 0.6f;
 	float line_width = 0.f, word_width = 0.f;
 	std::string line = "", next_word = "";
 
