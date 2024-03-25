@@ -116,17 +116,40 @@ GLFWwindow* WorldSystem::create_window() {
 		return nullptr;
 	}
 
+	// music
 	background_music = Mix_LoadWAV(audio_path("DANCE_OF_THE_PIXIES_-_IDLE.wav").c_str());
 	cabin_background_music = Mix_LoadWAV(audio_path("DANCE_OF_THE_PIXIES_-_CHASE.wav").c_str());
 	chicken_dead_sound = Mix_LoadWAV(audio_path("chicken_dead.wav").c_str());
 	chicken_eat_sound = Mix_LoadWAV(audio_path("chicken_eat.wav").c_str());
 
-	if (background_music == nullptr || chicken_dead_sound == nullptr || chicken_eat_sound == nullptr) {
-		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n make sure the data directory is present",
+	if (background_music == nullptr || cabin_background_music == nullptr || chicken_dead_sound == nullptr || chicken_eat_sound == nullptr) {
+		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n make sure the data directory is present\n",
 			audio_path("DANCE_OF_THE_PIXIES_-_IDLE.wav").c_str(),
 			audio_path("DANCE_OF_THE_PIXIES_-_CHASE.wav").c_str(),
 			audio_path("chicken_dead.wav").c_str(),
 			audio_path("chicken_eat.wav").c_str());
+		return nullptr;
+	}
+
+	// sound effects
+	door_open = Mix_LoadWAV(sfx_audio_path("sfx_door_open.wav").c_str());
+	door_close = Mix_LoadWAV(sfx_audio_path("sfx_door_close.wav").c_str());
+	door_shop = Mix_LoadWAV(sfx_audio_path("sfx_door_shop.wav").c_str());
+	sword_swing = Mix_LoadWAV(sfx_audio_path("sfx_sword_swing.wav").c_str());
+	interactable_item = Mix_LoadWAV(sfx_audio_path("sfx_interactable_item.wav").c_str());
+	landing = Mix_LoadWAV(sfx_audio_path("sfx_landing.wav").c_str());
+	damage_taken = Mix_LoadWAV(sfx_audio_path("sfx_damage_taken.wav").c_str());
+	run_grass = Mix_LoadWAV(sfx_audio_path("sfx_run_grass.wav").c_str());
+	run_stone = Mix_LoadWAV(sfx_audio_path("sfx_run_stone.wav").c_str());
+
+	// TODO: add other sound fx to printed string
+	if (door_open == nullptr || door_close == nullptr || door_shop == nullptr || sword_swing == nullptr || interactable_item == nullptr ||
+		landing == nullptr || damage_taken == nullptr || run_grass == nullptr || run_stone == nullptr) {
+		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n %s\n make sure the data directory is present\n",
+			sfx_audio_path("sfx_door_open.wav").c_str(),
+			sfx_audio_path("sfx_door_close.wav").c_str(),
+			sfx_audio_path("sfx_door_shop.wav").c_str(),
+			sfx_audio_path("sfx_sword_swing.wav").c_str());
 		return nullptr;
 	}
 
@@ -274,6 +297,20 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		playerCom.in_battle = true;
 	}
 	stepBackgrounds();
+	Physics& playerPhys = registry.physicsObjs.get(registry.players.entities[0]);
+	if (playerPhys.velocity.y == 0 && playerCom.jump_sound) {
+		Mix_PlayChannel(1, landing, 0);
+		playerCom.jump_sound = false;
+	}
+
+	if (playerCom.is_running) {
+		if (Mix_Playing(0) == 0) {
+			Mix_PlayChannel(0, run_grass, -1);
+		}
+	} 
+	else {
+		Mix_HaltChannel(0);
+	}
 
 	std::stringstream title_ss;
 
@@ -985,7 +1022,6 @@ void WorldSystem::transitionLevel(Transition& t) {
 
 void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 	Speaker& speaker = registry.speakers.get(entity_other);
-
 	GameManager& gm = registry.gameManagers.get(gameManager);
 	QuestManager& qm = registry.questmanagers.get(gameManager);
 	// break into complex dialogue
@@ -1144,11 +1180,13 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 	} 
 	else if (interactable.type == INTERACTABLE_TYPE_ID::DOOR) {
 		Transition& transition = registry.transitions.get(entity_other);
+		Mix_PlayChannel(-1, door_open, 0);
 		transitionLevel(transition);
 
 	} 
 	else if (interactable.type == INTERACTABLE_TYPE_ID::ITEM) {
 		Item& item = registry.items.get(entity_other);
+		Mix_PlayChannel(-1, interactable_item, 0);
 		addToInventory(item);
 		checkQuests(false);
 		if (interactable.disappears) {
@@ -1170,6 +1208,7 @@ void WorldSystem::handle_collisions() {
 		// For now, we are only interested in collisions that involve the chicken
 		if (registry.players.has(entity)) {
 			Player& playerComponent = registry.players.get(entity);
+			Motion& playerMotion = registry.motions.get(entity);
 
 			if (registry.interactables.has(entity_other)) {
 				// registry.drawHelps.emplace_with_duplicates(entity_other);
@@ -1217,6 +1256,7 @@ void WorldSystem::handle_collisions() {
 						if (registry.projectiles.has(entity)) {
 							registry.remove_all_components_of(entity_other);
 						}
+						Mix_PlayChannel(3, damage_taken, 0);
 					}
 				}
 				else {
@@ -1425,6 +1465,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 					}
 				}			
 			}
+			Mix_PlayChannel(2, sword_swing, 0);
 		}
 	}
 

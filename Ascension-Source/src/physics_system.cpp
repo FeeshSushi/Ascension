@@ -3,6 +3,7 @@
 #include "world_init.hpp"
 #include <iostream>
 
+
 // Returns the local bounding coordinates scaled by the current size of the entity
 vec2 get_bounding_box(const Motion& motion)
 {
@@ -296,6 +297,14 @@ void stepPlayerMovement(float elapsed_ms) {
 			physics.targetVelocity = { 0.f, 0.f };
 			physics.velocity = { 0.f, 0.f };
 		}
+
+		// running sound fx
+		if (!physics.inAir && abs(physics.velocity.x) > 100) {
+			player.is_running = true;
+		}
+		else {
+			player.is_running = false;
+		}
 	}
 }
 
@@ -326,6 +335,13 @@ void doGravity(float elapsed_ms, ECSRegistry& registry) {
 		if (registry.players.has(entity) && (physics.velocity.y <= 0)) {
 			Player& playerStr = registry.players.get(entity);
 			playerStr.hurt = false;
+			
+		}
+		// play a jump sound when falling a big distance (850 big enough so sound wont play if you fall down one block)
+		if (registry.players.has(entity) && physics.velocity.y > 750) {
+			// abs(physics.velocity.y) > 850 will play a sound for sure when you hit space bar but will make a sound on ceilings
+			Player& playerStr = registry.players.get(entity);
+			playerStr.jump_sound = true;
 		}
 	}
 }

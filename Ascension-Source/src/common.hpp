@@ -36,6 +36,7 @@ inline std::string attack_slash_textures_path(const std::string& name) { return 
 inline std::string evil_tree_run_textures_path(const std::string& name) { return data_path() + "/textures/evil_tree_run/" + std::string(name); };
 inline std::string sparkle_textures_path(const std::string& name) { return data_path() + "/textures/item_sparkle/" + std::string(name); };
 inline std::string audio_path(const std::string& name) {return data_path() + "/audio/" + std::string(name);};
+inline std::string sfx_audio_path(const std::string& name) { return data_path() + "/audio/sfx/" + std::string(name);};
 inline std::string mesh_path(const std::string& name) {return data_path() + "/meshes/" + std::string(name);};
 inline std::string level_path(const std::string& name) { return data_path() + "/levels/" + std::string(name); };
 inline std::string save_path(const std::string& name) { return data_path() + "/save_data/" + std::string(name); };

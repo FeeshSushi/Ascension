@@ -60,6 +60,10 @@ struct Player
 	int health = 10;
 	bool hurt = false;
 	bool is_up = false;
+
+	// sound effects
+	bool jump_sound = false;
+	bool is_running = false;
 };
 
 struct Stealth
