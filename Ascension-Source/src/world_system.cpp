@@ -170,10 +170,10 @@ void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 			int item = data["quests"]["conditions"][i];
 			qm.conditions[i] = item;
 		}
+		qm.openQuests = {};
 		for (json quest : data["quests"]["open_quests"]) {
 			auto quest_pair = quest.items().begin();
 			int quest_index = std::stoi(quest_pair.key());
-			qm.openQuests = {};
 
 			qm.openQuests.push_back(quest_index);
 			questRegistry.quest_list[quest_index]->stage = (QUEST_STAGE) quest_pair.value();
@@ -959,10 +959,16 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 				Quest& tq = *questRegistry.quest_list[q];
 				QUEST_STAGE stage = tq.stage;
 
+				// check quests 
+				if (stage == QUEST_STAGE::DURING) {
+					checkQuests(true);
+				}
+				stage = tq.stage;
+
 				foundQuest = q;
 
 				//
-				DialogueSequence foundDS = it->second;
+				DialogueSequence& foundDS = it->second;
 
 				// found a quest, now choose which one to display
 				// get the current line
