@@ -437,7 +437,12 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			) {
 			doDialogue(player, entity_speaker);
 		}
-		else if ((playerCom.key_interact || playerCom.key_decline)&& gameManager.state == GAME_STATE::DIALOGUE) {
+		else if (
+			playerPos.x > speakerPos.x - speaker.autoTriggerRadii.x &&
+			playerPos.x < speakerPos.x + speaker.autoTriggerRadii.x &&
+			playerPos.y > speakerPos.y - speaker.autoTriggerRadii.y &&
+			playerPos.y < speakerPos.y + speaker.autoTriggerRadii.y && 
+			(playerCom.key_interact || playerCom.key_decline) && gameManager.state == GAME_STATE::DIALOGUE) {
 			doDialogue(player, entity_speaker);
 		}
 	}
@@ -657,14 +662,13 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::GUARD);
 				}
 				else if (c == 'B' && loadFromNew) {
-					createSpecificItem(renderer, 
+					createSpecificItem(renderer,
 						{ starting_x_coord, line_num * WALL_TILE_SIZE }, 
 						{ 64, 64 }, 
 						true, false, 
 						TEXTURE_ASSET_ID::BLUEBERRY,
 						ITEM_CONDITION_ID::BROOCH);
 				}
-				/*
 				else if (c == 'R' && loadFromNew) {
 					createSpecificItem(renderer,
 						{ starting_x_coord, line_num * WALL_TILE_SIZE },
@@ -673,13 +677,12 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 						TEXTURE_ASSET_ID::APPLE,
 						ITEM_CONDITION_ID::ROPE);
 				}
-				*/
 				else if (c == 'S' && loadFromNew) {
 					createSpecificItem(renderer,
 						{ starting_x_coord, line_num * WALL_TILE_SIZE },
 						{ 64, 64 },
 						true, false,
-						TEXTURE_ASSET_ID::BLUEBERRY,
+						TEXTURE_ASSET_ID::PLAYER_ATTACK_1,
 						ITEM_CONDITION_ID::SCALE);
 				}
 				starting_x_coord += WALL_TILE_SIZE;
@@ -939,7 +942,11 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 	int foundQuest = -1;
 	std::map <QUEST_INDEX, DialogueSequence>::iterator it;
 
-	if (speaker.nextLine == 0 && speaker.complexLine == 0 && !registry.players.get(player).key_decline && gm.state == GAME_STATE::DIALOGUE) {
+	if (speaker.nextLine == 0 && 
+		speaker.complexLine == 0 && 
+		!registry.players.get(player).key_decline && 
+		registry.players.get(player).key_interact &&
+		gm.state == GAME_STATE::DIALOGUE) {
 		gm.state = GAME_STATE::PLAY;
 	}
 	else {
@@ -1086,11 +1093,11 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 	} 
 	else if (interactable.type == INTERACTABLE_TYPE_ID::ITEM) {
 		Item& item = registry.items.get(entity_other);
+		addToInventory(item);
+		checkQuests();
 		if (interactable.disappears) {
 			registry.remove_all_components_of(entity_other);
 		}
-		addToInventory(item);
-		checkQuests();
 	}
 }
 

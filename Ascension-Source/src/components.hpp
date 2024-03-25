@@ -918,7 +918,7 @@ private:
 		vec2 scale,
 		TEXTURE_ASSET_ID sprite
 	) {
-		NPCData data = NPCData();
+		NPCData data;
 		data.speaker = speaker;
 		data.position = position;
 		data.scale = scale;
