@@ -578,6 +578,8 @@ void WorldSystem::checkQuests(bool canComplete) {
 		}
 	}
 
+	saveData.savePlayer();
+	saveData.saveGame();
 }
 
 void WorldSystem::addToInventory(Item& item) {
