@@ -78,7 +78,7 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 					if (registry.physicsObjs.has(entity) && registry.motions.has(entity)) {
 						Physics& physics = registry.physicsObjs.get(entity);
 						Motion motion = registry.motions.get(entity);
-						physics.velocity.x = motion.scale.x > 0 ? 350 : -350;
+						physics.velocity.x = motion.scale.x > 0 ? 500 : -500;
 					}
 				}
 			}
@@ -160,29 +160,36 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 		}
 	}
 
-	//for (Entity entity : jumpUpAnimationContainer.entities) {
-	//	JumpUpAnimation& jumpUpAnimation = jumpUpAnimationContainer.get(entity);
-	//	if (jumpUpAnimation.currTime >= jumpUpAnimation.frameSpeed) {
-	//		/*std::cout << "current frame: " << runAnimation.currentFrame << std::endl;*/
-	//		renderRequestsContainer.remove(entity);
-	//		renderRequestsContainer.insert(entity, {
-	//			allEntityRunFrameVectors[jumpUpAnimation.runFrameVectorIndex][jumpUpAnimation.currentFrame],
-	//						EFFECT_ASSET_ID::TEXTURED,
-	//						GEOMETRY_BUFFER_ID::SPRITE
-	//			});
+	for (Entity entity : jumpUpAnimationContainer.entities) {
+		JumpUpAnimation& jumpUpAnimation = jumpUpAnimationContainer.get(entity);
+		if (jumpUpAnimation.currTime >= jumpUpAnimation.frameSpeed) {
+			/*std::cout << "current frame: " << runAnimation.currentFrame << std::endl;*/
+			renderRequestsContainer.remove(entity);
+			renderRequestsContainer.insert(entity, {
+				allEntityRunFrameVectors[jumpUpAnimation.runFrameVectorIndex][jumpUpAnimation.currentFrame],
+							EFFECT_ASSET_ID::TEXTURED,
+							GEOMETRY_BUFFER_ID::SPRITE
+				});
 
-	//		if (jumpUpAnimation.currentFrame + 1 >= jumpUpAnimation.numFrames) {
-	//			jumpUpAnimation.currentFrame = 0;
-	//		}
-	//		else {
-	//			jumpUpAnimation.currentFrame++;
-	//		}
-	//		jumpUpAnimation.currTime = 0;
-	//	}
-	//	else {
-	//		jumpUpAnimation.currTime += elapsed_ms;
-	//	}
-	//}
+			if (jumpUpAnimation.currentFrame + 1 >= jumpUpAnimation.numFrames) {
+				jumpUpAnimation.currentFrame = 0;
+			}
+			else {
+				jumpUpAnimation.currentFrame++;
+			}
+			jumpUpAnimation.currTime = 0;
+			if (registry.physicsObjs.get(entity).inAir) {
+				std::cout << "in air in frame " << jumpUpAnimation.currentFrame << std::endl;
+			}
+			else {
+				std::cout << "not in air in frame " << jumpUpAnimation.currentFrame << std::endl;
+
+			}
+		}
+		else {
+			jumpUpAnimation.currTime += elapsed_ms;
+		}
+	}
 
 	for (Entity entity : runAnimationContainer.entities) {
 		RunAnimation& runAnimation = runAnimationContainer.get(entity);
