@@ -213,7 +213,59 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	gameManager.stealth = registry.stealth.has(registry.players.entities[0]);
 	
 	
+	// Handle left/right key releases
+	// There was a "bug" previously where if you press the right key while pressing the left key (or vice versa)
+	// The player would moonwalk for a brief period of time because keyboard callback can't detect the key release and key
+	// presses fast enough, this solution uses a timer whenever the left/right keys are released and if the timer
+	// passes a threshold, then the player would stop running, otherwise it will keep running
 	Player& playerCom = registry.players.components[0];
+	if (playerCom.start_key_left_timer) {
+		if (playerCom.key_left_release_timer > 30.f) {
+			if (!playerCom.key_right) {
+				registry.runAnimations.remove(player);
+				registry.renderRequests.remove(player);
+				registry.renderRequests.insert(
+					player,
+					{
+						TEXTURE_ASSET_ID::PLAYER,
+						EFFECT_ASSET_ID::TEXTURED,
+						GEOMETRY_BUFFER_ID::SPRITE
+					}
+				);
+			}
+			playerCom.start_key_left_timer = false;			
+		}
+		playerCom.key_left_release_timer += elapsed_ms_since_last_update;
+	}
+
+	if (playerCom.start_key_right_timer) {
+		if (playerCom.key_right_release_timer > 30.f) {
+			if (!playerCom.key_left) {
+				registry.runAnimations.remove(player);
+				registry.renderRequests.remove(player);
+				registry.renderRequests.insert(
+					player,
+					{
+						TEXTURE_ASSET_ID::PLAYER,
+						EFFECT_ASSET_ID::TEXTURED,
+						GEOMETRY_BUFFER_ID::SPRITE
+					}
+				);
+			}
+			playerCom.start_key_right_timer = false;
+		}
+		playerCom.key_right_release_timer += elapsed_ms_since_last_update;
+	}
+	
+
+	// if you attack while holding down the right/left arrow keys, the key callbacks won't detect
+	// the pressing of the right/left keys afterwards and the player will moonwalk, this fixes that bug
+	if ((playerCom.key_right || playerCom.key_left) && !registry.attackAnimations.has(player) && !registry.attackUpAnimations.has(player)) {
+		if (!registry.runAnimations.has(player)) {
+			registry.runAnimations.insert(player, RunAnimation(10, 0));
+		}
+	}
+
 	
 	if (gameManager.enemiesInBattle.size() == 0) {
 		playerCom.in_battle = false;
@@ -354,8 +406,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 				motion.position.y = player_motion.position.y - (player_motion.scale.y / 2.0);
 			}
 			else if (registry.attackAnimations.has(player)) { // side attacks
-				motion.position.x = player_motion.position.x + (player_motion.scale.x / 2.0);
-				motion.position.y = player_motion.position.y;
+				motion.position.x = player_motion.position.x + (player_motion.scale.x / 1.5);
+				motion.position.y = player_motion.position.y + (player_motion.scale.y / 5.0);
 			}
 			
 	
@@ -396,10 +448,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 				deadly.chaseTimer -= elapsed_ms_since_last_update;
 			}
 		}
-	}
-
-	if (!registry.physicsObjs.get(player).inAir) {
-		registry.jumpUpAnimations.remove(player);
 	}
 
 	for (auto& p : registry.projectiles.entities) {
@@ -495,7 +543,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// reduce window brightness if any of the present chickens is dying
 	screen.darken_screen_factor = 1 - min_counter_ms / 3000;
 
-	// !!! TODO A1: update LightUp timers and remove if time drops below zero, similar to the death counter
 	return true;
 }
 
@@ -621,7 +668,6 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 	if (file.is_open()) {
 		string stringLine;
 		while (getline(file, stringLine)) {
-			//only expecting 0s and 1s
 			for (uint i = 0; i < stringLine.size(); i++) {
 				char c = stringLine[i];
 				if (c == '1' || c == '5' || c == 'r' || c == 'l') {
@@ -665,6 +711,8 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 				else if (c == '7' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::GUARD);
 				}
+				else if (c == 's') {
+					createSpecificItem(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 84.f, 84.f }, true, false, TEXTURE_ASSET_ID::SPARKLE_1);
 				else if (c == 'B' && loadFromNew) {
 					createSpecificItem(renderer,
 						{ starting_x_coord, line_num * WALL_TILE_SIZE }, 
@@ -1164,7 +1212,7 @@ void WorldSystem::handle_collisions() {
 						Physics& physics = registry.physicsObjs.get(entity);
 						physics.velocity.x = (physics.velocity.x > 0) ? -200 : 200;
 						playerComponent.hurt = true;
-						std::cout << "player collided with enemy, should jump back" << std::endl;
+						//std::cout << "player collided with enemy, should jump back" << std::endl;
 						registry.invincibilityTimers.insert(entity, InvincibilityTimer(1000, 6));
 						playerComponent.health--;
 						handleDeath();
@@ -1196,7 +1244,7 @@ void WorldSystem::handle_collisions() {
 				if (!registry.invincibilityTimers.has(entity)) {
 					if (enemy.health > 0) {
 						// decrement hp and knock back
-						registry.invincibilityTimers.insert(entity, InvincibilityTimer(1000, 6));
+						registry.invincibilityTimers.insert(entity, InvincibilityTimer(500, 4));
 						physics.velocity.x = (physics.velocity.x > 0) ? -1000 : 1000;
 						enemy.hurt = true;
 						enemy.health--;
@@ -1208,7 +1256,7 @@ void WorldSystem::handle_collisions() {
 							gm.enemiesInBattle.erase(entity);
 							registry.remove_all_components_of(entity);
 						}
-						std::cout << "Enemy health is currently: " << enemy.health << std::endl;
+						//std::cout << "Enemy health is currently: " << enemy.health << std::endl;
 					}
 				}
 			}
@@ -1264,22 +1312,14 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_right = false;
-		registry.runAnimations.remove(player);
-		registry.renderRequests.remove(player);
-		registry.renderRequests.insert(
-			player,
-			{
-				TEXTURE_ASSET_ID::PLAYER,
-				EFFECT_ASSET_ID::TEXTURED,
-				GEOMETRY_BUFFER_ID::SPRITE
-			}
-		);
+		playerCt.start_key_right_timer = true;
 	}
 
 
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_left = true;
+		playerCt.key_left_release_timer = 0;
 
 		if (!registry.runAnimations.has(player) && !playerCt.is_dead) {
 			registry.runAnimations.insert(player, RunAnimation(10, 0));
@@ -1289,23 +1329,14 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_left = false;
-		//std::cout << "stopped" << std::endl;
- 		registry.runAnimations.remove(player);
-		registry.renderRequests.remove(player);
-		registry.renderRequests.insert(
-			player,
-			{
-				TEXTURE_ASSET_ID::PLAYER,
-				EFFECT_ASSET_ID::TEXTURED,
-				GEOMETRY_BUFFER_ID::SPRITE
-			}
-		);
+		playerCt.start_key_left_timer = true;
 	}
 
 	
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_right = true;
+		playerCt.key_right_release_timer = 0;
 		Motion motion = registry.motions.get(player);
 
 		if (!registry.runAnimations.has(player) && !playerCt.is_dead) {
@@ -1318,6 +1349,12 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			Motion& motion = registry.motions.get(player);
 			Player& playerComp = registry.players.get(player);
 			playerComp.key_jump = true;
+
+		/*	if (!registry.jumpUpAnimations.has(player)) {
+				registry.runAnimations.remove(player);
+				std::cout << "jump" << std::endl;
+				registry.jumpUpAnimations.insert(player, JumpUpAnimation(5, 2));
+			}*/
 			/*
 			if (!mob.inAir && mob.jumpHeld) {
 				if (!registry.jumpUpAnimations.has(player)) {
@@ -1374,20 +1411,21 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			if (registry.dmgTimers.entities.size() == 0) {
 				Player p = registry.players.get(player);
 				Motion& m = registry.motions.get(player);
+				//Physics& physics = registry.physicsObjs.get(player);
+			
 				if (!registry.attackUpAnimations.has(player) && !registry.attackAnimations.has(player)) {
 					if (p.is_up) {
 						registry.runAnimations.remove(player);
 						registry.attackUpAnimations.insert(player, AttackUpAnimation(7, 6, 1));
 						// run the upwards animation here
-
 					}
 					else {
 						registry.runAnimations.remove(player);
-						registry.attackAnimations.insert(player, AttackAnimation(9, 5, 1));
+						registry.attackAnimations.insert(player, AttackAnimation(9, 5, 1, 3));
+						//physics.velocity.x = m.scale.x > 0 ? 500 : -500;
 						// don't make the run and attack animations clash
 					}
-				}
-				
+				}			
 			}
 		}
 	}

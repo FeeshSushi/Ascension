@@ -5,11 +5,12 @@
 
 void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 	auto& runAnimationContainer = registry.runAnimations;
-	//auto& jumpUpAnimationContainer = registry.jumpUpAnimations;
+	auto& jumpUpAnimationContainer = registry.jumpUpAnimations;
 	auto& renderRequestsContainer = registry.renderRequests;
 	auto& deathAnimationContainer = registry.deathAnimations;
 	auto& attackAnimationContainer = registry.attackAnimations;
 	auto& attackUpAnimationContainer = registry.attackUpAnimations;
+	auto& sparkleAnimationContainer = registry.sparkleAnimations;
 
 	for (Entity entity : deathAnimationContainer.entities) {
 		DeathAnimation& deathAnimation = deathAnimationContainer.get(entity);
@@ -17,7 +18,7 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 		if (deathAnimation.currTime >= deathAnimation.frameSpeed) {
 			renderRequestsContainer.remove(entity);
 			renderRequestsContainer.insert(entity, {
-				allEntityRunFrameVectors[deathAnimation.runFrameVectorIndex][deathAnimation.currentFrame],
+				allAnimationsVector[deathAnimation.runFrameVectorIndex][deathAnimation.currentFrame],
 							EFFECT_ASSET_ID::TEXTURED,
 							GEOMETRY_BUFFER_ID::SPRITE
 				});
@@ -42,7 +43,7 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 		if (attackAnimation.currTime >= attackAnimation.frameSpeed) {
 			renderRequestsContainer.remove(entity);
 			renderRequestsContainer.insert(entity, {
-				allEntityRunFrameVectors[attackAnimation.runFrameVectorIndex][attackAnimation.currentFrame],
+				allAnimationsVector[attackAnimation.animationVectorIndex][attackAnimation.currentFrame],
 							EFFECT_ASSET_ID::TEXTURED,
 							GEOMETRY_BUFFER_ID::SPRITE
 				});
@@ -70,7 +71,14 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 						if (player_motion.scale.x <= 0) {
 							direction = -1;
 						}
-						createDamage(&renderer, { motion.position.x + (motion.scale.x / 2.0),  motion.position.y + (motion.scale.y / 5.0) }, {120 * direction, 40}, 0);
+						createDamage(&renderer, { motion.position.x + (motion.scale.x / 1.5),  motion.position.y + (motion.position.y/5.0)}, {120 * direction, 40}, 0);
+					}
+				}
+				if (attackAnimation.currentFrame == attackAnimation.frameToImpulse && registry.players.has(entity)) {
+					if (registry.physicsObjs.has(entity) && registry.motions.has(entity)) {
+						Physics& physics = registry.physicsObjs.get(entity);
+						Motion motion = registry.motions.get(entity);
+						physics.velocity.x = motion.scale.x > 0 ? 350 : -350;
 					}
 				}
 			}
@@ -86,7 +94,7 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 		if (attackUpAnimation.currTime >= attackUpAnimation.frameSpeed) {
 			renderRequestsContainer.remove(entity);
 			renderRequestsContainer.insert(entity, {
-				allEntityRunFrameVectors[attackUpAnimation.runFrameVectorIndex][attackUpAnimation.currentFrame],
+				allAnimationsVector[attackUpAnimation.runFrameVectorIndex][attackUpAnimation.currentFrame],
 							EFFECT_ASSET_ID::TEXTURED,
 							GEOMETRY_BUFFER_ID::SPRITE
 				});
@@ -110,7 +118,11 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 				if (attackUpAnimation.currentFrame == attackUpAnimation.frameToRenderSwordMesh && registry.players.has(entity)) {
 					if (registry.motions.has(entity)) {
 						Motion motion = registry.motions.get(entity);
-						createDamage(&renderer, { motion.position.x , motion.position.y - (motion.scale.y / 2.0)}, { 80, 90 }, -M_PI / 2);
+						int direction = -1;
+						if (motion.scale.x <= 0) {
+							direction = 1;
+						}
+						createDamage(&renderer, { motion.position.x , motion.position.y - (motion.scale.y / 2.0)}, { 80, 90*direction }, -M_PI / 2);
 					}
 				}
 			}
@@ -128,7 +140,7 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 		if (slashAnimation.currTime >= slashAnimation.frameSpeed) {
 			renderRequestsContainer.remove(entity);
 			renderRequestsContainer.insert(entity, {
-				allEntityRunFrameVectors[slashAnimation.runFrameVectorIndex][slashAnimation.currentFrame],
+				allAnimationsVector[slashAnimation.runFrameVectorIndex][slashAnimation.currentFrame],
 				EFFECT_ASSET_ID::TEXTURED,
 				GEOMETRY_BUFFER_ID::SPRITE
 				});
@@ -159,7 +171,6 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 	//						GEOMETRY_BUFFER_ID::SPRITE
 	//			});
 
-
 	//		if (jumpUpAnimation.currentFrame + 1 >= jumpUpAnimation.numFrames) {
 	//			jumpUpAnimation.currentFrame = 0;
 	//		}
@@ -176,10 +187,9 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 	for (Entity entity : runAnimationContainer.entities) {
 		RunAnimation& runAnimation = runAnimationContainer.get(entity);
 		if (runAnimation.currTime >= runAnimation.frameSpeed) {
-			/*std::cout << "current frame: " << runAnimation.currentFrame << std::endl;*/
 			renderRequestsContainer.remove(entity);
 			renderRequestsContainer.insert(entity, {
-				allEntityRunFrameVectors[runAnimation.runFrameVectorIndex][runAnimation.currentFrame],
+				allAnimationsVector[runAnimation.runFrameVectorIndex][runAnimation.currentFrame],
 				EFFECT_ASSET_ID::TEXTURED,
 				GEOMETRY_BUFFER_ID::SPRITE
 				});
@@ -194,6 +204,43 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 		}
 		else {
 			runAnimation.currTime += elapsed_ms;
+		}
+	}
+
+	handleSparkleAnimation(elapsed_ms, renderer, sparkleAnimationContainer, renderRequestsContainer);
+}
+
+void AnimationSystem::handleSparkleAnimation(float elapsed_ms, RenderSystem& renderer, ComponentContainer<SparkleAnimation>& sparkleAnimationContainer, ComponentContainer<RenderRequest>& renderRequestsContainer) {
+	for (Entity entity : sparkleAnimationContainer.entities) {
+		SparkleAnimation& sparkleAnimation = sparkleAnimationContainer.get(entity);
+		if (sparkleAnimation.paused) {
+			sparkleAnimation.pauseTimer += elapsed_ms;
+			if (sparkleAnimation.pauseTimer >= sparkleAnimation.pauseTimeMs) {
+				sparkleAnimation.paused = false;
+				sparkleAnimation.pauseTimer = 0;
+			}
+		}
+		else {
+			if (sparkleAnimation.currTime >= sparkleAnimation.frameSpeed) {
+				renderRequestsContainer.remove(entity);
+				renderRequestsContainer.insert(entity, {
+					allAnimationsVector[sparkleAnimation.animationVectorIndex][sparkleAnimation.currentFrame],
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+					});
+
+				if (sparkleAnimation.currentFrame + 1 >= sparkleAnimation.numFrames) {
+					sparkleAnimation.currentFrame = 0;
+					sparkleAnimation.paused = true;
+				}
+				else {
+					sparkleAnimation.currentFrame++;
+				}
+				sparkleAnimation.currTime = 0;
+			}
+			else {
+				sparkleAnimation.currTime += elapsed_ms;
+			}
 		}
 	}
 }
