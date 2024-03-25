@@ -162,7 +162,8 @@ class RenderSystem {
 
 			textures_path("leo.png"),
 			textures_path("apothecary.png"),
-			textures_path("venus.png")
+			textures_path("venus.png"),
+			textures_path("rope.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
