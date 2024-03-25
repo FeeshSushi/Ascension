@@ -1580,7 +1580,7 @@ private:
 		DialogueStage& berriesDuring = berriesSeq.sequence[QUEST_STAGE::DURING];
 
 		DialogueLine berriesDuring_P1;
-		berriesDuring_P1.text = "All we need are a few apples and berries. I can take care of the baking for you here!";
+		berriesDuring_P1.text = "All we need are a few apples and berries. I can take care of the baking for you here.";
 
 		berriesDuring.primary.push_back(berriesDuring_P1);
 
@@ -1616,7 +1616,7 @@ private:
 		DialogueStage& broochDuring = broochSeq.sequence[QUEST_STAGE::DURING];
 		
 		DialogueLine broochDuring_P1;
-		broochDuring_P1.text = "I hope it’s still nearby… Hm? Oh, I mean my brooch.";
+		broochDuring_P1.text = "I hope it’s still nearby... Hm? Oh, I mean my brooch.";
 
 		broochDuring.primary.push_back(broochDuring_P1);
 
@@ -1648,6 +1648,9 @@ private:
 		medicineStart_P1.text = "(Her condition seems to be worsening again. I'll have to go into town and buy more medicine)";
 
 		medicineStart.primary.push_back(medicineStart_P1);
+
+
+		// add medicineDuring where venus says "I'll be resting for a bit, but let me know if you need anything."
 
 		/****************************/
 
@@ -1865,8 +1868,8 @@ private:
 		DialogueLine apothecaryStart_P1, apothecaryStart_P2, apothecaryStart_P3, apothecaryStart_P4;
 		apothecaryStart_P1.text = "What can I do for you?";
 		apothecaryStart_P2.text = "Medicine, is that right? It'll be 50 scales. I hate to raise the price, but the woods have been getting real dangerous recently.";
-		apothecaryStart_P3.text = "As you can imagine, nobody is willing to chance it in there just for some herbs";
-		apothecaryStart_P4.text = "(I really need that medicine. There must be something I can do around town).";
+		apothecaryStart_P3.text = "As you can imagine, nobody is willing to chance it in there just for some herbs.";
+		apothecaryStart_P4.text = "(I really need that medicine. There must be something I can do around town.)";
 		apothecaryStart_P4.playerSpeaking = true;
 
 		apothecaryStart.primary.push_back(apothecaryStart_P1);
@@ -1941,7 +1944,7 @@ private:
 			{
 				SPEAKER_ID::LEO,
 				{ "Hmm.. What if I..",
-					"No, no.. that's not right. How about-"}
+					"No, no.. that's not right. How about-"} // find a way to add this - Selene: (Seems like he’s preoccupied. Better leave him alone for now.)
 			},
 			{
 				SPEAKER_ID::ORION,
