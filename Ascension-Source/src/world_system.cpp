@@ -500,7 +500,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 }
 
 
-void WorldSystem::checkQuests() {
+void WorldSystem::checkQuests(bool canComplete) {
 	QuestManager& qm = registry.questmanagers.get(gameManager);
 
 	std::vector<int> completedQuests; // indexes of open quests in openQuests
@@ -526,7 +526,7 @@ void WorldSystem::checkQuests() {
 
 		if (questComplete) {
 			// set conditions for deletion
-			if (tq.stage == QUEST_STAGE::END) {
+			if (tq.stage == QUEST_STAGE::END && canComplete) {
 				std::cout << " Quest Complete!" << std::endl;
 				// subtract from conditions
 				for (it = tq.requirements.begin(); it != tq.requirements.end(); it++) {
@@ -542,7 +542,9 @@ void WorldSystem::checkQuests() {
 				for (int nq : tq.childQuests) {
 					Quest openQuest = *questRegistry.quest_list[nq];
 					std::cout << "New quest unlocked: " << openQuest.name << std::endl;
-					qm.openQuests.push_back(nq);
+					if (std::find(qm.openQuests.begin(), qm.openQuests.end(), nq) == qm.openQuests.end())
+						// if quest doesn't exist, add it
+						qm.openQuests.push_back(nq);
 				}
 
 				// if the quest is already ended, prepare it for deletion
@@ -1024,9 +1026,9 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 								// if we've finished the starting branch and we're not on a "no" branch
 								tq.stage = QUEST_STAGE::DURING;
 							} else if (stage == QUEST_STAGE::DURING) {
-								checkQuests();
+								checkQuests(true);
 							} else if (stage == QUEST_STAGE::END && dStage.cur_stage != DIALOGUE_BRANCH::NO) {
-								checkQuests();
+								checkQuests(true);
 							}
 
 							playerComp.key_interact = false;
@@ -1094,7 +1096,7 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 	else if (interactable.type == INTERACTABLE_TYPE_ID::ITEM) {
 		Item& item = registry.items.get(entity_other);
 		addToInventory(item);
-		checkQuests();
+		checkQuests(false);
 		if (interactable.disappears) {
 			registry.remove_all_components_of(entity_other);
 		}

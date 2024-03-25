@@ -1381,6 +1381,7 @@ private:
 		};
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::COINS_FROM_ORION);
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::BUY_MEDICINE);
+		findBrooch.childQuests.push_back((int)QUEST_INDEX::STEAL_MONEY);
 		findBrooch.name = "Find the bird who stole Venus's brooch";
 	}
 
@@ -1725,6 +1726,17 @@ private:
 		orionScaleStart.primary.push_back(orionScaleStart_P1);
 		orionScaleStart.primary.push_back(orionScaleStart_P2);
 		orionScaleStart.primary.push_back(orionScaleStart_P3);
+
+		/****************************/
+
+		DialogueStage& orionScaleDuring = orionScaleSeq.sequence[QUEST_STAGE::DURING];
+		
+		DialogueLine orionScaleDuring_P1, orionScaleDuring_P2;
+		orionScaleDuring_P1.text = "Hey! Any luck finding anything?";
+		orionScaleDuring_P2.text = "No? Ah, thanks for trying. Of course, do let me know if you do find anything worth writing home about.";
+
+		orionScaleDuring.primary.push_back(orionScaleDuring_P1);
+		orionScaleDuring.primary.push_back(orionScaleDuring_P2);
 
 		/****************************/
 

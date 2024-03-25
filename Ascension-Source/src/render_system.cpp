@@ -507,9 +507,9 @@ void RenderSystem::draw()
 	GameManager& gm = registry.gameManagers.components[0];
 	if (gm.state == GAME_STATE::PAUSE) {
 		renderText("GAME PAUSED", window_width_px / 2 - 220 + 4, window_height_px * 3 / 4 - 4, 1.2f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
-		renderText("GAME PAUSED", window_width_px / 2 - 220, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		renderText("GAME PAUSED", window_width_px / 2 - 220, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f))
 	} else if (gm.state == GAME_STATE::DIALOGUE) {
-		drawDialogue(gm.dialogueText);
+		drawDialogue(gm.dialogueText, "test", false);
 	} else {
 		// quest display
 		QuestManager& qm = registry.questmanagers.components[0];
@@ -591,11 +591,11 @@ mat3 RenderSystem::createProjectionMatrix()
 	return {{sx, 0.f, 0.f}, {0.f, sy, 0.f}, {tx, ty, 1.f}};
 }
 
-void RenderSystem::drawDialogue(const std::string& dialogue) {
+void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& speaker, bool conditional) {
 	// draw text background
 	drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, {window_width_px / 4, 440}, {640, 240}, glm::mat4(1.0f));
 	// split the string up and render screen
-	float width_bounds = 460.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 620.f, scale = 0.6f;
+	float width_bounds = 440.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 620.f, scale = 0.6f;
 	float line_width = 0.f, word_width = 0.f;
 	std::string line = "", next_word = "";
 

@@ -62,7 +62,7 @@ private:
 	void loadLevel(Level& level, LEVEL_INDEX li);
 
 	// inventory and quests
-	void checkQuests();
+	void checkQuests(bool canComplete);
 	void addToInventory(Item& item);
 	void enterBattle(bool enter);
 

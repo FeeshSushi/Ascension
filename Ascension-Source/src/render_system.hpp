@@ -228,7 +228,6 @@ private:
 	GLuint m_screen_shaderProgram;
 	GLuint m_screen_VAO;
 	GLuint m_screen_VBO;
-
 };
 
 bool loadEffectFromFile(
