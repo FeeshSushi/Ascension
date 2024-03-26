@@ -634,12 +634,15 @@ enum class TEXTURE_ASSET_ID {
 	BG_PRIMARY_BACK = 0,
 	BG_FOREST_1_0 = BG_PRIMARY_BACK + 1,
 	BG_FOREST_2_0 = BG_FOREST_1_0 + 1,
-	BG_CANOPY = BG_FOREST_2_0 + 1,
+	BG_FOREST_2_1 = BG_FOREST_2_0 + 1,
+	BG_CANOPY = BG_FOREST_2_1 + 1,
 	BG_CABIN = BG_CANOPY + 1,
 	BG_TOWN = BG_CABIN + 1,
-	BG_SEWERS = BG_TOWN + 1,
+	BG_TOWN_1 = BG_TOWN + 1,
+	BG_SEWERS = BG_TOWN_1 + 1,
+	BG_SEWERS_1 = BG_SEWERS + 1,
 
-	DIALOGUE_BOX = BG_SEWERS + 1,
+	DIALOGUE_BOX = BG_SEWERS_1 + 1,
 
 	EAGLE = DIALOGUE_BOX + 1,
 	PLAYER = EAGLE + 1,
@@ -1015,7 +1018,7 @@ private:
 
 		// define backgrounds
 		Background farBack = defineBackground(
-			vec2(3106., 920.),
+			vec2(4000., 920.),
 			vec2(3375., 960.),
 			TEXTURE_ASSET_ID::BG_PRIMARY_BACK,
 			0.97f
@@ -1140,6 +1143,12 @@ private:
 			TEXTURE_ASSET_ID::BG_PRIMARY_BACK,
 			0.97f
 		);
+		Background midBack = defineBackground(
+			vec2(6432. - 74., 416. + 94.),
+			vec2(14144. - 48, 1552.),
+			TEXTURE_ASSET_ID::BG_FOREST_2_1,
+			0.08f
+		);
 		Background foreground = defineBackground(
 			vec2(6432. - 74., 416. + 94.),
 			vec2(14144. - 48, 1552.),
@@ -1147,6 +1156,7 @@ private:
 			0.0f
 		);
 		forest_2.backgrounds.push_back(farBack);
+		forest_2.backgrounds.push_back(midBack);
 		forest_2.backgrounds.push_back(foreground);
 
 		// define backgrounds
@@ -1272,6 +1282,12 @@ private:
 			TEXTURE_ASSET_ID::BG_PRIMARY_BACK,
 			0.96f
 		);
+		Background midBack = defineBackground(
+			vec2(3040. - 64., 992. + 234.),
+			vec2(7360. - 88, 2704. - 36.),
+			TEXTURE_ASSET_ID::BG_TOWN_1,
+			0.08f
+		);
 		Background foreground = defineBackground(
 			vec2(3040. - 64., 992. + 234.),
 			vec2(7360. - 88, 2704. - 36.),
@@ -1279,6 +1295,7 @@ private:
 			0.0f
 		);
 		town.backgrounds.push_back(farBack);
+		town.backgrounds.push_back(midBack);
 		town.backgrounds.push_back(foreground);
 		/*
 		Background BACKGROUND = defineBackground(
