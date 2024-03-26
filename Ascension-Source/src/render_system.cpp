@@ -630,6 +630,9 @@ void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& 
 	// termination, add last word and print last line.
 	line += next_word;
 	renderText(line, draw_x, draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+	
+	std::string optText = registry.gameManagers.components[0].optionText;
+	renderText(optText, draw_x, 424., 0.5, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 }
 
 void RenderSystem::renderText(const std::string& text, float x, float y,

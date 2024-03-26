@@ -31,6 +31,8 @@ struct GameManager
 {
 	GAME_STATE state;
 	std::string dialogueText = "";
+	std::string defaultOptionText = "[E] Next";
+	std::string optionText = defaultOptionText;
 	LEVEL_INDEX currentLevel;
 
 	std::unordered_set<unsigned int> enemiesInBattle;
@@ -1908,6 +1910,8 @@ private:
 		DialogueStage& orionScaleEnd = orionScaleSeq.sequence[QUEST_STAGE::END];
 		orionScaleEnd.autoTrigger = true;
 		orionScaleEnd.conditional = true;
+		orionScaleEnd.yesOption = "Give";
+		orionScaleEnd.noOption = "Keep";
 
 		DialogueLine orionScaleEnd_P1, orionScaleEnd_P2, orionScaleEnd_Y1, orionScaleEnd_Y2, orionScaleEnd_Y3, orionScaleEnd_Y4, orionScaleEnd_Y5, orionScaleEnd_N1;
 		orionScaleEnd_P1.text = "My, what's that you're holding? It's so... pretty. Is it important to you?";

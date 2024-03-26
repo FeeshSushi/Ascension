@@ -1023,15 +1023,12 @@ void WorldSystem::transitionLevel(Transition& t) {
 	// load level
 	loadLevel(targetLevel, t.nextLevelIndex);
 
-
 	int halfWidth = cam.zoom * cam.dims.x / 2, halfHeight = cam.zoom * cam.dims.y / 2;
 
-	cam.targetPosition = t.nextPos;
-
-	cam.targetPosition[0] = fmin(cam.targetPosition[0], cam.bounds[0] - halfWidth);
-	cam.targetPosition[0] = fmax(cam.targetPosition[0], halfWidth - 32);
-	cam.targetPosition[1] = fmin(cam.targetPosition[1], cam.bounds[1] - halfHeight - 16);
-	cam.targetPosition[1] = fmax(cam.targetPosition[1], halfHeight + 32);
+	cam.targetPosition[0] = fmin(playerMotion.position[0], cam.bounds[0] - halfWidth);
+	cam.targetPosition[0] = fmax(playerMotion.position[0], halfWidth - 32);
+	cam.targetPosition[1] = fmin(playerMotion.position[1], cam.bounds[1] - halfHeight - 16);
+	cam.targetPosition[1] = fmax(playerMotion.position[1], halfHeight + 32);
 
 	cam.position = cam.targetPosition;
 
@@ -1130,9 +1127,10 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 						// check if this is the primary, yes, or no branch
 						// if primary, check 
 						if (dStage.cur_stage == DIALOGUE_BRANCH::PRIMARY && dStage.conditional) {
-							gm.dialogueText = gm.dialogueText + " [E] " + dStage.yesOption + " - [Q] " + dStage.noOption;
+							gm.optionText = "[E] " + dStage.yesOption + " - [Q] " + dStage.noOption;
 							speaker.complexLine = -1;
 						} else {
+							gm.optionText = gm.defaultOptionText;
 							// not conditional, or if conditional, we've finished a different branch
 							if (stage == QUEST_STAGE::START && dStage.cur_stage != DIALOGUE_BRANCH::NO) {
 								// if we've finished the starting branch and we're not on a "no" branch
