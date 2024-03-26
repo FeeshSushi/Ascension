@@ -573,6 +573,7 @@ struct TransitionData {
 	vec2 createPosition;
 	vec2 scale;
 	bool needsInteract;
+	std::vector<QUEST_INDEX> requirements;
 };
 
 struct NPCData {
@@ -602,6 +603,7 @@ struct Transition {
 	LEVEL_INDEX nextLevelIndex;
 	vec2 nextPos = { 0, 0 };
 	bool needsInteract;
+	std::vector<QUEST_INDEX> requirements;
 };
 
 /**
@@ -941,6 +943,21 @@ enum class LEVEL_INDEX {
 };
 const int level_count = (int) LEVEL_INDEX::LEVEL_COUNT;
 
+
+/***********************************************/
+// NOTE: KEEP THIS IN SYNC WITH THE push_back order of the registry
+enum class QUEST_INDEX {
+	GATHER_FRUITS = 0,
+	FIX_BRIDGE = GATHER_FRUITS + 1,
+	FIND_BROOCH = FIX_BRIDGE + 1,
+	COINS_FROM_ORION = FIND_BROOCH + 1,
+	BUY_MEDICINE = COINS_FROM_ORION + 1,
+	STEAL_MONEY = BUY_MEDICINE + 1,
+	SCALE_FOR_LEO = STEAL_MONEY + 1,
+	SCALE_TO_ORION = SCALE_FOR_LEO + 1,
+	GIVE_GADGET = SCALE_TO_ORION + 1,
+	QUEST_COUNT = GIVE_GADGET + 1,
+};
 /**************/
 class LevelRegistry {
 
@@ -973,6 +990,7 @@ private:
 		t.nextPos = toPos;
 		t.scale = scale;
 		t.needsInteract = interact;
+		t.requirements = {};
 		return t;
 	}
 
@@ -1028,7 +1046,7 @@ private:
 		forest_1.backgrounds.push_back(foreground);
 
 		// define transitions
-		const TransitionData toCabin = defineTransition(
+		TransitionData toCabin = defineTransition(
 			{ 1024., 1344. },
 			{ 64., 128. },
 			{ 256., 628. },
@@ -1036,16 +1054,27 @@ private:
 			true
 		);
 		// TEMP, change to tree later
-		const TransitionData toCanopy = defineTransition(
+		TransitionData toCanopy = defineTransition(
 			{ 5760., 1600. },
 			{ 64., 128. },
 			{ 200., 692. },
 			LEVEL_INDEX::CANOPY,
 			true
 		);
+		toCanopy.requirements.push_back(QUEST_INDEX::GATHER_FRUITS);
+
+		TransitionData toBridge = defineTransition(
+			{ 6256., 1530. },
+			{ 64., 256. },
+			{ 96., 696. },
+			LEVEL_INDEX::FOREST_2,
+			false
+		);
+		toBridge.requirements.push_back(QUEST_INDEX::FIX_BRIDGE);
 
 		forest_1.doors.push_back(toCabin);
 		forest_1.doors.push_back(toCanopy);
+		forest_1.doors.push_back(toBridge);
 
 		// define NPCs
 
@@ -1069,7 +1098,7 @@ private:
 
 
 		// define transitions
-		const TransitionData toForest = defineTransition(
+		TransitionData toForest = defineTransition(
 			{ 256., 640. },
 			{ 64., 128. },
 			{ 1024., 1332. },
@@ -1117,23 +1146,32 @@ private:
 		*/
 
 		// define transitions
-		const TransitionData toTown = defineTransition(
+		TransitionData toTown = defineTransition(
 			{ 11600., 256. },
 			{ 64., 256. },
 			{ 192., 1500. },
 			LEVEL_INDEX::TOWN,
 			false
 		);
-		const TransitionData toCanopy = defineTransition(
+		TransitionData toCanopy = defineTransition(
 			{ 640., 632. },
 			{ 64., 128. },
 			{ 6912., 832. },
 			LEVEL_INDEX::CANOPY,
 			true
 		);
+		TransitionData toBridge = defineTransition(
+			{ 32., 632. },
+			{ 64., 256. },
+			{ 6096., 1588. },
+			LEVEL_INDEX::FOREST_1,
+			false
+		);
+		toBridge.requirements.push_back(QUEST_INDEX::FIX_BRIDGE);
 
 		forest_2.doors.push_back(toTown);
 		forest_2.doors.push_back(toCanopy);
+		forest_2.doors.push_back(toBridge);
 
 		// define NPCs
 		/*
@@ -1152,7 +1190,14 @@ private:
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::ORION
 		);
+		NPCData bridge = defineNPC(
+			SPEAKER_ID::BRIDGE,
+			{ 128., 696. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::PLAYER
+		);
 		forest_2.npcs.push_back(orion);
+		forest_2.npcs.push_back(bridge);
 
 		forest_2.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 
@@ -1172,14 +1217,14 @@ private:
 		canopy.backgrounds.push_back(foreground);
 
 		// define transitions
-		const TransitionData toForest_1 = defineTransition(
+		TransitionData toForest_1 = defineTransition(
 			{ 200., 704. },
 			{ 64., 128. },
 			{ 5760., 1588 },
 			LEVEL_INDEX::FOREST_1,
 			true
 		);
-		const TransitionData toForest_2 = defineTransition(
+		TransitionData toForest_2 = defineTransition(
 			{ 6912., 832. },
 			{ 64., 128. },
 			{ 640., 630. },
@@ -1224,7 +1269,7 @@ private:
 		*/
 
 		// define transitions
-		const TransitionData toForest_2 = defineTransition(
+		TransitionData toForest_2 = defineTransition(
 			{ 48., 1500. },
 			{ 128., 256. },
 			{ 11500., 300. },
@@ -1232,7 +1277,7 @@ private:
 			false
 		);
 
-		const TransitionData toSewers = defineTransition(
+		TransitionData toSewers = defineTransition(
 			{ 864., 2176. },
 			{ 256., 128. },
 			{ 3968., 0. },
@@ -1292,7 +1337,7 @@ private:
 		sewers.backgrounds.push_back(foreground);
 
 		// define transitions
-		const TransitionData toForest_2 = defineTransition(
+		TransitionData toForest_2 = defineTransition(
 			{ 128., -64. },
 			{ 256., 128. },
 			{ 3580., 768. },
@@ -1397,22 +1442,6 @@ public:
 };
 /***********************************************/
 
-
-/***********************************************/
-// NOTE: KEEP THIS IN SYNC WITH THE push_back order of the registry
-enum class QUEST_INDEX {
-	GATHER_FRUITS = 0,
-	FIX_BRIDGE = GATHER_FRUITS + 1,
-	FIND_BROOCH = FIX_BRIDGE + 1,
-	COINS_FROM_ORION = FIND_BROOCH + 1,
-	BUY_MEDICINE = COINS_FROM_ORION + 1,
-	STEAL_MONEY = BUY_MEDICINE + 1,
-	SCALE_FOR_LEO = STEAL_MONEY + 1,
-	SCALE_TO_ORION = SCALE_FOR_LEO + 1,
-	GIVE_GADGET = SCALE_TO_ORION + 1,
-	QUEST_COUNT = GIVE_GADGET + 1,
-};
-/**************/
 // QUEST REGISTRY
 class QuestRegistry {
 private:

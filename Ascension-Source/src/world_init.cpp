@@ -348,7 +348,8 @@ Entity createDoor(RenderSystem* renderer,
 					vec2 scale,
 					Level targetLevel,
 					LEVEL_INDEX targetLevelIndex,
-					bool needsInteract
+					bool needsInteract,
+					std::vector<QUEST_INDEX> requirements
 				) {
 	auto entity = Entity();
 
@@ -367,6 +368,7 @@ Entity createDoor(RenderSystem* renderer,
 	transition.nextPos = targetPlayerPosition;
 	transition.needsInteract = needsInteract;
 	transition.nextLevelIndex = targetLevelIndex;
+	transition.requirements = requirements;
 
 	auto& motion = registry.motions.emplace(entity);
 	motion.position = createPosition;

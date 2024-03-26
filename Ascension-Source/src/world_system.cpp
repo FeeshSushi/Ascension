@@ -840,7 +840,7 @@ void WorldSystem::loadLevel(Level& level, LEVEL_INDEX li) {
 
 	// load transitions
 	for (auto& t : level.doors) {
-		createDoor(renderer, t.createPosition, t.nextPos, t.scale, *levels.level_list[t.levelIndex], (LEVEL_INDEX) t.levelIndex, t.needsInteract);
+		createDoor(renderer, t.createPosition, t.nextPos, t.scale, *levels.level_list[t.levelIndex], (LEVEL_INDEX) t.levelIndex, t.needsInteract, t.requirements);
 	}
 
 	for (auto& n : level.npcs) {
@@ -961,9 +961,18 @@ void WorldSystem::transitionLevel(Transition& t) {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
-	saveData.saveLevel();
-
 	Level targetLevel = t.nextLevel;
+	QuestManager& qm = registry.questmanagers.get(gameManager);
+
+	// check gameManager
+	for (QUEST_INDEX req : t.requirements) {
+		// if one of the reqs isn't complete, don't transition
+		if (std::find(qm.completedQuests.begin(), qm.completedQuests.end(), (int) req) == qm.completedQuests.end()) {
+			return;
+		}
+	}
+
+	saveData.saveLevel();
 
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
