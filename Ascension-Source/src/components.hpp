@@ -631,7 +631,8 @@ struct Transition {
  */
 
 enum class TEXTURE_ASSET_ID {
-	BG_FOREST_1_0 = 0,
+	BG_PRIMARY_BACK = 0,
+	BG_FOREST_1_0 = BG_PRIMARY_BACK + 1,
 	BG_FOREST_2_0 = BG_FOREST_1_0 + 1,
 	BG_CANOPY = BG_FOREST_2_0 + 1,
 	BG_CABIN = BG_CANOPY + 1,
@@ -1013,13 +1014,13 @@ private:
 		forest_1.startPos = { 1024., 1332. };
 
 		// define backgrounds
-		/*
 		Background farBack = defineBackground(
-			vec2(5748., 596.),
-			vec2(1.004 * 11520., 1.004 * 1216.),
-			TEXTURE_ASSET_ID::BG_FOREST_1_3,
-			0.8f
+			vec2(3106., 920.),
+			vec2(3375., 960.),
+			TEXTURE_ASSET_ID::BG_PRIMARY_BACK,
+			0.97f
 		);
+		/*
 		Background midBack = defineBackground(
 			vec2(5748., 596.),
 			vec2(1.004 * 11520., 1.004 * 1216.),
@@ -1043,6 +1044,7 @@ private:
 		// forest_1.backgrounds.push_back(farBack);
 		// forest_1.backgrounds.push_back(midBack);
 		// forest_1.backgrounds.push_back(closeBack);
+		forest_1.backgrounds.push_back(farBack);
 		forest_1.backgrounds.push_back(foreground);
 
 		// define transitions
@@ -1088,12 +1090,19 @@ private:
 		cabin.levelFile = "cabin.txt";
 
 		// define backgrounds
+		Background farBack = defineBackground(
+			vec2(704., 384.),
+			vec2(1500., 400),
+			TEXTURE_ASSET_ID::BG_PRIMARY_BACK,
+			0.97f
+		);
 		Background foreground = defineBackground(
 			vec2(704., 384.),
 			vec2(2496., 1424.),
 			TEXTURE_ASSET_ID::BG_CABIN,
 			0.0f
 		);
+		cabin.backgrounds.push_back(farBack);
 		cabin.backgrounds.push_back(foreground);
 
 
@@ -1125,12 +1134,19 @@ private:
 	void initForest_2() {
 		forest_2.startPos = { 640., 630. };
 		forest_2.levelFile = "forest_2.txt";
+		Background farBack = defineBackground(
+			vec2(6432. - 74., 390.),
+			vec2(2700., 720.),
+			TEXTURE_ASSET_ID::BG_PRIMARY_BACK,
+			0.97f
+		);
 		Background foreground = defineBackground(
 			vec2(6432. - 74., 416. + 94.),
 			vec2(14144. - 48, 1552.),
 			TEXTURE_ASSET_ID::BG_FOREST_2_0,
 			0.0f
 		);
+		forest_2.backgrounds.push_back(farBack);
 		forest_2.backgrounds.push_back(foreground);
 
 		// define backgrounds
@@ -1250,12 +1266,19 @@ private:
 		town.levelFile = "town.txt";
 
 		// define backgrounds
+		Background farBack = defineBackground(
+			vec2(3040. - 64., 1032.),
+			vec2(4050., 1080.),
+			TEXTURE_ASSET_ID::BG_PRIMARY_BACK,
+			0.96f
+		);
 		Background foreground = defineBackground(
 			vec2(3040. - 64., 992. + 234.),
 			vec2(7360. - 88, 2704. - 36.),
 			TEXTURE_ASSET_ID::BG_TOWN,
 			0.0f
 		);
+		town.backgrounds.push_back(farBack);
 		town.backgrounds.push_back(foreground);
 		/*
 		Background BACKGROUND = defineBackground(

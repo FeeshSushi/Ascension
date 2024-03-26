@@ -691,7 +691,7 @@ void WorldSystem::stepBackgrounds() {
 		Motion& backgroundMotion = registry.motions.get(backgroundEntity);
 
 		backgroundMotion.position[0] = background.dist * (playerCamera.position[0] - background.initPos[0]) + background.initPos[0];
-		backgroundMotion.position[1] = 0.1 * background.dist * (playerCamera.position[1] - background.initPos[1]) + background.initPos[1];
+		backgroundMotion.position[1] = 0.8 * background.dist * (playerCamera.position[1] - background.initPos[1]) + background.initPos[1];
 	}
 
 	return;
