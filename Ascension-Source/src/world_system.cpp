@@ -9,7 +9,7 @@
 #include <iostream>
 #include <string>
 #include "physics_system.hpp"
-// #include "render_system.hpp"
+#include "render_system.hpp"
 
 using namespace std;
 
@@ -102,8 +102,10 @@ GLFWwindow* WorldSystem::create_window() {
 	glfwSetWindowUserPointer(window, this);
 	auto key_redirect = [](GLFWwindow* wnd, int _0, int _1, int _2, int _3) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_key(_0, _1, _2, _3); };
 	auto cursor_pos_redirect = [](GLFWwindow* wnd, double _0, double _1) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_move({ _0, _1 }); };
+	auto cursor_click_redirect = [](GLFWwindow* wnd, int _0, int _1, int _2) {((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_click(_0, _1, _2); };
 	glfwSetKeyCallback(window, key_redirect);
 	glfwSetCursorPosCallback(window, cursor_pos_redirect);
+	glfwSetMouseButtonCallback(window, cursor_click_redirect);
 
 	//////////////////////////////////////
 	// Loading music and sounds with SDL
@@ -163,6 +165,8 @@ void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 	Mix_PlayChannel(7, cabin_background_music, -1); //CHANNEL 7: battle theme
 	Mix_Volume(6, 128);
 	Mix_Volume(7, 0); // mute at start
+	Mix_Volume(3, 32); // half the volume for the hurt sound
+	Mix_Volume(4, 32); // lower door volume
 	fprintf(stderr, "Loaded music\n");
 
 	initPlayer();
@@ -244,7 +248,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	Player& playerCom = registry.players.components[0];
 	if (playerCom.start_key_left_timer) {
 		if (playerCom.key_left_release_timer > 30.f) {
-			if (!playerCom.key_right) {
+			if (!playerCom.key_right && !playerCom.is_dead) {
 				registry.runAnimations.remove(player);
 				registry.renderRequests.remove(player);
 				registry.renderRequests.insert(
@@ -263,7 +267,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	if (playerCom.start_key_right_timer) {
 		if (playerCom.key_right_release_timer > 30.f) {
-			if (!playerCom.key_left) {
+			if (!playerCom.key_left && !playerCom.is_dead) {
 				registry.runAnimations.remove(player);
 				registry.renderRequests.remove(player);
 				registry.renderRequests.insert(
@@ -303,7 +307,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		playerCom.jump_sound = false;
 	}
 
-	if (playerCom.is_running) {
+	if (gameManager.state == GAME_STATE::PLAY && playerCom.is_running) {
 		if (Mix_Playing(0) == 0) {
 			Mix_PlayChannel(0, run_grass, -1);
 		}
@@ -934,7 +938,7 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 
 	registry.players.get(player).is_dead = false;
-	registry.players.get(player).health = 10;
+	registry.players.get(player).health = 5;
 	registry.renderRequests.remove(player);
 	registry.renderRequests.insert(
 		player,
@@ -1189,13 +1193,16 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 	} 
 	else if (interactable.type == INTERACTABLE_TYPE_ID::DOOR) {
 		Transition& transition = registry.transitions.get(entity_other);
-		Mix_PlayChannel(-1, door_open, 0);
+		if (!Mix_Playing(4)){
+			std::cout << "PLAYING DOOR SOUND" << std::endl;
+			Mix_PlayChannel(4, door_open, 0);
+		}
 		transitionLevel(transition);
 
 	} 
 	else if (interactable.type == INTERACTABLE_TYPE_ID::ITEM) {
 		Item& item = registry.items.get(entity_other);
-		Mix_PlayChannel(-1, interactable_item, 0);
+		Mix_PlayChannel(5, interactable_item, 0);
 		addToInventory(item);
 		checkQuests(false);
 		if (interactable.disappears) {
@@ -1243,6 +1250,7 @@ void WorldSystem::handle_collisions() {
 						playerComponent.hurt = true;
 						std::cout << "player collided with enemy, should jump back" << std::endl;
 						registry.invincibilityTimers.insert(entity, InvincibilityTimer(1000, 6));
+						Mix_PlayChannel(3, damage_taken, 0);
 						playerComponent.health--;
 						handleDeath();
 					}
@@ -1261,11 +1269,12 @@ void WorldSystem::handle_collisions() {
 						//std::cout << "player collided with enemy, should jump back" << std::endl;
 						registry.invincibilityTimers.insert(entity, InvincibilityTimer(1000, 6));
 						playerComponent.health--;
+						Mix_PlayChannel(3, damage_taken, 0);
 						handleDeath();
 						if (registry.projectiles.has(entity)) {
 							registry.remove_all_components_of(entity_other);
 						}
-						Mix_PlayChannel(3, damage_taken, 0);
+						
 					}
 				}
 				else {
@@ -1335,6 +1344,9 @@ bool WorldSystem::is_over() const {
 
 // On key callback
 void WorldSystem::on_key(int key, int, int action, int mod) {
+
+	GameManager& gameManager = registry.gameManagers.components[0];
+
 	// QUIT GAME ON ESCAPE: NECESSARY FOR FULL SCREEN
 	if (action == GLFW_REPEAT && key == GLFW_KEY_ESCAPE) {
 		saveData.savePlayer();
@@ -1365,11 +1377,25 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
 		Player& playerCt = registry.players.get(player);
-		playerCt.key_left = true;
-		playerCt.key_left_release_timer = 0;
+		if (gameManager.state == GAME_STATE::PLAY) {
+			if (!playerCt.is_dead) {
+				playerCt.key_left = true;
+				playerCt.key_left_release_timer = 0;
+				if (!registry.runAnimations.has(player)) {
+					registry.runAnimations.insert(player, RunAnimation(10, 0));
+				}
+			}
+		}
+		else {
+			playerCt.key_left = false;
+			playerCt.key_left_release_timer = 0;
+			registry.runAnimations.remove(player);
 
-		if (!registry.runAnimations.has(player) && !playerCt.is_dead) {
-			registry.runAnimations.insert(player, RunAnimation(10, 0));
+			// If the death animation is not playing then reset the player to standing
+			if (!playerCt.is_dead) {
+				RenderRequest& rr = registry.renderRequests.get(player);
+				rr.used_texture = TEXTURE_ASSET_ID::PLAYER;
+			}
 		}
 	}
 
@@ -1382,12 +1408,26 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
 		Player& playerCt = registry.players.get(player);
-		playerCt.key_right = true;
-		playerCt.key_right_release_timer = 0;
-		Motion motion = registry.motions.get(player);
 
-		if (!registry.runAnimations.has(player) && !playerCt.is_dead) {
-			registry.runAnimations.insert(player, RunAnimation(10, 0));
+		if (gameManager.state == GAME_STATE::PLAY) {
+			if (!playerCt.is_dead) {
+				playerCt.key_right = true;
+				playerCt.key_right_release_timer = 0;
+
+				if (!registry.runAnimations.has(player)) {
+					registry.runAnimations.insert(player, RunAnimation(10, 0));
+				}
+			}
+		}
+		else {
+			playerCt.key_right = false;
+			playerCt.key_right_release_timer = 0;
+			registry.runAnimations.remove(player);
+			// If the death animation is not playing then reset the player to standing
+			if (!playerCt.is_dead) {
+				RenderRequest& rr = registry.renderRequests.get(player);
+				rr.used_texture = TEXTURE_ASSET_ID::PLAYER;
+			}
 		}
 	}
 
@@ -1396,23 +1436,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			Motion& motion = registry.motions.get(player);
 			Player& playerComp = registry.players.get(player);
 			playerComp.key_jump = true;
-
-		/*	if (!registry.jumpUpAnimations.has(player)) {
-				registry.runAnimations.remove(player);
-				std::cout << "jump" << std::endl;
-				registry.jumpUpAnimations.insert(player, JumpUpAnimation(5, 2));
-			}*/
-			/*
-			if (!mob.inAir && mob.jumpHeld) {
-				if (!registry.jumpUpAnimations.has(player)) {
-					registry.runAnimations.remove(player);
-					registry.jumpUpAnimations.insert(player, JumpUpAnimation(5, 2));
-				}
-				motion.velocity.y = ;
-				mob.fastFall = false;
-				mob.goingUp = true;
-			}
-			*/
 		}
 	}
 
@@ -1454,27 +1477,47 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	// player attacking
 	if (action == GLFW_PRESS && key == GLFW_KEY_Z) {
-		if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
-			if (registry.dmgTimers.entities.size() == 0) {
-				Player p = registry.players.get(player);
-				Motion& m = registry.motions.get(player);
-				//Physics& physics = registry.physicsObjs.get(player);
-			
-				if (!registry.attackUpAnimations.has(player) && !registry.attackAnimations.has(player)) {
-					if (p.is_up) {
-						registry.runAnimations.remove(player);
-						registry.attackUpAnimations.insert(player, AttackUpAnimation(7, 6, 1));
-						// run the upwards animation here
+		Player& playerCt = registry.players.get(player);
+
+		if (gameManager.state == GAME_STATE::PLAY && !playerCt.is_dead) {
+			if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
+				if (registry.dmgTimers.entities.size() == 0) {
+					Player p = registry.players.get(player);
+					Motion& m = registry.motions.get(player);
+					//Physics& physics = registry.physicsObjs.get(player);
+
+					if (!registry.attackUpAnimations.has(player) && !registry.attackAnimations.has(player)) {
+						if (p.is_up) {
+							registry.runAnimations.remove(player);
+							registry.attackUpAnimations.insert(player, AttackUpAnimation(7, 6, 1));
+							// run the upwards animation here
+						}
+						else {
+							registry.runAnimations.remove(player);
+							registry.attackAnimations.insert(player, AttackAnimation(9, 5, 1, 3));
+							//physics.velocity.x = m.scale.x > 0 ? 500 : -500;
+							// don't make the run and attack animations clash
+						}
 					}
-					else {
-						registry.runAnimations.remove(player);
-						registry.attackAnimations.insert(player, AttackAnimation(9, 5, 1, 3));
-						//physics.velocity.x = m.scale.x > 0 ? 500 : -500;
-						// don't make the run and attack animations clash
-					}
-				}			
+				}
+				Mix_PlayChannel(2, sword_swing, 0);
 			}
-			Mix_PlayChannel(2, sword_swing, 0);
+		}
+		else {
+			registry.attackAnimations.remove(player);
+			registry.attackUpAnimations.remove(player);
+
+			// If the player is not dead then reset the player to standing
+			if (!playerCt.is_dead) {
+				std::cout << "player reset to standing" << std::endl;
+				RenderRequest& rr = registry.renderRequests.get(player);
+				rr.used_texture = TEXTURE_ASSET_ID::PLAYER;
+			}
+			else {
+				std::cout << "player is dead" << std::endl;
+			}
+			//RenderRequest& rr = registry.renderRequests.get(player);
+			//rr.used_texture = TEXTURE_ASSET_ID::PLAYER;
 		}
 	}
 
@@ -1547,6 +1590,33 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 	(vec2)mouse_position; // dummy to avoid compiler warning
+
+}
+
+void WorldSystem::on_mouse_click(int button, int action, int mods)
+{
+	GameManager& gm = registry.gameManagers.components[0];
+	if (gm.state == GAME_STATE::PAUSE) {
+		if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
+			/* 
+			float resume_min_x =
+			float resume_max_x =
+			float resume_min_y =
+			float resume_max_y =
+
+			float quit_min_x =
+			float quit_max_x =
+			float quit_min_y =
+			float quit_max_y =
+			*/
+			std::cout << "HIIII" << std::endl;
+
+			// check resume button
+
+			// check quit button
+		}
+	}
+    
 }
 
 void WorldSystem::enterBattle(bool enter) {
@@ -1583,9 +1653,14 @@ void WorldSystem::handleDeath() {
 			Mix_PlayChannel(-1, chicken_dead_sound, 0);
 		}
 		playerComponent.is_dead = true;
+		playerComponent.key_jump = false;
+		playerComponent.key_left = false;
+		playerComponent.key_right = false;
+		playerComponent.key_down = false;
 		registry.runAnimations.remove(player);
 		registry.jumpUpAnimations.remove(player);
 		registry.attackAnimations.remove(player);
+		registry.attackUpAnimations.remove(player);
 		registry.invincibilityTimers.remove(player);
 		registry.deathAnimations.insert(player, DeathAnimation(13, 4));
 	}

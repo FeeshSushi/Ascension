@@ -57,7 +57,7 @@ struct Player
 	bool is_falling = false;
 
 	// STATS
-	int health = 10;
+	int health = 5;
 	bool hurt = false;
 	bool is_up = false;
 
