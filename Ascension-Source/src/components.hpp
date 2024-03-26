@@ -21,7 +21,8 @@ enum class GAME_STATE {
 	PLAY = MENU + 1,
 	PAUSE = PLAY + 1,
 	DIALOGUE = PAUSE + 1,
-	END = PAUSE + 1,
+	TRANSITION = DIALOGUE + 1,
+	END = TRANSITION + 1,
 	STATE_COUNT = END + 1,
 };
 const int state_count = (int) GAME_STATE::STATE_COUNT;
@@ -38,6 +39,7 @@ struct GameManager
 	vec2 decoyPosition;
 	float decoyTimer;
 	vec2 bounds;
+	float transitionTimer, transitionTime = 1000.f;
 };
 
 // Player component
@@ -631,7 +633,8 @@ struct Transition {
  */
 
 enum class TEXTURE_ASSET_ID {
-	BG_PRIMARY_BACK = 0,
+	NOSPRITE = 0,
+	BG_PRIMARY_BACK = NOSPRITE + 1,
 	BG_FOREST_1_0 = BG_PRIMARY_BACK + 1,
 	BG_FOREST_2_0 = BG_FOREST_1_0 + 1,
 	BG_FOREST_2_1 = BG_FOREST_2_0 + 1,
@@ -1094,8 +1097,8 @@ private:
 
 		// define backgrounds
 		Background farBack = defineBackground(
-			vec2(704., 384.),
-			vec2(1500., 400),
+			vec2(1280., 720.),
+			vec2(960., 256.),
 			TEXTURE_ASSET_ID::BG_PRIMARY_BACK,
 			0.97f
 		);
@@ -1173,16 +1176,16 @@ private:
 
 		// define transitions
 		TransitionData toTown = defineTransition(
-			{ 11600., 256. },
+			{ 12400., 256. },
 			{ 64., 256. },
-			{ 192., 1500. },
+			{ 128., 1516. },
 			LEVEL_INDEX::TOWN,
 			false
 		);
 		TransitionData toCanopy = defineTransition(
-			{ 640., 632. },
+			{ 640., 636. },
 			{ 64., 128. },
-			{ 6912., 832. },
+			{ 6912., 820. },
 			LEVEL_INDEX::CANOPY,
 			true
 		);
@@ -1212,7 +1215,7 @@ private:
 		*/
 		NPCData orion = defineNPC(
 			SPEAKER_ID::ORION,
-			{ 11000., 308. },
+			{ 10800., 308. },
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::ORION
 		);
@@ -1220,7 +1223,7 @@ private:
 			SPEAKER_ID::BRIDGE,
 			{ 128., 696. },
 			{ 84., 84. },
-			TEXTURE_ASSET_ID::PLAYER
+			TEXTURE_ASSET_ID::NOSPRITE
 		);
 		forest_2.npcs.push_back(orion);
 		forest_2.npcs.push_back(bridge);
@@ -1312,18 +1315,19 @@ private:
 		TransitionData toForest_2 = defineTransition(
 			{ 48., 1500. },
 			{ 128., 256. },
-			{ 11500., 300. },
+			{ 12240., 300. },
 			LEVEL_INDEX::FOREST_2,
 			false
 		);
 
 		TransitionData toSewers = defineTransition(
-			{ 864., 2176. },
+			{ 864., 2076. },
 			{ 256., 128. },
 			{ 3968., 0. },
 			LEVEL_INDEX::SEWERS,
 			false
 		);
+		toSewers.requirements.push_back(QUEST_INDEX::GIVE_GADGET);
 
 		town.doors.push_back(toForest_2);
 		town.doors.push_back(toSewers);
@@ -1763,8 +1767,8 @@ private:
 		DialogueStage& gadgetDuringLeo = gadgetSeqLeo.sequence[QUEST_STAGE::DURING];
 
 		DialogueLine gadgetDuringLeo_P1, gadgetDuringLeo_P2;
-		gadgetDuringLeo_P1.text = "Hey, what's that you have there?";
-		gadgetDuringLeo_P2.text = "It looks like I might be able to use it on my newest invention. Would you let me have it?";
+		gadgetDuringLeo_P1.text = "Hmm.. What if I..";
+		gadgetDuringLeo_P2.text = "Oh, I didn't see you there.";
 
 		gadgetDuringLeo.primary.push_back(gadgetDuringLeo_P1);
 		gadgetDuringLeo.primary.push_back(gadgetDuringLeo_P2);
@@ -1774,14 +1778,18 @@ private:
 		DialogueStage& gadgetEndLeo = gadgetSeqLeo.sequence[QUEST_STAGE::END];
 		gadgetEndLeo.autoTrigger = true;
 
-		DialogueLine gadgetEndLeo_P1, gadgetEndLeo_P2, gadgetEndLeo_P3;
-		gadgetEndLeo_P1.text = "Name's Leo, by the way.";
-		gadgetEndLeo_P2.text = "I like interesting things.";
-		gadgetEndLeo_P3.text = "And also making interesting things.";
+		DialogueLine gadgetEndLeo_P1, gadgetEndLeo_P2, gadgetEndLeo_P3, gadgetEndLeo_P4, gadgetEndLeo_P5;
+		gadgetEndLeo_P1.text = "What's that you have with you?";
+		gadgetEndLeo_P2.text = "It looks like I might be able to use it on my newest invention. Would you let me have it?";
+		gadgetEndLeo_P3.text = "Name's Leo, by the way.";
+		gadgetEndLeo_P4.text = "I like interesting things.";
+		gadgetEndLeo_P5.text = "And also making interesting things.";
 
 		gadgetEndLeo.primary.push_back(gadgetEndLeo_P1);
 		gadgetEndLeo.primary.push_back(gadgetEndLeo_P2);
 		gadgetEndLeo.primary.push_back(gadgetEndLeo_P3);
+		gadgetEndLeo.primary.push_back(gadgetEndLeo_P4);
+		gadgetEndLeo.primary.push_back(gadgetEndLeo_P5);
 
 		/****************************/
 
@@ -1950,11 +1958,14 @@ private:
 
 		DialogueStage& apothecaryDuring = apothecarySeq.sequence[QUEST_STAGE::DURING];
 
-		DialogueLine apothecaryDuring_P1;
+		DialogueLine apothecaryDuring_P1, apothecaryDuring_P2;
 		apothecaryDuring_P1.text = "Sorry, miss. Like I said, it's 50 scales for the medicine.";
+		apothecaryDuring_P2.text = "(I'll have to find a way to pay for it somehow.)";
+		apothecaryDuring_P2.playerSpeaking = true;
 		// optional dialogue from selene: (I'll have to find a way to pay for it somehow)
 
 		apothecaryDuring.primary.push_back(apothecaryDuring_P1);
+		apothecaryDuring.primary.push_back(apothecaryDuring_P2);
 
 		/****************************/
 
@@ -1974,6 +1985,49 @@ private:
 
 
 	/*********** END APOTHECARY ***********/
+
+	/*********** BRIDGE ***********/
+		// DEFINE DIALOGUE LINES
+		DialogueSequence bridgeSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& bridgeStart = bridgeSeq.sequence[QUEST_STAGE::START];
+		bridgeStart.autoTrigger = true;
+
+		DialogueLine bridgeStart_P1, bridgeStart_P2;
+		bridgeStart_P1.text = "(Looks like this bridge is broken...)";
+		bridgeStart_P2.text = "(Maybe I can get some rope to fix it.)";
+		bridgeStart_P1.playerSpeaking = true;
+		bridgeStart_P2.playerSpeaking = true;
+
+		bridgeStart.primary.push_back(bridgeStart_P1);
+		bridgeStart.primary.push_back(bridgeStart_P2);
+
+		/****************************/
+
+		DialogueStage& bridgeDuring = bridgeSeq.sequence[QUEST_STAGE::DURING];
+
+		DialogueLine bridgeDuring_P1;
+		bridgeDuring_P1.text = "(I think I need some rope to fix this.)";
+		bridgeDuring_P1.playerSpeaking = true;
+
+		bridgeDuring.primary.push_back(bridgeDuring_P1);
+
+		/****************************/
+
+		DialogueStage& bridgeEnd = bridgeSeq.sequence[QUEST_STAGE::END];
+
+		DialogueLine bridgeEnd_P1;
+		bridgeEnd_P1.text = "(Well, that was easy!)";
+		bridgeEnd_P1.playerSpeaking = true;
+
+		bridgeEnd.primary.push_back(bridgeEnd_P1);
+
+		/****************************/
+
+
+	/*********** END BRIDGE ***********/
 		
 		// ADD IT TO THE COMPLEX SEQUENCES
 		complexSequences = {
@@ -2003,11 +2057,17 @@ private:
 					{ QUEST_INDEX::STEAL_MONEY, apothecarySeq },
 				}
 			},
+			{
+				SPEAKER_ID::BRIDGE,
+				{
+					{ QUEST_INDEX::FIX_BRIDGE, bridgeSeq },
+				}
+			},
 		};
 
 		simpleLines = {
-			{  
-				SPEAKER_ID::VENUS, 
+			{
+				SPEAKER_ID::VENUS,
 				{ "Taking a break from your adventures?" }
 			},
 			{
@@ -2022,6 +2082,10 @@ private:
 			{
 				SPEAKER_ID::APOTHECARY,
 				{ "What can I help you with?" }
+			},
+			{
+				SPEAKER_ID::BRIDGE,
+				{ "(Hmm, this bridge might help me get back to the other side.)" }
 			},
 		};
 	}

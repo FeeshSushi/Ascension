@@ -361,6 +361,14 @@ Entity createDoor(RenderSystem* renderer,
 	 	interactable.disappears = false; // TODO: change this to set with parameters only if necessary but for now we're assuming things like doors open/close but dont' disappear
 	 	interactable.changes = true;
 		interactable.type = INTERACTABLE_TYPE_ID::DOOR;
+		registry.renderRequests.insert(
+			entity,
+			{
+				TEXTURE_ASSET_ID::DOOR,
+				EFFECT_ASSET_ID::TEXTURED,
+				GEOMETRY_BUFFER_ID::SPRITE
+			}
+		);
 	 }
 
 	auto& transition = registry.transitions.emplace(entity);
@@ -379,14 +387,6 @@ Entity createDoor(RenderSystem* renderer,
 	Collider& collider = registry.colliders.emplace(entity);
 	collider.hull = Collider::getSquareHull(motion);
 
-	registry.renderRequests.insert(
-		entity,
-		{
-			TEXTURE_ASSET_ID::DOOR,
-			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE
-		}
-	);
 	
 	registry.backLevelObjs.emplace(entity);
 	registry.levelElements.emplace(entity);
