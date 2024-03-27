@@ -937,6 +937,21 @@ void WorldSystem::restart_game() {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
+	resume_game = Entity();
+	quit_game = Entity();
+	start_game = Entity();
+
+	registry.levelElements.emplace(resume_game);
+	registry.levelElements.emplace(quit_game);
+	registry.levelElements.emplace(start_game);
+
+	//float minX = window_width_px/2.f - 250;
+	//float minY = 0;
+	//float maxY = 0;
+	//float maxY = 0;
+
+	registry.buttons.insert(resume_game, Button(TEXTURE_ASSET_ID::BREAKABLE_BOX, { window_width_px / 2.f - 250, window_height_px/2.f }, {200, 100}));
+
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).health = 5;
 	registry.renderRequests.remove(player);
@@ -1349,9 +1364,16 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		GameManager& gm = registry.gameManagers.components[0];
 		if (gm.state == GAME_STATE::PLAY) {
 			gm.state = GAME_STATE::PAUSE;
+			/*
+			createButton(resume);
+			createButton(quit);
+			*/
 		}
 		else {
 			gm.state = GAME_STATE::PLAY;
+			/*
+			remove the buttons
+			*/
 		}
 	}
 	Mob& mob = registry.mobs.get(player);
@@ -1581,7 +1603,40 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 	(vec2)mouse_position; // dummy to avoid compiler warning
+	float mouse_x = mouse_position.x;
+	float mouse_y = mouse_position.y;
+	std::cout << "mouse position: " << mouse_x << ", " << mouse_y << std::endl;
 
+	for (Button& button: registry.buttons.components) {
+		float posx = button.position.x;
+		float scalex = button.scale.x;
+		float posy = button.position.y;
+		float scaley = button.scale.y;
+
+		float minX = posx + scalex;
+		float maxX = posx + 2*scalex;
+		float minY = posy + scaley;
+		float maxY = posy + 2*scaley;
+
+		std::cout << "button area min max: " << minX << " " << maxX << " " << minY << " " << maxY << std::endl;
+
+		if (minX <= mouse_x && mouse_x <= maxX && minY <= mouse_y && mouse_y <= maxY) {
+			std::cout << "WITHIN BOUNDS!!!" << std::endl;
+			button.is_mouse_over = true;
+		} else {
+			button.is_mouse_over = false;
+		}
+	
+		//if (button.min_x <= mouse_x && button.max_x >= mouse_x && button.min_y <= mouse_y && button.max_y >= mouse_y) {
+		//	std::cout << "WITHIN BOUNDS!!!" << std::endl;
+		//	button.is_mouse_over = true;
+
+		//} else {
+		//	//std::cout << "NOT WITHIN BOUNDS!!!" << std::endl;
+		//	button.is_mouse_over = false;
+		//}
+		
+	}
 }
 
 void WorldSystem::on_mouse_click(int button, int action, int mods)
@@ -1589,22 +1644,12 @@ void WorldSystem::on_mouse_click(int button, int action, int mods)
 	GameManager& gm = registry.gameManagers.components[0];
 	if (gm.state == GAME_STATE::PAUSE) {
 		if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
-			/* 
-			float resume_min_x =
-			float resume_max_x =
-			float resume_min_y =
-			float resume_max_y =
-
-			float quit_min_x =
-			float quit_max_x =
-			float quit_min_y =
-			float quit_max_y =
-			*/
-			std::cout << "HIIII" << std::endl;
-
-			// check resume button
-
-			// check quit button
+			// if mouse_over, check texture to determine what to do 
+			for (Button& button : registry.buttons.components) {
+				if (button.is_mouse_over) {
+					std::cout << "clicked on a button!" << std::endl;
+				}
+			}
 		}
 	}
     

@@ -339,6 +339,29 @@ struct Projectile {
 	float timer;
 };
 
+struct Button  {
+	bool is_mouse_over = false;
+	vec2 position;
+	vec2 scale;
+	//float min_x;
+	//float max_x;
+	//float min_y;
+	//float max_y;
+	TEXTURE_ASSET_ID texture;
+	//Button(TEXTURE_ASSET_ID texture, float min_x, float max_x, float min_y, float max_y) {
+	//	this->texture = texture;
+	//	this->min_x = min_x;
+	//	this->max_x = max_x;
+	//	this->min_y = min_y;
+	//	this->max_y = max_y;
+	//};
+	Button(TEXTURE_ASSET_ID texture, vec2 position, vec2 scale) {
+		this->texture = texture;
+		this->position = position;
+		this->scale = scale;
+	}
+};
+
 // All data relevant to the shape and motion of entities
 struct Motion {
 	vec2 position = { 0, 0 };

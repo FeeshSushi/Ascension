@@ -68,6 +68,8 @@ public:
 	ComponentContainer<Quest> quests;
 	ComponentContainer<QuestManager> questmanagers;
 
+	ComponentContainer<Button> buttons;
+
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
@@ -128,6 +130,8 @@ public:
 
 		registry_list.push_back(&quests);
 		registry_list.push_back(&questmanagers);
+
+		registry_list.push_back(&buttons);
 	}
 
 	void clear_all_components() {
