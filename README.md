@@ -1,5 +1,15 @@
 # Group-5-Ascension
 
+Milestone 3 - New Features
+- Sound effects: landing (after jumping high enough), interacting with objects, attacking enemies, getting hurt, etc.
+- Self-composed background music
+- Serialization: persistence between levels, progression, saving and loading the game. 
+- Complex, branching quest and dialogue system: 
+    - Quests have 3 stages; a beginning stage, when the quest is initiated; a during stage, while the quest is ongoing; and an end stage, when the requirements for the quest is complete. Our quests use a directed graph structure, so completing quests unlock new quests that can be started either directly afterwards, or by exploring and interacting with different people around town.
+    - Auto-triggered dialogue to play small cut-scenes, for forced interactions with certain NPCs or characters
+    - Decisive quests, in which a player’s choice locks down the later progression of the game. Branching outcomes allow us to sculpt and shape the game and story based on the player’s actions in the game.
+ 
+
 credit for sound effects:
 
 wooden door: https://pixabay.com/sound-effects/open-and-closed-door-156814/
