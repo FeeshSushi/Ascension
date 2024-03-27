@@ -1233,8 +1233,8 @@ private:
 		);
 		NPCData bridge = defineNPC(
 			SPEAKER_ID::BRIDGE,
-			{ 128., 696. },
-			{ 84., 84. },
+			{ 48., 696. },
+			{ 8., 84. },
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
 		forest_2.npcs.push_back(orion);
@@ -1740,6 +1740,14 @@ private:
 		medicineStart.primary.push_back(medicineStart_P1);
 
 
+		/****************************/
+
+		DialogueStage& medicineDuring = medicineSeq.sequence[QUEST_STAGE::DURING];
+
+		DialogueLine medicineDuring_P1;
+		medicineDuring_P1.text = "I'll be resting, but let me know if you need anything.";
+
+		medicineDuring.primary.push_back(medicineDuring_P1);
 		// add medicineDuring where venus says "I'll be resting for a bit, but let me know if you need anything."
 
 		/****************************/
