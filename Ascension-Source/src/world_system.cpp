@@ -1118,6 +1118,7 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 					else if (dStage.cur_stage == DIALOGUE_BRANCH::NO) {
 						branch = dStage.noBranch;
 					}
+					if (branch.size() <= 0) break;
 					dStage.autoTrigger = false;
 					gm.dialogueText = branch[speaker.complexLine].text;
 					gm.state = GAME_STATE::DIALOGUE;
