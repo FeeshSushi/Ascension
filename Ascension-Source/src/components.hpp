@@ -577,6 +577,7 @@ struct TransitionData {
 	vec2 createPosition;
 	vec2 scale;
 	bool needsInteract;
+	std::string doorText;
 	std::vector<QUEST_INDEX> requirements;
 };
 
@@ -991,6 +992,7 @@ private:
 		vec2 scale, 
 		vec2 toPos, 
 		LEVEL_INDEX toLevel, 
+		std::string doorText,
 		bool interact
 	) {
 		TransitionData t = TransitionData();
@@ -1000,6 +1002,7 @@ private:
 		t.scale = scale;
 		t.needsInteract = interact;
 		t.requirements = {};
+		t.doorText = doorText;
 		return t;
 	}
 
@@ -1061,6 +1064,7 @@ private:
 			{ 64., 128. },
 			{ 256., 628. },
 			LEVEL_INDEX::CABIN,
+			"Enter cabin",
 			true
 		);
 		// TEMP, change to tree later
@@ -1069,6 +1073,7 @@ private:
 			{ 64., 128. },
 			{ 200., 692. },
 			LEVEL_INDEX::CANOPY,
+			"Climb tree",
 			true
 		);
 		toCanopy.requirements.push_back(QUEST_INDEX::GATHER_FRUITS);
@@ -1078,6 +1083,7 @@ private:
 			{ 64., 256. },
 			{ 96., 696. },
 			LEVEL_INDEX::FOREST_2,
+			"Cross the bridge",
 			false
 		);
 		toBridge.requirements.push_back(QUEST_INDEX::FIX_BRIDGE);
@@ -1120,6 +1126,7 @@ private:
 			{ 64., 128. },
 			{ 1024., 1332. },
 			LEVEL_INDEX::FOREST_1,
+			"Exit to forest",
 			true
 		);
 
@@ -1182,6 +1189,7 @@ private:
 			{ 64., 256. },
 			{ 128., 1516. },
 			LEVEL_INDEX::TOWN,
+			"Enter Town",
 			false
 		);
 		TransitionData toCanopy = defineTransition(
@@ -1189,6 +1197,7 @@ private:
 			{ 64., 128. },
 			{ 6912., 820. },
 			LEVEL_INDEX::CANOPY,
+			"Climb tree",
 			true
 		);
 		TransitionData toBridge = defineTransition(
@@ -1196,6 +1205,7 @@ private:
 			{ 64., 256. },
 			{ 6096., 1588. },
 			LEVEL_INDEX::FOREST_1,
+			"Cross bridge",
 			false
 		);
 		toBridge.requirements.push_back(QUEST_INDEX::FIX_BRIDGE);
@@ -1253,6 +1263,7 @@ private:
 			{ 64., 128. },
 			{ 5760., 1588 },
 			LEVEL_INDEX::FOREST_1,
+			"Climb down to forest",
 			true
 		);
 		TransitionData toForest_2 = defineTransition(
@@ -1260,6 +1271,7 @@ private:
 			{ 64., 128. },
 			{ 640., 630. },
 			LEVEL_INDEX::FOREST_2,
+			"Climb down to forest",
 			true
 		);
 
@@ -1319,6 +1331,7 @@ private:
 			{ 128., 256. },
 			{ 12240., 300. },
 			LEVEL_INDEX::FOREST_2,
+			"",
 			false
 		);
 
@@ -1327,6 +1340,7 @@ private:
 			{ 256., 128. },
 			{ 3968., 0. },
 			LEVEL_INDEX::SEWERS,
+			"",
 			false
 		);
 		toSewers.requirements.push_back(QUEST_INDEX::GIVE_GADGET);
@@ -1388,6 +1402,7 @@ private:
 			{ 256., 128. },
 			{ 3580., 768. },
 			LEVEL_INDEX::FOREST_2,
+			"",
 			false
 		);
 

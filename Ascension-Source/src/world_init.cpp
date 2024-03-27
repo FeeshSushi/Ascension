@@ -288,6 +288,7 @@ Entity createSpecificItem(RenderSystem* renderer,
 	interactable.disappears = disappears;
 	interactable.changes = changes;
 	interactable.type = INTERACTABLE_TYPE_ID::ITEM;
+	interactable.interactText = "[E] Pick up";
 
 	motion.position = position;
 	motion.angle = 0.0f;
@@ -349,7 +350,8 @@ Entity createDoor(RenderSystem* renderer,
 					Level targetLevel,
 					LEVEL_INDEX targetLevelIndex,
 					bool needsInteract,
-					std::vector<QUEST_INDEX> requirements
+					std::vector<QUEST_INDEX> requirements,
+					std::string doorText
 				) {
 	auto entity = Entity();
 
@@ -361,6 +363,7 @@ Entity createDoor(RenderSystem* renderer,
 	 	interactable.disappears = false; // TODO: change this to set with parameters only if necessary but for now we're assuming things like doors open/close but dont' disappear
 	 	interactable.changes = true;
 		interactable.type = INTERACTABLE_TYPE_ID::DOOR;
+		interactable.interactText = "[E]" + doorText;
 		registry.renderRequests.insert(
 			entity,
 			{

@@ -844,7 +844,8 @@ void WorldSystem::loadLevel(Level& level, LEVEL_INDEX li) {
 
 	// load transitions
 	for (auto& t : level.doors) {
-		createDoor(renderer, t.createPosition, t.nextPos, t.scale, *levels.level_list[t.levelIndex], (LEVEL_INDEX) t.levelIndex, t.needsInteract, t.requirements);
+		createDoor(renderer, t.createPosition, t.nextPos, t.scale, *levels.level_list[t.levelIndex], 
+			(LEVEL_INDEX) t.levelIndex, t.needsInteract, t.requirements, t.doorText);
 	}
 
 	for (auto& n : level.npcs) {
@@ -1221,6 +1222,7 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 // Compute collisions between entities
 void WorldSystem::handle_collisions() {
 	// Loop over all collisions detected by the physics system
+	registry.drawHelps.clear();
 	auto& collisionsRegistry = registry.collisions;
 	GameManager& gm = registry.gameManagers.components[0];
 	for (uint i = 0; i < collisionsRegistry.components.size(); i++) {
@@ -1234,8 +1236,8 @@ void WorldSystem::handle_collisions() {
 			Motion& playerMotion = registry.motions.get(entity);
 
 			if (registry.interactables.has(entity_other)) {
-				// registry.drawHelps.emplace_with_duplicates(entity_other);
-				// registry.drawHelps.get(entity_other).text = registry.interactables.get(entity_other).interactText;
+				registry.drawHelps.emplace_with_duplicates(entity_other);
+				registry.drawHelps.get(entity_other).text = registry.interactables.get(entity_other).interactText;
 				if (playerComponent.key_interact) {
 					doInteract(entity, entity_other);
 					playerComponent.key_interact = false;
