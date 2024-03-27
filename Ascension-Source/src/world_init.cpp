@@ -363,7 +363,7 @@ Entity createDoor(RenderSystem* renderer,
 	 	interactable.disappears = false; // TODO: change this to set with parameters only if necessary but for now we're assuming things like doors open/close but dont' disappear
 	 	interactable.changes = true;
 		interactable.type = INTERACTABLE_TYPE_ID::DOOR;
-		interactable.interactText = "[E]" + doorText;
+		interactable.interactText = "[E] " + doorText;
 		registry.renderRequests.insert(
 			entity,
 			{
