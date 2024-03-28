@@ -1420,8 +1420,8 @@ private:
 		*/
 
 		// define music
-		sewers.background_track = "BEGINNINGS.wav";
-		sewers.second_background_track = "ASCENSION.wav";
+		sewers.background_track = "sewers.wav";
+		// sewers.second_background_track = "ASCENSION.wav";
 	}
 
 	/*
@@ -1536,7 +1536,7 @@ private:
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::COINS_FROM_ORION);
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::BUY_MEDICINE);
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::STEAL_MONEY);
-		findBrooch.name = "Find the bird who stole Venus's brooch";
+		findBrooch.name = "Look for Venus's brooch";
 	}
 
 	void initCoinsFromOrion() {
@@ -1745,10 +1745,9 @@ private:
 		DialogueStage& medicineDuring = medicineSeq.sequence[QUEST_STAGE::DURING];
 
 		DialogueLine medicineDuring_P1;
-		medicineDuring_P1.text = "I'll be resting, but let me know if you need anything.";
+		medicineDuring_P1.text = "I'll be resting for a bit, but let me know if you need anything.";
 
 		medicineDuring.primary.push_back(medicineDuring_P1);
-		// add medicineDuring where venus says "I'll be resting for a bit, but let me know if you need anything."
 
 		/****************************/
 
@@ -2023,8 +2022,8 @@ private:
 		bridgeStart.autoTrigger = true;
 
 		DialogueLine bridgeStart_P1, bridgeStart_P2;
-		bridgeStart_P1.text = "(Looks like this bridge is broken...)";
-		bridgeStart_P2.text = "(Maybe I can get some rope to fix it.)";
+		bridgeStart_P1.text = "(The bridge seems broken...)";
+		bridgeStart_P2.text = "(I might be able to fix it with some rope.)";
 		bridgeStart_P1.playerSpeaking = true;
 		bridgeStart_P2.playerSpeaking = true;
 
@@ -2036,7 +2035,7 @@ private:
 		DialogueStage& bridgeDuring = bridgeSeq.sequence[QUEST_STAGE::DURING];
 
 		DialogueLine bridgeDuring_P1;
-		bridgeDuring_P1.text = "(I think I need some rope to fix this.)";
+		bridgeDuring_P1.text = "(Maybe I can find a rope to fix this with.)";
 		bridgeDuring_P1.playerSpeaking = true;
 
 		bridgeDuring.primary.push_back(bridgeDuring_P1);
@@ -2046,7 +2045,7 @@ private:
 		DialogueStage& bridgeEnd = bridgeSeq.sequence[QUEST_STAGE::END];
 
 		DialogueLine bridgeEnd_P1;
-		bridgeEnd_P1.text = "(Well, that was easy!)";
+		bridgeEnd_P1.text = "(Looks like I can cross safely now.)";
 		bridgeEnd_P1.playerSpeaking = true;
 
 		bridgeEnd.primary.push_back(bridgeEnd_P1);
