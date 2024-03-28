@@ -636,6 +636,14 @@ void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& 
 		}
 	}
 	// termination, add last word and print last line.
+	line_width += word_width;
+	if (line_width >= width_bounds) {
+		renderText(line, draw_x, draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+
+		line_width = word_width;
+		draw_y -= 32.f;
+		line = "";
+	}
 	line += next_word;
 	renderText(line, draw_x, draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 	
