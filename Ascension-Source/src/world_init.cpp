@@ -322,6 +322,30 @@ Entity createSpecificItem(RenderSystem* renderer,
 	registry.levelElements.emplace(entity);
 	return entity;
 }
+// creates a breakable box
+Entity createBreakable(RenderSystem* renderer, vec2 position, vec2 scale, TEXTURE_ASSET_ID id, int hp) {
+	auto entity = Entity();
+
+	auto& motion = registry.motions.emplace(entity);
+	motion.position = position;
+	motion.scale = scale;
+
+	auto& breakable = registry.breakables.emplace(entity);
+	breakable.hp = hp;
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			id,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+	registry.backLevelObjs.emplace(entity);
+	registry.levelElements.emplace(entity);
+	return entity;
+
+}
 // creates a damage hitbox in front of the player
 Entity createDamage(RenderSystem* renderer, vec2 position, vec2 scale, float angle) {
 	auto entity = Entity();

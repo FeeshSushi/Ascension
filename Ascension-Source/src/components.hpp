@@ -230,6 +230,10 @@ struct Item {
 	ITEM_CONDITION_ID item_id;
 };
 
+struct Breakable {
+	int hp;
+};
+
 // All elements with gravity will fall
 struct Gravity {
 	float grav = 9.8f * 256;

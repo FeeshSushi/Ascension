@@ -39,6 +39,8 @@ Entity createNPC(RenderSystem* renderer, NPCData data);
 Entity createProjectile(RenderSystem* renderer, vec2 pos, float hdir, PROJECTILE_TYPE_ID projType);
 Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType);
 
+Entity createBreakable(RenderSystem* renderer, vec2 position, vec2 scale, TEXTURE_ASSET_ID id, int hp);
+
 // a red line for debugging purposes
 Entity createLine(vec2 position, vec2 size);
 

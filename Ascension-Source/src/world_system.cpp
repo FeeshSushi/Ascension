@@ -86,10 +86,10 @@ GLFWwindow* WorldSystem::create_window() {
 	int height_px = mode->height;
 
 	// set 4th parameter to "glfwGetPrimaryMonitor()" to make it full screen
-	window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
+	// window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
 
 	// windowed version of create window for debugging purposes
-	// window = glfwCreateWindow(1920, 1080, "Ascension", nullptr, nullptr);
+	window = glfwCreateWindow(1920, 1080, "Ascension", nullptr, nullptr);
 
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
@@ -775,6 +775,21 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 						true, false,
 						TEXTURE_ASSET_ID::SPARKLE_1,
 						ITEM_CONDITION_ID::SCALE);
+				}
+				else if (c == 'S' && loadFromNew) {
+					createSpecificItem(renderer,
+						{ starting_x_coord, line_num * WALL_TILE_SIZE },
+						{ 64, 64 },
+						true, false,
+						TEXTURE_ASSET_ID::SPARKLE_1,
+						ITEM_CONDITION_ID::SCALE);
+				}
+				else if (c == 'X' && loadFromNew) {
+					createBreakable(renderer, 
+						{ starting_x_coord, line_num * WALL_TILE_SIZE }, 
+						{ 64, 64 },
+						TEXTURE_ASSET_ID::BREAKABLE_BOX,
+						1);
 				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
