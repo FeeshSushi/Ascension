@@ -430,8 +430,17 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 				Player& playerStr = registry.players.get(entity);
 				playerStr.hurt = false;
 			}
+			else if (registry.breakables.has(entity)) {
+				Breakable& breakable = registry.breakables.get(entity);
+				breakable.hp--;
+				if (breakable.hp <= 0) {
+					registry.remove_all_components_of(entity);
+					continue;
+				}
+			}
 			registry.invincibilityTimers.remove(entity);
 		}
+
 	}
 
 	for (Entity entity : registry.dmgTimers.entities) {
@@ -1346,13 +1355,9 @@ void WorldSystem::handle_collisions() {
 		}
 
 		if (registry.breakables.has(entity)) {
-			if (registry.dmgTimers.has(entity_other)) {
-				Breakable& breakable = registry.breakables.get(entity);
-				breakable.hp--;
-
-				if (breakable.hp <= 0) {
-					registry.remove_all_components_of(entity);
-				}
+			Breakable& breakable = registry.breakables.get(entity);
+			if (registry.dmgTimers.has(entity_other) && !registry.invincibilityTimers.has(entity)) {
+				registry.invincibilityTimers.insert(entity, InvincibilityTimer(100, 1));
 			}
 		}
 	}
