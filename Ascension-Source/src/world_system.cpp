@@ -86,10 +86,10 @@ GLFWwindow* WorldSystem::create_window() {
 	int height_px = mode->height;
 
 	// set 4th parameter to "glfwGetPrimaryMonitor()" to make it full screen
-	window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
+	// window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
 
 	// windowed version of create window for debugging purposes
-	// window = glfwCreateWindow(1920, 1080, "Ascension", nullptr, nullptr);
+	window = glfwCreateWindow(1920, 1080, "Ascension", nullptr, nullptr);
 
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
@@ -430,8 +430,17 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 				Player& playerStr = registry.players.get(entity);
 				playerStr.hurt = false;
 			}
+			else if (registry.breakables.has(entity)) {
+				Breakable& breakable = registry.breakables.get(entity);
+				breakable.hp--;
+				if (breakable.hp <= 0) {
+					registry.remove_all_components_of(entity);
+					continue;
+				}
+			}
 			registry.invincibilityTimers.remove(entity);
 		}
+
 	}
 
 	for (Entity entity : registry.dmgTimers.entities) {
@@ -775,6 +784,21 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 						true, false,
 						TEXTURE_ASSET_ID::SPARKLE_1,
 						ITEM_CONDITION_ID::SCALE);
+				}
+				else if (c == 'S' && loadFromNew) {
+					createSpecificItem(renderer,
+						{ starting_x_coord, line_num * WALL_TILE_SIZE },
+						{ 64, 64 },
+						true, false,
+						TEXTURE_ASSET_ID::SPARKLE_1,
+						ITEM_CONDITION_ID::SCALE);
+				}
+				else if (c == 'X' && loadFromNew) {
+					createBreakable(renderer, 
+						{ starting_x_coord, line_num * WALL_TILE_SIZE }, 
+						{ 64, 64 },
+						TEXTURE_ASSET_ID::BREAKABLE_BOX,
+						1);
 				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
@@ -1236,6 +1260,7 @@ void WorldSystem::handle_collisions() {
 			Player& playerComponent = registry.players.get(entity);
 			Motion& playerMotion = registry.motions.get(entity);
 
+			// Checking Player - NON deadly collisions
 			if (registry.interactables.has(entity_other)) {
 				registry.drawHelps.emplace_with_duplicates(entity_other);
 				registry.drawHelps.get(entity_other).text = registry.interactables.get(entity_other).interactText;
@@ -1249,6 +1274,7 @@ void WorldSystem::handle_collisions() {
 				Transition& transition = registry.transitions.get(entity_other);
 				transitionLevel(transition);
 			}
+
 
 			// Checking Player - Deadly collisions
 			//if (registry.deadlys.has(entity_other) && !registry.stealth.has(entity)) { //for future stealth
@@ -1301,8 +1327,8 @@ void WorldSystem::handle_collisions() {
 				}
 			}
 		}
+
 		// checking enemy collisions with sword
-		
 		if (registry.deadlys.has(entity)) {
 			if (registry.dmgTimers.has(entity_other)) {
 				Deadly& enemy = registry.deadlys.get(entity);
@@ -1326,7 +1352,14 @@ void WorldSystem::handle_collisions() {
 					}
 				}
 			}
-		} 
+		}
+
+		if (registry.breakables.has(entity)) {
+			Breakable& breakable = registry.breakables.get(entity);
+			if (registry.dmgTimers.has(entity_other) && !registry.invincibilityTimers.has(entity)) {
+				registry.invincibilityTimers.insert(entity, InvincibilityTimer(100, 1));
+			}
+		}
 	}
 
 	// If the projectile makes contact with a solid ** currently only floor **

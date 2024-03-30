@@ -40,6 +40,8 @@ public:
 	ComponentContainer<Item> items;
 	ComponentContainer<Interactable> interactables;
 
+	ComponentContainer<Breakable> breakables;
+
 	ComponentContainer<Transition> transitions;
 	ComponentContainer<drawHelp> drawHelps;
 	ComponentContainer<drawInitial> drawInits;
@@ -100,6 +102,8 @@ public:
 
 		registry_list.push_back(&items);
 		registry_list.push_back(&interactables);
+
+		registry_list.push_back(&breakables);
 
 		registry_list.push_back(&transitions);
 		registry_list.push_back(&drawHelps);
