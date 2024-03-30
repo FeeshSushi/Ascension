@@ -1121,6 +1121,11 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 					if (branch.size() <= 0) break;
 					dStage.autoTrigger = false;
 					gm.dialogueText = branch[speaker.complexLine].text;
+					if (branch[speaker.complexLine].playerSpeaking) {
+						gm.speakerName = "Selene";
+					} else {
+						gm.speakerName = speaker.name;
+					}
 					gm.state = GAME_STATE::DIALOGUE;
 
 					speaker.complexLine++;
@@ -1174,8 +1179,9 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 		}
 
 		// ELSE: SIMPLE DIALOGUE
-		if (foundQuest == -1 && registry.players.get(player).key_interact) {
+		if (foundQuest == -1 && registry.players.get(player).key_interact && speaker.simpleDialogueLines.size() > 0) {
 			gm.dialogueText = speaker.simpleDialogueLines[speaker.nextLine];
+			gm.speakerName = speaker.name;
 
 			speaker.nextLine++;
 

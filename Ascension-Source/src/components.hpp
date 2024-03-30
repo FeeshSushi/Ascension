@@ -31,6 +31,7 @@ struct GameManager
 {
 	GAME_STATE state;
 	std::string dialogueText = "";
+	std::string speakerName;
 	std::string defaultOptionText = "[E] Next";
 	std::string optionText = defaultOptionText;
 	LEVEL_INDEX currentLevel;
@@ -531,6 +532,7 @@ struct Speaker {
 	int nextLine = 0;
 	int complexLine = 0;
 	SPEAKER_ID speaker;
+	std::string name;
 	std::map <QUEST_INDEX, DialogueSequence> complexDialogueSequences;
 	std::vector<std::string> simpleDialogueLines; // these will only be spoken by the speaker, there will not be back and forth
 	vec2 autoTriggerRadii = { 256., 64.};
@@ -583,6 +585,7 @@ struct TransitionData {
 
 struct NPCData {
 	SPEAKER_ID speaker = SPEAKER_ID::NO_SPEAKER;
+	std::string name;
 	vec2 position;
 	vec2 scale;
 	TEXTURE_ASSET_ID sprite;
@@ -1008,12 +1011,14 @@ private:
 
 	static NPCData defineNPC(
 		SPEAKER_ID speaker,
+		std::string name,
 		vec2 position,
 		vec2 scale,
 		TEXTURE_ASSET_ID sprite
 	) {
 		NPCData data;
 		data.speaker = speaker;
+		data.name = name;
 		data.position = position;
 		data.scale = scale;
 		data.sprite = sprite;
@@ -1135,6 +1140,7 @@ private:
 		// define NPCs
 		NPCData venus = defineNPC(
 			SPEAKER_ID::VENUS,
+			"Venus",
 			{ 600., 628. },
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::VENUS
@@ -1227,12 +1233,14 @@ private:
 		*/
 		NPCData orion = defineNPC(
 			SPEAKER_ID::ORION,
+			"Orion",
 			{ 10800., 308. },
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::ORION
 		);
 		NPCData bridge = defineNPC(
 			SPEAKER_ID::BRIDGE,
+			"Broken bridge",
 			{ 48., 696. },
 			{ 8., 84. },
 			TEXTURE_ASSET_ID::NOSPRITE
@@ -1361,6 +1369,7 @@ private:
 		*/
 		NPCData leo = defineNPC(
 			SPEAKER_ID::LEO,
+			"Leo",
 			{ 2064., 1528. },
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::LEO
@@ -1369,6 +1378,7 @@ private:
 
 		NPCData apothecary = defineNPC(
 			SPEAKER_ID::APOTHECARY,
+			"Apothecary",
 			{ 1900., 1910. },
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::APOTHECARY
