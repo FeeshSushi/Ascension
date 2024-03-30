@@ -86,10 +86,10 @@ GLFWwindow* WorldSystem::create_window() {
 	int height_px = mode->height;
 
 	// set 4th parameter to "glfwGetPrimaryMonitor()" to make it full screen
-	window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
+	// window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
 
 	// windowed version of create window for debugging purposes
-	// window = glfwCreateWindow(1920, 1080, "Ascension", nullptr, nullptr);
+	window = glfwCreateWindow(1920, 1080, "Ascension", nullptr, nullptr);
 
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
@@ -291,6 +291,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		if (!registry.runAnimations.has(player)) {
 			registry.runAnimations.insert(player, RunAnimation(10, 0));
 		}
+	}
+
+	if (playerCom.attack_sound) {
+		Mix_PlayChannel(2, sword_swing, 0);
+		playerCom.attack_sound = false;
 	}
 
 	
@@ -1269,7 +1274,7 @@ void WorldSystem::handle_collisions() {
 			//if (registry.deadlys.has(entity_other) && !registry.stealth.has(entity)) { //for future stealth
 			if (registry.deadlys.has(entity_other)) {
 				if (!registry.stealth.has(player)) {
-					if (!playerComponent.is_dead && !registry.invincibilityTimers.has(entity)) {
+					if (!playerComponent.is_dead && !registry.invincibilityTimers.has(entity) && !registry.attackAnimations.has(player) && !registry.attackUpAnimations.has(player)) {
 						Physics& physics = registry.physicsObjs.get(entity);
 						physics.velocity.x = (physics.velocity.x > 0) ? -200 : 200;
 						playerComponent.hurt = true;
@@ -1289,7 +1294,7 @@ void WorldSystem::handle_collisions() {
 				if (!registry.stealth.has(player) && proj.enemy) {
 					if (!playerComponent.is_dead && !registry.invincibilityTimers.has(entity)) {
 						Physics& physics = registry.physicsObjs.get(entity);
-						physics.velocity.x = (physics.velocity.x > 0) ? -200 : 200;
+						physics.velocity.x = (physics.velocity.x > 0) ? -140 : 140;
 						playerComponent.hurt = true;
 						//std::cout << "player collided with enemy, should jump back" << std::endl;
 						registry.invincibilityTimers.insert(entity, InvincibilityTimer(1000, 6));
@@ -1326,7 +1331,7 @@ void WorldSystem::handle_collisions() {
 					if (enemy.health > 0) {
 						// decrement hp and knock back
 						registry.invincibilityTimers.insert(entity, InvincibilityTimer(500, 4));
-						physics.velocity.x = (physics.velocity.x > 0) ? -1000 : 1000;
+						physics.velocity.x = (physics.velocity.x > 0) ? -1500 : 1500;
 						enemy.hurt = true;
 						enemy.health--;
 						// if enemy hp is 0 we delete it
@@ -1526,13 +1531,12 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 						}
 						else {
 							registry.runAnimations.remove(player);
-							registry.attackAnimations.insert(player, AttackAnimation(9, 5, 1, 3));
+							registry.attackAnimations.insert(player, AttackAnimation(9, 5, 1, 2));
 							//physics.velocity.x = m.scale.x > 0 ? 500 : -500;
 							// don't make the run and attack animations clash
 						}
 					}
 				}
-				Mix_PlayChannel(2, sword_swing, 0);
 			}
 		}
 		else {
