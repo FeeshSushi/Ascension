@@ -21,7 +21,8 @@ enum class GAME_STATE {
 	PLAY = MENU + 1,
 	PAUSE = PLAY + 1,
 	DIALOGUE = PAUSE + 1,
-	END = PAUSE + 1,
+	TRANSITION = DIALOGUE + 1,
+	END = TRANSITION + 1,
 	STATE_COUNT = END + 1,
 };
 const int state_count = (int) GAME_STATE::STATE_COUNT;
@@ -30,6 +31,8 @@ struct GameManager
 {
 	GAME_STATE state;
 	std::string dialogueText = "";
+	std::string defaultOptionText = "[E] Next";
+	std::string optionText = defaultOptionText;
 	LEVEL_INDEX currentLevel;
 
 	std::unordered_set<unsigned int> enemiesInBattle;
@@ -38,6 +41,7 @@ struct GameManager
 	vec2 decoyPosition;
 	float decoyTimer;
 	vec2 bounds;
+	float transitionTimer, transitionTime = 1000.f;
 };
 
 // Player component
@@ -596,6 +600,8 @@ struct TransitionData {
 	vec2 createPosition;
 	vec2 scale;
 	bool needsInteract;
+	std::string doorText;
+	std::vector<QUEST_INDEX> requirements;
 };
 
 struct NPCData {
@@ -625,6 +631,7 @@ struct Transition {
 	LEVEL_INDEX nextLevelIndex;
 	vec2 nextPos = { 0, 0 };
 	bool needsInteract;
+	std::vector<QUEST_INDEX> requirements;
 };
 
 /**
@@ -652,14 +659,19 @@ struct Transition {
  */
 
 enum class TEXTURE_ASSET_ID {
-	BG_FOREST_1_0 = 0,
+	NOSPRITE = 0,
+	BG_PRIMARY_BACK = NOSPRITE + 1,
+	BG_FOREST_1_0 = BG_PRIMARY_BACK + 1,
 	BG_FOREST_2_0 = BG_FOREST_1_0 + 1,
-	BG_CANOPY = BG_FOREST_2_0 + 1,
+	BG_FOREST_2_1 = BG_FOREST_2_0 + 1,
+	BG_CANOPY = BG_FOREST_2_1 + 1,
 	BG_CABIN = BG_CANOPY + 1,
 	BG_TOWN = BG_CABIN + 1,
-	BG_SEWERS = BG_TOWN + 1,
+	BG_TOWN_1 = BG_TOWN + 1,
+	BG_SEWERS = BG_TOWN_1 + 1,
+	BG_SEWERS_1 = BG_SEWERS + 1,
 
-	DIALOGUE_BOX = BG_SEWERS + 1,
+	DIALOGUE_BOX = BG_SEWERS_1 + 1,
 
 	EAGLE = DIALOGUE_BOX + 1,
 	PLAYER = EAGLE + 1,
@@ -964,6 +976,21 @@ enum class LEVEL_INDEX {
 };
 const int level_count = (int) LEVEL_INDEX::LEVEL_COUNT;
 
+
+/***********************************************/
+// NOTE: KEEP THIS IN SYNC WITH THE push_back order of the registry
+enum class QUEST_INDEX {
+	GATHER_FRUITS = 0,
+	FIX_BRIDGE = GATHER_FRUITS + 1,
+	FIND_BROOCH = FIX_BRIDGE + 1,
+	COINS_FROM_ORION = FIND_BROOCH + 1,
+	BUY_MEDICINE = COINS_FROM_ORION + 1,
+	STEAL_MONEY = BUY_MEDICINE + 1,
+	SCALE_FOR_LEO = STEAL_MONEY + 1,
+	SCALE_TO_ORION = SCALE_FOR_LEO + 1,
+	GIVE_GADGET = SCALE_TO_ORION + 1,
+	QUEST_COUNT = GIVE_GADGET + 1,
+};
 /**************/
 class LevelRegistry {
 
@@ -988,6 +1015,7 @@ private:
 		vec2 scale, 
 		vec2 toPos, 
 		LEVEL_INDEX toLevel, 
+		std::string doorText,
 		bool interact
 	) {
 		TransitionData t = TransitionData();
@@ -996,6 +1024,8 @@ private:
 		t.nextPos = toPos;
 		t.scale = scale;
 		t.needsInteract = interact;
+		t.requirements = {};
+		t.doorText = doorText;
 		return t;
 	}
 
@@ -1018,13 +1048,13 @@ private:
 		forest_1.startPos = { 1024., 1332. };
 
 		// define backgrounds
-		/*
 		Background farBack = defineBackground(
-			vec2(5748., 596.),
-			vec2(1.004 * 11520., 1.004 * 1216.),
-			TEXTURE_ASSET_ID::BG_FOREST_1_3,
-			0.8f
+			vec2(4000., 920.),
+			vec2(3375., 960.),
+			TEXTURE_ASSET_ID::BG_PRIMARY_BACK,
+			0.97f
 		);
+		/*
 		Background midBack = defineBackground(
 			vec2(5748., 596.),
 			vec2(1.004 * 11520., 1.004 * 1216.),
@@ -1048,27 +1078,42 @@ private:
 		// forest_1.backgrounds.push_back(farBack);
 		// forest_1.backgrounds.push_back(midBack);
 		// forest_1.backgrounds.push_back(closeBack);
+		forest_1.backgrounds.push_back(farBack);
 		forest_1.backgrounds.push_back(foreground);
 
 		// define transitions
-		const TransitionData toCabin = defineTransition(
+		TransitionData toCabin = defineTransition(
 			{ 1024., 1344. },
 			{ 64., 128. },
 			{ 256., 628. },
 			LEVEL_INDEX::CABIN,
+			"Enter cabin",
 			true
 		);
 		// TEMP, change to tree later
-		const TransitionData toCanopy = defineTransition(
+		TransitionData toCanopy = defineTransition(
 			{ 5760., 1600. },
 			{ 64., 128. },
 			{ 200., 692. },
 			LEVEL_INDEX::CANOPY,
+			"Climb tree",
 			true
 		);
+		toCanopy.requirements.push_back(QUEST_INDEX::GATHER_FRUITS);
+
+		TransitionData toBridge = defineTransition(
+			{ 6256., 1530. },
+			{ 64., 256. },
+			{ 96., 696. },
+			LEVEL_INDEX::FOREST_2,
+			"Cross the bridge",
+			false
+		);
+		toBridge.requirements.push_back(QUEST_INDEX::FIX_BRIDGE);
 
 		forest_1.doors.push_back(toCabin);
 		forest_1.doors.push_back(toCanopy);
+		forest_1.doors.push_back(toBridge);
 
 		// define NPCs
 
@@ -1082,21 +1127,29 @@ private:
 		cabin.levelFile = "cabin.txt";
 
 		// define backgrounds
+		Background farBack = defineBackground(
+			vec2(1280., 720.),
+			vec2(960., 256.),
+			TEXTURE_ASSET_ID::BG_PRIMARY_BACK,
+			0.97f
+		);
 		Background foreground = defineBackground(
 			vec2(704., 384.),
 			vec2(2496., 1424.),
 			TEXTURE_ASSET_ID::BG_CABIN,
 			0.0f
 		);
+		cabin.backgrounds.push_back(farBack);
 		cabin.backgrounds.push_back(foreground);
 
 
 		// define transitions
-		const TransitionData toForest = defineTransition(
+		TransitionData toForest = defineTransition(
 			{ 256., 640. },
 			{ 64., 128. },
 			{ 1024., 1332. },
 			LEVEL_INDEX::FOREST_1,
+			"Exit to forest",
 			true
 		);
 
@@ -1119,12 +1172,26 @@ private:
 	void initForest_2() {
 		forest_2.startPos = { 640., 630. };
 		forest_2.levelFile = "forest_2.txt";
+		Background farBack = defineBackground(
+			vec2(6432. - 74., 390.),
+			vec2(2700., 720.),
+			TEXTURE_ASSET_ID::BG_PRIMARY_BACK,
+			0.97f
+		);
+		Background midBack = defineBackground(
+			vec2(6432. - 74., 416. + 94.),
+			vec2(14144. - 48, 1552.),
+			TEXTURE_ASSET_ID::BG_FOREST_2_1,
+			0.08f
+		);
 		Background foreground = defineBackground(
 			vec2(6432. - 74., 416. + 94.),
 			vec2(14144. - 48, 1552.),
 			TEXTURE_ASSET_ID::BG_FOREST_2_0,
 			0.0f
 		);
+		forest_2.backgrounds.push_back(farBack);
+		forest_2.backgrounds.push_back(midBack);
 		forest_2.backgrounds.push_back(foreground);
 
 		// define backgrounds
@@ -1140,23 +1207,35 @@ private:
 		*/
 
 		// define transitions
-		const TransitionData toTown = defineTransition(
-			{ 11600., 256. },
+		TransitionData toTown = defineTransition(
+			{ 12400., 256. },
 			{ 64., 256. },
-			{ 192., 1500. },
+			{ 128., 1516. },
 			LEVEL_INDEX::TOWN,
+			"Enter Town",
 			false
 		);
-		const TransitionData toCanopy = defineTransition(
-			{ 640., 632. },
+		TransitionData toCanopy = defineTransition(
+			{ 640., 636. },
 			{ 64., 128. },
-			{ 6912., 832. },
+			{ 6912., 820. },
 			LEVEL_INDEX::CANOPY,
+			"Climb tree",
 			true
 		);
+		TransitionData toBridge = defineTransition(
+			{ 32., 632. },
+			{ 64., 256. },
+			{ 6096., 1588. },
+			LEVEL_INDEX::FOREST_1,
+			"Cross bridge",
+			false
+		);
+		toBridge.requirements.push_back(QUEST_INDEX::FIX_BRIDGE);
 
 		forest_2.doors.push_back(toTown);
 		forest_2.doors.push_back(toCanopy);
+		forest_2.doors.push_back(toBridge);
 
 		// define NPCs
 		/*
@@ -1171,11 +1250,18 @@ private:
 		*/
 		NPCData orion = defineNPC(
 			SPEAKER_ID::ORION,
-			{ 11000., 308. },
+			{ 10800., 308. },
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::ORION
 		);
+		NPCData bridge = defineNPC(
+			SPEAKER_ID::BRIDGE,
+			{ 48., 696. },
+			{ 8., 84. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
 		forest_2.npcs.push_back(orion);
+		forest_2.npcs.push_back(bridge);
 
 		forest_2.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 
@@ -1195,18 +1281,20 @@ private:
 		canopy.backgrounds.push_back(foreground);
 
 		// define transitions
-		const TransitionData toForest_1 = defineTransition(
+		TransitionData toForest_1 = defineTransition(
 			{ 200., 704. },
 			{ 64., 128. },
 			{ 5760., 1588 },
 			LEVEL_INDEX::FOREST_1,
+			"Climb down to forest",
 			true
 		);
-		const TransitionData toForest_2 = defineTransition(
+		TransitionData toForest_2 = defineTransition(
 			{ 6912., 832. },
 			{ 64., 128. },
 			{ 640., 630. },
 			LEVEL_INDEX::FOREST_2,
+			"Climb down to forest",
 			true
 		);
 
@@ -1228,12 +1316,26 @@ private:
 		town.levelFile = "town.txt";
 
 		// define backgrounds
+		Background farBack = defineBackground(
+			vec2(3040. - 64., 1032.),
+			vec2(4050., 1080.),
+			TEXTURE_ASSET_ID::BG_PRIMARY_BACK,
+			0.96f
+		);
+		Background midBack = defineBackground(
+			vec2(3040. - 64., 992. + 234.),
+			vec2(7360. - 88, 2704. - 36.),
+			TEXTURE_ASSET_ID::BG_TOWN_1,
+			0.08f
+		);
 		Background foreground = defineBackground(
 			vec2(3040. - 64., 992. + 234.),
 			vec2(7360. - 88, 2704. - 36.),
 			TEXTURE_ASSET_ID::BG_TOWN,
 			0.0f
 		);
+		town.backgrounds.push_back(farBack);
+		town.backgrounds.push_back(midBack);
 		town.backgrounds.push_back(foreground);
 		/*
 		Background BACKGROUND = defineBackground(
@@ -1247,21 +1349,24 @@ private:
 		*/
 
 		// define transitions
-		const TransitionData toForest_2 = defineTransition(
+		TransitionData toForest_2 = defineTransition(
 			{ 48., 1500. },
 			{ 128., 256. },
-			{ 11500., 300. },
+			{ 12240., 300. },
 			LEVEL_INDEX::FOREST_2,
+			"",
 			false
 		);
 
-		const TransitionData toSewers = defineTransition(
-			{ 864., 2176. },
+		TransitionData toSewers = defineTransition(
+			{ 864., 2076. },
 			{ 256., 128. },
 			{ 3968., 0. },
 			LEVEL_INDEX::SEWERS,
+			"",
 			false
 		);
+		toSewers.requirements.push_back(QUEST_INDEX::GIVE_GADGET);
 
 		town.doors.push_back(toForest_2);
 		town.doors.push_back(toSewers);
@@ -1315,11 +1420,12 @@ private:
 		sewers.backgrounds.push_back(foreground);
 
 		// define transitions
-		const TransitionData toForest_2 = defineTransition(
+		TransitionData toForest_2 = defineTransition(
 			{ 128., -64. },
 			{ 256., 128. },
 			{ 3580., 768. },
 			LEVEL_INDEX::FOREST_2,
+			"",
 			false
 		);
 
@@ -1337,8 +1443,8 @@ private:
 		*/
 
 		// define music
-		sewers.background_track = "BEGINNINGS.wav";
-		sewers.second_background_track = "ASCENSION.wav";
+		sewers.background_track = "sewers.wav";
+		// sewers.second_background_track = "ASCENSION.wav";
 	}
 
 	/*
@@ -1420,22 +1526,6 @@ public:
 };
 /***********************************************/
 
-
-/***********************************************/
-// NOTE: KEEP THIS IN SYNC WITH THE push_back order of the registry
-enum class QUEST_INDEX {
-	GATHER_FRUITS = 0,
-	FIX_BRIDGE = GATHER_FRUITS + 1,
-	FIND_BROOCH = FIX_BRIDGE + 1,
-	COINS_FROM_ORION = FIND_BROOCH + 1,
-	BUY_MEDICINE = COINS_FROM_ORION + 1,
-	STEAL_MONEY = BUY_MEDICINE + 1,
-	SCALE_FOR_LEO = STEAL_MONEY + 1,
-	SCALE_TO_ORION = SCALE_FOR_LEO + 1,
-	GIVE_GADGET = SCALE_TO_ORION + 1,
-	QUEST_COUNT = GIVE_GADGET + 1,
-};
-/**************/
 // QUEST REGISTRY
 class QuestRegistry {
 private:
@@ -1469,7 +1559,7 @@ private:
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::COINS_FROM_ORION);
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::BUY_MEDICINE);
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::STEAL_MONEY);
-		findBrooch.name = "Find the bird who stole Venus's brooch";
+		findBrooch.name = "Look for Venus's brooch";
 	}
 
 	void initCoinsFromOrion() {
@@ -1589,8 +1679,9 @@ private:
 		berriesStart.autoTrigger = true;
 
 		DialogueLine berriesStart_P1, berriesStart_P2, berriesStart_P3;
-		berriesStart_P1.text = "Rise and shine! I've prepared some bread and fruit on the table, if you'd like to join me for breakfast.";
-		berriesStart_P2.text = "We're running low on supplies again... could you please help me gather some more fruit?";
+		berriesStart_P1.text = "Rise and shine. I’ve prepared bread and fruit on the table, if you’d like to join me for breakfast.";
+		// world dialogue after inspecting table: "You grab an apple and a loaf of bread off the table and start eating."
+		berriesStart_P2.text = "We're running low on supplies again... Could you please help me gather some more fruit?";
 		berriesStart_P3.text = "I would love to go outside with you and enjoy the sun, but I'm feeling a bit under the weather again today... Sorry.";
 
 		berriesStart.primary.push_back(berriesStart_P1);
@@ -1601,21 +1692,17 @@ private:
 
 		DialogueStage& berriesDuring = berriesSeq.sequence[QUEST_STAGE::DURING];
 
-		DialogueLine berriesDuring_P1, berriesDuring_P2, berriesDuring_P3;
-		berriesDuring_P1.text = "All we need are a few apples and berries. I can take care of the baking for you here!";
-		berriesDuring_P2.text = "There should be some on the trees outside, if you take a look.";
-		berriesDuring_P3.text = "Good luck!";
+		DialogueLine berriesDuring_P1;
+		berriesDuring_P1.text = "All we need are a few apples and berries. I can take care of the baking for you here.";
 
 		berriesDuring.primary.push_back(berriesDuring_P1);
-		berriesDuring.primary.push_back(berriesDuring_P2);
-		berriesDuring.primary.push_back(berriesDuring_P3);
 
 		/****************************/
 
 		DialogueStage& berriesEnd = berriesSeq.sequence[QUEST_STAGE::END];
 
 		DialogueLine berriesEnd_P1;
-		berriesEnd_P1.text = "Nice! You found all the berries!";
+		berriesEnd_P1.text = "Oh, thank you. We can make do for the next couple of days with this much.";
 
 		berriesEnd.primary.push_back(berriesEnd_P1);
 
@@ -1630,8 +1717,8 @@ private:
 
 		DialogueLine broochStart_P1, broochStart_P2, broochStart_P3;
 		broochStart_P1.text = "Oh, before you leave!";
-		broochStart_P2.text = "My brooch, I left it by the window for a moment, and I think a bird flew away with it.";
-		broochStart_P3.text = "It's a bit hefty for a bird of that size, so I can't imagine it got very far. Please let me know if you see it out there!";
+		broochStart_P2.text = "My brooch, I left it by the window for a moment, and a bird flew away with it.";
+		broochStart_P3.text = "It's a bit hefty for a bird of that size, so I can't imagine it got very far. Please let me know if you see it out there.";
 
 		broochStart.primary.push_back(broochStart_P1);
 		broochStart.primary.push_back(broochStart_P2);
@@ -1642,7 +1729,7 @@ private:
 		DialogueStage& broochDuring = broochSeq.sequence[QUEST_STAGE::DURING];
 		
 		DialogueLine broochDuring_P1;
-		broochDuring_P1.text = "I hope my brooch is still nearby...";
+		broochDuring_P1.text = "I hope it’s still nearby... Hm? Oh, I mean my brooch.";
 
 		broochDuring.primary.push_back(broochDuring_P1);
 
@@ -1651,8 +1738,9 @@ private:
 		DialogueStage& broochEnd = broochSeq.sequence[QUEST_STAGE::END];
 
 		DialogueLine broochEnd_P1, broochEnd_P2, broochEnd_P3;
-		broochEnd_P1.text = "Ah, you found it! You're always so reliable. I can't imagine what I'd do without you!";
+		broochEnd_P1.text = "Ah, you found it! You're always so reliable. I can't imagine what I'd do without you.";
 		broochEnd_P2.text = "It's all dusty... I suppose I'll have to clean and polish it later.";
+		// world dialogue: "Venus coughs lightly."
 		broochEnd_P3.text = "Ahaha, it looks like that was a bit too much excitement for the day.";
 
 		broochEnd.primary.push_back(broochEnd_P1);
@@ -1673,6 +1761,16 @@ private:
 		medicineStart_P1.text = "(Her condition seems to be worsening again. I'll have to go into town and buy more medicine)";
 
 		medicineStart.primary.push_back(medicineStart_P1);
+
+
+		/****************************/
+
+		DialogueStage& medicineDuring = medicineSeq.sequence[QUEST_STAGE::DURING];
+
+		DialogueLine medicineDuring_P1;
+		medicineDuring_P1.text = "I'll be resting for a bit, but let me know if you need anything.";
+
+		medicineDuring.primary.push_back(medicineDuring_P1);
 
 		/****************************/
 
@@ -1695,8 +1793,9 @@ private:
 		gadgetStart.autoTrigger = true;
 
 		DialogueLine gadgetStart_P1, gadgetStart_P2;
-		gadgetStart_P1.text = "Look, I found this strange contraption while rummaging through the cabinets. It looks interesting, but it has me stumped.";
-		gadgetStart_P2.text = "I was wondering if you could find some use for it?";
+		gadgetStart_P1.text = "Look, I found this strange contraption while rummaging through the cabinets.";
+		gadgetStart_P2.text = "It looks interesting, but it has me stumped. Maybe you could find some use for it?";
+		// selene: "(...I have nothing better to do. Might as well head into town)"
 
 		gadgetStart.primary.push_back(gadgetStart_P1);
 		gadgetStart.primary.push_back(gadgetStart_P2);
@@ -1715,8 +1814,8 @@ private:
 		DialogueStage& gadgetDuringLeo = gadgetSeqLeo.sequence[QUEST_STAGE::DURING];
 
 		DialogueLine gadgetDuringLeo_P1, gadgetDuringLeo_P2;
-		gadgetDuringLeo_P1.text = "Hey, what's that you have there?";
-		gadgetDuringLeo_P2.text = "It looks like I might be able to use it on my newest invention. Would you let me have it?";
+		gadgetDuringLeo_P1.text = "Hmm.. What if I..";
+		gadgetDuringLeo_P2.text = "Oh, I didn't see you there.";
 
 		gadgetDuringLeo.primary.push_back(gadgetDuringLeo_P1);
 		gadgetDuringLeo.primary.push_back(gadgetDuringLeo_P2);
@@ -1726,10 +1825,18 @@ private:
 		DialogueStage& gadgetEndLeo = gadgetSeqLeo.sequence[QUEST_STAGE::END];
 		gadgetEndLeo.autoTrigger = true;
 
-		DialogueLine gadgetEndLeo_P1;
-		gadgetEndLeo_P1.text = "Name's Leo, by the way. I like interesting things! And also making interesting things.";
+		DialogueLine gadgetEndLeo_P1, gadgetEndLeo_P2, gadgetEndLeo_P3, gadgetEndLeo_P4, gadgetEndLeo_P5;
+		gadgetEndLeo_P1.text = "What's that you have with you?";
+		gadgetEndLeo_P2.text = "It looks like I might be able to use it on my newest invention. Would you let me have it?";
+		gadgetEndLeo_P3.text = "Name's Leo, by the way.";
+		gadgetEndLeo_P4.text = "I like interesting things.";
+		gadgetEndLeo_P5.text = "And also making interesting things.";
 
 		gadgetEndLeo.primary.push_back(gadgetEndLeo_P1);
+		gadgetEndLeo.primary.push_back(gadgetEndLeo_P2);
+		gadgetEndLeo.primary.push_back(gadgetEndLeo_P3);
+		gadgetEndLeo.primary.push_back(gadgetEndLeo_P4);
+		gadgetEndLeo.primary.push_back(gadgetEndLeo_P5);
 
 		/****************************/
 
@@ -1740,39 +1847,58 @@ private:
 		DialogueStage& leoScaleStart = leoScaleSeq.sequence[QUEST_STAGE::START];
 		leoScaleStart.autoTrigger = true;
 
-		DialogueLine leoScaleStart_P1, leoScaleStart_P2, leoScaleStart_P3;
-		leoScaleStart_P1.text = "Say, if you're not busy. Hear me out?";
-		leoScaleStart_P2.text = "I was studying this glittering blue scale I found the other day, but I dropped it. Down the drain. When I went to clean it. Oops.";
-		leoScaleStart_P3.text = "Anyways, here's the key to the sewers. Could you take a look for me? Best of luck!";
+		DialogueLine leoScaleStart_P1, leoScaleStart_P2, leoScaleStart_P3, leoScaleStart_P4, leoScaleStart_P5, leoScaleStart_P6, leoScaleStart_P7, leoScaleStart_P8, leoScaleStart_P9;
+		leoScaleStart_P1.text = "Say, if you're not busy.";
+		leoScaleStart_P2.text = "Hear me out ?";
+		leoScaleStart_P3.text = "I was studying this, this glittering blue scale I found the other day.";
+		leoScaleStart_P4.text = "But I dropped it.";
+		leoScaleStart_P5.text = "Down the drain.";
+		leoScaleStart_P6.text = "When I went to clean it.";
+		leoScaleStart_P7.text = "Oops.";
+		leoScaleStart_P8.text = "Anyways, here's the key to the sewers.";
+		leoScaleStart_P9.text = "Best of luck!";
 
 		leoScaleStart.primary.push_back(leoScaleStart_P1);
 		leoScaleStart.primary.push_back(leoScaleStart_P2);
 		leoScaleStart.primary.push_back(leoScaleStart_P3);
+		leoScaleStart.primary.push_back(leoScaleStart_P4);
+		leoScaleStart.primary.push_back(leoScaleStart_P5);
+		leoScaleStart.primary.push_back(leoScaleStart_P6);
+		leoScaleStart.primary.push_back(leoScaleStart_P7);
+		leoScaleStart.primary.push_back(leoScaleStart_P8);
+		leoScaleStart.primary.push_back(leoScaleStart_P9);
 
 		/****************************/
 
 		DialogueStage& leoScaleDuring = leoScaleSeq.sequence[QUEST_STAGE::DURING];
 
-		DialogueLine leoScaleDuring_P1, leoScaleDuring_P2;
+		DialogueLine leoScaleDuring_P1, leoScaleDuring_P2, leoScaleDuring_P3;
 		leoScaleDuring_P1.text = "You find anything yet?";
-		leoScaleDuring_P2.text = "I know it might be a lost cause... I really liked that scale though.";
+		leoScaleDuring_P2.text = "I know it might be a lost cause.";
+		leoScaleDuring_P3.text = "I liked that scale though.";
+		// selene, upon picking up the scale: (looks like I won’t be able to get out of here the same way I came in.)
 
-		leoScaleDuring.primary.push_back(berriesDuring_P1);
-		leoScaleDuring.primary.push_back(berriesDuring_P2);
-		leoScaleDuring.primary.push_back(berriesDuring_P3);
+		leoScaleDuring.primary.push_back(leoScaleDuring_P1);
+		leoScaleDuring.primary.push_back(leoScaleDuring_P2);
+		leoScaleDuring.primary.push_back(leoScaleDuring_P3);
 
 		/****************************/
 
 		DialogueStage& leoScaleEnd = leoScaleSeq.sequence[QUEST_STAGE::END];
 
-		DialogueLine leoScaleEnd_P1, leoScaleEnd_P2, leoScaleEnd_P3;
+		DialogueLine leoScaleEnd_P1, leoScaleEnd_P2, leoScaleEnd_P3, leoScaleEnd_P4, leoScaleEnd_P5;
 		leoScaleEnd_P1.text = "Oh, you've returned! Would it be bad if I said I didn't expect you to?";
 		leoScaleEnd_P2.text = "Well, no matter. You're here now, and with that scale intact too.";
-		leoScaleEnd_P3.text = "Here, take these. I fixed up somethign fun with that trinket you gave me earlier. As a thanks";
+		leoScaleEnd_P3.text = "Here, take these.";
+		leoScaleEnd_P4.text = "I fixed up something fun with that trinket you gave me earlier.";
+		leoScaleEnd_P5.text = "As thanks.";
+		// TODO: add the no scale dialogue (check that the player has given the scale away)
 
 		leoScaleEnd.primary.push_back(leoScaleEnd_P1);
 		leoScaleEnd.primary.push_back(leoScaleEnd_P2);
 		leoScaleEnd.primary.push_back(leoScaleEnd_P3);
+		leoScaleEnd.primary.push_back(leoScaleEnd_P4);
+		leoScaleEnd.primary.push_back(leoScaleEnd_P5);
 
 		/****************************/
 	/*********** END LEO ***********/
@@ -1787,9 +1913,10 @@ private:
 
 		DialogueLine coinsEndOrion_P1, coinsEndOrion_P2, coinsEndOrion_P3, coinsEndOrion_P4;
 		coinsEndOrion_P1.text = "Hey, don't believe I've seen your face 'round here before.";
-		coinsEndOrion_P2.text = "Well, I guess I don't come down here that often...";
+		coinsEndOrion_P2.text = "Well, I guess I don't come down here that often.";
 		coinsEndOrion_P3.text = "I'm Orion, a starseeker from up above. What might you be up to today?";
-		coinsEndOrion_P4.text = "Medicine, is it? I'm afraid I don't have any on hand, but I can offer you a few scales.";
+		coinsEndOrion_P4.text = "...Medicine, is it? I'm afraid I don't have any on hand, but I can offer you a few scales.";
+		// world dialogue: "Orion hands you 10 scales."
 
 		coinsEndOrion.primary.push_back(coinsEndOrion_P1);
 		coinsEndOrion.primary.push_back(coinsEndOrion_P2);
@@ -1818,27 +1945,27 @@ private:
 
 		DialogueStage& orionScaleDuring = orionScaleSeq.sequence[QUEST_STAGE::DURING];
 		
-		DialogueLine orionScaleDuring_P1, orionScaleDuring_P2;
-		orionScaleDuring_P1.text = "Hey! Any luck finding anything?";
-		orionScaleDuring_P2.text = "No? Ah, thanks for trying. Of course, do let me know if you do find anything worth writing home about.";
+		DialogueLine orionScaleDuring_P1;
+		orionScaleDuring_P1.text = "Oh, hello again. What are you up to?"; // default line
 
 		orionScaleDuring.primary.push_back(orionScaleDuring_P1);
-		orionScaleDuring.primary.push_back(orionScaleDuring_P2);
 
 		/****************************/
 
 		DialogueStage& orionScaleEnd = orionScaleSeq.sequence[QUEST_STAGE::END];
 		orionScaleEnd.autoTrigger = true;
 		orionScaleEnd.conditional = true;
+		orionScaleEnd.yesOption = "Give";
+		orionScaleEnd.noOption = "Keep";
 
 		DialogueLine orionScaleEnd_P1, orionScaleEnd_P2, orionScaleEnd_Y1, orionScaleEnd_Y2, orionScaleEnd_Y3, orionScaleEnd_Y4, orionScaleEnd_Y5, orionScaleEnd_N1;
 		orionScaleEnd_P1.text = "My, what's that you're holding? It's so... pretty. Is it important to you?";
-		orionScaleEnd_P2.text = "Might you consider parting with it? I think my little girl would really like that.";
+		orionScaleEnd_P2.text = "If not, might you consider parting with it? I think my little girl would really like it.";
 
 		orionScaleEnd_Y1.text = "You have my gratitude. Little Callie's going to be thrilled to receive this.";
-		orionScaleEnd_Y2.text = "Here, how about I give you this? It's somethign of a good luck charm to me.";
+		orionScaleEnd_Y2.text = "Here, how about I give you this? It's something of a good luck charm to me.";
 		orionScaleEnd_Y3.text = "This is a small painting of our kingdom under the sun. Seems simple, but it's the story that captured my heart.";
-		orionScaleEnd_Y4.text = "They say that, in a time of despair, when the land was torn apart, the king--we called him the sunseeker--the king himself held the kingdom together and rebuilt it form the ground up.";
+		orionScaleEnd_Y4.text = "They say that, in a time of despair, when the land was torn apart, the king himself held the kingdom together and rebuilt it from the ground up.";
 		orionScaleEnd_Y5.text = "Anyways, what I'm saying is, mayhap it will bring you hope as well.";
 
 		orionScaleEnd_N1.text = "I see. That's a shame.";
@@ -1866,9 +1993,9 @@ private:
 		
 		DialogueLine apothecaryStart_P1, apothecaryStart_P2, apothecaryStart_P3, apothecaryStart_P4;
 		apothecaryStart_P1.text = "What can I do for you?";
-		apothecaryStart_P2.text = "Medicine, is that right? It'll be 50  scales. I hate to raise  the price, but the woods have been getting real dangerous recently.";
-		apothecaryStart_P3.text = "As you can imagine, nobody is willing to chance it in there just for some herbs";
-		apothecaryStart_P4.text = "(I really need that medicine. There must be something I can do around town).";
+		apothecaryStart_P2.text = "Medicine, is that right? It'll be 50 scales. I hate to raise the price, but the woods have been getting real dangerous recently.";
+		apothecaryStart_P3.text = "As you can imagine, nobody is willing to chance it in there just for some herbs.";
+		apothecaryStart_P4.text = "(I really need that medicine. There must be something I can do around town.)";
 		apothecaryStart_P4.playerSpeaking = true;
 
 		apothecaryStart.primary.push_back(apothecaryStart_P1);
@@ -1880,10 +2007,14 @@ private:
 
 		DialogueStage& apothecaryDuring = apothecarySeq.sequence[QUEST_STAGE::DURING];
 
-		DialogueLine apothecaryDuring_P1;
+		DialogueLine apothecaryDuring_P1, apothecaryDuring_P2;
 		apothecaryDuring_P1.text = "Sorry, miss. Like I said, it's 50 scales for the medicine.";
+		apothecaryDuring_P2.text = "(I'll have to find a way to pay for it somehow.)";
+		apothecaryDuring_P2.playerSpeaking = true;
+		// optional dialogue from selene: (I'll have to find a way to pay for it somehow)
 
 		apothecaryDuring.primary.push_back(apothecaryDuring_P1);
+		apothecaryDuring.primary.push_back(apothecaryDuring_P2);
 
 		/****************************/
 
@@ -1891,7 +2022,8 @@ private:
 
 		DialogueLine apothecaryEnd_P1, apothecaryEnd_P2, apothecaryEnd_P3;
 		apothecaryEnd_P1.text = "Yep, that sure looks like 50 scales. Here you go.";
-		apothecaryEnd_P2.text = "You don't seem like you're from very high up, didn't think you could afford it.";
+		// world dialogue: "The apothecary hands you a small pouch."
+		apothecaryEnd_P2.text = "You don't seem like you're from very high up, so I didn't think you could afford it.";
 		apothecaryEnd_P3.text = "Won't ask you where you got it from though.";
 
 		apothecaryEnd.primary.push_back(apothecaryEnd_P1);
@@ -1902,6 +2034,49 @@ private:
 
 
 	/*********** END APOTHECARY ***********/
+
+	/*********** BRIDGE ***********/
+		// DEFINE DIALOGUE LINES
+		DialogueSequence bridgeSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& bridgeStart = bridgeSeq.sequence[QUEST_STAGE::START];
+		bridgeStart.autoTrigger = true;
+
+		DialogueLine bridgeStart_P1, bridgeStart_P2;
+		bridgeStart_P1.text = "(The bridge seems broken...)";
+		bridgeStart_P2.text = "(I might be able to fix it with some rope.)";
+		bridgeStart_P1.playerSpeaking = true;
+		bridgeStart_P2.playerSpeaking = true;
+
+		bridgeStart.primary.push_back(bridgeStart_P1);
+		bridgeStart.primary.push_back(bridgeStart_P2);
+
+		/****************************/
+
+		DialogueStage& bridgeDuring = bridgeSeq.sequence[QUEST_STAGE::DURING];
+
+		DialogueLine bridgeDuring_P1;
+		bridgeDuring_P1.text = "(Maybe I can find a rope to fix this with.)";
+		bridgeDuring_P1.playerSpeaking = true;
+
+		bridgeDuring.primary.push_back(bridgeDuring_P1);
+
+		/****************************/
+
+		DialogueStage& bridgeEnd = bridgeSeq.sequence[QUEST_STAGE::END];
+
+		DialogueLine bridgeEnd_P1;
+		bridgeEnd_P1.text = "(Looks like I can cross safely now.)";
+		bridgeEnd_P1.playerSpeaking = true;
+
+		bridgeEnd.primary.push_back(bridgeEnd_P1);
+
+		/****************************/
+
+
+	/*********** END BRIDGE ***********/
 		
 		// ADD IT TO THE COMPLEX SEQUENCES
 		complexSequences = {
@@ -1931,27 +2106,35 @@ private:
 					{ QUEST_INDEX::STEAL_MONEY, apothecarySeq },
 				}
 			},
+			{
+				SPEAKER_ID::BRIDGE,
+				{
+					{ QUEST_INDEX::FIX_BRIDGE, bridgeSeq },
+				}
+			},
 		};
 
 		simpleLines = {
-			{  
-				SPEAKER_ID::VENUS, 
-				{ "Taking a break from your adventures?",
-					"Remember to get some rest, yeah?" }
+			{
+				SPEAKER_ID::VENUS,
+				{ "Taking a break from your adventures?" }
 			},
 			{
 				SPEAKER_ID::LEO,
-				{ "Hmm.. what if I..",
-					"No, no.. that's not right. How about..."}
+				{ "Hmm.. What if I..",
+					"No, no.. that's not right. How about-"} // find a way to add this - Selene: (Seems like he’s preoccupied. Better leave him alone for now.)
 			},
 			{
 				SPEAKER_ID::ORION,
-				{ "Oh, hello again. What are you up to? "}
+				{ "Oh, hello again. What are you up to? "} // make sure this is not triggered before his introductory dialogue
 			},
 			{
 				SPEAKER_ID::APOTHECARY,
-				{ "Off on your adventures again, eh?",
-					"Stay safe out there." }
+				{ "What can I help you with?" }
+			},
+			{
+				SPEAKER_ID::BRIDGE,
+				{ "(Hmm, this bridge might help me get back to the other side.)" }
 			},
 		};
 	}

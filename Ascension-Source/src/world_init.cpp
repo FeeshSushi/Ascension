@@ -288,6 +288,7 @@ Entity createSpecificItem(RenderSystem* renderer,
 	interactable.disappears = disappears;
 	interactable.changes = changes;
 	interactable.type = INTERACTABLE_TYPE_ID::ITEM;
+	interactable.interactText = "[E] Pick up";
 
 	motion.position = position;
 	motion.angle = 0.0f;
@@ -348,7 +349,9 @@ Entity createDoor(RenderSystem* renderer,
 					vec2 scale,
 					Level targetLevel,
 					LEVEL_INDEX targetLevelIndex,
-					bool needsInteract
+					bool needsInteract,
+					std::vector<QUEST_INDEX> requirements,
+					std::string doorText
 				) {
 	auto entity = Entity();
 
@@ -360,6 +363,15 @@ Entity createDoor(RenderSystem* renderer,
 	 	interactable.disappears = false; // TODO: change this to set with parameters only if necessary but for now we're assuming things like doors open/close but dont' disappear
 	 	interactable.changes = true;
 		interactable.type = INTERACTABLE_TYPE_ID::DOOR;
+		interactable.interactText = "[E] " + doorText;
+		registry.renderRequests.insert(
+			entity,
+			{
+				TEXTURE_ASSET_ID::DOOR,
+				EFFECT_ASSET_ID::TEXTURED,
+				GEOMETRY_BUFFER_ID::SPRITE
+			}
+		);
 	 }
 
 	auto& transition = registry.transitions.emplace(entity);
@@ -367,6 +379,7 @@ Entity createDoor(RenderSystem* renderer,
 	transition.nextPos = targetPlayerPosition;
 	transition.needsInteract = needsInteract;
 	transition.nextLevelIndex = targetLevelIndex;
+	transition.requirements = requirements;
 
 	auto& motion = registry.motions.emplace(entity);
 	motion.position = createPosition;
@@ -377,14 +390,6 @@ Entity createDoor(RenderSystem* renderer,
 	Collider& collider = registry.colliders.emplace(entity);
 	collider.hull = Collider::getSquareHull(motion);
 
-	registry.renderRequests.insert(
-		entity,
-		{
-			TEXTURE_ASSET_ID::DOOR,
-			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE
-		}
-	);
 	
 	registry.backLevelObjs.emplace(entity);
 	registry.levelElements.emplace(entity);

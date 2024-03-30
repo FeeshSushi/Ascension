@@ -40,6 +40,7 @@ inline std::string sfx_audio_path(const std::string& name) { return data_path() 
 inline std::string mesh_path(const std::string& name) {return data_path() + "/meshes/" + std::string(name);};
 inline std::string level_path(const std::string& name) { return data_path() + "/levels/" + std::string(name); };
 inline std::string save_path(const std::string& name) { return data_path() + "/save_data/" + std::string(name); };
+inline std::string font_path(const std::string& name) { return data_path() + "/fonts/" + std::string(name); };
 
 const int window_width_px = 1280; 
 const int window_height_px = 720;

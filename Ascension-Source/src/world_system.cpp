@@ -86,10 +86,10 @@ GLFWwindow* WorldSystem::create_window() {
 	int height_px = mode->height;
 
 	// set 4th parameter to "glfwGetPrimaryMonitor()" to make it full screen
-	// window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
+	window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
 
 	// windowed version of create window for debugging purposes
-	window = glfwCreateWindow(1920, 1080, "Ascension", nullptr, nullptr);
+	// window = glfwCreateWindow(1920, 1080, "Ascension", nullptr, nullptr);
 
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
@@ -578,7 +578,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	//}
 	
 	if (registry.motions.get(player).position.y > gameManager.bounds.y + 256.) {
-		restart_game();
+		restart_game();// set hp to 0
 	}
 
 	// reduce window brightness if any of the present chickens is dying
@@ -588,7 +588,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 }
 
 
-void WorldSystem::checkQuests(bool canComplete) {
+void WorldSystem::checkQuests(bool canComplete, int curQuest) {
 	QuestManager& qm = registry.questmanagers.get(gameManager);
 
 	std::vector<int> completedQuests; // indexes of open quests in openQuests
@@ -614,7 +614,7 @@ void WorldSystem::checkQuests(bool canComplete) {
 
 		if (questComplete) {
 			// set conditions for deletion
-			if (tq.stage == QUEST_STAGE::END && canComplete) {
+			if (tq.stage == QUEST_STAGE::END && canComplete && q == curQuest) {
 				std::cout << " Quest Complete!" << std::endl;
 				// subtract from conditions
 				for (it = tq.requirements.begin(); it != tq.requirements.end(); it++) {
@@ -691,7 +691,7 @@ void WorldSystem::stepBackgrounds() {
 		Motion& backgroundMotion = registry.motions.get(backgroundEntity);
 
 		backgroundMotion.position[0] = background.dist * (playerCamera.position[0] - background.initPos[0]) + background.initPos[0];
-		backgroundMotion.position[1] = 0.1 * background.dist * (playerCamera.position[1] - background.initPos[1]) + background.initPos[1];
+		backgroundMotion.position[1] = 0.8 * background.dist * (playerCamera.position[1] - background.initPos[1]) + background.initPos[1];
 	}
 
 	return;
@@ -844,7 +844,8 @@ void WorldSystem::loadLevel(Level& level, LEVEL_INDEX li) {
 
 	// load transitions
 	for (auto& t : level.doors) {
-		createDoor(renderer, t.createPosition, t.nextPos, t.scale, *levels.level_list[t.levelIndex], (LEVEL_INDEX) t.levelIndex, t.needsInteract);
+		createDoor(renderer, t.createPosition, t.nextPos, t.scale, *levels.level_list[t.levelIndex], 
+			(LEVEL_INDEX) t.levelIndex, t.needsInteract, t.requirements, t.doorText);
 	}
 
 	for (auto& n : level.npcs) {
@@ -980,9 +981,18 @@ void WorldSystem::transitionLevel(Transition& t) {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
-	saveData.saveLevel();
-
 	Level targetLevel = t.nextLevel;
+	QuestManager& qm = registry.questmanagers.get(gameManager);
+
+	// check gameManager
+	for (QUEST_INDEX req : t.requirements) {
+		// if one of the reqs isn't complete, don't transition
+		if (std::find(qm.completedQuests.begin(), qm.completedQuests.end(), (int) req) == qm.completedQuests.end()) {
+			return;
+		}
+	}
+
+	saveData.saveLevel();
 
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
@@ -1019,21 +1029,27 @@ void WorldSystem::transitionLevel(Transition& t) {
 
 	registry.gameManagers.get(gameManager).currentLevel = t.nextLevelIndex;
 
+
 	// WE CAN DO LEVEL LOAD AND UNLOAD ANIMATIONS HERE IF YOU WANT
 	Camera& cam = registry.cameras.components[0];
 	Motion& playerMotion = registry.motions.get(player);
 
 	playerMotion.position = t.nextPos;
 
-	cam.position = t.nextPos;
-	cam.position[0] += (playerMotion.scale[0] / abs(playerMotion.scale[0])) * cam.offsetDist;
-	cam.position[1] -= cam.offsetDist / 2;
+	// load level
+	loadLevel(targetLevel, t.nextLevelIndex);
+
+	int halfWidth = cam.zoom * cam.dims.x / 2, halfHeight = cam.zoom * cam.dims.y / 2;
+
+	cam.targetPosition[0] = fmin(playerMotion.position[0], cam.bounds[0] - halfWidth);
+	cam.targetPosition[0] = fmax(playerMotion.position[0], halfWidth - 32);
+	cam.targetPosition[1] = fmin(playerMotion.position[1], cam.bounds[1] - halfHeight - 16);
+	cam.targetPosition[1] = fmax(playerMotion.position[1], halfHeight + 32);
+
+	cam.position = cam.targetPosition;
 
 	GameManager& gm = registry.gameManagers.components[0];
 	gm.enemiesInBattle.clear();
-
-	// load level
-	loadLevel(targetLevel, t.nextLevelIndex);
 	saveData.savePlayer();
 	// writing to file 
 	saveData.saveGame();
@@ -1066,7 +1082,7 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 
 				// check quests 
 				if (stage == QUEST_STAGE::DURING && playerComp.key_interact) {
-					checkQuests(true);
+					checkQuests(true, q);
 				}
 				stage = tq.stage;
 
@@ -1117,6 +1133,7 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 					else if (dStage.cur_stage == DIALOGUE_BRANCH::NO) {
 						branch = dStage.noBranch;
 					}
+					if (branch.size() <= 0) break;
 					dStage.autoTrigger = false;
 					gm.dialogueText = branch[speaker.complexLine].text;
 					gm.state = GAME_STATE::DIALOGUE;
@@ -1127,17 +1144,18 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 						// check if this is the primary, yes, or no branch
 						// if primary, check 
 						if (dStage.cur_stage == DIALOGUE_BRANCH::PRIMARY && dStage.conditional) {
-							gm.dialogueText = gm.dialogueText + " [E] " + dStage.yesOption + " - [Q] " + dStage.noOption;
+							gm.optionText = "[E] " + dStage.yesOption + " - [Q] " + dStage.noOption;
 							speaker.complexLine = -1;
 						} else {
+							gm.optionText = gm.defaultOptionText;
 							// not conditional, or if conditional, we've finished a different branch
 							if (stage == QUEST_STAGE::START && dStage.cur_stage != DIALOGUE_BRANCH::NO) {
 								// if we've finished the starting branch and we're not on a "no" branch
 								tq.stage = QUEST_STAGE::DURING;
 							} else if (stage == QUEST_STAGE::DURING) {
-								checkQuests(true);
+								checkQuests(true, q);
 							} else if (stage == QUEST_STAGE::END && dStage.cur_stage != DIALOGUE_BRANCH::NO) {
-								checkQuests(true);
+								checkQuests(true, q);
 							}
 
 							playerComp.key_interact = false;
@@ -1210,7 +1228,7 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 		Item& item = registry.items.get(entity_other);
 		Mix_PlayChannel(5, interactable_item, 0);
 		addToInventory(item);
-		checkQuests(false);
+		checkQuests(false, -1);
 		if (interactable.disappears) {
 			registry.remove_all_components_of(entity_other);
 		}
@@ -1220,6 +1238,7 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 // Compute collisions between entities
 void WorldSystem::handle_collisions() {
 	// Loop over all collisions detected by the physics system
+	registry.drawHelps.clear();
 	auto& collisionsRegistry = registry.collisions;
 	GameManager& gm = registry.gameManagers.components[0];
 	for (uint i = 0; i < collisionsRegistry.components.size(); i++) {
@@ -1233,8 +1252,8 @@ void WorldSystem::handle_collisions() {
 			Motion& playerMotion = registry.motions.get(entity);
 
 			if (registry.interactables.has(entity_other)) {
-				// registry.drawHelps.emplace_with_duplicates(entity_other);
-				// registry.drawHelps.get(entity_other).text = registry.interactables.get(entity_other).interactText;
+				registry.drawHelps.emplace_with_duplicates(entity_other);
+				registry.drawHelps.get(entity_other).text = registry.interactables.get(entity_other).interactText;
 				if (playerComponent.key_interact) {
 					doInteract(entity, entity_other);
 					playerComponent.key_interact = false;

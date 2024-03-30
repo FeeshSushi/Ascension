@@ -455,8 +455,7 @@ void RenderSystem::draw()
 
 		if (registry.motions.get(entity).position.x == registry.drawInits.get(entity).x) { // check if x position has changed from initial
 			if (hasMovedX == false) {
-				renderText("[W]", drawPos.x - 32., drawPos.y + 32., 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
-				renderText("[A][S][D] or arrow keys to move", drawPos.x - 64, drawPos.y, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+				renderText("[A][D] or arrow keys to move", drawPos.x - 64, drawPos.y, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 			}
 		}
 		else {
@@ -471,11 +470,21 @@ void RenderSystem::draw()
 	}
 
 	// display text above interactable when colliding
-	for (uint i = 0; i < registry.drawHelps.components.size(); i++) {
-		Entity entity = registry.drawHelps.entities[i];
-		vec2 position = worldToScreenCoords(registry.motions.get(entity).position);
-		renderText(registry.drawHelps.get(entity).text, position.x, position.y, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
-		registry.drawHelps.remove(entity);
+	GameManager& gm = registry.gameManagers.components[0];
+	if (gm.state == GAME_STATE::PLAY) {
+		for (uint i = 0; i < registry.drawHelps.components.size(); i++) {
+			Entity entity = registry.drawHelps.entities[i];
+			vec2 position = worldToScreenCoords(registry.motions.get(entity).position);
+			float width = 0.0;
+			std::string helpText = registry.drawHelps.get(entity).text;
+			for (char c : helpText) {
+				Character ch = m_ftCharacters[c];
+
+				width += 0.4 * ch.Size.x;
+			}
+			renderText(helpText, position.x - width / 2, position.y + 48., 0.4f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+			// registry.drawHelps.remove(entity);
+		}
 	}
 
 	//for (Entity entity : registry.drawEnemyHPs.entities) {
@@ -489,7 +498,6 @@ void RenderSystem::draw()
 	//}
 
 
-	GameManager& gm = registry.gameManagers.components[0];
 	if (gm.state == GAME_STATE::PAUSE) {
 		renderText("GAME PAUSED", window_width_px / 2 - 150 + 4, window_height_px * 3 / 4 - 4, 1.2f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 		renderText("GAME PAUSED", window_width_px / 2 - 150, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
@@ -649,8 +657,19 @@ void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& 
 		}
 	}
 	// termination, add last word and print last line.
+	line_width += word_width;
+	if (line_width >= width_bounds) {
+		renderText(line, draw_x, draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+
+		line_width = word_width;
+		draw_y -= 32.f;
+		line = "";
+	}
 	line += next_word;
 	renderText(line, draw_x, draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+	
+	std::string optText = registry.gameManagers.components[0].optionText;
+	renderText(optText, draw_x, 424., 0.5, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 }
 
 void RenderSystem::renderText(const std::string& text, float x, float y,
