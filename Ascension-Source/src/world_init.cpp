@@ -322,7 +322,7 @@ Entity createSpecificItem(RenderSystem* renderer,
 	registry.levelElements.emplace(entity);
 	return entity;
 }
-// creates a breakable box
+// creates a breakable object
 Entity createBreakable(RenderSystem* renderer, vec2 position, vec2 scale, TEXTURE_ASSET_ID id, int hp) {
 	auto entity = Entity();
 
@@ -333,6 +333,14 @@ Entity createBreakable(RenderSystem* renderer, vec2 position, vec2 scale, TEXTUR
 	auto& breakable = registry.breakables.emplace(entity);
 	breakable.hp = hp;
 
+	// make it collide w player
+	auto& solid = registry.solids.emplace(entity);
+	solid.position = position;
+	Collider& collider = registry.colliders.emplace(entity);
+	if (id == TEXTURE_ASSET_ID::BREAKABLE_BOX) {
+		collider.hull = Collider::getSquareHull(motion);
+	}
+
 	registry.renderRequests.insert(
 		entity,
 		{
@@ -341,7 +349,7 @@ Entity createBreakable(RenderSystem* renderer, vec2 position, vec2 scale, TEXTUR
 			GEOMETRY_BUFFER_ID::SPRITE
 		}
 	);
-	registry.backLevelObjs.emplace(entity);
+	registry.foreLevelObjs.emplace(entity);
 	registry.levelElements.emplace(entity);
 	return entity;
 

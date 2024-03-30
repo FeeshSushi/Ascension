@@ -1251,6 +1251,7 @@ void WorldSystem::handle_collisions() {
 			Player& playerComponent = registry.players.get(entity);
 			Motion& playerMotion = registry.motions.get(entity);
 
+			// Checking Player - NON deadly collisions
 			if (registry.interactables.has(entity_other)) {
 				registry.drawHelps.emplace_with_duplicates(entity_other);
 				registry.drawHelps.get(entity_other).text = registry.interactables.get(entity_other).interactText;
@@ -1264,6 +1265,7 @@ void WorldSystem::handle_collisions() {
 				Transition& transition = registry.transitions.get(entity_other);
 				transitionLevel(transition);
 			}
+
 
 			// Checking Player - Deadly collisions
 			//if (registry.deadlys.has(entity_other) && !registry.stealth.has(entity)) { //for future stealth
@@ -1316,8 +1318,8 @@ void WorldSystem::handle_collisions() {
 				}
 			}
 		}
+
 		// checking enemy collisions with sword
-		
 		if (registry.deadlys.has(entity)) {
 			if (registry.dmgTimers.has(entity_other)) {
 				Deadly& enemy = registry.deadlys.get(entity);
@@ -1341,7 +1343,18 @@ void WorldSystem::handle_collisions() {
 					}
 				}
 			}
-		} 
+		}
+
+		if (registry.breakables.has(entity)) {
+			if (registry.dmgTimers.has(entity_other)) {
+				Breakable& breakable = registry.breakables.get(entity);
+				breakable.hp--;
+
+				if (breakable.hp <= 0) {
+					registry.remove_all_components_of(entity);
+				}
+			}
+		}
 	}
 
 	// If the projectile makes contact with a solid ** currently only floor **
