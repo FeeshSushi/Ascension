@@ -1245,6 +1245,7 @@ private:
 		forest_2.npcs.push_back(bridge);
 
 		forest_2.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+		forest_2.second_background_track = "ASCENSION.wav";
 
 	}
 

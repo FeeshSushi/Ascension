@@ -119,12 +119,12 @@ GLFWwindow* WorldSystem::create_window() {
 	}
 
 	// music
-	background_music = Mix_LoadWAV(audio_path("DANCE_OF_THE_PIXIES_-_IDLE.wav").c_str());
-	cabin_background_music = Mix_LoadWAV(audio_path("DANCE_OF_THE_PIXIES_-_CHASE.wav").c_str());
+	background_music = Mix_LoadWAV(audio_path("BEGINNINGS.wav").c_str());
+	second_background_music = Mix_LoadWAV(audio_path("ASCENSION.wav").c_str());
 	chicken_dead_sound = Mix_LoadWAV(audio_path("chicken_dead.wav").c_str());
 	chicken_eat_sound = Mix_LoadWAV(audio_path("chicken_eat.wav").c_str());
 
-	if (background_music == nullptr || cabin_background_music == nullptr || chicken_dead_sound == nullptr || chicken_eat_sound == nullptr) {
+	if (background_music == nullptr || second_background_music == nullptr || chicken_dead_sound == nullptr || chicken_eat_sound == nullptr) {
 		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n make sure the data directory is present\n",
 			audio_path("DANCE_OF_THE_PIXIES_-_IDLE.wav").c_str(),
 			audio_path("DANCE_OF_THE_PIXIES_-_CHASE.wav").c_str(),
@@ -158,15 +158,46 @@ GLFWwindow* WorldSystem::create_window() {
 	return window;
 }
 
+// audio on/off functions
+void WorldSystem::musicOn() {
+	music_play = true;
+	Mix_Volume(6, 128);
+	Mix_Volume(7, 20);
+}
+
+void WorldSystem::musicOff() {
+	music_play = false;
+	Mix_Volume(6, 0);
+	Mix_Volume(7, 0);
+}
+
+void WorldSystem::sfxOn() {
+	sfx_play = true;
+	Mix_Volume(0, 128);
+	Mix_Volume(1, 128);
+	Mix_Volume(2, 128);
+	Mix_Volume(3, 32); // lower hurt volume
+	Mix_Volume(4, 32); // lower door volume
+	Mix_Volume(5, 128);
+}
+
+void WorldSystem::sfxOff() {
+	sfx_play = false;
+	Mix_Volume(0, 0);
+	Mix_Volume(1, 0);
+	Mix_Volume(2, 0);
+	Mix_Volume(3, 0);
+	Mix_Volume(4, 0);
+	Mix_Volume(5, 0);
+}
+
 void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 	this->renderer = renderer_arg;
 	// Playing background music indefinitely
 	Mix_PlayChannel(6, background_music, -1); //CHANNEL 6: normal theme
-	Mix_PlayChannel(7, cabin_background_music, -1); //CHANNEL 7: battle theme
-	Mix_Volume(6, 128);
-	Mix_Volume(7, 0); // mute at start
-	Mix_Volume(3, 32); // half the volume for the hurt sound
-	Mix_Volume(4, 32); // lower door volume
+	Mix_PlayChannel(7, second_background_music, -1); //CHANNEL 7: battle theme 
+	musicOn();
+	sfxOff();
 	fprintf(stderr, "Loaded music\n");
 
 	initPlayer();
@@ -587,6 +618,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	//}
 	
 	if (registry.motions.get(player).position.y > gameManager.bounds.y + 256.) {
+		
 		restart_game();// set hp to 0
 	}
 
@@ -1025,11 +1057,9 @@ void WorldSystem::transitionLevel(Transition& t) {
 
 	// Mix_FreeMusic(background_music);
 	background_music = Mix_LoadWAV(audio_path(targetLevel.background_track).c_str());
-	cabin_background_music = Mix_LoadWAV(audio_path(targetLevel.second_background_track).c_str());
+	second_background_music = Mix_LoadWAV(audio_path(targetLevel.second_background_track).c_str());
 	Mix_PlayChannel(6, background_music, -1);
-	Mix_PlayChannel(7, cabin_background_music, -1);
-	Mix_Volume(6, 128);
-	Mix_Volume(7, 20);
+	Mix_PlayChannel(7, second_background_music, -1);
 	
 	/************************/
 
