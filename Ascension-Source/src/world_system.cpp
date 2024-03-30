@@ -1497,24 +1497,15 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			playerComp.key_down = false;
 		}
 	}
-	// setting upwards attack if 'w' or up pressed
-	if (action == GLFW_PRESS && (key == GLFW_KEY_UP || key == GLFW_KEY_W)) {
-		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
-			Player& playerComp = registry.players.get(player);
-			playerComp.is_up = true;
-		}
-	}
-/*
-	if (action == GLFW_RELEASE && (key == GLFW_KEY_UP || key == GLFW_KEY_W)) {
-		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
-			Player& playerComp = registry.players.get(player);
-			playerComp.is_up = false;
-		}
-	} */
 
 	// player attacking
 	if (action == GLFW_PRESS && key == GLFW_KEY_Z) {
+		bool is_up = false;
 		Player& playerCt = registry.players.get(player);
+
+		if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) {
+			is_up = true;
+		}
 
 		if (gameManager.state == GAME_STATE::PLAY && !playerCt.is_dead) {
 			if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
@@ -1524,7 +1515,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 					//Physics& physics = registry.physicsObjs.get(player);
 
 					if (!registry.attackUpAnimations.has(player) && !registry.attackAnimations.has(player)) {
-						if (p.is_up) {
+						if (is_up) {
 							registry.runAnimations.remove(player);
 							registry.attackUpAnimations.insert(player, AttackUpAnimation(7, 6, 1));
 							// run the upwards animation here
@@ -1628,7 +1619,7 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	(vec2)mouse_position; // dummy to avoid compiler warning
 	float mouse_x = mouse_position.x;
 	float mouse_y = mouse_position.y;
-	std::cout << "mouse position: " << mouse_x << ", " << mouse_y << std::endl;
+	//std::cout << "mouse position: " << mouse_x << ", " << mouse_y << std::endl;
 
 	for (Button& button: registry.buttons.components) {
 		float posx = button.position.x;
@@ -1641,10 +1632,10 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 		float minY = posy + scaley;
 		float maxY = posy + 2*scaley;
 
-		std::cout << "button area min max: " << minX << " " << maxX << " " << minY << " " << maxY << std::endl;
+		//std::cout << "button area min max: " << minX << " " << maxX << " " << minY << " " << maxY << std::endl;
 
 		if (minX <= mouse_x && mouse_x <= maxX && minY <= mouse_y && mouse_y <= maxY) {
-			std::cout << "WITHIN BOUNDS!!!" << std::endl;
+		//	std::cout << "WITHIN BOUNDS!!!" << std::endl;
 			button.is_mouse_over = true;
 		} else {
 			button.is_mouse_over = false;

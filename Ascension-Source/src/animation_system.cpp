@@ -124,6 +124,8 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 						if (motion.scale.x <= 0) {
 							direction = 1;
 						}
+						Player& player = registry.players.get(entity);
+						player.attack_sound = true;
 						createDamage(&renderer, { motion.position.x , motion.position.y - (motion.scale.y / 2.0)}, { 80, 120*direction }, -M_PI / 2);
 					}
 				}
