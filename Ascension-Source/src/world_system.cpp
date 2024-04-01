@@ -468,26 +468,31 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	for (Entity entity : registry.deadlys.entities) {
 		if (registry.motions.has(entity)) {
+			Deadly& deadly = registry.deadlys.get(entity);
 			Physics& physics = registry.physicsObjs.get(entity);
-			if (physics.velocity.x != 0) {
-				if (!registry.runAnimations.has(entity)) {
-					registry.runAnimations.insert(entity, RunAnimation(8, 1));
+
+			//the run animation of birds should stop if they are stationary (they should still flap their wings)
+			if (deadly.type != ENEMY_TYPE_ID::BIRDO) {
+				if (physics.velocity.x != 0) {
+					if (!registry.runAnimations.has(entity)) {
+						registry.runAnimations.insert(entity, RunAnimation(8, 1));
+					}
+		
+		}
+				else {
+					registry.runAnimations.remove(entity);
+					registry.renderRequests.remove(entity);
+					registry.renderRequests.insert(
+						entity,
+						{
+							TEXTURE_ASSET_ID::ENEMY,
+							EFFECT_ASSET_ID::TEXTURED,
+							GEOMETRY_BUFFER_ID::SPRITE
+						}
+					);
 				}
 			}
-			else {
-				registry.runAnimations.remove(entity);
-				registry.renderRequests.remove(entity);
-				registry.renderRequests.insert(
-					entity,
-					{
-						TEXTURE_ASSET_ID::ENEMY,
-						EFFECT_ASSET_ID::TEXTURED,
-						GEOMETRY_BUFFER_ID::SPRITE
-					}
-				);
-			}
 
-			Deadly& deadly = registry.deadlys.get(entity);
 			if (deadly.alertTimer > 0) {
 				deadly.alertTimer -= elapsed_ms_since_last_update;
 			}
@@ -747,7 +752,7 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 					createItem(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, true, false);
 				}
 				else if (c == '3' && loadFromNew) {
-					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::TREE);
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::BIRDO);
 				}
 				else if (c == '4') {
 					createCameraTether(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 1080, 720 }, 1.4);
