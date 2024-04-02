@@ -126,11 +126,20 @@ enum class SOLID_TYPE {
 	UP_LEFT_SLOPE = UP_RIGHT_SLOPE + 1
 };
 
+enum class MATERIAL {
+	STONE = 0,
+	GRASSY = STONE + 1,
+	MATERIAL_COUNT = GRASSY + 1
+};
+const int material_count = (int) MATERIAL::MATERIAL_COUNT;
+
 // all things that the player can platform with or collide on
 struct Solid
 {
 	vec2 position = { 0, 0 };
 	bool topFaceOnly = false;
+	SOLID_TYPE type; // UNUSED
+	MATERIAL mat;
 };
 
 struct InvincibilityTimer {

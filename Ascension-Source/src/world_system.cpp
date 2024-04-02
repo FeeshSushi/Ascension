@@ -720,7 +720,10 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 		while (getline(file, stringLine)) {
 			for (uint i = 0; i < stringLine.size(); i++) {
 				char c = stringLine[i];
-				if (c == '1' || c == '5' || c == 'r' || c == 'l') {
+				// 1, 5, r, l: stone
+				// G, g, <, >: grassy
+				if (c == '1' || c == '5' || c == 'r' || c == 'l' ||
+					c == 'G' || c == 'g' || c == '>' || c == '<' ) {
 					int solidRowSize = 1;
 					uint j = i + 1;
 					float end_x_coord = starting_x_coord;
@@ -734,8 +737,9 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 					Entity solid = createSolid(renderer, 
 							{ centre_x, line_num * WALL_TILE_SIZE }, 
 							{ width, WALL_TILE_SIZE }, 
-							c == '5', 
-							(c == 'r' || c == 'l') ? (int) (c == 'r') - (c == 'l') : 0
+							(c == '5' || c == 'g'), 
+							(c == 'r' || c == 'l' || c == '<' || c == '>') ? (int) (c == 'r' || c == '>') - (c == 'l' || c == '<') : 0,
+							(c == '1' || c == '5' || c == 'r' || c == 'l') ? MATERIAL::STONE : MATERIAL::GRASSY
 						);
 					starting_x_coord += (solidRowSize - 1) * WALL_TILE_SIZE;
 					registry.invisibles.emplace(solid);
