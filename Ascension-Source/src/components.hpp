@@ -92,6 +92,18 @@ struct Deadly
 	int health = 3;
 	bool hurt = false;
 };
+
+struct Patrol
+{
+	// While in detection radius, detection meter raises quickly. Enter ALERT.
+	// When detection meter hits 1, enter CHASE.
+	// If out, detection meter slowly drops to 0. Once it hits 0, enter PATROL.
+	// MAYBE IMPLEMENT POST MILESTONE
+	float detectionMeter;
+
+	float patrolTimer = 0;
+	bool reachEnd = false;
+};
  
 
 struct Eatable
@@ -401,6 +413,11 @@ struct DebugComponent
 struct DeathTimer
 {
 	float counter_ms = 3000;
+};
+
+struct BasicTimer
+{
+	float counter_ms = 2000;
 };
 
 // Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl & chicken.vs.glsl)
@@ -1105,7 +1122,7 @@ private:
 
 	void initCabin() {
 		cabin.startPos = {256., 308. };
-		cabin.levelFile = "cabin.txt";
+		cabin.levelFile = "level1.txt";
 
 		// define backgrounds
 		Background farBack = defineBackground(

@@ -581,6 +581,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 			mob.moveSpeed = 350.f;
 			mob.jumpSpeed = -1000.f;
 			registry.gravityEntities.emplace(entity);
+			registry.patrols.emplace(entity);
 			registry.renderRequests.insert(
 				entity,
 				{
@@ -596,6 +597,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 			mob.moveSpeed = 300.f;
 			mob.jumpSpeed = -1000.f;
 			registry.gravityEntities.emplace(entity);
+			registry.patrols.emplace(entity);
 			registry.renderRequests.insert(
 				entity,
 				{
@@ -606,6 +608,48 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 			);
 			break;
 	}
+	registry.levelElements.emplace(entity);
+	return entity;
+}
+
+Entity createAlert(RenderSystem* renderer, vec2 pos, ENEMY_STATE_ID state) {
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	Motion& motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.angle = 0.f;
+	motion.scale = { 20, 20 };
+
+	Physics& physics = registry.physicsObjs.emplace(entity);
+	physics.targetVelocity.y = -30.f;
+
+	registry.basicTimers.emplace(entity);
+
+	switch (state) {
+		case ENEMY_STATE_ID::ALERT:
+			registry.renderRequests.insert(
+				entity,
+				{ TEXTURE_ASSET_ID::BLUEBERRY,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				});
+			break;
+		case ENEMY_STATE_ID::CHASE:
+			registry.renderRequests.insert(
+				entity,
+				{ TEXTURE_ASSET_ID::APPLE,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				});
+			break;
+		default:
+			break;
+	}
+
+	registry.foreLevelObjs.emplace(entity);
 	registry.levelElements.emplace(entity);
 	return entity;
 }

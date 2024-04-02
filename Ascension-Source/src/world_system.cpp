@@ -412,6 +412,23 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		gameManager.decoyTimer -= elapsed_ms_since_last_update;
 	}
 
+	for (Entity e : registry.basicTimers.entities) {
+		BasicTimer& timer = registry.basicTimers.get(e);
+		if (timer.counter_ms > 0) {
+			timer.counter_ms -= elapsed_ms_since_last_update;
+		}
+		else {
+			registry.remove_all_components_of(e);
+		}
+	}
+
+	for (Entity e : registry.patrols.entities) {
+		Patrol& patrol = registry.patrols.get(e);
+		if (patrol.patrolTimer > 0) {
+			patrol.patrolTimer -= elapsed_ms_since_last_update;
+		}
+	}
+
 	for (Entity entity : registry.invincibilityTimers.entities) {
 		InvincibilityTimer& invincibilityTimer = registry.invincibilityTimers.get(entity);
 		if (invincibilityTimer.flash_count > 0) {
