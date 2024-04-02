@@ -130,6 +130,7 @@ Entity createNPC(RenderSystem* renderer, NPCData data) {
 	if (data.speaker != SPEAKER_ID::NO_SPEAKER) {
 		Speaker& speaker = registry.speakers.emplace(entity);
 		speaker.speaker = data.speaker;
+		speaker.name = data.name;
 		speaker.complexDialogueSequences = importDialogue.complexSequences[data.speaker];
 		speaker.simpleDialogueLines = importDialogue.simpleLines[data.speaker];
 	}
