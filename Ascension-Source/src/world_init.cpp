@@ -149,7 +149,7 @@ Entity createNPC(RenderSystem* renderer, NPCData data) {
 	return entity;
 }
 
-Entity createSolid(RenderSystem* renderer, vec2 position, vec2 scale, bool oneWay, int slope) {
+Entity createSolid(RenderSystem* renderer, vec2 position, vec2 scale, bool oneWay, int slope, MATERIAL mat) {
 	auto entity = Entity();
 
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
@@ -159,6 +159,7 @@ Entity createSolid(RenderSystem* renderer, vec2 position, vec2 scale, bool oneWa
 	auto& solid = registry.solids.emplace(entity);
 	solid.position = position;
 	solid.topFaceOnly = oneWay;
+	solid.mat = mat;
 
 	// TODO: REMOVE POSITION DEPENDENCE AND USE SOLIDS TO RENDER POSITION
 	motion.position = position;
