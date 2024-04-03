@@ -950,6 +950,8 @@ void WorldSystem::loadLevel(string filepath) {
 
 // Reset the world state to its initial state
 void WorldSystem::restart_game() {
+
+	saveData.saveLevel();
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 	printf("Restarting\n");
@@ -985,8 +987,21 @@ void WorldSystem::restart_game() {
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).in_battle = false;
 
+	json data = saveData.getRespawnData();
+
+	if (data.contains("player")) {
+		json playerData = data["player"];
+		Player& playerStr = registry.players.get(player);
+		playerStr.health = playerData["health"];
+
+		Motion& playerMotion = registry.motions.get(player);
+		json position = playerData["position"];
+		playerMotion.position = { position["x"], position["y"] };
+	}
+
 	// load level
 	loadLevel(levelToLoad, li); // default level
+	saveData.savePlayer();
 
 }
 
@@ -1066,6 +1081,7 @@ void WorldSystem::transitionLevel(Transition& t) {
 	saveData.savePlayer();
 	// writing to file 
 	saveData.saveGame();
+	saveData.setSpawn();
 }
 
 void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
