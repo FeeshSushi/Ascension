@@ -537,6 +537,8 @@ enum class SPEAKER_ID {
 	ORION = BRIDGE + 1,
 	LEO = ORION + 1,
 	APOTHECARY = LEO + 1,
+
+	RESPAWN_ANCHOR = APOTHECARY + 1,
 };
 
 // END NON COMPONENT HELPER STRUCTS FOR DIALOGUE
@@ -943,7 +945,8 @@ enum class INTERACTABLE_TYPE_ID {
 	DOOR = ITEM + 1,
 	STEALTH = DOOR + 1,
 	NPC = STEALTH + 1,
-	INTERACTABLE_COUNT = NPC + 1
+	RESPAWN_TETHER = NPC + 1,
+	INTERACTABLE_COUNT = RESPAWN_TETHER + 1
 };
 const int interactable_state_count = (int)INTERACTABLE_TYPE_ID::INTERACTABLE_COUNT;
 
@@ -2135,6 +2138,10 @@ private:
 			{
 				SPEAKER_ID::BRIDGE,
 				{ "(Hmm, this bridge might help me get back to the other side.)" }
+			},
+			{
+				SPEAKER_ID::RESPAWN_ANCHOR,
+				{ "Spawn set." }
 			},
 		};
 	}
