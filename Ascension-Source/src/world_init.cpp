@@ -607,6 +607,18 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 				}
 			);
 			break;
+		case ENEMY_TYPE_ID::BOSS:
+			registry.gravityEntities.emplace(entity);
+			registry.boss.emplace(entity);
+			registry.renderRequests.insert(
+				entity,
+				{
+					TEXTURE_ASSET_ID::PLAYER,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				}
+			);
+			break;
 	}
 	registry.levelElements.emplace(entity);
 	return entity;
@@ -664,11 +676,11 @@ Entity createProjectile(RenderSystem* renderer, vec2 pos, float hdir, PROJECTILE
 	motion.position = pos;
 	motion.angle = 0.f;
 
-	registry.gravityEntities.emplace(entity);
 
 	Physics& physics = registry.physicsObjs.emplace(entity);
 
 	Projectile& projectile = registry.projectiles.emplace(entity);
+	projectile.projType = projType;
 
 	Collider& collider = registry.colliders.emplace(entity);
 	collider.hull = Collider::getSquareHull(motion);
@@ -679,6 +691,7 @@ Entity createProjectile(RenderSystem* renderer, vec2 pos, float hdir, PROJECTILE
 			motion.scale = { 30, 30 };
 			physics.velocity = { 0.f, 100.f };
 			projectile.enemy = true;
+			registry.gravityEntities.emplace(entity);
 			registry.renderRequests.insert(
 				entity,
 				{ TEXTURE_ASSET_ID::APPLE,
@@ -691,6 +704,32 @@ Entity createProjectile(RenderSystem* renderer, vec2 pos, float hdir, PROJECTILE
 			if (hdir > 0) physics.velocity = { 1250.f, -750.f };
 			if (hdir < 0) physics.velocity = { -1250.f, -750.f };
 			projectile.enemy = false;
+			registry.gravityEntities.emplace(entity);
+			registry.renderRequests.insert(
+				entity,
+				{ TEXTURE_ASSET_ID::BLUEBERRY,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				});
+			break;
+		case PROJECTILE_TYPE_ID::FIREBALL:
+			motion.scale = { 70, 70 };
+			if (hdir > 0) physics.velocity = { 350.f, 0.f };
+			if (hdir < 0) physics.velocity = { -350.f, 0.f };
+			physics.airDrag = 0;
+			projectile.enemy = true;
+			registry.basicTimers.emplace(entity);
+			registry.renderRequests.insert(
+				entity,
+				{ TEXTURE_ASSET_ID::APPLE,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				});
+			break;
+		case PROJECTILE_TYPE_ID::ICICLE:
+			motion.scale = { 40, 40 };
+			projectile.enemy = true;
+			registry.gravityEntities.emplace(entity);
 			registry.renderRequests.insert(
 				entity,
 				{ TEXTURE_ASSET_ID::BLUEBERRY,

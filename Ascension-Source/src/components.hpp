@@ -12,6 +12,7 @@ enum class ENEMY_TYPE_ID;
 enum class ENEMY_STATE_ID;
 enum class PLAYER_STATE_ID;
 enum class INTERACTABLE_TYPE_ID;
+enum class PROJECTILE_TYPE_ID;
 enum class QUEST_INDEX;
 enum class LEVEL_INDEX;
 const float ENEMY_ALERT_TIMER = 3000;
@@ -103,6 +104,11 @@ struct Patrol
 
 	float patrolTimer = 0;
 	bool reachEnd = false;
+};
+
+struct Boss
+{
+	int summonCount = 0;
 };
  
 
@@ -354,6 +360,7 @@ struct Mob {
 };
 
 struct Projectile {
+	PROJECTILE_TYPE_ID projType;
 	bool enemy = false;
 	bool landed = false;
 	float timer;
@@ -922,7 +929,9 @@ const int player_state_count = (int)PLAYER_STATE_ID::PLAYER_COUNT;
 enum class PROJECTILE_TYPE_ID {
 	ENEMY_EGG = 0,
 	DECOY = 1,
-	PROJECTILE_COUNT = DECOY + 1
+	ICICLE = 2,
+	FIREBALL = 3,
+	PROJECTILE_COUNT = FIREBALL + 1
 };
 const int projectile_type_count = (int)PROJECTILE_TYPE_ID::PROJECTILE_COUNT;
 
@@ -931,7 +940,9 @@ enum class ENEMY_TYPE_ID {
 	BIRDO = 1,
 	DIVE_BIRDO = 2,
 	GUARD = 3,
-	ENEMY_TYPE_COUNT = GUARD + 1
+	GUARDSUMMON = 4,
+	BOSS = 5,
+	ENEMY_TYPE_COUNT = BOSS + 1
 };
 const int enemy_type_count = (int)ENEMY_TYPE_ID::ENEMY_TYPE_COUNT;
 
@@ -939,7 +950,8 @@ enum class ENEMY_STATE_ID {
 	IDLE = 0,
 	ALERT = 1,
 	CHASE = 2,
-	ENEMY_COUNT = CHASE + 1
+	EXTRA = 3,
+	ENEMY_COUNT = EXTRA + 1
 };
 const int enemy_state_count = (int)ENEMY_STATE_ID::ENEMY_COUNT;
 

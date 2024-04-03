@@ -28,6 +28,7 @@ public:
 	ComponentContainer<Player> players;
 	ComponentContainer<Deadly> deadlys;
 	ComponentContainer<Patrol> patrols;
+	ComponentContainer<Boss> boss;
 	ComponentContainer<Projectile> projectiles;
 
 	ComponentContainer<Stealth> stealth;
@@ -92,6 +93,7 @@ public:
 		registry_list.push_back(&mobs);
 		registry_list.push_back(&players);
 		registry_list.push_back(&deadlys);
+		registry_list.push_back(&boss);
 		registry_list.push_back(&patrols);
 		registry_list.push_back(&projectiles);
 

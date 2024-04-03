@@ -52,14 +52,21 @@ void AISystem::step(float elapsed_ms, RenderSystem* renderer)
 	for (Entity e : registry.deadlys.entities) {
 		Deadly& ai = registry.deadlys.get(e);
 		if (ai.type == ENEMY_TYPE_ID::TREE) {
-			//handleTreeAI(e);
-			templateMobAI(e, renderer);
-		} else if (ai.type == ENEMY_TYPE_ID::BIRDO) {
+			handleTreeAI(e);
+			//templateMobAI(e, renderer);
+		}
+		else if (ai.type == ENEMY_TYPE_ID::BIRDO) {
 			handleBirdAI(e, renderer);
-		} else if (ai.type == ENEMY_TYPE_ID::DIVE_BIRDO) {
+		}
+		else if (ai.type == ENEMY_TYPE_ID::DIVE_BIRDO) {
 			handleDiveBirdAI(e);
-		} else if (ai.type == ENEMY_TYPE_ID::GUARD) {
+		}
+		else if (ai.type == ENEMY_TYPE_ID::GUARD) {
 			handleGuardAI(e);
+		} else if (ai.type == ENEMY_TYPE_ID::GUARDSUMMON) {
+			handleGuardSummonAI(e);
+		} else if (ai.type == ENEMY_TYPE_ID::BOSS) {
+			handleBossAI(e, renderer);
 		}
 	}
 
@@ -90,7 +97,7 @@ void AISystem::handleTreeAI(Entity& entity) {
 	if (deadly.state == ENEMY_STATE_ID::IDLE) {
 		physics.targetVelocity.x = 0;
 		physics.targetVelocity.y = 0;
-		if (deadly.aggroDistance/1.3 > dist && !gm.stealth) { // CHASE
+		if (adjustedAggroDistance > dist && !gm.stealth && dotProduct > 0 && !gm.stealth) { // CHASE
 			physics.targetVelocity.x = -dir.x * (mob.moveSpeed + 100);
 			deadly.state = ENEMY_STATE_ID::CHASE;
 			if (gm.enemiesInBattle.size() == 0 && gm.musicTimer <= 0) {
@@ -402,6 +409,7 @@ void AISystem::handleGuardAI(Entity& entity) {
 	Physics& physics = registry.physicsObjs.get(entity);
 	Entity& player = registry.players.entities[0];
 	GameManager& gm = registry.gameManagers.components[0];
+	Patrol& patrol = registry.patrols.components[0];
 	bool stealth = registry.stealth.has(player);
 
 
@@ -421,8 +429,8 @@ void AISystem::handleGuardAI(Entity& entity) {
 	if (deadly.state == ENEMY_STATE_ID::IDLE) {
 		physics.targetVelocity.x = 0;
 		physics.targetVelocity.y = 0;
-		if (deadly.aggroDistance / 1.3 > dist && !gm.stealth) { // CHASE
-			physics.targetVelocity.x = -dir.x * (mob.moveSpeed + 100);
+		if (adjustedAggroDistance > dist && !gm.stealth && dotProduct > 0 && !gm.stealth) { // CHASE
+			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
 			deadly.state = ENEMY_STATE_ID::CHASE;
 			if (gm.enemiesInBattle.size() == 0 && gm.musicTimer <= 0) {
 				gm.musicTimer = 2000;
@@ -435,24 +443,14 @@ void AISystem::handleGuardAI(Entity& entity) {
 			deadly.alertTimer = ENEMY_ALERT_TIMER;
 		}
 		else { // RETURN TO POSITION
-			if (abs(motion.position.x - deadly.patrolPosition.x) > 30) {
-				vec2 patrolVector = deadly.patrolPosition - motion.position;
-				vec2 dir2 = glm::normalize(patrolVector);
-				int xdir = (patrolVector.x > 0.f) - (patrolVector.x < 0.f);
-				physics.targetVelocity.x = xdir * mob.moveSpeed;
-				deadly.state = ENEMY_STATE_ID::IDLE;
-			}
-			else {
-				physics.velocity.x = 0;
-				physics.velocity.y = 0;
-			}
+			doPatrol(motion, deadly, mob, physics, patrol);
 		}
 	}
 	else if (deadly.state == ENEMY_STATE_ID::ALERT) {
 		physics.targetVelocity.x = 0;
 		physics.targetVelocity.y = 0;
-		if (deadly.aggroDistance > dist && !stealth) {
-			physics.targetVelocity.x = -dir.x * (mob.moveSpeed + 100);
+		if (adjustedAggroDistance > dist && !gm.stealth && dotProduct > 0 && !stealth) {
+			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
 			deadly.state = ENEMY_STATE_ID::CHASE;
 			if (gm.enemiesInBattle.size() == 0 && gm.musicTimer <= 0) {
 				gm.musicTimer = 2000;
@@ -479,7 +477,7 @@ void AISystem::handleGuardAI(Entity& entity) {
 			deadly.alertTimer = ENEMY_ALERT_TIMER;
 		}
 		if (deadly.chaseTimer <= 0) {
-			physics.targetVelocity.x = -dir.x * (mob.moveSpeed + 100);
+			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
 			deadly.chaseTimer = 500;
 		}
 	}
@@ -493,6 +491,139 @@ void AISystem::handleGuardAI(Entity& entity) {
 
 	return;
 }
+
+void AISystem::handleGuardSummonAI(Entity& entity) {
+	Deadly& deadly = registry.deadlys.get(entity);
+	Mob& mob = registry.mobs.get(entity);
+	Motion& motion = registry.motions.get(entity);
+	Physics& physics = registry.physicsObjs.get(entity);
+	Entity& player = registry.players.entities[0];
+
+	vec2 playerPos = registry.motions.get(player).position;
+	vec2 distVector = playerPos - motion.position;
+	float dist = glm::length(distVector);
+	vec2 dir = distVector / dist;
+
+	if (deadly.chaseTimer <= 0) {
+		physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
+		deadly.chaseTimer = 500;
+	}
+
+	if (physics.velocity.x > 0) {
+		motion.scale = vec2(abs(motion.scale.x) * -1.f, abs(motion.scale.y));
+	}
+	else {
+		motion.scale = vec2(abs(motion.scale.x), abs(motion.scale.y));
+	}
+
+	return;
+}
+
+void AISystem::handleBossAI(Entity& entity, RenderSystem* renderer) {
+	Player& playerCom = registry.players.components[0];
+	Deadly& deadly = registry.deadlys.get(entity);
+	Mob& mob = registry.mobs.get(entity);
+	Motion& motion = registry.motions.get(entity);
+	Physics& physics = registry.physicsObjs.get(entity);
+	Entity& player = registry.players.entities[0];
+	GameManager& gm = registry.gameManagers.components[0];
+	Boss& boss = registry.boss.components[0];
+	bool stealth = registry.stealth.has(player);
+
+
+	vec2 playerPos = registry.motions.get(player).position;
+	vec2 distVector = playerPos - motion.position;
+	float dist = glm::length(distVector);
+	vec2 dir = distVector / dist;
+
+	// ATTACKS:
+	// - summon 2 Guard mobs (happen rarely), use chaseTimer && CHASE
+	// - Shoot 3 icicles from the sky downwards, use alertTimer && ALERT
+	// - Shoot fireball in a straight line (most common), use EXTRA
+	/*
+	Each attack uses a rotation of the attacktimer. When attack timer hits 0, chooses one of three attacks.
+	Each attack should increment attacktimer differently.
+	*/
+
+	
+	if (deadly.state == ENEMY_STATE_ID::IDLE) {
+		if (deadly.attackTimer <= 0) {
+			int choose = rand() % 50;
+			std::cout << choose << std::endl;
+			if (choose > 40) { // 20% chance to summon guards
+				std::cout << "SUMMON" << std::endl;
+				deadly.state = ENEMY_STATE_ID::CHASE;
+				deadly.chaseTimer = 2000;
+			}
+			else if (choose > 25) { // 40% chance to summon triple icicles
+				std::cout << "ICICLE" << std::endl; 
+				deadly.state = ENEMY_STATE_ID::ALERT;
+				deadly.alertTimer = 2000;
+			}
+			else { // 50% chance to shoot straight fireball
+				std::cout << "FIREBALL" << std::endl;
+				deadly.state = ENEMY_STATE_ID::EXTRA;
+				deadly.chaseTimer = 1000;
+			}
+		}
+	}
+	else if (deadly.state == ENEMY_STATE_ID::CHASE) {
+		if (deadly.chaseTimer <= 0) {
+			if (boss.summonCount <= 0) {
+				vec2 summonPos = { motion.position.x - 100.f, motion.position.y };
+				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPos.x += 200.f;
+				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				boss.summonCount = 2;
+				deadly.attackTimer = 2000;
+				deadly.state = ENEMY_STATE_ID::IDLE;
+			}
+			else {
+				physics.targetVelocity.x = 0;
+				deadly.attackTimer = 2000;
+				deadly.state = ENEMY_STATE_ID::IDLE;
+			}
+		}
+	}
+	else if (deadly.state == ENEMY_STATE_ID::ALERT) {
+		if (deadly.alertTimer <= 0) {
+			vec2 summonPos = { motion.position.x - 100.f, motion.position.y - 100.f };
+			createProjectile(renderer, summonPos, -1.f, PROJECTILE_TYPE_ID::ICICLE);
+			summonPos = { summonPos.x - 100.f, summonPos.y - 50.f };
+			createProjectile(renderer, summonPos, -1.f, PROJECTILE_TYPE_ID::ICICLE);
+			summonPos = { summonPos.x - 100.f, summonPos.y - 50.f };
+			createProjectile(renderer, summonPos, -1.f, PROJECTILE_TYPE_ID::ICICLE);
+			deadly.attackTimer = 1200;
+			deadly.state = ENEMY_STATE_ID::IDLE;
+		}
+		else {
+			physics.targetVelocity.x = 0;
+		}
+	}
+	else if (deadly.state == ENEMY_STATE_ID::EXTRA) {
+		if (deadly.chaseTimer <= 0) {
+			vec2 summonPos = { motion.position.x - 100.f, motion.position.y };
+			createProjectile(renderer, summonPos, -1.f, PROJECTILE_TYPE_ID::FIREBALL);
+			deadly.attackTimer = 700;
+			deadly.state = ENEMY_STATE_ID::IDLE;
+		}
+		else {
+			physics.targetVelocity.x = 0;
+		}
+	}
+	
+
+
+	if (physics.velocity.x > 0) {
+		motion.scale = vec2(abs(motion.scale.x) * -1.f, abs(motion.scale.y));
+	}
+	else {
+		motion.scale = vec2(abs(motion.scale.x), abs(motion.scale.y));
+	}
+
+	return;
+}
+
 
 void AISystem::templateMobAI(Entity& entity, RenderSystem* renderer) {
 	Player& playerCom = registry.players.components[0];
@@ -539,9 +670,6 @@ void AISystem::templateMobAI(Entity& entity, RenderSystem* renderer) {
 			doPatrol(motion, deadly, mob, physics, patrol);
 		}
 	}
-
-
-
 
 	if (physics.velocity.x > 0) {
 		motion.scale = vec2(abs(motion.scale.x) * -1.f, abs(motion.scale.y));

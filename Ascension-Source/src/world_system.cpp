@@ -284,7 +284,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		playerCom.key_right_release_timer += elapsed_ms_since_last_update;
 	}
 	
-
 	// if you attack while holding down the right/left arrow keys, the key callbacks won't detect
 	// the pressing of the right/left keys afterwards and the player will moonwalk, this fixes that bug
 	if ((playerCom.key_right || playerCom.key_left) && !registry.attackAnimations.has(player) && !registry.attackUpAnimations.has(player)) {
@@ -292,7 +291,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			registry.runAnimations.insert(player, RunAnimation(10, 0));
 		}
 	}
-
 	
 	if (gameManager.enemiesInBattle.size() == 0) {
 		playerCom.in_battle = false;
@@ -362,46 +360,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			return true;
 		}
 	}
-
-
-	////////////////////////////////////////////////////////////
-	// MOVEMENT SYSTEM
-	//////////////////////////////////////////////////////////////
-	/*for (Entity entity : registry.players.entities) {
-		Motion& motion = registry.motions.get(entity);
-		Mob& mob = registry.mobs.get(entity);
-		if (mob.dashLeftCounter_ms > 0) {
-			mob.dashLeftCounter_ms -= elapsed_ms_since_last_update;
-		}
-		else {
-			mob.dashLeftCounter_ms = 0;
-		}
-		if (mob.dashRightCounter_ms > 0) {
-			mob.dashRightCounter_ms -= elapsed_ms_since_last_update;
-		}
-		else {
-			mob.dashRightCounter_ms = 0;
-		}
-	};*/
-
-	// Player stealth and invincibility timer 
-	/*
-	for (Entity entity : registry.players.entities) {
-		if (registry.stealth.has(entity)) {
-			Stealth& s = registry.stealth.get(entity);
-			if (s.timer > 0) {
-				if (!registry.colors.has(entity)) registry.colors.insert(entity, { 0.5f, 0.2f, 0.2f });
-				s.timer -= elapsed_ms_since_last_update;
-			}
-			else {
-				s.timer = PLAYER_STEALTH_TIMER;
-				registry.stealth.remove(entity);
-				registry.colors.remove(entity);
-
-			}
-		}
-	
-	*/
 
 	///////////////////////////////////// TIMERS ////////////////////////////////////////////
 
@@ -777,6 +735,9 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 				}
 				else if (c == '7' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::GUARD);
+				}
+				else if (c == 'V' && loadFromNew) {
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::BOSS);
 				}
 				else if (c == 'B' && loadFromNew) {
 					createSpecificItem(renderer,
@@ -1363,6 +1324,10 @@ void WorldSystem::handle_collisions() {
 								gm.musicTimer = 2000;
 							}
 							gm.enemiesInBattle.erase(entity);
+							if (enemy.type == ENEMY_TYPE_ID::GUARDSUMMON) {
+								Boss& boss = registry.boss.components[0];
+								boss.summonCount--;
+							}
 							registry.remove_all_components_of(entity);
 						}
 						//std::cout << "Enemy health is currently: " << enemy.health << std::endl;

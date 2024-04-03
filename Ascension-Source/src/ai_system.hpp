@@ -14,6 +14,9 @@ public:
 	void handleBirdAI(Entity& entity, RenderSystem* renderer);
 	void handleDiveBirdAI(Entity& entity);
 	void handleGuardAI(Entity& entity);
+	void handleGuardSummonAI(Entity& entity);
+	void handleBossAI(Entity& entity, RenderSystem* renderer);
+
 	void templateMobAI(Entity& entity, RenderSystem* renderer);
 
 	void doPatrol(Motion& motion, Deadly& deadly, Mob& mob, Physics& physics, Patrol& patrol);
@@ -22,7 +25,6 @@ public:
 
 /* ENEMY NOTES:
 	motion.scale > 0  ==  Facing left
-	
 */
 
 /* BASIC ACTIONS AVAILABLE DURING EACH STATE:
