@@ -537,6 +537,8 @@ enum class SPEAKER_ID {
 	ORION = BRIDGE + 1,
 	LEO = ORION + 1,
 	APOTHECARY = LEO + 1,
+
+	RESPAWN_ANCHOR = APOTHECARY + 1,
 };
 
 // END NON COMPONENT HELPER STRUCTS FOR DIALOGUE
@@ -2136,6 +2138,10 @@ private:
 			{
 				SPEAKER_ID::BRIDGE,
 				{ "(Hmm, this bridge might help me get back to the other side.)" }
+			},
+			{
+				SPEAKER_ID::RESPAWN_ANCHOR,
+				{ "Spawn set." }
 			},
 		};
 	}
