@@ -804,6 +804,9 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 						TEXTURE_ASSET_ID::BREAKABLE_BOX,
 						1);
 				}
+				else if (c == 'T') {
+					createRespawnTether({ starting_x_coord, line_num * WALL_TILE_SIZE });
+				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
 			max_width = starting_x_coord > max_width ? starting_x_coord : max_width;
@@ -950,8 +953,20 @@ void WorldSystem::loadLevel(string filepath) {
 
 // Reset the world state to its initial state
 void WorldSystem::restart_game() {
+	/*
+	* 
+	gameManager = createGameManager();
+	registry.gameManagers.get(gameManager).currentLevel = LEVEL_INDEX::CABIN;
+	json data = saveData.getGameData();
 
-	saveData.saveLevel();
+	restart_game();
+	*/
+	json data = saveData.getRespawnData();
+	saveData.setGameData(data);
+	if (data.find("current_level") != data.end()) {
+		registry.gameManagers.get(gameManager).currentLevel = (LEVEL_INDEX)data["current_level"];
+	}
+	// DO RESPAWN HERE, RESTART AT SPAWNPOINT
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 	printf("Restarting\n");
@@ -987,8 +1002,7 @@ void WorldSystem::restart_game() {
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).in_battle = false;
 
-	json data = saveData.getRespawnData();
-
+	// reset player position
 	if (data.contains("player")) {
 		json playerData = data["player"];
 		Player& playerStr = registry.players.get(player);
@@ -999,9 +1013,28 @@ void WorldSystem::restart_game() {
 		playerMotion.position = { position["x"], position["y"] };
 	}
 
+	QuestManager& qm = registry.questmanagers.get(gameManager);
+
+	if (data.contains("quests")) {
+		for (int i = 0; i < data["quests"]["conditions"].size(); i++) {
+			int item = data["quests"]["conditions"][i];
+			qm.conditions[i] = item;
+		}
+		qm.openQuests = {};
+		for (json quest : data["quests"]["open_quests"]) {
+			auto quest_pair = quest.items().begin();
+			int quest_index = std::stoi(quest_pair.key());
+
+			qm.openQuests.push_back(quest_index);
+			questRegistry.quest_list[quest_index]->stage = (QUEST_STAGE)quest_pair.value();
+		}
+		for (int closed_quest : data["quests"]["closed_quests"]) {
+			qm.completedQuests.push_back(closed_quest);
+		}
+	}
+
 	// load level
 	loadLevel(levelToLoad, li); // default level
-	saveData.savePlayer();
 
 }
 
@@ -1081,7 +1114,6 @@ void WorldSystem::transitionLevel(Transition& t) {
 	saveData.savePlayer();
 	// writing to file 
 	saveData.saveGame();
-	saveData.setSpawn();
 }
 
 void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
@@ -1267,6 +1299,9 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 		if (interactable.disappears) {
 			registry.remove_all_components_of(entity_other);
 		}
+	}
+	else if (interactable.type == INTERACTABLE_TYPE_ID::RESPAWN_TETHER) {
+		saveData.setSpawn();
 	}
 }
 

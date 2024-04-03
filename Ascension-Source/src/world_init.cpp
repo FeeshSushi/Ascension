@@ -430,6 +430,34 @@ Entity createDoor(RenderSystem* renderer,
 	return entity;
 }
 
+Entity createRespawnTether(vec2 pos) {
+	auto entity = Entity();
+
+	auto& motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.scale = { 128., 128. };
+
+	Collider& collider = registry.colliders.emplace(entity);
+	collider.hull = Collider::getSquareHull(motion);
+
+	auto& interactable = registry.interactables.emplace(entity);
+	interactable.type = INTERACTABLE_TYPE_ID::RESPAWN_TETHER;
+	interactable.disappears = false;
+	interactable.changes = false;
+	interactable.interactText = "[E] Save Progress";
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::NOSPRITE,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+
+	return entity;
+}
+
 // COPY OF OLD DOOR CODE FOR REFERENCE
 /*Entity createDoor(RenderSystem* renderer, 
 					vec2 position, 

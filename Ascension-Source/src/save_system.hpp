@@ -28,6 +28,9 @@ public:
 	json getGameData() {
 		return gameData;
 	}
+	void setGameData(json data) {
+		gameData = data;
+	}
 
 	json getRespawnData() {
 		return lastSavedGameState;
