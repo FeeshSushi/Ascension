@@ -408,7 +408,14 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 				if (registry.solids.has(entity_j)) {
 					Solid& solid = registry.solids.get(entity_j);
 					
-					if (SATCollidesAt(entity, entity_j, { 0., 3. }) && vsp >= 0) {
+					if (
+							SATCollidesAt(entity, entity_j, { 0., 3. }) && 
+							vsp >= 0 &&
+							!(
+								solid.topFaceOnly &&
+								motion.position.y > motion_j.position.y - abs(motion_j.scale.y) / 2 - abs(motion.scale.y) / 2
+							)
+						) {
 						physics.inAir = false;
 						if (registry.projectiles.has(entity) && !registry.projectiles.get(entity).landed) {
 							Projectile& proj = registry.projectiles.get(entity);
@@ -423,6 +430,9 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 							!(
 								solid.topFaceOnly &&
 								motion.position.y > motion_j.position.y - abs(motion_j.scale.y) / 2 - abs(motion.scale.y) / 2
+							) && 
+							!(
+								solid.topFaceOnly && registry.players.has(entity) && registry.players.get(entity).key_down
 							)
 						)
 					{
