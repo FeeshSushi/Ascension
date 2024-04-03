@@ -249,7 +249,8 @@ static bool SATCollidesAt(Entity targetEntity, Entity otherEntity, vec2 collidin
 
 void stepPlayerMovement(float elapsed_ms) {
 	if (
-		registry.gameManagers.components[0].state == GAME_STATE::DIALOGUE
+		registry.gameManagers.components[0].state == GAME_STATE::DIALOGUE ||
+		registry.deathTimers.has(registry.players.entities[0])
 		) {
 		Physics& playerPhys = registry.physicsObjs.components[0];
 		playerPhys.targetVelocity = { 0., 0. };

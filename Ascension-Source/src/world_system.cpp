@@ -587,7 +587,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	//}
 	
 	if (registry.motions.get(player).position.y > gameManager.bounds.y + 256.) {
-		restart_game();// set hp to 0
+		registry.players.get(player).health = 0;
+		if (!registry.deathTimers.has(player)) {
+			registry.deathTimers.emplace(player);
+			Mix_PlayChannel(-1, chicken_dead_sound, 0);
+		}
 	}
 
 	// reduce window brightness if any of the present chickens is dying
