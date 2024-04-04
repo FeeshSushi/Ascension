@@ -54,12 +54,13 @@ struct Player
 	float key_left_release_timer = 0;
 	bool start_key_right_timer = false;
 	bool start_key_left_timer = false;
-	bool key_interact, key_decline;
+	bool key_interact, key_decline, key_summon;
 
 	// STATES
 	bool in_battle = false;
 	bool is_dead = false;
 	bool is_falling = false;
+	bool is_summoning = false;
 
 	// STATS
 	int health = 5;

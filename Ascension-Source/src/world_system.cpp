@@ -1587,7 +1587,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_PRESS && key == GLFW_KEY_Z) {
 		Player& playerCt = registry.players.get(player);
 
-		if (gameManager.state == GAME_STATE::PLAY && !playerCt.is_dead) {
+		if (gameManager.state == GAME_STATE::PLAY && !playerCt.is_dead && !playerCt.is_summoning) {
 			if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
 				if (registry.dmgTimers.entities.size() == 0) {
 					Player p = registry.players.get(player);
@@ -1629,8 +1629,18 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 	}
 
+	if (action == GLFW_PRESS && key == GLFW_KEY_X) {
+		Player& playerComp = registry.players.get(player);
+		playerComp.key_summon = true;
+
+		playerComp.is_summoning = !playerComp.is_summoning;
+	}
+
 	// temp throwable
 	if (action == GLFW_RELEASE && key == GLFW_KEY_X) {
+		Player& playerComp = registry.players.get(player);
+		playerComp.key_summon = false;
+
 		if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			createProjectile(renderer, motion.position, motion.scale.x, PROJECTILE_TYPE_ID::DECOY);
@@ -1639,12 +1649,12 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	
 	// transitions
-	if (action == GLFW_PRESS && key == GLFW_KEY_E) {
+	if (action == GLFW_PRESS && key == GLFW_KEY_V) {
 		Player& playerComp = registry.players.get(player);
 		playerComp.key_interact = true;
 	}
 	
-	if (action == GLFW_PRESS && key == GLFW_KEY_Q) {
+	if (action == GLFW_PRESS && key == GLFW_KEY_C) {
 		Player& playerComp = registry.players.get(player);
 		playerComp.key_decline = true;
 	}
