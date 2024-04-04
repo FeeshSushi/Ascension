@@ -89,7 +89,7 @@ GLFWwindow* WorldSystem::create_window() {
 	// window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
 
 	// windowed version of create window for debugging purposes
-	window = glfwCreateWindow(1920, 1080, "Ascension", nullptr, nullptr);
+	window = glfwCreateWindow(window_width_px, window_height_px, "Ascension", nullptr, nullptr);
 
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
@@ -956,7 +956,7 @@ void WorldSystem::restart_game() {
 	//float maxY = 0;
 	//float maxY = 0;
 
-	registry.buttons.insert(resume_game, Button(TEXTURE_ASSET_ID::BREAKABLE_BOX, { window_width_px / 2.f - 250, window_height_px/2.f }, {200, 100}));
+	registry.buttons.insert(resume_game, Button(TEXTURE_ASSET_ID::BREAKABLE_BOX, { window_width_px / 2.f, window_height_px/2.f }, {200, 100}));
 
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).health = 5;
@@ -1619,7 +1619,9 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	(vec2)mouse_position; // dummy to avoid compiler warning
 	float mouse_x = mouse_position.x;
 	float mouse_y = mouse_position.y;
-	//std::cout << "mouse position: " << mouse_x << ", " << mouse_y << std::endl;
+	std::cout << "mouse position: " << mouse_x << ", " << mouse_y << std::endl;
+
+	//std::cout << "fb to window width ratio: " << frame_buffer_to_window_width_ratio << ", fb to window height ratio" << frame_buffer_to_window_height_ratio << std::endl;
 
 	for (Button& button: registry.buttons.components) {
 		float posx = button.position.x;
@@ -1627,29 +1629,19 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 		float posy = button.position.y;
 		float scaley = button.scale.y;
 
-		float minX = posx + scalex;
-		float maxX = posx + 2*scalex;
-		float minY = posy + scaley;
-		float maxY = posy + 2*scaley;
+		float minX = posx;
+		float maxX = posx + scalex;
+		float minY = posy - scaley;
+		float maxY = posy;
 
-		//std::cout << "button area min max: " << minX << " " << maxX << " " << minY << " " << maxY << std::endl;
+		std::cout << "button area min max: " << minX << " " << maxX << " " << minY << " " << maxY << std::endl;
 
 		if (minX <= mouse_x && mouse_x <= maxX && minY <= mouse_y && mouse_y <= maxY) {
-		//	std::cout << "WITHIN BOUNDS!!!" << std::endl;
+			std::cout << "WITHIN BOUNDS!!!" << std::endl;
 			button.is_mouse_over = true;
 		} else {
 			button.is_mouse_over = false;
-		}
-	
-		//if (button.min_x <= mouse_x && button.max_x >= mouse_x && button.min_y <= mouse_y && button.max_y >= mouse_y) {
-		//	std::cout << "WITHIN BOUNDS!!!" << std::endl;
-		//	button.is_mouse_over = true;
-
-		//} else {
-		//	//std::cout << "NOT WITHIN BOUNDS!!!" << std::endl;
-		//	button.is_mouse_over = false;
-		//}
-		
+		}	
 	}
 }
 
