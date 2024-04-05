@@ -8,6 +8,7 @@
 #include <fstream>		// for reading text files
 #include <iostream>
 #include <string>
+#include <cmath>
 #include "physics_system.hpp"
 #include "render_system.hpp"
 
@@ -363,6 +364,36 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	}
 
+	if (playerCom.is_summoning && playerCom.key_attack) {
+		auto& playerMotion = registry.motions.get(player);
+
+		for (uint i = 0; i < registry.summonables.size(); i++) {
+			Entity summonable = registry.summonables.entities[i];
+			
+			if (!registry.summonables.get(summonable).active) continue;
+
+			auto& sMotion = registry.motions.get(summonable);
+
+			float diff = playerMotion.position.x - sMotion.position.x;
+
+			for (int i = 0; i < 10; i++) {
+				int facing = (diff >= 0) - (diff < 0);
+				float offset = i * 48.0;
+				/*
+				equation: y = -(offset - pm.x)^2 + pm.y + 64
+				f(0) = 0;
+				- sqrt(0 - q) 
+				*/
+				float q = -256.f;
+				float p = sqrt(-q);
+				// float yy = 0.0006 * pow(offset , 2) + 0.003 * -abs(diff) * offset;
+				float yy = pow(3.f/abs(diff) * offset - p, 2) + q;
+				Entity l1 = createLine({sMotion.position.x + facing * offset, sMotion.position.y + yy}, {4, 4});
+				registry.colors.insert(l1, {255.0, 255.0, 255.0});
+			}
+		}
+	}
+
 
 	////////////////////////////////////////////////////////////
 	// MOVEMENT SYSTEM
@@ -517,6 +548,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	Physics& physics = registry.physicsObjs.get(player);
 	enterBattle(playerCom.in_battle);
 
+	bool inSpeakerRange = false;
+
 	// check speakers here
 	for (auto entity_speaker : registry.speakers.entities) {
 		// if in range, do dialogue. let doDialogue handle key check vs. no key check
@@ -530,20 +563,17 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			playerPos.x > speakerPos.x - speaker.autoTriggerRadii.x &&
 			playerPos.x < speakerPos.x + speaker.autoTriggerRadii.x &&
 			playerPos.y > speakerPos.y - speaker.autoTriggerRadii.y &&
-			playerPos.y < speakerPos.y + speaker.autoTriggerRadii.y &&
-			gameManager.state == GAME_STATE::PLAY
+			playerPos.y < speakerPos.y + speaker.autoTriggerRadii.y
 			) {
-			doDialogue(player, entity_speaker);
-		}
-		else if (
-			playerPos.x > speakerPos.x - speaker.autoTriggerRadii.x &&
-			playerPos.x < speakerPos.x + speaker.autoTriggerRadii.x &&
-			playerPos.y > speakerPos.y - speaker.autoTriggerRadii.y &&
-			playerPos.y < speakerPos.y + speaker.autoTriggerRadii.y && 
-			(playerCom.key_interact || playerCom.key_decline) && gameManager.state == GAME_STATE::DIALOGUE) {
-			doDialogue(player, entity_speaker);
+			if (gameManager.state == GAME_STATE::PLAY || (
+				(playerCom.key_interact || playerCom.key_decline) && gameManager.state == GAME_STATE::DIALOGUE
+				)) {
+				doDialogue(player, entity_speaker);
+			}
+			inSpeakerRange = true;
 		}
 	}
+	if (!inSpeakerRange) gameManager.state = GAME_STATE::PLAY;
 
 	//if (mob.falling && physics.inAir) {
 	//if (physics.inAir) {
@@ -1586,6 +1616,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	// player attacking
 	if (action == GLFW_PRESS && key == GLFW_KEY_Z) {
 		Player& playerCt = registry.players.get(player);
+		playerCt.key_attack = true;
 
 		if (gameManager.state == GAME_STATE::PLAY && !playerCt.is_dead && !playerCt.is_summoning) {
 			if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
@@ -1629,9 +1660,69 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 	}
 
+	if (action == GLFW_RELEASE && key == GLFW_KEY_Z) {
+		Player& playerCt = registry.players.get(player);
+		playerCt.key_attack = false;
+		if (playerCt.is_summoning) {
+			// create projectile
+			auto& summonable_registry = registry.summonables;
+			for (uint i = 0; i < summonable_registry.size(); i++) {
+
+				Motion& playerMotion = registry.motions.get(player);
+
+				Entity sEntity = summonable_registry.entities[i];
+				Summonable& summ = summonable_registry.components[i];
+
+				if (!summ.active) continue;
+
+				summ.active = false;
+				
+				Motion& sMotion = registry.motions.get(sEntity);
+
+				float diff = playerMotion.position.x - sMotion.position.x;
+
+				int dir = (diff >= 0) - (diff < 0);
+
+				registry.gravityEntities.emplace(sEntity);
+
+				Physics& physics = registry.physicsObjs.emplace(sEntity);
+				float angle = atan2(-1000.f, 10.f * diff);
+				float projectileSpeed = 2000.f;
+
+				physics.velocity = { cos(angle) * projectileSpeed, sin(angle) * projectileSpeed };
+
+				Projectile& projectile = registry.projectiles.emplace(sEntity);
+				projectile.enemy = false;
+
+				DamageTimer& dmg = registry.dmgTimers.emplace(sEntity);
+				dmg.counter_ms = 5000;
+				
+			}
+			playerCt.is_summoning = false;
+		}
+	}
+
 	if (action == GLFW_PRESS && key == GLFW_KEY_X) {
 		Player& playerComp = registry.players.get(player);
 		playerComp.key_summon = true;
+		if (!playerComp.is_summoning) {
+			createSummonable(renderer, registry.motions.get(player).position + vec2({0., 64.}) );
+		} else {
+			auto& summonable_registry = registry.summonables;
+			for (uint i = 0; i < summonable_registry.size(); i++) {
+				Entity sEntity = summonable_registry.entities[i];
+				Summonable& summ = summonable_registry.components[i];
+
+				if (!summ.active) continue;
+				summ.active = false;
+
+				Solid& s = registry.solids.emplace(sEntity);
+				s.topFaceOnly = true;
+				s.mat = MATERIAL::STONE;
+
+				registry.summonables.remove(sEntity);
+			}
+		}
 
 		playerComp.is_summoning = !playerComp.is_summoning;
 	}
@@ -1641,10 +1732,12 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		Player& playerComp = registry.players.get(player);
 		playerComp.key_summon = false;
 
+/*
 		if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			createProjectile(renderer, motion.position, motion.scale.x, PROJECTILE_TYPE_ID::DECOY);
 		}
+*/
 	}
 
 	

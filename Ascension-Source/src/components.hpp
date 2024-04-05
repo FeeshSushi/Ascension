@@ -54,7 +54,8 @@ struct Player
 	float key_left_release_timer = 0;
 	bool start_key_right_timer = false;
 	bool start_key_left_timer = false;
-	bool key_interact, key_decline, key_summon;
+	bool key_interact, key_decline;
+	bool key_summon, key_attack;
 
 	// STATES
 	bool in_battle = false;
@@ -452,6 +453,13 @@ struct Collider
 	static std::vector<vec2> getSlopedHull(int direction);
 	std::vector<vec2> hull; // this is the convex hull that constitutes the shape that the collider will interact with
 	std::vector<vec2> workingHull;
+};
+
+struct Summonable {
+	float offset_y = 0.f;
+	float up_speed = 30.f;
+	float max_offset = 64.f;
+	bool active = true;
 };
 
 struct DamageTimer {

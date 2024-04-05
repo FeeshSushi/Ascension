@@ -38,6 +38,7 @@ Entity createNPC(RenderSystem* renderer, NPCData data);
 
 // combat
 Entity createProjectile(RenderSystem* renderer, vec2 pos, float hdir, PROJECTILE_TYPE_ID projType);
+Entity createSummonable(RenderSystem* renderer, vec2 pos);
 Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType);
 
 Entity createBreakable(RenderSystem* renderer, vec2 position, vec2 scale, TEXTURE_ASSET_ID id, int hp);
