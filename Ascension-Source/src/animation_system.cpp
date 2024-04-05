@@ -71,7 +71,9 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 						if (player_motion.scale.x <= 0) {
 							direction = -1;
 						}
-						createDamage(&renderer, { motion.position.x + (motion.scale.x / 1.5),  motion.position.y + (motion.position.y/5.0)}, {120 * direction, 40}, 0);
+						Player& player = registry.players.get(entity);
+						player.attack_sound = true;
+						createDamage(&renderer, { motion.position.x + (motion.scale.x / 1.5),  motion.position.y + (motion.position.y/5.0)}, {150 * direction, 60}, 0);
 					}
 				}
 				if (attackAnimation.currentFrame == attackAnimation.frameToImpulse && registry.players.has(entity)) {
@@ -122,7 +124,9 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 						if (motion.scale.x <= 0) {
 							direction = 1;
 						}
-						createDamage(&renderer, { motion.position.x , motion.position.y - (motion.scale.y / 2.0)}, { 80, 90*direction }, -M_PI / 2);
+						Player& player = registry.players.get(entity);
+						player.attack_sound = true;
+						createDamage(&renderer, { motion.position.x , motion.position.y - (motion.scale.y / 2.0)}, { 80, 120*direction }, -M_PI / 2);
 					}
 				}
 			}

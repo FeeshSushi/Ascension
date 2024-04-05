@@ -500,11 +500,30 @@ void RenderSystem::draw()
 
 	if (gm.state == GAME_STATE::PAUSE) {
 		renderText("GAME PAUSED", window_width_px / 2 - 150 + 4, window_height_px * 3 / 4 - 4, 1.2f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
-		renderText("GAME PAUSED", window_width_px / 2 - 150, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
-		drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, {window_width_px / 2 - 250, window_height_px / 2}, {200, 100}, glm::mat4(1));
-		drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, {window_width_px / 2 + 50, window_height_px / 2}, {200, 100}, glm::mat4(1));
-	} 
-	else if (gm.state == GAME_STATE::DIALOGUE) {
+		renderText("GAME PAUSED", window_width_px / 2 - 150, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f))
+		for (Button& button : registry.buttons.components) {
+			drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
+		}
+		// add buttons
+		//drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, {window_width_px / 2.f - 250, window_height_px / 2}, {200, 100}, glm::mat4(1));
+		//drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, { 0, 0 }, { 200, 100 }, glm::mat4(1));
+
+		//std::cout << "minx: " << (window_width_px / 2.f) - 250 - (200 / 2.f) << std::endl;
+		//std::cout << "maxx: " << (window_width_px / 2.f) - 250 + (200 / 2.f) << std::endl;
+		//std::cout << "miny: " << (window_height_px / 2.f) - (100 / 2.f) << std::endl;
+		//std::cout << "maxy: " << (window_height_px / 2.f) + (100 / 2.f) << std::endl;
+
+		//if (!registry.buttons.has(resume_game)) {
+		//	//																						position	 	   + 	scale
+		//	registry.buttons.insert(resume_game, Button(TEXTURE_ASSET_ID::BREAKABLE_BOX, (window_width_px / 2.f) - 250 - (200 / 2.f), (window_width_px / 2.f) - 250 + (200 / 2.f), (window_height_px / 2.f) - (100 / 2.f), (window_height_px / 2.f) + (100 / 2.f)));
+		//}
+
+		//drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, {window_width_px / 2 + 50, window_height_px / 2}, {200, 100}, glm::mat4(1));
+		//if (!registry.buttons.has(quit_game)) {
+		//	registry.buttons.insert(quit_game, Button(TEXTURE_ASSET_ID::BREAKABLE_BOX, (window_width_px / 2.f) + 50 - (200 / 2.f), (window_width_px / 2.f) + 50 + (200 / 2.f), (window_height_px / 2.f) - (100 / 2.f), (window_height_px / 2.f) + (100 / 2.f)));
+		//}
+
+	} else if (gm.state == GAME_STATE::DIALOGUE) {
 		drawDialogue(gm.dialogueText, "test", false);
 	}
 	else if (gm.state == GAME_STATE::MAP) {
@@ -756,6 +775,8 @@ void RenderSystem::drawSpriteToScreen(const TEXTURE_ASSET_ID texture, vec2 posit
 	vec2 scale, 
 	const glm::mat4& trans) {
 
+	auto entity = Entity();
+
 	// activate the shaders!
 	glUseProgram(m_screen_shaderProgram);
 
@@ -784,6 +805,8 @@ void RenderSystem::drawSpriteToScreen(const TEXTURE_ASSET_ID texture, vec2 posit
 		{ xpos + w, ypos,       1.0f, 1.0f },
 		{ xpos + w, ypos + h,   1.0f, 0.0f }
 	};
+
+	//registry.buttons.insert(entity, Button(texture, xpos - w / 2.f, xpos + w / 2.f, ypos - h / 2.f, ypos + h / 2.f));
 
 	// render glyph texture over quad
 	GLuint texture_id =

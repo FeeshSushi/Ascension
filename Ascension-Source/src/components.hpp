@@ -83,6 +83,7 @@ struct Player
 	// sound effects
 	bool jump_sound = false;
 	bool is_running = false;
+	bool attack_sound = false;
 };
 
 struct Stealth
@@ -374,6 +375,26 @@ struct Projectile {
 	bool enemy = false;
 	bool landed = false;
 	float timer;
+};
+
+enum class BUTTON_FUNCTION {
+	RESUME_GAME = 0,
+	QUIT_GAME = RESUME_GAME + 1,
+};
+
+struct Button  {
+	bool is_mouse_over = false;
+	vec2 position;
+	vec2 scale;
+	TEXTURE_ASSET_ID texture;
+	BUTTON_FUNCTION function;
+
+	Button(vec2 position, vec2 scale, TEXTURE_ASSET_ID texture, BUTTON_FUNCTION function) {
+		this->texture = texture;
+		this->position = position;
+		this->scale = scale;
+		this->function = function;
+	}
 };
 
 // All data relevant to the shape and motion of entities

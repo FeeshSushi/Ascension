@@ -90,7 +90,7 @@ GLFWwindow* WorldSystem::create_window() {
 	// window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
 
 	// windowed version of create window for debugging purposes
-	window = glfwCreateWindow(1920, 1080, "Ascension", nullptr, nullptr);
+	window = glfwCreateWindow(window_width_px, window_height_px, "Ascension", nullptr, nullptr);
 
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
@@ -340,6 +340,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		if (!registry.runAnimations.has(player)) {
 			registry.runAnimations.insert(player, RunAnimation(10, 0));
 		}
+	}
+
+	if (playerCom.attack_sound) {
+		Mix_PlayChannel(2, sword_swing, 0);
+		playerCom.attack_sound = false;
 	}
 
 	
@@ -1109,6 +1114,18 @@ void WorldSystem::restart_game() {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
+	resume_game = Entity();
+	quit_game = Entity();
+	start_game = Entity();
+
+	// dont do this or else buttons will be cleared on level change
+	// registry.levelElements.emplace(resume_game);
+	// registry.levelElements.emplace(quit_game);
+	// registry.levelElements.emplace(start_game);
+
+	registry.buttons.insert(resume_game, Button({ window_width_px / 2.f - 300, window_height_px/2.f }, {200, 100}, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::RESUME_GAME));
+	registry.buttons.insert(quit_game, Button({ window_width_px / 2.f + 100, window_height_px / 2.f }, { 200, 100 }, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::QUIT_GAME));
+
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).health = 5;
 	registry.renderRequests.remove(player);
@@ -1480,7 +1497,7 @@ void WorldSystem::handle_collisions() {
 			//if (registry.deadlys.has(entity_other) && !registry.stealth.has(entity)) { //for future stealth
 			if (registry.deadlys.has(entity_other)) {
 				if (!registry.stealth.has(player)) {
-					if (!playerComponent.is_dead && !registry.invincibilityTimers.has(entity)) {
+					if (!playerComponent.is_dead && !registry.invincibilityTimers.has(entity) && !registry.attackAnimations.has(player) && !registry.attackUpAnimations.has(player)) {
 						Physics& physics = registry.physicsObjs.get(entity);
 						physics.velocity.x = (physics.velocity.x > 0) ? -200 : 200;
 						playerComponent.hurt = true;
@@ -1500,7 +1517,7 @@ void WorldSystem::handle_collisions() {
 				if (!registry.stealth.has(player) && proj.enemy) {
 					if (!playerComponent.is_dead && !registry.invincibilityTimers.has(entity)) {
 						Physics& physics = registry.physicsObjs.get(entity);
-						physics.velocity.x = (physics.velocity.x > 0) ? -200 : 200;
+						physics.velocity.x = (physics.velocity.x > 0) ? -140 : 140;
 						playerComponent.hurt = true;
 						//std::cout << "player collided with enemy, should jump back" << std::endl;
 						registry.invincibilityTimers.insert(entity, InvincibilityTimer(1000, 6));
@@ -1537,7 +1554,7 @@ void WorldSystem::handle_collisions() {
 					if (enemy.health > 0) {
 						// decrement hp and knock back
 						registry.invincibilityTimers.insert(entity, InvincibilityTimer(500, 4));
-						physics.velocity.x = (physics.velocity.x > 0) ? -1000 : 1000;
+						physics.velocity.x = (physics.velocity.x > 0) ? -1500 : 1500;
 						enemy.hurt = true;
 						enemy.health--;
 						// if enemy hp is 0 we delete it
@@ -1590,6 +1607,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	GameManager& gameManager = registry.gameManagers.components[0];
 
+	/* the button now quits game
 	// QUIT GAME ON ESCAPE: NECESSARY FOR FULL SCREEN
 	if (action == GLFW_REPEAT && key == GLFW_KEY_ESCAPE) {
 		saveData.savePlayer();
@@ -1597,6 +1615,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		saveData.saveGame();
 		glfwSetWindowShouldClose(window, 1);
 	}
+	*/
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
 		if (gameManager.state == GAME_STATE::PLAY) {
 			gameManager.state = GAME_STATE::PAUSE;
@@ -1729,6 +1748,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			playerComp.key_down = false;
 		}
 	}
+  
 	// setting upwards attack if 'w' or up pressed
 	if (action == GLFW_PRESS && (key == GLFW_KEY_UP || key == GLFW_KEY_W)) {
 		gameManager.key_up = true;
@@ -1757,9 +1777,13 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	// player attacking
 	if (action == GLFW_PRESS && key == GLFW_KEY_Z) {
+		bool is_up = false;
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_attack = true;
 
+		if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) {
+			is_up = true;
+		}
 		if (gameManager.state == GAME_STATE::PLAY && !playerCt.is_dead && !playerCt.is_summoning) {
 			if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
 				if (registry.dmgTimers.entities.size() == 0) {
@@ -1768,20 +1792,19 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 					//Physics& physics = registry.physicsObjs.get(player);
 
 					if (!registry.attackUpAnimations.has(player) && !registry.attackAnimations.has(player)) {
-						if (p.is_up) {
+						if (is_up) {
 							registry.runAnimations.remove(player);
 							registry.attackUpAnimations.insert(player, AttackUpAnimation(7, 6, 1));
 							// run the upwards animation here
 						}
 						else {
 							registry.runAnimations.remove(player);
-							registry.attackAnimations.insert(player, AttackAnimation(9, 5, 1, 3));
+							registry.attackAnimations.insert(player, AttackAnimation(9, 5, 1, 2));
 							//physics.velocity.x = m.scale.x > 0 ? 500 : -500;
 							// don't make the run and attack animations clash
 						}
 					}
 				}
-				Mix_PlayChannel(2, sword_swing, 0);
 			}
 		}
 		else {
@@ -1950,7 +1973,32 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 	(vec2)mouse_position; // dummy to avoid compiler warning
+	float mouse_x = mouse_position.x;
+	float mouse_y = mouse_position.y;
+	std::cout << "mouse position: " << mouse_x << ", " << mouse_y << std::endl;
 
+	//std::cout << "fb to window width ratio: " << frame_buffer_to_window_width_ratio << ", fb to window height ratio" << frame_buffer_to_window_height_ratio << std::endl;
+
+	for (Button& button: registry.buttons.components) {
+		float posx = button.position.x;
+		float scalex = button.scale.x;
+		float posy = button.position.y;
+		float scaley = button.scale.y;
+
+		float minX = posx;
+		float maxX = posx + scalex;
+		float minY = posy - scaley;
+		float maxY = posy;
+
+		// std::cout << "button area min max: " << minX << " " << maxX << " " << minY << " " << maxY << std::endl;
+
+		if (minX <= mouse_x && mouse_x <= maxX && minY <= mouse_y && mouse_y <= maxY) {
+			// std::cout << "WITHIN BOUNDS!!!" << std::endl;
+			button.is_mouse_over = true;
+		} else {
+			button.is_mouse_over = false;
+		}	
+	}
 }
 
 void WorldSystem::on_mouse_click(int button, int action, int mods)
@@ -1958,22 +2006,21 @@ void WorldSystem::on_mouse_click(int button, int action, int mods)
 	GameManager& gm = registry.gameManagers.components[0];
 	if (gm.state == GAME_STATE::PAUSE) {
 		if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
-			/* 
-			float resume_min_x =
-			float resume_max_x =
-			float resume_min_y =
-			float resume_max_y =
-
-			float quit_min_x =
-			float quit_max_x =
-			float quit_min_y =
-			float quit_max_y =
-			*/
-			std::cout << "HIIII" << std::endl;
-
-			// check resume button
-
-			// check quit button
+			// if mouse_over, check function to determine what to do 
+			for (Button& button : registry.buttons.components) {
+				if (button.is_mouse_over) {
+					if (button.function == BUTTON_FUNCTION::RESUME_GAME) {
+						gm.state = GAME_STATE::PLAY;
+					}
+					if (button.function == BUTTON_FUNCTION::QUIT_GAME) {
+						saveData.savePlayer();
+						saveData.saveLevel();
+						saveData.saveGame();
+						glfwSetWindowShouldClose(window, 1);
+					}
+					std::cout << "clicked on a button!" << std::endl;
+				}
+			}
 		}
 	}
     
