@@ -947,16 +947,13 @@ void WorldSystem::restart_game() {
 	quit_game = Entity();
 	start_game = Entity();
 
-	registry.levelElements.emplace(resume_game);
-	registry.levelElements.emplace(quit_game);
-	registry.levelElements.emplace(start_game);
+	// dont do this or else buttons will be cleared on level change
+	// registry.levelElements.emplace(resume_game);
+	// registry.levelElements.emplace(quit_game);
+	// registry.levelElements.emplace(start_game);
 
-	//float minX = window_width_px/2.f - 250;
-	//float minY = 0;
-	//float maxY = 0;
-	//float maxY = 0;
-
-	registry.buttons.insert(resume_game, Button(TEXTURE_ASSET_ID::BREAKABLE_BOX, { window_width_px / 2.f, window_height_px/2.f }, {200, 100}));
+	registry.buttons.insert(resume_game, Button({ window_width_px / 2.f - 300, window_height_px/2.f }, {200, 100}, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::RESUME_GAME));
+	registry.buttons.insert(quit_game, Button({ window_width_px / 2.f + 100, window_height_px / 2.f }, { 200, 100 }, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::QUIT_GAME));
 
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).health = 5;
@@ -1377,6 +1374,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	GameManager& gameManager = registry.gameManagers.components[0];
 
+	/* the button now quits game
 	// QUIT GAME ON ESCAPE: NECESSARY FOR FULL SCREEN
 	if (action == GLFW_REPEAT && key == GLFW_KEY_ESCAPE) {
 		saveData.savePlayer();
@@ -1384,20 +1382,14 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		saveData.saveGame();
 		glfwSetWindowShouldClose(window, 1);
 	}
+	*/
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
 		GameManager& gm = registry.gameManagers.components[0];
 		if (gm.state == GAME_STATE::PLAY) {
 			gm.state = GAME_STATE::PAUSE;
-			/*
-			createButton(resume);
-			createButton(quit);
-			*/
 		}
 		else {
 			gm.state = GAME_STATE::PLAY;
-			/*
-			remove the buttons
-			*/
 		}
 	}
 	Mob& mob = registry.mobs.get(player);
@@ -1634,10 +1626,10 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 		float minY = posy - scaley;
 		float maxY = posy;
 
-		std::cout << "button area min max: " << minX << " " << maxX << " " << minY << " " << maxY << std::endl;
+		// std::cout << "button area min max: " << minX << " " << maxX << " " << minY << " " << maxY << std::endl;
 
 		if (minX <= mouse_x && mouse_x <= maxX && minY <= mouse_y && mouse_y <= maxY) {
-			std::cout << "WITHIN BOUNDS!!!" << std::endl;
+			// std::cout << "WITHIN BOUNDS!!!" << std::endl;
 			button.is_mouse_over = true;
 		} else {
 			button.is_mouse_over = false;
@@ -1650,9 +1642,18 @@ void WorldSystem::on_mouse_click(int button, int action, int mods)
 	GameManager& gm = registry.gameManagers.components[0];
 	if (gm.state == GAME_STATE::PAUSE) {
 		if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
-			// if mouse_over, check texture to determine what to do 
+			// if mouse_over, check function to determine what to do 
 			for (Button& button : registry.buttons.components) {
 				if (button.is_mouse_over) {
+					if (button.function == BUTTON_FUNCTION::RESUME_GAME) {
+						gm.state = GAME_STATE::PLAY;
+					}
+					if (button.function == BUTTON_FUNCTION::QUIT_GAME) {
+						saveData.savePlayer();
+						saveData.saveLevel();
+						saveData.saveGame();
+						glfwSetWindowShouldClose(window, 1);
+					}
 					std::cout << "clicked on a button!" << std::endl;
 				}
 			}

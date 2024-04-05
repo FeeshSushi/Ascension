@@ -344,26 +344,23 @@ struct Projectile {
 	float timer;
 };
 
+enum class BUTTON_FUNCTION {
+	RESUME_GAME = 0,
+	QUIT_GAME = RESUME_GAME + 1,
+};
+
 struct Button  {
 	bool is_mouse_over = false;
 	vec2 position;
 	vec2 scale;
-	//float min_x;
-	//float max_x;
-	//float min_y;
-	//float max_y;
 	TEXTURE_ASSET_ID texture;
-	//Button(TEXTURE_ASSET_ID texture, float min_x, float max_x, float min_y, float max_y) {
-	//	this->texture = texture;
-	//	this->min_x = min_x;
-	//	this->max_x = max_x;
-	//	this->min_y = min_y;
-	//	this->max_y = max_y;
-	//};
-	Button(TEXTURE_ASSET_ID texture, vec2 position, vec2 scale) {
+	BUTTON_FUNCTION function;
+
+	Button(vec2 position, vec2 scale, TEXTURE_ASSET_ID texture, BUTTON_FUNCTION function) {
 		this->texture = texture;
 		this->position = position;
 		this->scale = scale;
+		this->function = function;
 	}
 };
 
