@@ -498,6 +498,7 @@ struct Quest {
 	std::vector<int> childQuests;
 	std::vector<QUEST_INDEX> questsToClose;
 	std::map<ITEM_CONDITION_ID, int> rewards; // key items and how many of each
+	bool visible;
 };
 
 
@@ -1562,6 +1563,7 @@ private:
 		gatherFruits.childQuests.push_back((int)QUEST_INDEX::FIX_BRIDGE);
 		gatherFruits.childQuests.push_back((int)QUEST_INDEX::FIND_BROOCH);
 		gatherFruits.name = "Gather fruits and berries for Venus";
+		gatherFruits.visible = true;
 	}
 
 	void initFixBridge() {
@@ -1571,7 +1573,7 @@ private:
 			{ITEM_CONDITION_ID::ROPE, 1}
 		};
 		fixBridge.name = "Fix the bridge";
-
+		fixBridge.visible = false;
 	}
 
 	void initFindBrooch() {
@@ -1583,6 +1585,7 @@ private:
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::BUY_MEDICINE);
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::STEAL_MONEY);
 		findBrooch.name = "Look for Venus's brooch";
+		findBrooch.visible = true;
 	}
 
 	void initCoinsFromOrion() {
@@ -1594,6 +1597,7 @@ private:
 		getCoinsFromOrion.childQuests.push_back((int)QUEST_INDEX::SCALE_TO_ORION);
 		getCoinsFromOrion.childQuests.push_back((int)QUEST_INDEX::STEAL_MONEY);
 		getCoinsFromOrion.name = "Talk to Orion";
+		getCoinsFromOrion.visible = false;
 	}
 
 	void initBuyMedicine() {
@@ -1606,6 +1610,7 @@ private:
 		};
 		buyMedicine.childQuests.push_back((int)QUEST_INDEX::GIVE_GADGET);
 		buyMedicine.name = "Go into town to buy medicine for Venus";
+		buyMedicine.visible = true;
 	}
 
 	void initStealMoney() {
@@ -1617,6 +1622,7 @@ private:
 			{ITEM_CONDITION_ID::MEDICINE, 1}
 		};
 		stealMoney.name = "Find a way to get 50 scales";
+		stealMoney.visible = true;
 	}
 
 	void initScaleForResearcher() {
@@ -1626,6 +1632,7 @@ private:
 		};
 		scaleForResearcher.questsToClose.push_back(QUEST_INDEX::SCALE_TO_ORION);
 		scaleForResearcher.name = "Find a scale in the sewers for Leo";
+		scaleForResearcher.visible = true;
 	}
 
 	void initScaleToOrion() {
@@ -1635,6 +1642,7 @@ private:
 		};
 		scaleToOrion.questsToClose.push_back(QUEST_INDEX::SCALE_FOR_LEO);
 		scaleToOrion.name = "Find something shiny for Orion";
+		scaleToOrion.visible = true;
 
 	}
 
@@ -1645,6 +1653,7 @@ private:
 		};
 		giveGadget.childQuests.push_back((int)QUEST_INDEX::SCALE_FOR_LEO);
 		giveGadget.name = "Find a use for the contraption";
+		giveGadget.visible = true;
 	}
 
 	void init() {

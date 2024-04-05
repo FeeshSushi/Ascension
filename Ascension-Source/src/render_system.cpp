@@ -511,7 +511,7 @@ void RenderSystem::draw()
 		float startY = window_height_px - 128;
 		renderText("Open quests:", 16.f, startY, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		for (int q : qm.openQuests) {
-			if (questRegistry.quest_list[q]->stage != QUEST_STAGE::START) {
+			if (questRegistry.quest_list[q]->stage != QUEST_STAGE::START && questRegistry.quest_list[q]->visible) {
 				startY -= 36;
 				std::string questName = questRegistry.quest_list[q]->name;
 				vec3 renderColour = { 1.0, 1.0, 0.0 };
