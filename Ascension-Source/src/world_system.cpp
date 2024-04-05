@@ -266,12 +266,29 @@ void WorldSystem::initPlayer() {
 	cam.dims[0] = ((float) width_px / (float) height_px) * cam.dims[1];
 }
 
+void stepMap(float elapsed_ms) {
+	int mapSpeed = 256.;
+	float step_seconds = elapsed_ms / 1000.f;
+	GameManager& gm = registry.gameManagers.components[0];
+	if (gm.state == GAME_STATE::MAP) {
+		float hsp, vsp;
+		hsp = (gm.key_right - gm.key_left) * step_seconds * mapSpeed;
+		vsp = (gm.key_down - gm.key_up) * step_seconds * mapSpeed;
+		gm.mapPos += vec2({ hsp, vsp });
+	}
+	gm.mapPos.x = fmax(gm.mapPos.x, 0);
+	gm.mapPos.y = fmax(gm.mapPos.y, 0);
+
+	gm.mapPos.x = fmin(gm.mapPos.x, 10000.f);
+	gm.mapPos.y = fmin(gm.mapPos.y, 10000.f);
+}
+
 // Update our game world
 bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	GameManager& gameManager = registry.gameManagers.components[0];
 	gameManager.stealth = registry.stealth.has(registry.players.entities[0]);
 	
-	
+	stepMap(elapsed_ms_since_last_update);
 	// Handle left/right key releases
 	// There was a "bug" previously where if you press the right key while pressing the left key (or vice versa)
 	// The player would moonwalk for a brief period of time because keyboard callback can't detect the key release and key
@@ -635,7 +652,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			inSpeakerRange = true;
 		}
 	}
-	if (!inSpeakerRange) gameManager.state = GAME_STATE::PLAY;
+	if (!inSpeakerRange && gameManager.state == GAME_STATE::DIALOGUE) gameManager.state = GAME_STATE::PLAY;
 
 	//if (mob.falling && physics.inAir) {
 	//if (physics.inAir) {
@@ -850,7 +867,12 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
 				}
 				else if (c == 'i' && loadFromNew) {
-					createItem(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, true, false);
+					createSpecificItem(renderer,
+						{ starting_x_coord, line_num * WALL_TILE_SIZE },
+						{ 64, 64 },
+						true, false,
+						TEXTURE_ASSET_ID::APPLE,
+						ITEM_CONDITION_ID::FRUIT);
 				}
 				else if (c == '3' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::TREE);
@@ -984,6 +1006,8 @@ void WorldSystem::loadLevel(Level& level, LEVEL_INDEX li) {
 	for (auto& n : level.npcs) {
 		createNPC(renderer, n);
 	}
+
+	registry.gameManagers.get(gameManager).mapPos = level.mapPos;
 }
 
 void WorldSystem::loadLevel(string filepath) {
@@ -1310,7 +1334,7 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 						// check if this is the primary, yes, or no branch
 						// if primary, check 
 						if (dStage.cur_stage == DIALOGUE_BRANCH::PRIMARY && dStage.conditional) {
-							gm.optionText = "[E] " + dStage.yesOption + " - [Q] " + dStage.noOption;
+							gm.optionText = "[V] " + dStage.yesOption + " - [C] " + dStage.noOption;
 							speaker.complexLine = -1;
 						} else {
 							gm.optionText = gm.defaultOptionText;
@@ -1356,6 +1380,8 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 
 		// ELSE: SIMPLE DIALOGUE
 		if (foundQuest == -1 && registry.players.get(player).key_interact && speaker.simpleDialogueLines.size() > 0) {
+			if (speaker.simpleDialogueLines.size() <= 0) return;
+
 			gm.dialogueText = speaker.simpleDialogueLines[speaker.nextLine];
 			gm.speakerName = speaker.name;
 
@@ -1425,6 +1451,19 @@ void WorldSystem::handle_collisions() {
 			if (registry.interactables.has(entity_other)) {
 				registry.drawHelps.emplace_with_duplicates(entity_other);
 				registry.drawHelps.get(entity_other).text = registry.interactables.get(entity_other).interactText;
+				
+				auto interactable = registry.interactables.get(entity_other);
+				if (interactable.type == INTERACTABLE_TYPE_ID::DOOR) {
+					Transition& transition = registry.transitions.get(entity_other);
+					QuestManager& qm = registry.questmanagers.components[0];
+					for (QUEST_INDEX req : transition.requirements) {
+						// if one of the reqs isn't complete, don't transition
+						if (std::find(qm.completedQuests.begin(), qm.completedQuests.end(), (int) req) == qm.completedQuests.end()) {	
+							registry.drawHelps.get(entity_other).text = "Locked";
+						}
+					}
+				} 
+
 				if (playerComponent.key_interact) {
 					doInteract(entity, entity_other);
 					playerComponent.key_interact = false;
@@ -1559,27 +1598,39 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		glfwSetWindowShouldClose(window, 1);
 	}
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
-		GameManager& gm = registry.gameManagers.components[0];
-		if (gm.state == GAME_STATE::PLAY) {
-			gm.state = GAME_STATE::PAUSE;
+		if (gameManager.state == GAME_STATE::PLAY) {
+			gameManager.state = GAME_STATE::PAUSE;
+			std::cout << "State changed to pause" << std::endl;
 		}
 		else {
-			gm.state = GAME_STATE::PLAY;
+			gameManager.state = GAME_STATE::PLAY;
+			std::cout << "State changed to play" << std::endl;
 		}
 	}
 	Mob& mob = registry.mobs.get(player);
+
+	// MAP
+
+	if (action == GLFW_RELEASE && key == GLFW_KEY_M) {
+		if (gameManager.state != GAME_STATE::MAP) {
+			gameManager.state = GAME_STATE::MAP;
+			std::cout << "State changed to map" << std::endl;
+		}
+		else if (gameManager.state == GAME_STATE::MAP) {
+			gameManager.state = GAME_STATE::PLAY;
+			std::cout << "State changed to play" << std::endl;
+		}
+		
+	}
+	
+	
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// Movement 
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
-		Player& playerCt = registry.players.get(player);
-		playerCt.key_right = false;
-		playerCt.start_key_right_timer = true;
-	}
-
-
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
+		gameManager.key_left = true;
+		
 		Player& playerCt = registry.players.get(player);
 		if (gameManager.state == GAME_STATE::PLAY) {
 			if (!playerCt.is_dead) {
@@ -1604,15 +1655,17 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
+		gameManager.key_left = false;
+
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_left = false;
 		playerCt.start_key_left_timer = true;
 	}
 
-	
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
+		gameManager.key_right = true;
+		
 		Player& playerCt = registry.players.get(player);
-
 		if (gameManager.state == GAME_STATE::PLAY) {
 			if (!playerCt.is_dead) {
 				playerCt.key_right = true;
@@ -1635,6 +1688,14 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 	}
 
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
+		gameManager.key_right = false;
+
+		Player& playerCt = registry.players.get(player);
+		playerCt.key_right = false;
+		playerCt.start_key_right_timer = true;
+	}
+
 	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE)) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
@@ -1651,6 +1712,8 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	if (action == GLFW_PRESS && (key == GLFW_KEY_DOWN || key == GLFW_KEY_S)) {
+		gameManager.key_down = true;
+
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			Player& playerComp = registry.players.get(player);
@@ -1659,6 +1722,8 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_DOWN || key == GLFW_KEY_S)) {
+		gameManager.key_down = false;
+
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Player& playerComp = registry.players.get(player);
 			playerComp.key_down = false;
@@ -1666,9 +1731,20 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 	// setting upwards attack if 'w' or up pressed
 	if (action == GLFW_PRESS && (key == GLFW_KEY_UP || key == GLFW_KEY_W)) {
+		gameManager.key_up = true;
+
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Player& playerComp = registry.players.get(player);
 			playerComp.is_up = true;
+		}
+	}
+
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_UP || key == GLFW_KEY_W)) {
+		gameManager.key_up = false;
+
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Player& playerComp = registry.players.get(player);
+			playerComp.is_up = false;
 		}
 	}
 /*
@@ -1862,8 +1938,8 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if ((action == GLFW_RELEASE || action == GLFW_REPEAT) && (mod & GLFW_MOD_SHIFT) && key == GLFW_KEY_MINUS) {
 		camera.zoom += 0.05f;
 	}
-	camera.zoom = fmax(0.7f, camera.zoom);
-	camera.zoom = fmin(2.0f, camera.zoom);
+	//camera.zoom = fmax(0.7f, camera.zoom);
+	//camera.zoom = fmin(2.0f, camera.zoom);
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {

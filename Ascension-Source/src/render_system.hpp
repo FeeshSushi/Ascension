@@ -65,6 +65,8 @@ class RenderSystem {
 			textures_path("bg_sewers.png"),
 			
 			textures_path("dialogue_box.png"),
+			textures_path("in_game_map.png"),
+			textures_path("mapctrls.png"),
 
 			textures_path("eagle.png"),
 			textures_path("Player_standing.png"),
@@ -224,6 +226,8 @@ public:
 	void drawSpriteToScreen(const TEXTURE_ASSET_ID texture, vec2 position, vec2 scale, const glm::mat4& trans);
 
 	void drawDialogue(const std::string& dialogue, const std::string& speaker, bool conditional);
+
+	void drawMap();
 
 	double clockToMilliseconds(clock_t ticks);
 

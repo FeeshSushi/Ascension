@@ -120,7 +120,7 @@ Entity createNPC(RenderSystem* renderer, NPCData data) {
 	auto& interactable = registry.interactables.emplace(entity);
 	interactable.disappears = false;
 	interactable.changes = false;
-	interactable.interactText = "Speak [E]";
+	interactable.interactText = data.interactText;
 	interactable.type = INTERACTABLE_TYPE_ID::NPC;
 
 	Collider& collider = registry.colliders.emplace(entity);
@@ -290,7 +290,7 @@ Entity createSpecificItem(RenderSystem* renderer,
 	interactable.disappears = disappears;
 	interactable.changes = changes;
 	interactable.type = INTERACTABLE_TYPE_ID::ITEM;
-	interactable.interactText = "[E] Pick up";
+	interactable.interactText = "[V] Pick up";
 
 	motion.position = position;
 	motion.angle = 0.0f;
@@ -397,7 +397,7 @@ Entity createDoor(RenderSystem* renderer,
 	 	interactable.disappears = false; // TODO: change this to set with parameters only if necessary but for now we're assuming things like doors open/close but dont' disappear
 	 	interactable.changes = true;
 		interactable.type = INTERACTABLE_TYPE_ID::DOOR;
-		interactable.interactText = "[E] " + doorText;
+		interactable.interactText = "[V] " + doorText;
 		registry.renderRequests.insert(
 			entity,
 			{
@@ -444,11 +444,11 @@ Entity createRespawnTether(vec2 pos) {
 	interactable.type = INTERACTABLE_TYPE_ID::RESPAWN_TETHER;
 	interactable.disappears = false;
 	interactable.changes = false;
-	interactable.interactText = "[E] Save Progress";
+	interactable.interactText = "[V] Save Progress";
 
 	auto& speaker = registry.speakers.emplace(entity);
 	speaker.speaker = SPEAKER_ID::RESPAWN_ANCHOR;
-	speaker.name = "Respawn?";
+	speaker.name = "";
 	speaker.autoTriggerRadii = motion.scale;
 	speaker.simpleDialogueLines = importDialogue.simpleLines[speaker.speaker];
 
