@@ -161,12 +161,14 @@ GLFWwindow* WorldSystem::create_window() {
 
 // audio on/off functions
 void WorldSystem::musicOn() {
+	std::cout << "mplay is true" << std::endl;
 	music_play = true;
 	Mix_Volume(6, 128);
 	Mix_Volume(7, 20);
 }
 
 void WorldSystem::musicOff() {
+	std::cout << "mplay is false" << std::endl;
 	music_play = false;
 	Mix_Volume(6, 0);
 	Mix_Volume(7, 0);
@@ -609,7 +611,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// assuming the player will always be present here
 	Physics& physics = registry.physicsObjs.get(player);
 	enterBattle(playerCom.in_battle);
-
+	
 	bool inSpeakerRange = false;
 
 	// check speakers here
@@ -1826,6 +1828,25 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 */
 	}
 
+	// sound control (FOR NOW)
+	if (action == GLFW_PRESS && key == GLFW_KEY_7) {
+		if (sfx_play) {
+			sfxOff();
+		}
+		else {
+			sfxOn();
+		}
+	}
+
+	if (action == GLFW_PRESS && key == GLFW_KEY_6) {
+		if (music_play) {
+			musicOff();
+		}
+		else {
+			musicOn();
+		}
+	}
+
 	
 	// transitions
 	if (action == GLFW_PRESS && key == GLFW_KEY_V) {
@@ -1918,27 +1939,23 @@ void WorldSystem::on_mouse_click(int button, int action, int mods)
 
 void WorldSystem::enterBattle(bool enter) {
 	GameManager& gm = registry.gameManagers.components[0];
-	if(enter){
+	if(enter && music_play){
 		if (gm.musicTimer > 0) {
-			std::cout << "enter battle true and gm music timer more than 0" << std::endl;
 			int volume = static_cast<int> ((30.0 / 2000.0) * (2000.0 - gm.musicTimer));
 			Mix_Volume(7, volume);
 			Mix_Volume(6, 30-volume);
 		}
 		else {
-			std::cout << "enter battle true and gm music timer 0 or less" << std::endl;
 			Mix_Volume(6, 0);
 		}
-	} else {
+	} else if (!enter && music_play) {
 		if (gm.musicTimer > 0) {
-			std::cout << "enter battle false and gm music timer more than 0" << std::endl;
 			int volume = static_cast<int> ((30.0 / 2000.0) * (2000.0 - gm.musicTimer));
 			Mix_Volume(7, 30 - volume);
 			Mix_Volume(6, volume);
 			
 		}
 		else {
-			std::cout << "enter battle false and gm music timer 0 or less" << std::endl;
 			Mix_Volume(7, 0);
 			Mix_Volume(6, 30);
 			
