@@ -43,6 +43,8 @@ struct GameManager
 	float decoyTimer;
 	vec2 bounds;
 	float transitionTimer, transitionTime = 1000.f;
+
+	float particleTimer, particleTime = 250;
 };
 
 // Player component
@@ -55,11 +57,13 @@ struct Player
 	bool start_key_right_timer = false;
 	bool start_key_left_timer = false;
 	bool key_interact, key_decline;
+	bool key_summon, key_attack;
 
 	// STATES
 	bool in_battle = false;
 	bool is_dead = false;
 	bool is_falling = false;
+	bool is_summoning = false;
 
 	// STATS
 	int health = 5;
@@ -141,6 +145,11 @@ struct Solid
 	bool topFaceOnly = false;
 	SOLID_TYPE type; // UNUSED
 	MATERIAL mat;
+};
+
+struct Particle
+{
+	float ttl = 3000;
 };
 
 struct InvincibilityTimer {
@@ -453,6 +462,13 @@ struct Collider
 	std::vector<vec2> workingHull;
 };
 
+struct Summonable {
+	float offset_y = 0.f;
+	float speed = 72.f;
+	float max_offset = 72.f;
+	bool active = true;
+};
+
 struct DamageTimer {
 	float counter_ms = 350;
 };
@@ -673,7 +689,11 @@ enum class TEXTURE_ASSET_ID {
 	ENEMY = PLAYER + 1,
 	SOLID = ENEMY + 1,
 	RAMP = SOLID + 1,
-	GRASS = RAMP + 1,
+
+	PARTICLE = RAMP + 1,
+	ROCK = PARTICLE + 1,
+
+	GRASS = ROCK + 1,
 	ITEM = GRASS + 1,
 	DOOR = ITEM + 1,
 	PLAYER_RUN_1 = DOOR + 1,

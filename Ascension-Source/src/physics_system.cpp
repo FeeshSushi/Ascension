@@ -278,11 +278,13 @@ void stepPlayerMovement(float elapsed_ms) {
 				physics.velocity.y = mob.jumpSpeed;
 				physics.targetVelocity.y = mob.jumpSpeed;
 			}
-
+			
+			/*
 			if (player.key_down && physics.inAir) {
 				if (physics.velocity.y <= -mob.jumpSpeed) 
 					physics.velocity.y = -mob.jumpSpeed*1.1;
 			}
+			*/
 
 			if (player.hurt && !physics.inAir) {
 				std::cout << "player is hurt, make it jump" << std::endl;
@@ -501,6 +503,29 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 
 }
 
+void doSummonables(float elapsed_ms) {
+	auto& summonable_registry = registry.summonables;
+	float step_seconds = elapsed_ms / 1000.0f;
+	for (uint i = 0; i < summonable_registry.size(); i++) {
+
+		Entity sEntity = summonable_registry.entities[i];
+		Summonable& summ = summonable_registry.components[i];
+		Motion& sMotion = registry.motions.get(sEntity);
+		
+		if (!summ.active) continue;
+
+		Motion& playerMotion = registry.motions.get(registry.players.entities[0]);
+
+		float xOffset = playerMotion.scale.x;
+		vec2 targetPos = playerMotion.position - vec2({ -xOffset, summ.max_offset }) - sMotion.position;
+		float angle = atan2(targetPos.y, targetPos.x);
+
+		vec2 spd = summ.speed * step_seconds * vec2({ cos(angle), sin(angle) });
+
+		sMotion.position += spd;
+	}
+}
+
 void PhysicsSystem::step(float elapsed_ms)
 {
 
@@ -511,6 +536,11 @@ void PhysicsSystem::step(float elapsed_ms)
 
 	elapsed_ms = min(elapsed_ms, 16.6666667f);
 	stepPlayerMovement(elapsed_ms);
+	doSummonables(elapsed_ms);
+
+	auto& playerCom = registry.players.components[0];
+	auto& playerEnt = registry.players.entities[0];
+
 	// Move bug based on how much time has passed, this is to (partially) avoid
 	// having entities move at different speed based on the machine.
 	auto& motion_registry = registry.motions;
