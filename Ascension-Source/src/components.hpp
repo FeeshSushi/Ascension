@@ -503,6 +503,7 @@ struct QuestManager {
 	// component that is held by the player?
 	int conditions[item_count] = { 0 };
 	std::vector<int> openQuests = { 
+		(int) QUEST_INDEX::FIX_BRIDGE,
 		(int) QUEST_INDEX::TUTORIAL_WALK, 
 		(int) QUEST_INDEX::TUTORIAL_ATTACK,
 		(int) QUEST_INDEX::TUTORIAL_JUMP,
@@ -1189,15 +1190,17 @@ private:
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
 		NPCData bridge = defineInspectable(
-			SPEAKER_ID::BRIDGE,
-			"Broken bridge",
-			{ 6200., 1600. },
-			{ 84., 84. },
+			SPEAKER_ID::BRIDGE_RIGHT,
+			"Bridge",
+			{ 6232., 1600. },
+			{ 128., 84. },
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
 		tutJump.interactText = "";
 		tutAtk.interactText = "";
+		forest_1.npcs.push_back(tutJump);
 		forest_1.npcs.push_back(tutAtk);
+		forest_1.npcs.push_back(bridge);
 
 		// define music
 		forest_1.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
@@ -1349,7 +1352,7 @@ private:
 		);
 		NPCData bridge = defineInspectable(
 			SPEAKER_ID::BRIDGE,
-			"Broken bridge",
+			"Bridge",
 			{ 128., 696. },
 			{ 64., 84. },
 			TEXTURE_ASSET_ID::NOSPRITE
@@ -1662,7 +1665,6 @@ private:
 		gatherFruits.requirements = {
 			{ITEM_CONDITION_ID::FRUIT, 3}
 		};
-		gatherFruits.childQuests.push_back((int)QUEST_INDEX::FIX_BRIDGE);
 		gatherFruits.childQuests.push_back((int)QUEST_INDEX::FIND_BROOCH);
 		gatherFruits.name = "Gather fruits and berries for Venus";
 		gatherFruits.visible = true;
@@ -2398,7 +2400,7 @@ private:
 				{ "(Hmm, this bridge might help me get back to the other side.)" }
 			},
 			{
-				SPEAKER_ID::BRIDGE,
+				SPEAKER_ID::BRIDGE_RIGHT,
 				{ "(I think this takes me across the river.)" }
 			},
 			{
