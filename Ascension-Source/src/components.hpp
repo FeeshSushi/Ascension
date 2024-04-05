@@ -457,8 +457,8 @@ struct Collider
 
 struct Summonable {
 	float offset_y = 0.f;
-	float up_speed = 30.f;
-	float max_offset = 64.f;
+	float speed = 72.f;
+	float max_offset = 72.f;
 	bool active = true;
 };
 

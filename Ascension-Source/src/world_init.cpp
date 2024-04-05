@@ -706,7 +706,7 @@ Entity createSummonable(RenderSystem* renderer, vec2 pos) {
 	Motion& motion = registry.motions.emplace(entity);
 	motion.position = pos;
 	motion.angle = 0.f;
-	motion.scale = {48., 48.};
+	motion.scale = {64., 48.};
 
 	Collider& collider = registry.colliders.emplace(entity);
 	collider.hull = Collider::getSquareHull(motion);

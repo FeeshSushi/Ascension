@@ -364,13 +364,28 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	}
 
-	if (playerCom.is_summoning && playerCom.key_attack) {
-		auto& playerMotion = registry.motions.get(player);
+	auto& playerMotion = registry.motions.get(player);
 
-		for (uint i = 0; i < registry.summonables.size(); i++) {
-			Entity summonable = registry.summonables.entities[i];
-			
-			if (!registry.summonables.get(summonable).active) continue;
+	for (uint i = 0; i < registry.summonables.size(); i++) {
+		Entity summonable = registry.summonables.entities[i];
+
+		if (!registry.summonables.get(summonable).active) {
+			if (registry.breakables.has(summonable)) {
+				Breakable& b = registry.breakables.get(summonable);
+				b.hp -= elapsed_ms_since_last_update;
+				if (b.hp <= 0) {
+					registry.remove_all_components_of(summonable);
+				}
+			}
+			if (registry.physicsObjs.has(summonable) &&
+				!registry.physicsObjs.get(summonable).inAir &&
+				registry.dmgTimers.has(summonable)) {
+				registry.remove_all_components_of(summonable);
+			}
+			continue;
+		}
+
+		if (playerCom.is_summoning && playerCom.key_attack) {
 
 			auto& sMotion = registry.motions.get(summonable);
 
@@ -1690,6 +1705,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				float projectileSpeed = 2000.f;
 
 				physics.velocity = { cos(angle) * projectileSpeed, sin(angle) * projectileSpeed };
+				physics.inAir = true;
 
 				Projectile& projectile = registry.projectiles.emplace(sEntity);
 				projectile.enemy = false;
@@ -1704,27 +1720,31 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_X) {
 		Player& playerComp = registry.players.get(player);
+		Physics& playerPhys = registry.physicsObjs.get(player);
 		playerComp.key_summon = true;
-		if (!playerComp.is_summoning) {
-			createSummonable(renderer, registry.motions.get(player).position + vec2({0., 64.}) );
-		} else {
-			auto& summonable_registry = registry.summonables;
-			for (uint i = 0; i < summonable_registry.size(); i++) {
-				Entity sEntity = summonable_registry.entities[i];
-				Summonable& summ = summonable_registry.components[i];
+		if (!playerPhys.inAir /*&& other condition met*/) {
+			if (!playerComp.is_summoning) {
+				createSummonable(renderer, registry.motions.get(player).position + vec2({0., 32.}) );
+			} else {
+				auto& summonable_registry = registry.summonables;
+				for (uint i = 0; i < summonable_registry.size(); i++) {
+					Entity sEntity = summonable_registry.entities[i];
+					Summonable& summ = summonable_registry.components[i];
 
-				if (!summ.active) continue;
-				summ.active = false;
+					if (!summ.active) continue;
+					summ.active = false;
 
-				Solid& s = registry.solids.emplace(sEntity);
-				s.topFaceOnly = true;
-				s.mat = MATERIAL::STONE;
+					Solid& s = registry.solids.emplace(sEntity);
+					s.topFaceOnly = true;
+					s.mat = MATERIAL::STONE;
 
-				registry.summonables.remove(sEntity);
+					Breakable& b = registry.breakables.emplace(sEntity);
+					b.hp = 7000;
+				}
 			}
-		}
 
-		playerComp.is_summoning = !playerComp.is_summoning;
+			playerComp.is_summoning = !playerComp.is_summoning;
+		}
 	}
 
 	// temp throwable

@@ -515,9 +515,12 @@ void doSummonables(float elapsed_ms) {
 		Motion& playerMotion = registry.motions.get(registry.players.entities[0]);
 
 		float xOffset = playerMotion.scale.x;
-		vec2 targetPos = playerMotion.position - vec2({ -xOffset / 2.0, summ.max_offset });
+		vec2 targetPos = playerMotion.position - vec2({ -xOffset, summ.max_offset }) - sMotion.position;
+		float angle = atan2(targetPos.y, targetPos.x);
 
-		sMotion.position += 0.007f * (targetPos - sMotion.position);
+		vec2 spd = summ.speed * step_seconds * vec2({ cos(angle), sin(angle) });
+
+		sMotion.position += spd;
 	}
 }
 
