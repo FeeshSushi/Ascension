@@ -36,6 +36,7 @@ public:
 	ComponentContainer<DebugComponent> debugComponents;
 	ComponentContainer<vec3> colors;
 	ComponentContainer<Solid> solids;
+	ComponentContainer<Particle> particles;
 
 	ComponentContainer<Item> items;
 	ComponentContainer<Interactable> interactables;
@@ -100,6 +101,7 @@ public:
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);
 		registry_list.push_back(&solids);
+		registry_list.push_back(&particles);
 
 		registry_list.push_back(&items);
 		registry_list.push_back(&interactables);

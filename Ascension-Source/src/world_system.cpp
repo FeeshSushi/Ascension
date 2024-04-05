@@ -309,6 +309,14 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 
 	if (gameManager.state == GAME_STATE::PLAY && playerCom.is_running) {
+		if (gameManager.particleTimer <= 0) {
+			vec2 pm = registry.motions.get(player).position;	
+			emitParticles(pm + vec2({ 0., 32. }), 2, 200, 4, { .5f, .5f, .5f });
+			gameManager.particleTimer = gameManager.particleTime;
+		}
+		else {
+			gameManager.particleTimer -= elapsed_ms_since_last_update;
+		}
 		if (Mix_Playing(0) == 0) {
 			Mix_PlayChannel(0, run_grass, -1);
 		}
@@ -374,12 +382,19 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 				Breakable& b = registry.breakables.get(summonable);
 				b.hp -= elapsed_ms_since_last_update;
 				if (b.hp <= 0) {
+					emitParticles(registry.motions.get(summonable).position, 4, 150, 6, { .3f, .3f, .3f });
 					registry.remove_all_components_of(summonable);
+				}
+				if (b.hp <= 1250) {
+					if (!registry.invincibilityTimers.has(summonable)) {
+						registry.invincibilityTimers.insert(summonable, InvincibilityTimer(1250, 6));
+					}
 				}
 			}
 			if (registry.physicsObjs.has(summonable) &&
 				!registry.physicsObjs.get(summonable).inAir &&
 				registry.dmgTimers.has(summonable)) {
+				emitParticles(registry.motions.get(summonable).position, 4, 150, 6, { .3f, .3f, .3f });
 				registry.remove_all_components_of(summonable);
 			}
 			continue;
@@ -480,6 +495,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 				Breakable& breakable = registry.breakables.get(entity);
 				breakable.hp--;
 				if (breakable.hp <= 0) {
+					emitParticles(registry.motions.get(entity).position, 4, 150, 6, { .3f, .3f, .3f });
 					registry.remove_all_components_of(entity);
 					continue;
 				}
@@ -641,6 +657,12 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	// reduce window brightness if any of the present chickens is dying
 	screen.darken_screen_factor = 1 - min_counter_ms / 3000;
+
+	for (Entity particle : registry.particles.entities) {
+		Particle& p = registry.particles.get(particle);
+		if (p.ttl <= 0) registry.remove_all_components_of(particle);
+		p.ttl -= elapsed_ms_since_last_update;
+	}
 
 	return true;
 }
@@ -1740,6 +1762,8 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 					Breakable& b = registry.breakables.emplace(sEntity);
 					b.hp = 7000;
+
+					emitParticles(registry.motions.get(sEntity).position, 6, 300, 6, { .3f, .3f, .3f });
 				}
 			}
 

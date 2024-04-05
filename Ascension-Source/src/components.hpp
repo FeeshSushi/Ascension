@@ -43,6 +43,8 @@ struct GameManager
 	float decoyTimer;
 	vec2 bounds;
 	float transitionTimer, transitionTime = 1000.f;
+
+	float particleTimer, particleTime = 250;
 };
 
 // Player component
@@ -143,6 +145,11 @@ struct Solid
 	bool topFaceOnly = false;
 	SOLID_TYPE type; // UNUSED
 	MATERIAL mat;
+};
+
+struct Particle
+{
+	float ttl = 3000;
 };
 
 struct InvincibilityTimer {
@@ -682,7 +689,8 @@ enum class TEXTURE_ASSET_ID {
 	ENEMY = PLAYER + 1,
 	SOLID = ENEMY + 1,
 	RAMP = SOLID + 1,
-	GRASS = RAMP + 1,
+	PARTICLE = RAMP + 1,
+	GRASS = PARTICLE + 1,
 	ITEM = GRASS + 1,
 	DOOR = ITEM + 1,
 	PLAYER_RUN_1 = DOOR + 1,

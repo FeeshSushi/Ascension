@@ -46,4 +46,4 @@ Entity createBreakable(RenderSystem* renderer, vec2 position, vec2 scale, TEXTUR
 // a red line for debugging purposes
 Entity createLine(vec2 position, vec2 size);
 
-
+void emitParticles(vec2 centre, int count, float magnitude, float size, vec3 colour);

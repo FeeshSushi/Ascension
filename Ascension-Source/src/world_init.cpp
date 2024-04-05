@@ -718,7 +718,7 @@ Entity createSummonable(RenderSystem* renderer, vec2 pos) {
 
 	registry.renderRequests.insert(
 		entity,
-		{ TEXTURE_ASSET_ID::SOLID,
+		{ TEXTURE_ASSET_ID::BREAKABLE_BOX,
 			EFFECT_ASSET_ID::TEXTURED,
 			GEOMETRY_BUFFER_ID::SPRITE
 		});
@@ -758,4 +758,46 @@ Entity createHidingSpot(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID asset
 	registry.backLevelObjs.emplace(entity);
 	registry.levelElements.emplace(entity);
 	return entity;
+}
+
+void emitParticles(vec2 centre, int count, float magnitude, float size, vec3 colour) {
+	int maxParticles = 15;
+	if (registry.particles.size() < maxParticles) {
+		// create particles
+		for (uint i = 0; i < count; i++) {
+			Entity entity = Entity();
+
+			Motion& m = registry.motions.emplace(entity);
+			m.position = centre;
+			m.scale = { size, size };
+
+			Collider& coll = registry.colliders.emplace(entity);
+			coll.hull = Collider::getSquareHull(m);
+
+			Physics& phys = registry.physicsObjs.emplace(entity);
+
+			Gravity& grav = registry.gravityEntities.emplace(entity);
+
+			float theta = atan2 (-rand() % 50, rand() % 100 - 50);
+
+			phys.velocity = { cos(theta) * magnitude, sin(theta) * magnitude };
+
+			Particle& p = registry.particles.emplace(entity);
+			p.ttl = rand() % 300 + 400;
+
+			registry.colors.insert(entity, colour);
+
+			registry.renderRequests.insert(
+				entity,
+				{
+					TEXTURE_ASSET_ID::PARTICLE,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				}
+			);
+
+			registry.foreLevelObjs.emplace(entity);
+			registry.levelElements.emplace(entity);
+		}
+	}
 }
