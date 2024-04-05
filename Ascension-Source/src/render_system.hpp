@@ -66,6 +66,7 @@ class RenderSystem {
 			
 			textures_path("dialogue_box.png"),
 			textures_path("in_game_map.png"),
+			textures_path("mapctrls.png"),
 
 			textures_path("eagle.png"),
 			textures_path("Player_standing.png"),

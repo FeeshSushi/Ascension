@@ -41,6 +41,8 @@ struct GameManager
 	std::string optionText = defaultOptionText;
 	LEVEL_INDEX currentLevel;
 
+	bool key_left, key_right, key_up, key_down;
+
 	std::unordered_set<unsigned int> enemiesInBattle;
 	float musicTimer;
 	bool stealth;
@@ -50,7 +52,8 @@ struct GameManager
 	float transitionTimer, transitionTime = 1000.f;
 
 	float particleTimer, particleTime = 250;
-	vec2 mapPos = { 804., 8646. };
+	vec2 mapPos = { 3356., 8531. };
+	float mapScale = 0.6;
 	// vec2 mapPos = { 804., 8646. };
 };
 
@@ -671,6 +674,7 @@ struct NPCData {
 struct Level {
 	std::string levelFile;
 	vec2 startPos; // not used with level transitions, but can be used to starting the world or respawning on save
+	vec2 mapPos;
 	std::vector<Background> backgrounds; // include them in reverse render order: last background gets rendered first
 	std::vector<TransitionData> doors;
 	std::vector<NPCData> npcs;
@@ -729,8 +733,9 @@ enum class TEXTURE_ASSET_ID {
 
 	DIALOGUE_BOX = BG_SEWERS_1 + 1,
 	MINI_MAP = DIALOGUE_BOX + 1,
+	MAP_CTRLS = MINI_MAP + 1,
 
-	EAGLE = MINI_MAP + 1,
+	EAGLE = MAP_CTRLS + 1,
 	PLAYER = EAGLE + 1,
 	ENEMY = PLAYER + 1,
 	SOLID = ENEMY + 1,
@@ -1122,6 +1127,7 @@ private:
 	void initForest_1() {
 		forest_1.levelFile = "forest_1.txt";
 		forest_1.startPos = { 1024., 1332. };
+		forest_1.mapPos = { 831., 8634 };
 
 		// define backgrounds
 		Background farBack = defineBackground(
@@ -1227,6 +1233,7 @@ private:
 	void initCabin() {
 		cabin.startPos = {256., 308. };
 		cabin.levelFile = "cabin.txt";
+		cabin.mapPos = { 592., 8806. };
 
 		// define backgrounds
 		Background farBack = defineBackground(
@@ -1284,6 +1291,8 @@ private:
 	void initForest_2() {
 		forest_2.startPos = { 640., 630. };
 		forest_2.levelFile = "forest_2.txt";
+		forest_2.mapPos = { 3363., 8527. };
+
 		Background farBack = defineBackground(
 			vec2(6432. - 74., 390.),
 			vec2(2700., 720.),
@@ -1384,6 +1393,7 @@ private:
 	void initCanopy() {
 		canopy.startPos = { 200., 692. };
 		canopy.levelFile = "canopy.txt";
+		canopy.mapPos = { 2016., 8137. };
 
 		// define backgrounds
 		Background foreground = defineBackground(
@@ -1428,6 +1438,7 @@ private:
 	void initTown() {
 		town.startPos = { 192., 1500. };
 		town.levelFile = "town.txt";
+		town.mapPos = { 5557., 8011. };
 
 		// define backgrounds
 		Background farBack = defineBackground(
@@ -1525,6 +1536,7 @@ private:
 	void initSewers() {
 		sewers.startPos = { 3968., 0. };
 		sewers.levelFile = "sewers.txt";
+		sewers.mapPos = { 4083., 9070. };
 
 		// define backgrounds
 		Background foreground = defineBackground(

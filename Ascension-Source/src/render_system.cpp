@@ -669,8 +669,8 @@ void RenderSystem::drawMap() {
 	GameManager& gm = registry.gameManagers.components[0];
 
 	vec2 drawPos; // do math here
-	drawPos.x = 640. - 0.5 * gm.mapPos.x;
-	drawPos.y = 0.5 * gm.mapPos.x - 360.;
+	drawPos.x = 640. - gm.mapScale * gm.mapPos.x;
+	drawPos.y =  - gm.mapScale * (10000. - gm.mapPos.y) + 360.;
 	/*
 	804 = 640.
 	8648 = 360.
@@ -680,7 +680,8 @@ void RenderSystem::drawMap() {
 	
 	*/
 
-	drawSpriteToScreen(TEXTURE_ASSET_ID::MINI_MAP, drawPos, {5000, 5000}, glm::mat4(1.0f));
+	drawSpriteToScreen(TEXTURE_ASSET_ID::MINI_MAP, drawPos, { gm.mapScale * 10000., gm.mapScale * 10000. }, glm::mat4(1.0f));
+	drawSpriteToScreen(TEXTURE_ASSET_ID::MAP_CTRLS, {32., 32.}, {96., 96.}, glm::mat4(1.0f));
 }
 
 void RenderSystem::renderText(const std::string& text, float x, float y,
