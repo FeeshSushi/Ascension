@@ -1100,6 +1100,9 @@ void WorldSystem::restart_game() {
 	LEVEL_INDEX li = registry.gameManagers.get(gameManager).currentLevel;
 	Level& levelToLoad = *levels.level_list[(int) li];
 
+	GameManager& gm = registry.gameManagers.components[0];
+	gm.enemiesInBattle.clear();
+
 	registry.motions.get(player).position = levelToLoad.startPos;
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).in_battle = false;
@@ -1134,6 +1137,10 @@ void WorldSystem::restart_game() {
 			qm.completedQuests.push_back(closed_quest);
 		}
 	}
+
+	Player& p = registry.players.get(player);
+	std::cout << "resetting player in battle to false" << std::endl;
+	p.in_battle = false;
 
 	// load level
 	loadLevel(levelToLoad, li); // default level
@@ -1635,6 +1642,12 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 	}
 
+	// transitions
+	if (action == GLFW_PRESS && key == GLFW_KEY_E) {
+		Player& playerComp = registry.players.get(player);
+		playerComp.key_interact = true;
+	}
+
 	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE)) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
@@ -1907,21 +1920,25 @@ void WorldSystem::enterBattle(bool enter) {
 	GameManager& gm = registry.gameManagers.components[0];
 	if(enter){
 		if (gm.musicTimer > 0) {
+			std::cout << "enter battle true and gm music timer more than 0" << std::endl;
 			int volume = static_cast<int> ((30.0 / 2000.0) * (2000.0 - gm.musicTimer));
 			Mix_Volume(7, volume);
 			Mix_Volume(6, 30-volume);
 		}
 		else {
+			std::cout << "enter battle true and gm music timer 0 or less" << std::endl;
 			Mix_Volume(6, 0);
 		}
 	} else {
 		if (gm.musicTimer > 0) {
+			std::cout << "enter battle false and gm music timer more than 0" << std::endl;
 			int volume = static_cast<int> ((30.0 / 2000.0) * (2000.0 - gm.musicTimer));
 			Mix_Volume(7, 30 - volume);
 			Mix_Volume(6, volume);
 			
 		}
 		else {
+			std::cout << "enter battle false and gm music timer 0 or less" << std::endl;
 			Mix_Volume(7, 0);
 			Mix_Volume(6, 30);
 			
@@ -1941,6 +1958,7 @@ void WorldSystem::handleDeath() {
 		playerComponent.key_left = false;
 		playerComponent.key_right = false;
 		playerComponent.key_down = false;
+
 		registry.runAnimations.remove(player);
 		registry.jumpUpAnimations.remove(player);
 		registry.attackAnimations.remove(player);
