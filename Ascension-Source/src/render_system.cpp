@@ -446,28 +446,28 @@ void RenderSystem::draw()
 	
 	// display initial movement controls
 
-	for (uint i = 0; i < registry.drawInits.components.size(); i++) {
-		Entity entity = registry.drawInits.entities[i];
-		float posx = registry.motions.get(entity).position.x + registry.motions.get(entity).scale.x / 2;
-		float posy = registry.motions.get(entity).position.y + registry.motions.get(entity).scale.y / 2;
+	// for (uint i = 0; i < registry.drawInits.components.size(); i++) {
+	// 	Entity entity = registry.drawInits.entities[i];
+	// 	float posx = registry.motions.get(entity).position.x + registry.motions.get(entity).scale.x / 2;
+	// 	float posy = registry.motions.get(entity).position.y + registry.motions.get(entity).scale.y / 2;
 
-		vec2 drawPos = worldToScreenCoords(registry.motions.get(entity).position) - vec2({ 100., -32. });
+	// 	vec2 drawPos = worldToScreenCoords(registry.motions.get(entity).position) - vec2({ 100., -32. });
 
-		if (registry.motions.get(entity).position.x == registry.drawInits.get(entity).x) { // check if x position has changed from initial
-			if (hasMovedX == false) {
-				renderText("[A][D] or arrow keys to move", drawPos.x - 64, drawPos.y, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
-			}
-		}
-		else {
-			hasMovedX = true;
-		}
-		if (registry.motions.get(entity).position.y >= registry.drawInits.get(entity).y && hasMovedX == true) { // check if y has decreased (has player jumped? may need to change if level shape goes down a lot)
-			renderText("[SPACE] to jump", drawPos.x, drawPos.y, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
-		}
-		else if (registry.motions.get(entity).position.y < registry.drawInits.get(entity).y && hasMovedX == true) {
-			registry.drawInits.remove(entity); // remove entity so help doesn't display after the first time
-		}
-	}
+	// 	if (registry.motions.get(entity).position.x == registry.drawInits.get(entity).x) { // check if x position has changed from initial
+	// 		if (hasMovedX == false) {
+	// 			renderText("[A][D] or arrow keys to move", drawPos.x - 64, drawPos.y, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+	// 		}
+	// 	}
+	// 	else {
+	// 		hasMovedX = true;
+	// 	}
+	// 	if (registry.motions.get(entity).position.y >= registry.drawInits.get(entity).y && hasMovedX == true) { // check if y has decreased (has player jumped? may need to change if level shape goes down a lot)
+	// 		renderText("[SPACE] to jump", drawPos.x, drawPos.y, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+	// 	}
+	// 	else if (registry.motions.get(entity).position.y < registry.drawInits.get(entity).y && hasMovedX == true) {
+	// 		registry.drawInits.remove(entity); // remove entity so help doesn't display after the first time
+	// 	}
+	// }
 
 	// display text above interactable when colliding
 	GameManager& gm = registry.gameManagers.components[0];
@@ -500,8 +500,7 @@ void RenderSystem::draw()
 
 	if (gm.state == GAME_STATE::PAUSE) {
 		renderText("GAME PAUSED", window_width_px / 2 - 150 + 4, window_height_px * 3 / 4 - 4, 1.2f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
-		renderText("GAME PAUSED", window_width_px / 2 - 150, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
-
+		renderText("GAME PAUSED", window_width_px / 2 - 150, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f))
 		for (Button& button : registry.buttons.components) {
 			drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
 		}
@@ -526,13 +525,17 @@ void RenderSystem::draw()
 
 	} else if (gm.state == GAME_STATE::DIALOGUE) {
 		drawDialogue(gm.dialogueText, "test", false);
-	} else {
+	}
+	else if (gm.state == GAME_STATE::MAP) {
+		drawMap();
+	} 
+	else {
 		// quest display
 		QuestManager& qm = registry.questmanagers.components[0];
 		float startY = window_height_px - 128;
 		renderText("Open quests:", 16.f, startY, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		for (int q : qm.openQuests) {
-			if (questRegistry.quest_list[q]->stage != QUEST_STAGE::START) {
+			if (questRegistry.quest_list[q]->stage != QUEST_STAGE::START && questRegistry.quest_list[q]->visible) {
 				startY -= 36;
 				std::string questName = questRegistry.quest_list[q]->name;
 				vec3 renderColour = { 1.0, 1.0, 0.0 };
@@ -625,12 +628,21 @@ mat3 RenderSystem::createProjectionMatrix()
 
 void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& speaker, bool conditional) {
 	// draw text background
-	drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, {window_width_px / 4, 440}, {640, 240}, glm::mat4(1.0f));
+
 	// split the string up and render screen
-	float width_bounds = 430.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 620.f, scale = 0.6f;
+	float width_bounds = 430.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 616.f, scale = 0.6f;
 	float line_width = 0.f, word_width = 0.f;
 	std::string line = "", next_word = "";
 
+	// draw speaker name
+	GameManager& gm = registry.gameManagers.components[0];
+	if (gm.speakerName.size() > 0) {
+		drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, { window_width_px / 4 + 24., 660 }, { 156, 48 }, glm::mat4(1.0f));
+		renderText(gm.speakerName, window_width_px / 4 + 40.f, 675., 0.55, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+	}
+
+	drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, { window_width_px / 4, 436 }, { 640, 240 }, glm::mat4(1.0f));
+	// split line
 	for (char c : dialogue) {
 		Character ch = m_ftCharacters[c];
 
@@ -669,7 +681,26 @@ void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& 
 	renderText(line, draw_x, draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 	
 	std::string optText = registry.gameManagers.components[0].optionText;
-	renderText(optText, draw_x, 424., 0.5, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+	renderText(optText, draw_x, 416., 0.5, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+}
+
+void RenderSystem::drawMap() {
+	GameManager& gm = registry.gameManagers.components[0];
+
+	vec2 drawPos; // do math here
+	drawPos.x = 640. - gm.mapScale * gm.mapPos.x;
+	drawPos.y =  - gm.mapScale * (10000. - gm.mapPos.y) + 360.;
+	/*
+	804 = 640.
+	8648 = 360.
+
+	x = 640. - gm.mapPos.x
+	y = gm.mapPos.y - 1280.
+	
+	*/
+
+	drawSpriteToScreen(TEXTURE_ASSET_ID::MINI_MAP, drawPos, { gm.mapScale * 10000., gm.mapScale * 10000. }, glm::mat4(1.0f));
+	drawSpriteToScreen(TEXTURE_ASSET_ID::MAP_CTRLS, {32., 32.}, {96., 96.}, glm::mat4(1.0f));
 }
 
 void RenderSystem::renderText(const std::string& text, float x, float y,

@@ -120,7 +120,7 @@ Entity createNPC(RenderSystem* renderer, NPCData data) {
 	auto& interactable = registry.interactables.emplace(entity);
 	interactable.disappears = false;
 	interactable.changes = false;
-	interactable.interactText = "Speak [E]";
+	interactable.interactText = data.interactText;
 	interactable.type = INTERACTABLE_TYPE_ID::NPC;
 
 	Collider& collider = registry.colliders.emplace(entity);
@@ -130,6 +130,7 @@ Entity createNPC(RenderSystem* renderer, NPCData data) {
 	if (data.speaker != SPEAKER_ID::NO_SPEAKER) {
 		Speaker& speaker = registry.speakers.emplace(entity);
 		speaker.speaker = data.speaker;
+		speaker.name = data.name;
 		speaker.complexDialogueSequences = importDialogue.complexSequences[data.speaker];
 		speaker.simpleDialogueLines = importDialogue.simpleLines[data.speaker];
 	}
@@ -149,7 +150,7 @@ Entity createNPC(RenderSystem* renderer, NPCData data) {
 	return entity;
 }
 
-Entity createSolid(RenderSystem* renderer, vec2 position, vec2 scale, bool oneWay, int slope) {
+Entity createSolid(RenderSystem* renderer, vec2 position, vec2 scale, bool oneWay, int slope, MATERIAL mat) {
 	auto entity = Entity();
 
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
@@ -159,6 +160,7 @@ Entity createSolid(RenderSystem* renderer, vec2 position, vec2 scale, bool oneWa
 	auto& solid = registry.solids.emplace(entity);
 	solid.position = position;
 	solid.topFaceOnly = oneWay;
+	solid.mat = mat;
 
 	// TODO: REMOVE POSITION DEPENDENCE AND USE SOLIDS TO RENDER POSITION
 	motion.position = position;
@@ -288,7 +290,7 @@ Entity createSpecificItem(RenderSystem* renderer,
 	interactable.disappears = disappears;
 	interactable.changes = changes;
 	interactable.type = INTERACTABLE_TYPE_ID::ITEM;
-	interactable.interactText = "[E] Pick up";
+	interactable.interactText = "[V] Pick up";
 
 	motion.position = position;
 	motion.angle = 0.0f;
@@ -321,6 +323,38 @@ Entity createSpecificItem(RenderSystem* renderer,
 	registry.foreLevelObjs.emplace(entity);
 	registry.levelElements.emplace(entity);
 	return entity;
+}
+// creates a breakable object
+Entity createBreakable(RenderSystem* renderer, vec2 position, vec2 scale, TEXTURE_ASSET_ID id, int hp) {
+	auto entity = Entity();
+
+	auto& motion = registry.motions.emplace(entity);
+	motion.position = position;
+	motion.scale = scale;
+
+	auto& breakable = registry.breakables.emplace(entity);
+	breakable.hp = hp;
+
+	// make it collide w player
+	auto& solid = registry.solids.emplace(entity);
+	solid.position = position;
+	Collider& collider = registry.colliders.emplace(entity);
+	if (id == TEXTURE_ASSET_ID::BREAKABLE_BOX) {
+		collider.hull = Collider::getSquareHull(motion);
+	}
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			id,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+	registry.foreLevelObjs.emplace(entity);
+	registry.levelElements.emplace(entity);
+	return entity;
+
 }
 // creates a damage hitbox in front of the player
 Entity createDamage(RenderSystem* renderer, vec2 position, vec2 scale, float angle) {
@@ -363,7 +397,7 @@ Entity createDoor(RenderSystem* renderer,
 	 	interactable.disappears = false; // TODO: change this to set with parameters only if necessary but for now we're assuming things like doors open/close but dont' disappear
 	 	interactable.changes = true;
 		interactable.type = INTERACTABLE_TYPE_ID::DOOR;
-		interactable.interactText = "[E] " + doorText;
+		interactable.interactText = "[V] " + doorText;
 		registry.renderRequests.insert(
 			entity,
 			{
@@ -393,6 +427,40 @@ Entity createDoor(RenderSystem* renderer,
 	
 	registry.backLevelObjs.emplace(entity);
 	registry.levelElements.emplace(entity);
+	return entity;
+}
+
+Entity createRespawnTether(vec2 pos) {
+	auto entity = Entity();
+
+	auto& motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.scale = { 128., 128. };
+
+	Collider& collider = registry.colliders.emplace(entity);
+	collider.hull = Collider::getSquareHull(motion);
+
+	auto& interactable = registry.interactables.emplace(entity);
+	interactable.type = INTERACTABLE_TYPE_ID::RESPAWN_TETHER;
+	interactable.disappears = false;
+	interactable.changes = false;
+	interactable.interactText = "[V] Save Progress";
+
+	auto& speaker = registry.speakers.emplace(entity);
+	speaker.speaker = SPEAKER_ID::RESPAWN_ANCHOR;
+	speaker.name = "";
+	speaker.autoTriggerRadii = motion.scale;
+	speaker.simpleDialogueLines = importDialogue.simpleLines[speaker.speaker];
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::NOSPRITE,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+
 	return entity;
 }
 
@@ -629,6 +697,35 @@ Entity createProjectile(RenderSystem* renderer, vec2 pos, float hdir, PROJECTILE
 	return entity;
 }
 
+Entity createSummonable(RenderSystem* renderer, vec2 pos) {
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	Motion& motion = registry.motions.emplace(entity);
+	motion.position = pos;
+	motion.angle = 0.f;
+	motion.scale = {64., 48.};
+
+	Collider& collider = registry.colliders.emplace(entity);
+	collider.hull = Collider::getSquareHull(motion);
+
+	Summonable& summ = registry.summonables.emplace(entity);
+
+	registry.foreLevelObjs.emplace(entity);
+	registry.levelElements.emplace(entity);
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::ROCK,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		});
+
+	return entity;
+}
+
 Entity createHidingSpot(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID asset) {
 	auto entity = Entity();
 
@@ -677,3 +774,45 @@ Entity createButton(RenderSystem* renderer, vec2 pos, vec2 scale,  TEXTURE_ASSET
 	return entity;
 }
 */
+
+void emitParticles(vec2 centre, int count, float magnitude, float size, vec3 colour) {
+	int maxParticles = 15;
+	if (registry.particles.size() < maxParticles) {
+		// create particles
+		for (uint i = 0; i < count; i++) {
+			Entity entity = Entity();
+
+			Motion& m = registry.motions.emplace(entity);
+			m.position = centre;
+			m.scale = { size, size };
+
+			Collider& coll = registry.colliders.emplace(entity);
+			coll.hull = Collider::getSquareHull(m);
+
+			Physics& phys = registry.physicsObjs.emplace(entity);
+
+			Gravity& grav = registry.gravityEntities.emplace(entity);
+
+			float theta = atan2 (-rand() % 50, rand() % 100 - 50);
+
+			phys.velocity = { cos(theta) * magnitude, sin(theta) * magnitude };
+
+			Particle& p = registry.particles.emplace(entity);
+			p.ttl = rand() % 300 + 400;
+
+			registry.colors.insert(entity, colour);
+
+			registry.renderRequests.insert(
+				entity,
+				{
+					TEXTURE_ASSET_ID::PARTICLE,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				}
+			);
+
+			registry.foreLevelObjs.emplace(entity);
+			registry.levelElements.emplace(entity);
+		}
+	}
+}

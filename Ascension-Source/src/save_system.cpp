@@ -7,7 +7,7 @@ SaveData saveData;
 
 void SaveData::init() {
 	// try loading game file
-	std::fstream gameFile(save_path("save.json"));
+	std::fstream gameFile(data_path);
 
 	if (gameFile.is_open()) {
 		gameFile >> gameData;
@@ -15,6 +15,14 @@ void SaveData::init() {
 		gameFile.close();
 	}
 	
+	// try loading respawn file
+	std::fstream respawnFile(respawn_path);
+
+	if (respawnFile.is_open()) {
+		respawnFile >> lastSavedGameState;
+
+		respawnFile.close();
+	}
 
 }
 
@@ -107,8 +115,21 @@ void SaveData::savePlayer() {
 }
 
 void SaveData::saveGame() {
-	std::ofstream saveFile(save_path("save.json"));
+	std::ofstream saveFile(data_path);
 	saveFile << std::setw(4) << gameData << std::endl;
 	saveFile.close();
 
+}
+
+void SaveData::setSpawn() {
+	savePlayer();
+	saveLevel();
+	lastSavedGameState = gameData;
+	saveSpawn();
+}
+
+void SaveData::saveSpawn() {
+	std::ofstream saveFile(respawn_path);
+	saveFile << std::setw(4) << lastSavedGameState << std::endl;
+	saveFile.close();
 }

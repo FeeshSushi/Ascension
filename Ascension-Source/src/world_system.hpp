@@ -99,7 +99,7 @@ private:
 
 	// music references
 	Mix_Chunk* background_music;
-	Mix_Chunk* cabin_background_music;
+	Mix_Chunk* second_background_music;
 	Mix_Chunk* chicken_dead_sound;
 	Mix_Chunk* chicken_eat_sound;
 
@@ -113,6 +113,15 @@ private:
 	Mix_Chunk* damage_taken;
 	Mix_Chunk* run_grass;
 	Mix_Chunk* run_stone;
+
+	void musicOn();
+	void musicOff();
+
+	void sfxOn();
+	void sfxOff();
+
+	bool music_play = true;
+	bool sfx_play = true;
 
 	LevelRegistry levels;
 
