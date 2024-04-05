@@ -73,6 +73,7 @@ class RenderSystem {
 			textures_path("spr_greybox_ramp.png"),
 
 			textures_path("/particles/part_1.png"),
+			textures_path("rock.png"),
 
 			textures_path("grass.png"),
 			textures_path("spr_item.png"),

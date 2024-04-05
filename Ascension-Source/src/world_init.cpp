@@ -718,7 +718,7 @@ Entity createSummonable(RenderSystem* renderer, vec2 pos) {
 
 	registry.renderRequests.insert(
 		entity,
-		{ TEXTURE_ASSET_ID::BREAKABLE_BOX,
+		{ TEXTURE_ASSET_ID::ROCK,
 			EFFECT_ASSET_ID::TEXTURED,
 			GEOMETRY_BUFFER_ID::SPRITE
 		});
