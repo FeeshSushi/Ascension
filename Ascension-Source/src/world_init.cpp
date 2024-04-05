@@ -120,7 +120,7 @@ Entity createNPC(RenderSystem* renderer, NPCData data) {
 	auto& interactable = registry.interactables.emplace(entity);
 	interactable.disappears = false;
 	interactable.changes = false;
-	interactable.interactText = "Speak [E]";
+	interactable.interactText = data.interactText;
 	interactable.type = INTERACTABLE_TYPE_ID::NPC;
 
 	Collider& collider = registry.colliders.emplace(entity);

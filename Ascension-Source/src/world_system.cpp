@@ -819,7 +819,12 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
 				}
 				else if (c == 'i' && loadFromNew) {
-					createItem(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, true, false);
+					createSpecificItem(renderer,
+						{ starting_x_coord, line_num * WALL_TILE_SIZE },
+						{ 64, 64 },
+						true, false,
+						TEXTURE_ASSET_ID::APPLE,
+						ITEM_CONDITION_ID::FRUIT);
 				}
 				else if (c == '3' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::TREE);
@@ -1281,7 +1286,7 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 						// check if this is the primary, yes, or no branch
 						// if primary, check 
 						if (dStage.cur_stage == DIALOGUE_BRANCH::PRIMARY && dStage.conditional) {
-							gm.optionText = "[E] " + dStage.yesOption + " - [Q] " + dStage.noOption;
+							gm.optionText = "[V] " + dStage.yesOption + " - [C] " + dStage.noOption;
 							speaker.complexLine = -1;
 						} else {
 							gm.optionText = gm.defaultOptionText;
@@ -1327,6 +1332,8 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 
 		// ELSE: SIMPLE DIALOGUE
 		if (foundQuest == -1 && registry.players.get(player).key_interact && speaker.simpleDialogueLines.size() > 0) {
+			if (speaker.simpleDialogueLines.size() <= 0) return;
+
 			gm.dialogueText = speaker.simpleDialogueLines[speaker.nextLine];
 			gm.speakerName = speaker.name;
 
@@ -1396,6 +1403,19 @@ void WorldSystem::handle_collisions() {
 			if (registry.interactables.has(entity_other)) {
 				registry.drawHelps.emplace_with_duplicates(entity_other);
 				registry.drawHelps.get(entity_other).text = registry.interactables.get(entity_other).interactText;
+				
+				auto interactable = registry.interactables.get(entity_other);
+				if (interactable.type == INTERACTABLE_TYPE_ID::DOOR) {
+					Transition& transition = registry.transitions.get(entity_other);
+					QuestManager& qm = registry.questmanagers.components[0];
+					for (QUEST_INDEX req : transition.requirements) {
+						// if one of the reqs isn't complete, don't transition
+						if (std::find(qm.completedQuests.begin(), qm.completedQuests.end(), (int) req) == qm.completedQuests.end()) {	
+							registry.drawHelps.get(entity_other).text = "Locked";
+						}
+					}
+				} 
+
 				if (playerComponent.key_interact) {
 					doInteract(entity, entity_other);
 					playerComponent.key_interact = false;

@@ -446,28 +446,28 @@ void RenderSystem::draw()
 	
 	// display initial movement controls
 
-	for (uint i = 0; i < registry.drawInits.components.size(); i++) {
-		Entity entity = registry.drawInits.entities[i];
-		float posx = registry.motions.get(entity).position.x + registry.motions.get(entity).scale.x / 2;
-		float posy = registry.motions.get(entity).position.y + registry.motions.get(entity).scale.y / 2;
+	// for (uint i = 0; i < registry.drawInits.components.size(); i++) {
+	// 	Entity entity = registry.drawInits.entities[i];
+	// 	float posx = registry.motions.get(entity).position.x + registry.motions.get(entity).scale.x / 2;
+	// 	float posy = registry.motions.get(entity).position.y + registry.motions.get(entity).scale.y / 2;
 
-		vec2 drawPos = worldToScreenCoords(registry.motions.get(entity).position) - vec2({ 100., -32. });
+	// 	vec2 drawPos = worldToScreenCoords(registry.motions.get(entity).position) - vec2({ 100., -32. });
 
-		if (registry.motions.get(entity).position.x == registry.drawInits.get(entity).x) { // check if x position has changed from initial
-			if (hasMovedX == false) {
-				renderText("[A][D] or arrow keys to move", drawPos.x - 64, drawPos.y, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
-			}
-		}
-		else {
-			hasMovedX = true;
-		}
-		if (registry.motions.get(entity).position.y >= registry.drawInits.get(entity).y && hasMovedX == true) { // check if y has decreased (has player jumped? may need to change if level shape goes down a lot)
-			renderText("[SPACE] to jump", drawPos.x, drawPos.y, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
-		}
-		else if (registry.motions.get(entity).position.y < registry.drawInits.get(entity).y && hasMovedX == true) {
-			registry.drawInits.remove(entity); // remove entity so help doesn't display after the first time
-		}
-	}
+	// 	if (registry.motions.get(entity).position.x == registry.drawInits.get(entity).x) { // check if x position has changed from initial
+	// 		if (hasMovedX == false) {
+	// 			renderText("[A][D] or arrow keys to move", drawPos.x - 64, drawPos.y, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+	// 		}
+	// 	}
+	// 	else {
+	// 		hasMovedX = true;
+	// 	}
+	// 	if (registry.motions.get(entity).position.y >= registry.drawInits.get(entity).y && hasMovedX == true) { // check if y has decreased (has player jumped? may need to change if level shape goes down a lot)
+	// 		renderText("[SPACE] to jump", drawPos.x, drawPos.y, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+	// 	}
+	// 	else if (registry.motions.get(entity).position.y < registry.drawInits.get(entity).y && hasMovedX == true) {
+	// 		registry.drawInits.remove(entity); // remove entity so help doesn't display after the first time
+	// 	}
+	// }
 
 	// display text above interactable when colliding
 	GameManager& gm = registry.gameManagers.components[0];

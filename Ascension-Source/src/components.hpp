@@ -32,7 +32,7 @@ struct GameManager
 	GAME_STATE state;
 	std::string dialogueText = "";
 	std::string speakerName;
-	std::string defaultOptionText = "[E] Next";
+	std::string defaultOptionText = "[V] Next";
 	std::string optionText = defaultOptionText;
 	LEVEL_INDEX currentLevel;
 
@@ -477,11 +477,37 @@ struct DrawEnemyHP {
 
 };
 
+/***********************************************/
+// NOTE: KEEP THIS IN SYNC WITH THE push_back order of the registry
+enum class QUEST_INDEX {
+	TUTORIAL_WALK = 0,
+	TUTORIAL_JUMP = TUTORIAL_WALK + 1,
+	TUTORIAL_ATTACK = TUTORIAL_JUMP + 1,
+	TUTORIAL_MAP = TUTORIAL_ATTACK + 1,
+	TUTORIAL_ROCK = TUTORIAL_MAP + 1,
+	TUTORIAL_STEALTH = TUTORIAL_ROCK + 1,
+	GATHER_FRUITS = TUTORIAL_STEALTH + 1,
+	FIX_BRIDGE = GATHER_FRUITS + 1,
+	FIND_BROOCH = FIX_BRIDGE + 1,
+	COINS_FROM_ORION = FIND_BROOCH + 1,
+	BUY_MEDICINE = COINS_FROM_ORION + 1,
+	STEAL_MONEY = BUY_MEDICINE + 1,
+	SCALE_FOR_LEO = STEAL_MONEY + 1,
+	SCALE_TO_ORION = SCALE_FOR_LEO + 1,
+	GIVE_GADGET = SCALE_TO_ORION + 1,
+	QUEST_COUNT = GIVE_GADGET + 1,
+};
+
 // QUESTS
 struct QuestManager {
 	// component that is held by the player?
 	int conditions[item_count] = { 0 };
-	std::vector<int> openQuests = { 0 };
+	std::vector<int> openQuests = { 
+		(int) QUEST_INDEX::TUTORIAL_WALK, 
+		(int) QUEST_INDEX::TUTORIAL_ATTACK,
+		(int) QUEST_INDEX::TUTORIAL_JUMP,
+		(int) QUEST_INDEX::GATHER_FRUITS,
+	};
 	std::vector<int> completedQuests;
 };
 
@@ -551,11 +577,19 @@ enum class SPEAKER_ID {
 
 	VENUS = NO_SPEAKER + 1,
 	BRIDGE = VENUS + 1,
-	ORION = BRIDGE + 1,
+	BRIDGE_RIGHT = BRIDGE + 1,
+	ORION = BRIDGE_RIGHT + 1,
 	LEO = ORION + 1,
 	APOTHECARY = LEO + 1,
 
 	RESPAWN_ANCHOR = APOTHECARY + 1,
+
+	TUTORIAL_WALK = RESPAWN_ANCHOR + 1,
+	TUTORIAL_JUMP = TUTORIAL_WALK + 1,
+	TUTORIAL_ATTACK = TUTORIAL_JUMP + 1,
+	TUTORIAL_MAP = TUTORIAL_ATTACK + 1,
+	TUTORIAL_ROCK = TUTORIAL_MAP + 1,
+	TUTORIAL_STEALTH = TUTORIAL_ROCK + 1,
 };
 
 // END NON COMPONENT HELPER STRUCTS FOR DIALOGUE
@@ -565,6 +599,7 @@ struct Speaker {
 	int complexLine = 0;
 	SPEAKER_ID speaker;
 	std::string name;
+	std::string interactText;
 	std::map <QUEST_INDEX, DialogueSequence> complexDialogueSequences;
 	std::vector<std::string> simpleDialogueLines; // these will only be spoken by the speaker, there will not be back and forth
 	vec2 autoTriggerRadii = { 256., 64.};
@@ -618,6 +653,7 @@ struct TransitionData {
 struct NPCData {
 	SPEAKER_ID speaker = SPEAKER_ID::NO_SPEAKER;
 	std::string name;
+	std::string interactText = "[V] Speak";
 	vec2 position;
 	vec2 scale;
 	TEXTURE_ASSET_ID sprite;
@@ -994,20 +1030,6 @@ enum class LEVEL_INDEX {
 const int level_count = (int) LEVEL_INDEX::LEVEL_COUNT;
 
 
-/***********************************************/
-// NOTE: KEEP THIS IN SYNC WITH THE push_back order of the registry
-enum class QUEST_INDEX {
-	GATHER_FRUITS = 0,
-	FIX_BRIDGE = GATHER_FRUITS + 1,
-	FIND_BROOCH = FIX_BRIDGE + 1,
-	COINS_FROM_ORION = FIND_BROOCH + 1,
-	BUY_MEDICINE = COINS_FROM_ORION + 1,
-	STEAL_MONEY = BUY_MEDICINE + 1,
-	SCALE_FOR_LEO = STEAL_MONEY + 1,
-	SCALE_TO_ORION = SCALE_FOR_LEO + 1,
-	GIVE_GADGET = SCALE_TO_ORION + 1,
-	QUEST_COUNT = GIVE_GADGET + 1,
-};
 /**************/
 class LevelRegistry {
 
@@ -1135,6 +1157,24 @@ private:
 		forest_1.doors.push_back(toBridge);
 
 		// define NPCs
+		NPCData tutJump = defineNPC(
+			SPEAKER_ID::TUTORIAL_JUMP,
+			"",
+			{ 3320., 1052. },
+			{ 64., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		NPCData tutAtk = defineNPC(
+			SPEAKER_ID::TUTORIAL_ATTACK,
+			"",
+			{ 5700., 1600. },
+			{ 64., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		tutJump.interactText = "";
+		tutAtk.interactText = "";
+		forest_1.npcs.push_back(tutJump);
+		forest_1.npcs.push_back(tutAtk);
 
 		// define music
 		forest_1.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
@@ -1182,7 +1222,16 @@ private:
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::VENUS
 		);
+		NPCData tutWalk = defineNPC(
+			SPEAKER_ID::TUTORIAL_WALK,
+			"",
+			{ 256., 308. },
+			{ 64., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		tutWalk.interactText = "";
 		cabin.npcs.push_back(venus);
+		cabin.npcs.push_back(tutWalk);
 
 		// define music
 		cabin.background_track = "BEGINNINGS.wav";
@@ -1278,10 +1327,11 @@ private:
 		NPCData bridge = defineNPC(
 			SPEAKER_ID::BRIDGE,
 			"Broken bridge",
-			{ 48., 696. },
-			{ 8., 84. },
+			{ 128., 696. },
+			{ 64., 84. },
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
+		bridge.interactText = "[V] Inspect";
 		forest_2.npcs.push_back(orion);
 		forest_2.npcs.push_back(bridge);
 
@@ -1554,6 +1604,36 @@ public:
 class QuestRegistry {
 private:
 
+	void initTutorials() {
+		// Quest tutorialMove, tutorialJump, tutorialAttack, tutorialMap, tutorialRock, tutorialStealth;
+		tutorialMove = Quest();
+		tutorialJump = Quest();
+		tutorialAttack = Quest();
+		tutorialMap = Quest();
+		tutorialRock = Quest();
+		tutorialStealth = Quest();
+
+		tutorialMove.stage = QUEST_STAGE::END;
+		tutorialJump.stage = QUEST_STAGE::END;
+		tutorialAttack.stage = QUEST_STAGE::END;
+		tutorialMap.stage = QUEST_STAGE::END;
+		tutorialRock.stage = QUEST_STAGE::END;
+		tutorialStealth.stage = QUEST_STAGE::END;
+
+		tutorialMove.name = "tutorial";
+		tutorialMove.visible = false;
+		tutorialJump.name = "tutorial";
+		tutorialJump.visible = false;
+		tutorialAttack.name = "tutorial";
+		tutorialAttack.visible = false;
+		tutorialMap.name = "tutorial";
+		tutorialMap.visible = false;
+		tutorialRock.name = "tutorial";
+		tutorialRock.visible = false;
+		tutorialStealth.name = "tutorial";
+		tutorialStealth.visible = false;
+	}
+
 	void initGatherFruits() {
 		//
 		gatherFruits = Quest();
@@ -1584,6 +1664,7 @@ private:
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::COINS_FROM_ORION);
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::BUY_MEDICINE);
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::STEAL_MONEY);
+		findBrooch.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_MAP);
 		findBrooch.name = "Look for Venus's brooch";
 		findBrooch.visible = true;
 	}
@@ -1657,6 +1738,7 @@ private:
 	}
 
 	void init() {
+		initTutorials();
 		initGatherFruits();
 		initFixBridge();
 		initFindBrooch();
@@ -1670,6 +1752,7 @@ private:
 public:
 	std::vector<Quest*> quest_list;
 
+	Quest tutorialMove, tutorialJump, tutorialAttack, tutorialMap, tutorialRock, tutorialStealth; 
 	Quest gatherFruits;
 	Quest fixBridge;
 	Quest findBrooch;
@@ -1682,6 +1765,13 @@ public:
 	Quest giveGadget;
 
 	QuestRegistry() {
+		quest_list.push_back(&tutorialMove);
+		quest_list.push_back(&tutorialJump);
+		quest_list.push_back(&tutorialAttack);
+		quest_list.push_back(&tutorialMap);
+		quest_list.push_back(&tutorialRock);
+		quest_list.push_back(&tutorialStealth);
+
 		quest_list.push_back(&gatherFruits);
 		quest_list.push_back(&fixBridge);
 		quest_list.push_back(&findBrooch);
@@ -1701,6 +1791,57 @@ extern QuestRegistry questRegistry;
 class DialogueRegistry {
 private:
 	void init() {
+	/*********** TUTORIALS ***********/
+		DialogueSequence tutorialWalk = DialogueSequence(), 
+			tutorialJump = DialogueSequence(),
+			tutorialAttack = DialogueSequence(),
+			tutorialMap = DialogueSequence(),
+			tutorialRock = DialogueSequence(),
+			tutorialStealth = DialogueSequence();
+
+		DialogueStage& tWalkEnd = tutorialWalk.sequence[QUEST_STAGE::END];
+		tWalkEnd.autoTrigger = true;
+		DialogueLine tWalk_P1;
+		tWalk_P1.text = "Use arrow keys [<][>] to walk.";
+		tWalkEnd.primary.push_back(tWalk_P1);
+
+		DialogueStage& tJumpEnd = tutorialJump.sequence[QUEST_STAGE::END];
+		tJumpEnd.autoTrigger = true;
+		DialogueLine tJump_P1;
+		tJump_P1.text = "Press [SPACE] to jump up.";
+		tJumpEnd.primary.push_back(tJump_P1);
+
+		DialogueStage& tAtkEnd = tutorialAttack.sequence[QUEST_STAGE::END];
+		tAtkEnd.autoTrigger = true;
+		DialogueLine tAtkEnd_P1, tAtkEnd_P2;
+		tAtkEnd_P1.text = "Press [Z] to swing your sword."; 
+		tAtkEnd_P2.text = "Press [^] + [Z] to attack upwards.";
+		tAtkEnd.primary.push_back(tAtkEnd_P1);
+		tAtkEnd.primary.push_back(tAtkEnd_P2);
+
+		DialogueStage& tMapEnd = tutorialMap.sequence[QUEST_STAGE::END];
+		tMapEnd.autoTrigger = true;
+		DialogueLine tMapEnd_P1;
+		tMapEnd_P1.text = "Press [M] to open your map.";
+		tMapEnd.primary.push_back(tMapEnd_P1);
+
+		DialogueStage& tStlthEnd = tutorialStealth.sequence[QUEST_STAGE::END];
+		tStlthEnd.autoTrigger = true;
+		DialogueLine tStlthEnd_P1;
+		tStlthEnd_P1.text = "Press [V] over any hiding spot to hide from enemies.";
+		tStlthEnd.primary.push_back(tStlthEnd_P1);
+
+		DialogueStage& tRockEnd = tutorialRock.sequence[QUEST_STAGE::END];
+		tRockEnd.autoTrigger = true;
+		DialogueLine tRockEnd_P1, tRockEnd_P2, tRockEnd_P3;
+		tRockEnd_P1.text = "Press [X] to summon a rock.";
+		tRockEnd_P2.text = "Press [X] again to solidify the rock into a platform you can jump onto.";
+		tRockEnd_P3.text = "Press [Z] to throw the rock at an enemy. Run side to side to aim your throw.";
+		tRockEnd.primary.push_back(tRockEnd_P1);
+		tRockEnd.primary.push_back(tRockEnd_P2);
+		tRockEnd.primary.push_back(tRockEnd_P3);
+	/*********** END OF TUTORIALS ***********/
+
 	/*********** VENUS ***********/
 		// DEFINE DIALOGUE LINES
 		DialogueSequence berriesSeq = DialogueSequence();
@@ -2013,7 +2154,7 @@ private:
 
 		orionScaleEnd.noBranch.push_back(orionScaleEnd_N1);
 
-	/*********** END LEO ***********/
+	/*********** END ORION ***********/
 
 	/*********** APOTHECARY ***********/
 		// DEFINE DIALOGUE LINES
@@ -2074,8 +2215,6 @@ private:
 		/****************************/
 
 		DialogueStage& bridgeStart = bridgeSeq.sequence[QUEST_STAGE::START];
-		bridgeStart.autoTrigger = true;
-
 		DialogueLine bridgeStart_P1, bridgeStart_P2;
 		bridgeStart_P1.text = "(The bridge seems broken...)";
 		bridgeStart_P2.text = "(I might be able to fix it with some rope.)";
@@ -2144,6 +2283,42 @@ private:
 					{ QUEST_INDEX::FIX_BRIDGE, bridgeSeq },
 				}
 			},
+			{
+				SPEAKER_ID::TUTORIAL_WALK,
+				{
+					{ QUEST_INDEX::TUTORIAL_WALK, tutorialWalk },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_JUMP,
+				{
+					{ QUEST_INDEX::TUTORIAL_JUMP, tutorialJump },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_ATTACK,
+				{
+					{ QUEST_INDEX::TUTORIAL_ATTACK, tutorialAttack },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_MAP,
+				{
+					{ QUEST_INDEX::TUTORIAL_MAP, tutorialMap },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_ROCK,
+				{
+					{ QUEST_INDEX::TUTORIAL_ROCK, tutorialRock },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_STEALTH,
+				{
+					{ QUEST_INDEX::TUTORIAL_STEALTH, tutorialStealth },
+				}
+			},
 		};
 
 		simpleLines = {
@@ -2171,6 +2346,24 @@ private:
 			{
 				SPEAKER_ID::RESPAWN_ANCHOR,
 				{ "Spawn set." }
+			},
+			{
+				SPEAKER_ID::TUTORIAL_WALK, {}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_JUMP, {}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_ATTACK, {}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_MAP, {}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_ROCK, {}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_STEALTH, {}
 			},
 		};
 	}
