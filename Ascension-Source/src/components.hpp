@@ -20,8 +20,13 @@ enum class GAME_STATE {
 	MENU = 0,
 	PLAY = MENU + 1,
 	PAUSE = PLAY + 1,
+
 	DIALOGUE = PAUSE + 1,
-	TRANSITION = DIALOGUE + 1,
+	MAP = DIALOGUE + 1,
+	QUEST_MENU = MAP + 1,
+
+	TRANSITION = QUEST_MENU + 1,
+
 	END = TRANSITION + 1,
 	STATE_COUNT = END + 1,
 };
@@ -45,6 +50,8 @@ struct GameManager
 	float transitionTimer, transitionTime = 1000.f;
 
 	float particleTimer, particleTime = 250;
+	vec2 mapPos = { 804., 8646. };
+	// vec2 mapPos = { 804., 8646. };
 };
 
 // Player component
@@ -721,8 +728,9 @@ enum class TEXTURE_ASSET_ID {
 	BG_SEWERS_1 = BG_SEWERS + 1,
 
 	DIALOGUE_BOX = BG_SEWERS_1 + 1,
+	MINI_MAP = DIALOGUE_BOX + 1,
 
-	EAGLE = DIALOGUE_BOX + 1,
+	EAGLE = MINI_MAP + 1,
 	PLAYER = EAGLE + 1,
 	ENEMY = PLAYER + 1,
 	SOLID = ENEMY + 1,

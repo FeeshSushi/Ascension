@@ -503,9 +503,14 @@ void RenderSystem::draw()
 		renderText("GAME PAUSED", window_width_px / 2 - 150, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, {window_width_px / 2 - 250, window_height_px / 2}, {200, 100}, glm::mat4(1));
 		drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, {window_width_px / 2 + 50, window_height_px / 2}, {200, 100}, glm::mat4(1));
-	} else if (gm.state == GAME_STATE::DIALOGUE) {
+	} 
+	else if (gm.state == GAME_STATE::DIALOGUE) {
 		drawDialogue(gm.dialogueText, "test", false);
-	} else {
+	}
+	else if (gm.state == GAME_STATE::MAP) {
+		drawMap();
+	} 
+	else {
 		// quest display
 		QuestManager& qm = registry.questmanagers.components[0];
 		float startY = window_height_px - 128;
@@ -658,6 +663,24 @@ void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& 
 	
 	std::string optText = registry.gameManagers.components[0].optionText;
 	renderText(optText, draw_x, 416., 0.5, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+}
+
+void RenderSystem::drawMap() {
+	GameManager& gm = registry.gameManagers.components[0];
+
+	vec2 drawPos; // do math here
+	drawPos.x = 640. - 0.5 * gm.mapPos.x;
+	drawPos.y = 0.5 * gm.mapPos.x - 360.;
+	/*
+	804 = 640.
+	8648 = 360.
+
+	x = 640. - gm.mapPos.x
+	y = gm.mapPos.y - 1280.
+	
+	*/
+
+	drawSpriteToScreen(TEXTURE_ASSET_ID::MINI_MAP, drawPos, {5000, 5000}, glm::mat4(1.0f));
 }
 
 void RenderSystem::renderText(const std::string& text, float x, float y,

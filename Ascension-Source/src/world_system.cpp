@@ -604,7 +604,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			inSpeakerRange = true;
 		}
 	}
-	if (!inSpeakerRange) gameManager.state = GAME_STATE::PLAY;
+	if (!inSpeakerRange && gameManager.state == GAME_STATE::DIALOGUE) gameManager.state = GAME_STATE::PLAY;
 
 	//if (mob.falling && physics.inAir) {
 	//if (physics.inAir) {
@@ -1550,15 +1550,32 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		glfwSetWindowShouldClose(window, 1);
 	}
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
-		GameManager& gm = registry.gameManagers.components[0];
-		if (gm.state == GAME_STATE::PLAY) {
-			gm.state = GAME_STATE::PAUSE;
+		if (gameManager.state == GAME_STATE::PLAY) {
+			gameManager.state = GAME_STATE::PAUSE;
+			std::cout << "State changed to pause" << std::endl;
 		}
 		else {
-			gm.state = GAME_STATE::PLAY;
+			gameManager.state = GAME_STATE::PLAY;
+			std::cout << "State changed to play" << std::endl;
 		}
 	}
 	Mob& mob = registry.mobs.get(player);
+
+	// MAP
+
+	if (action == GLFW_RELEASE && key == GLFW_KEY_M) {
+		if (gameManager.state != GAME_STATE::MAP) {
+			gameManager.state = GAME_STATE::MAP;
+			std::cout << "State changed to map" << std::endl;
+		}
+		else if (gameManager.state == GAME_STATE::MAP) {
+			gameManager.state = GAME_STATE::PLAY;
+			std::cout << "State changed to play" << std::endl;
+		}
+		
+	}
+	
+	
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// Movement 
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
