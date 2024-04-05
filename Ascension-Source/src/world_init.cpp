@@ -448,7 +448,7 @@ Entity createRespawnTether(vec2 pos) {
 
 	auto& speaker = registry.speakers.emplace(entity);
 	speaker.speaker = SPEAKER_ID::RESPAWN_ANCHOR;
-	speaker.name = "Respawn?";
+	speaker.name = "";
 	speaker.autoTriggerRadii = motion.scale;
 	speaker.simpleDialogueLines = importDialogue.simpleLines[speaker.speaker];
 

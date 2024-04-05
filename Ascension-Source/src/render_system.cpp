@@ -604,17 +604,20 @@ mat3 RenderSystem::createProjectionMatrix()
 
 void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& speaker, bool conditional) {
 	// draw text background
-	drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, {window_width_px / 4, 440}, {640, 240}, glm::mat4(1.0f));
+
 	// split the string up and render screen
-	float width_bounds = 430.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 620.f, scale = 0.6f;
+	float width_bounds = 430.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 616.f, scale = 0.6f;
 	float line_width = 0.f, word_width = 0.f;
 	std::string line = "", next_word = "";
 
 	// draw speaker name
 	GameManager& gm = registry.gameManagers.components[0];
-	if (gm.speakerName.size() > 0)
-		renderText(gm.speakerName, draw_x, 690, 0.8, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+	if (gm.speakerName.size() > 0) {
+		drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, { window_width_px / 4 + 24., 660 }, { 156, 48 }, glm::mat4(1.0f));
+		renderText(gm.speakerName, window_width_px / 4 + 40.f, 675., 0.55, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+	}
 
+	drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, { window_width_px / 4, 436 }, { 640, 240 }, glm::mat4(1.0f));
 	// split line
 	for (char c : dialogue) {
 		Character ch = m_ftCharacters[c];
@@ -654,7 +657,7 @@ void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& 
 	renderText(line, draw_x, draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 	
 	std::string optText = registry.gameManagers.components[0].optionText;
-	renderText(optText, draw_x, 424., 0.5, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+	renderText(optText, draw_x, 416., 0.5, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 }
 
 void RenderSystem::renderText(const std::string& text, float x, float y,
