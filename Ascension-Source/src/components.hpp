@@ -31,6 +31,7 @@ struct GameManager
 {
 	GAME_STATE state;
 	std::string dialogueText = "";
+	std::string speakerName;
 	std::string defaultOptionText = "[E] Next";
 	std::string optionText = defaultOptionText;
 	LEVEL_INDEX currentLevel;
@@ -42,6 +43,8 @@ struct GameManager
 	float decoyTimer;
 	vec2 bounds;
 	float transitionTimer, transitionTime = 1000.f;
+
+	float particleTimer, particleTime = 250;
 };
 
 // Player component
@@ -54,11 +57,13 @@ struct Player
 	bool start_key_right_timer = false;
 	bool start_key_left_timer = false;
 	bool key_interact, key_decline;
+	bool key_summon, key_attack;
 
 	// STATES
 	bool in_battle = false;
 	bool is_dead = false;
 	bool is_falling = false;
+	bool is_summoning = false;
 
 	// STATS
 	int health = 5;
@@ -126,11 +131,25 @@ enum class SOLID_TYPE {
 	UP_LEFT_SLOPE = UP_RIGHT_SLOPE + 1
 };
 
+enum class MATERIAL {
+	STONE = 0,
+	GRASSY = STONE + 1,
+	MATERIAL_COUNT = GRASSY + 1
+};
+const int material_count = (int) MATERIAL::MATERIAL_COUNT;
+
 // all things that the player can platform with or collide on
 struct Solid
 {
 	vec2 position = { 0, 0 };
 	bool topFaceOnly = false;
+	SOLID_TYPE type; // UNUSED
+	MATERIAL mat;
+};
+
+struct Particle
+{
+	float ttl = 3000;
 };
 
 struct InvincibilityTimer {
@@ -246,7 +265,7 @@ struct Physics {
 	bool inAir = false;
 	float elasticity = 0.0;// BETWEEN 0 and 1
 	float airDrag = 0.01;
-	float groundDrag = 0.07;
+	float groundDrag = 0.15;
 	float rampSpeed = 1.0; // BETWEEN 0 AND 1 
 };
 
@@ -443,6 +462,13 @@ struct Collider
 	std::vector<vec2> workingHull;
 };
 
+struct Summonable {
+	float offset_y = 0.f;
+	float speed = 72.f;
+	float max_offset = 72.f;
+	bool active = true;
+};
+
 struct DamageTimer {
 	float counter_ms = 350;
 };
@@ -527,6 +553,8 @@ enum class SPEAKER_ID {
 	ORION = BRIDGE + 1,
 	LEO = ORION + 1,
 	APOTHECARY = LEO + 1,
+
+	RESPAWN_ANCHOR = APOTHECARY + 1,
 };
 
 // END NON COMPONENT HELPER STRUCTS FOR DIALOGUE
@@ -535,6 +563,7 @@ struct Speaker {
 	int nextLine = 0;
 	int complexLine = 0;
 	SPEAKER_ID speaker;
+	std::string name;
 	std::map <QUEST_INDEX, DialogueSequence> complexDialogueSequences;
 	std::vector<std::string> simpleDialogueLines; // these will only be spoken by the speaker, there will not be back and forth
 	vec2 autoTriggerRadii = { 256., 64.};
@@ -587,6 +616,7 @@ struct TransitionData {
 
 struct NPCData {
 	SPEAKER_ID speaker = SPEAKER_ID::NO_SPEAKER;
+	std::string name;
 	vec2 position;
 	vec2 scale;
 	TEXTURE_ASSET_ID sprite;
@@ -659,7 +689,11 @@ enum class TEXTURE_ASSET_ID {
 	ENEMY = PLAYER + 1,
 	SOLID = ENEMY + 1,
 	RAMP = SOLID + 1,
-	GRASS = RAMP + 1,
+
+	PARTICLE = RAMP + 1,
+	ROCK = PARTICLE + 1,
+
+	GRASS = ROCK + 1,
 	ITEM = GRASS + 1,
 	DOOR = ITEM + 1,
 	PLAYER_RUN_1 = DOOR + 1,
@@ -931,7 +965,8 @@ enum class INTERACTABLE_TYPE_ID {
 	DOOR = ITEM + 1,
 	STEALTH = DOOR + 1,
 	NPC = STEALTH + 1,
-	INTERACTABLE_COUNT = NPC + 1
+	RESPAWN_TETHER = NPC + 1,
+	INTERACTABLE_COUNT = RESPAWN_TETHER + 1
 };
 const int interactable_state_count = (int)INTERACTABLE_TYPE_ID::INTERACTABLE_COUNT;
 
@@ -1012,12 +1047,14 @@ private:
 
 	static NPCData defineNPC(
 		SPEAKER_ID speaker,
+		std::string name,
 		vec2 position,
 		vec2 scale,
 		TEXTURE_ASSET_ID sprite
 	) {
 		NPCData data;
 		data.speaker = speaker;
+		data.name = name;
 		data.position = position;
 		data.scale = scale;
 		data.sprite = sprite;
@@ -1139,6 +1176,7 @@ private:
 		// define NPCs
 		NPCData venus = defineNPC(
 			SPEAKER_ID::VENUS,
+			"Venus",
 			{ 600., 628. },
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::VENUS
@@ -1231,12 +1269,14 @@ private:
 		*/
 		NPCData orion = defineNPC(
 			SPEAKER_ID::ORION,
+			"Orion",
 			{ 10800., 308. },
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::ORION
 		);
 		NPCData bridge = defineNPC(
 			SPEAKER_ID::BRIDGE,
+			"Broken bridge",
 			{ 48., 696. },
 			{ 8., 84. },
 			TEXTURE_ASSET_ID::NOSPRITE
@@ -1366,6 +1406,7 @@ private:
 		*/
 		NPCData leo = defineNPC(
 			SPEAKER_ID::LEO,
+			"Leo",
 			{ 2064., 1528. },
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::LEO
@@ -1374,6 +1415,7 @@ private:
 
 		NPCData apothecary = defineNPC(
 			SPEAKER_ID::APOTHECARY,
+			"Apothecary",
 			{ 1900., 1910. },
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::APOTHECARY
@@ -2117,6 +2159,10 @@ private:
 			{
 				SPEAKER_ID::BRIDGE,
 				{ "(Hmm, this bridge might help me get back to the other side.)" }
+			},
+			{
+				SPEAKER_ID::RESPAWN_ANCHOR,
+				{ "Spawn set." }
 			},
 		};
 	}

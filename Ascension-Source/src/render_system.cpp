@@ -610,6 +610,12 @@ void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& 
 	float line_width = 0.f, word_width = 0.f;
 	std::string line = "", next_word = "";
 
+	// draw speaker name
+	GameManager& gm = registry.gameManagers.components[0];
+	if (gm.speakerName.size() > 0)
+		renderText(gm.speakerName, draw_x, 690, 0.8, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+
+	// split line
 	for (char c : dialogue) {
 		Character ch = m_ftCharacters[c];
 

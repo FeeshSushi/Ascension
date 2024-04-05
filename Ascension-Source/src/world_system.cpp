@@ -8,6 +8,7 @@
 #include <fstream>		// for reading text files
 #include <iostream>
 #include <string>
+#include <cmath>
 #include "physics_system.hpp"
 #include "render_system.hpp"
 
@@ -339,6 +340,14 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 
 	if (gameManager.state == GAME_STATE::PLAY && playerCom.is_running) {
+		if (gameManager.particleTimer <= 0) {
+			vec2 pm = registry.motions.get(player).position;	
+			emitParticles(pm + vec2({ 0., 32. }), 2, 200, 4, { .5f, .5f, .5f });
+			gameManager.particleTimer = gameManager.particleTime;
+		}
+		else {
+			gameManager.particleTimer -= elapsed_ms_since_last_update;
+		}
 		if (Mix_Playing(0) == 0) {
 			Mix_PlayChannel(0, run_grass, -1);
 		}
@@ -391,6 +400,58 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			screen.darken_screen_factor = 0;
             restart_game();
 			return true;
+		}
+	}
+
+	auto& playerMotion = registry.motions.get(player);
+
+	for (uint i = 0; i < registry.summonables.size(); i++) {
+		Entity summonable = registry.summonables.entities[i];
+
+		if (!registry.summonables.get(summonable).active) {
+			if (registry.breakables.has(summonable)) {
+				Breakable& b = registry.breakables.get(summonable);
+				b.hp -= elapsed_ms_since_last_update;
+				if (b.hp <= 0) {
+					emitParticles(registry.motions.get(summonable).position, 4, 150, 6, { .3f, .3f, .3f });
+					registry.remove_all_components_of(summonable);
+				}
+				if (b.hp <= 1250) {
+					if (!registry.invincibilityTimers.has(summonable)) {
+						registry.invincibilityTimers.insert(summonable, InvincibilityTimer(1250, 6));
+					}
+				}
+			}
+			if (registry.physicsObjs.has(summonable) &&
+				!registry.physicsObjs.get(summonable).inAir &&
+				registry.dmgTimers.has(summonable)) {
+				emitParticles(registry.motions.get(summonable).position, 4, 150, 6, { .3f, .3f, .3f });
+				registry.remove_all_components_of(summonable);
+			}
+			continue;
+		}
+
+		if (playerCom.is_summoning && playerCom.key_attack) {
+
+			auto& sMotion = registry.motions.get(summonable);
+
+			float diff = playerMotion.position.x - sMotion.position.x;
+
+			for (int i = 0; i < 10; i++) {
+				int facing = (diff >= 0) - (diff < 0);
+				float offset = i * 48.0;
+				/*
+				equation: y = -(offset - pm.x)^2 + pm.y + 64
+				f(0) = 0;
+				- sqrt(0 - q) 
+				*/
+				float q = -256.f;
+				float p = sqrt(-q);
+				// float yy = 0.0006 * pow(offset , 2) + 0.003 * -abs(diff) * offset;
+				float yy = pow(3.f/abs(diff) * offset - p, 2) + q;
+				Entity l1 = createLine({sMotion.position.x + facing * offset, sMotion.position.y + yy}, {4, 4});
+				registry.colors.insert(l1, {255.0, 255.0, 255.0});
+			}
 		}
 	}
 
@@ -465,6 +526,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 				Breakable& breakable = registry.breakables.get(entity);
 				breakable.hp--;
 				if (breakable.hp <= 0) {
+					emitParticles(registry.motions.get(entity).position, 4, 150, 6, { .3f, .3f, .3f });
 					registry.remove_all_components_of(entity);
 					continue;
 				}
@@ -548,6 +610,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	Physics& physics = registry.physicsObjs.get(player);
 	enterBattle(playerCom.in_battle);
 
+	bool inSpeakerRange = false;
+
 	// check speakers here
 	for (auto entity_speaker : registry.speakers.entities) {
 		// if in range, do dialogue. let doDialogue handle key check vs. no key check
@@ -561,20 +625,17 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			playerPos.x > speakerPos.x - speaker.autoTriggerRadii.x &&
 			playerPos.x < speakerPos.x + speaker.autoTriggerRadii.x &&
 			playerPos.y > speakerPos.y - speaker.autoTriggerRadii.y &&
-			playerPos.y < speakerPos.y + speaker.autoTriggerRadii.y &&
-			gameManager.state == GAME_STATE::PLAY
+			playerPos.y < speakerPos.y + speaker.autoTriggerRadii.y
 			) {
-			doDialogue(player, entity_speaker);
-		}
-		else if (
-			playerPos.x > speakerPos.x - speaker.autoTriggerRadii.x &&
-			playerPos.x < speakerPos.x + speaker.autoTriggerRadii.x &&
-			playerPos.y > speakerPos.y - speaker.autoTriggerRadii.y &&
-			playerPos.y < speakerPos.y + speaker.autoTriggerRadii.y && 
-			(playerCom.key_interact || playerCom.key_decline) && gameManager.state == GAME_STATE::DIALOGUE) {
-			doDialogue(player, entity_speaker);
+			if (gameManager.state == GAME_STATE::PLAY || (
+				(playerCom.key_interact || playerCom.key_decline) && gameManager.state == GAME_STATE::DIALOGUE
+				)) {
+				doDialogue(player, entity_speaker);
+			}
+			inSpeakerRange = true;
 		}
 	}
+	if (!inSpeakerRange) gameManager.state = GAME_STATE::PLAY;
 
 	//if (mob.falling && physics.inAir) {
 	//if (physics.inAir) {
@@ -618,12 +679,21 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	//}
 	
 	if (registry.motions.get(player).position.y > gameManager.bounds.y + 256.) {
-		
-		restart_game();// set hp to 0
+		registry.players.get(player).health = 0;
+		if (!registry.deathTimers.has(player)) {
+			registry.deathTimers.emplace(player);
+			Mix_PlayChannel(-1, chicken_dead_sound, 0);
+		}
 	}
 
 	// reduce window brightness if any of the present chickens is dying
 	screen.darken_screen_factor = 1 - min_counter_ms / 3000;
+
+	for (Entity particle : registry.particles.entities) {
+		Particle& p = registry.particles.get(particle);
+		if (p.ttl <= 0) registry.remove_all_components_of(particle);
+		p.ttl -= elapsed_ms_since_last_update;
+	}
 
 	return true;
 }
@@ -752,7 +822,10 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 		while (getline(file, stringLine)) {
 			for (uint i = 0; i < stringLine.size(); i++) {
 				char c = stringLine[i];
-				if (c == '1' || c == '5' || c == 'r' || c == 'l') {
+				// 1, 5, r, l: stone
+				// G, g, <, >: grassy
+				if (c == '1' || c == '5' || c == 'r' || c == 'l' ||
+					c == 'G' || c == 'g' || c == '>' || c == '<' ) {
 					int solidRowSize = 1;
 					uint j = i + 1;
 					float end_x_coord = starting_x_coord;
@@ -766,8 +839,9 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 					Entity solid = createSolid(renderer, 
 							{ centre_x, line_num * WALL_TILE_SIZE }, 
 							{ width, WALL_TILE_SIZE }, 
-							c == '5', 
-							(c == 'r' || c == 'l') ? (int) (c == 'r') - (c == 'l') : 0
+							(c == '5' || c == 'g'), 
+							(c == 'r' || c == 'l' || c == '<' || c == '>') ? (int) (c == 'r' || c == '>') - (c == 'l' || c == '<') : 0,
+							(c == '1' || c == '5' || c == 'r' || c == 'l') ? MATERIAL::STONE : MATERIAL::GRASSY
 						);
 					starting_x_coord += (solidRowSize - 1) * WALL_TILE_SIZE;
 					registry.invisibles.emplace(solid);
@@ -831,6 +905,9 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 						{ 64, 64 },
 						TEXTURE_ASSET_ID::BREAKABLE_BOX,
 						1);
+				}
+				else if (c == 'T') {
+					createRespawnTether({ starting_x_coord, line_num * WALL_TILE_SIZE });
 				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
@@ -978,6 +1055,20 @@ void WorldSystem::loadLevel(string filepath) {
 
 // Reset the world state to its initial state
 void WorldSystem::restart_game() {
+	/*
+	* 
+	gameManager = createGameManager();
+	registry.gameManagers.get(gameManager).currentLevel = LEVEL_INDEX::CABIN;
+	json data = saveData.getGameData();
+
+	restart_game();
+	*/
+	json data = saveData.getRespawnData();
+	saveData.setGameData(data);
+	if (data.find("current_level") != data.end()) {
+		registry.gameManagers.get(gameManager).currentLevel = (LEVEL_INDEX)data["current_level"];
+	}
+	// DO RESPAWN HERE, RESTART AT SPAWNPOINT
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 	printf("Restarting\n");
@@ -1012,6 +1103,37 @@ void WorldSystem::restart_game() {
 	registry.motions.get(player).position = levelToLoad.startPos;
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).in_battle = false;
+
+	// reset player position
+	if (data.contains("player")) {
+		json playerData = data["player"];
+		Player& playerStr = registry.players.get(player);
+		playerStr.health = playerData["health"];
+
+		Motion& playerMotion = registry.motions.get(player);
+		json position = playerData["position"];
+		playerMotion.position = { position["x"], position["y"] };
+	}
+
+	QuestManager& qm = registry.questmanagers.get(gameManager);
+
+	if (data.contains("quests")) {
+		for (int i = 0; i < data["quests"]["conditions"].size(); i++) {
+			int item = data["quests"]["conditions"][i];
+			qm.conditions[i] = item;
+		}
+		qm.openQuests = {};
+		for (json quest : data["quests"]["open_quests"]) {
+			auto quest_pair = quest.items().begin();
+			int quest_index = std::stoi(quest_pair.key());
+
+			qm.openQuests.push_back(quest_index);
+			questRegistry.quest_list[quest_index]->stage = (QUEST_STAGE)quest_pair.value();
+		}
+		for (int closed_quest : data["quests"]["closed_quests"]) {
+			qm.completedQuests.push_back(closed_quest);
+		}
+	}
 
 	// load level
 	loadLevel(levelToLoad, li); // default level
@@ -1175,6 +1297,11 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 					if (branch.size() <= 0) break;
 					dStage.autoTrigger = false;
 					gm.dialogueText = branch[speaker.complexLine].text;
+					if (branch[speaker.complexLine].playerSpeaking) {
+						gm.speakerName = "Selene";
+					} else {
+						gm.speakerName = speaker.name;
+					}
 					gm.state = GAME_STATE::DIALOGUE;
 
 					speaker.complexLine++;
@@ -1228,8 +1355,9 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 		}
 
 		// ELSE: SIMPLE DIALOGUE
-		if (foundQuest == -1 && registry.players.get(player).key_interact) {
+		if (foundQuest == -1 && registry.players.get(player).key_interact && speaker.simpleDialogueLines.size() > 0) {
 			gm.dialogueText = speaker.simpleDialogueLines[speaker.nextLine];
+			gm.speakerName = speaker.name;
 
 			speaker.nextLine++;
 
@@ -1271,6 +1399,9 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 		if (interactable.disappears) {
 			registry.remove_all_components_of(entity_other);
 		}
+	}
+	else if (interactable.type == INTERACTABLE_TYPE_ID::RESPAWN_TETHER) {
+		saveData.setSpawn();
 	}
 }
 
@@ -1551,8 +1682,9 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	// player attacking
 	if (action == GLFW_PRESS && key == GLFW_KEY_Z) {
 		Player& playerCt = registry.players.get(player);
+		playerCt.key_attack = true;
 
-		if (gameManager.state == GAME_STATE::PLAY && !playerCt.is_dead) {
+		if (gameManager.state == GAME_STATE::PLAY && !playerCt.is_dead && !playerCt.is_summoning) {
 			if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
 				if (registry.dmgTimers.entities.size() == 0) {
 					Player p = registry.players.get(player);
@@ -1594,22 +1726,101 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 	}
 
+	if (action == GLFW_RELEASE && key == GLFW_KEY_Z) {
+		Player& playerCt = registry.players.get(player);
+		playerCt.key_attack = false;
+		if (playerCt.is_summoning) {
+			// create projectile
+			auto& summonable_registry = registry.summonables;
+			for (uint i = 0; i < summonable_registry.size(); i++) {
+
+				Motion& playerMotion = registry.motions.get(player);
+
+				Entity sEntity = summonable_registry.entities[i];
+				Summonable& summ = summonable_registry.components[i];
+
+				if (!summ.active) continue;
+
+				summ.active = false;
+				
+				Motion& sMotion = registry.motions.get(sEntity);
+
+				float diff = playerMotion.position.x - sMotion.position.x;
+
+				int dir = (diff >= 0) - (diff < 0);
+
+				registry.gravityEntities.emplace(sEntity);
+
+				Physics& physics = registry.physicsObjs.emplace(sEntity);
+				float angle = atan2(-1000.f, 10.f * diff);
+				float projectileSpeed = 2000.f;
+
+				physics.velocity = { cos(angle) * projectileSpeed, sin(angle) * projectileSpeed };
+				physics.inAir = true;
+
+				Projectile& projectile = registry.projectiles.emplace(sEntity);
+				projectile.enemy = false;
+
+				DamageTimer& dmg = registry.dmgTimers.emplace(sEntity);
+				dmg.counter_ms = 5000;
+				
+			}
+			playerCt.is_summoning = false;
+		}
+	}
+
+	if (action == GLFW_PRESS && key == GLFW_KEY_X) {
+		Player& playerComp = registry.players.get(player);
+		Physics& playerPhys = registry.physicsObjs.get(player);
+		playerComp.key_summon = true;
+		if (!playerPhys.inAir /*&& other condition met*/) {
+			if (!playerComp.is_summoning) {
+				createSummonable(renderer, registry.motions.get(player).position + vec2({0., 32.}) );
+			} else {
+				auto& summonable_registry = registry.summonables;
+				for (uint i = 0; i < summonable_registry.size(); i++) {
+					Entity sEntity = summonable_registry.entities[i];
+					Summonable& summ = summonable_registry.components[i];
+
+					if (!summ.active) continue;
+					summ.active = false;
+
+					Solid& s = registry.solids.emplace(sEntity);
+					s.topFaceOnly = true;
+					s.mat = MATERIAL::STONE;
+
+					Breakable& b = registry.breakables.emplace(sEntity);
+					b.hp = 7000;
+
+					emitParticles(registry.motions.get(sEntity).position, 6, 300, 6, { .3f, .3f, .3f });
+				}
+			}
+
+			playerComp.is_summoning = !playerComp.is_summoning;
+		}
+	}
+
 	// temp throwable
 	if (action == GLFW_RELEASE && key == GLFW_KEY_X) {
+		Player& playerComp = registry.players.get(player);
+		playerComp.key_summon = false;
+
+/*
 		if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			createProjectile(renderer, motion.position, motion.scale.x, PROJECTILE_TYPE_ID::DECOY);
 		}
+*/
 	}
 
 	
 	// transitions
-	if (action == GLFW_PRESS && key == GLFW_KEY_E) {
+	if (action == GLFW_PRESS && key == GLFW_KEY_V) {
 		Player& playerComp = registry.players.get(player);
 		playerComp.key_interact = true;
 	}
 	
-	if (action == GLFW_PRESS && key == GLFW_KEY_Q) {
+	if (action == GLFW_PRESS && key == GLFW_KEY_C) {
 		Player& playerComp = registry.players.get(player);
 		playerComp.key_decline = true;
 	}

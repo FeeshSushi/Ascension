@@ -22,7 +22,7 @@ Entity createDamage(RenderSystem* renderer, vec2 position, vec2 scale, float ang
 // level
 Entity createBackground(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID background_asset, vec2 background_scale, float dist);
 Entity createCameraTether(RenderSystem* renderer, vec2 pos, vec2 bounds, float zoom);
-Entity createSolid(RenderSystem* renderer, vec2 pos, vec2 scale, bool oneWay, int slope);
+Entity createSolid(RenderSystem* renderer, vec2 pos, vec2 scale, bool oneWay, int slope, MATERIAL mat);
 Entity createGrass(RenderSystem* renderer, vec2 pos);
 Entity createHidingSpot(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID asset);
 
@@ -31,12 +31,14 @@ Entity createItem(RenderSystem* renderer, vec2 pos, bool disappears, bool change
 Entity createSpecificItem(RenderSystem* renderer, vec2 pos, vec2 scale, bool disappears, bool changes, TEXTURE_ASSET_ID sprite, ITEM_CONDITION_ID id);
 Entity createDoor(RenderSystem* renderer, vec2 createPosition, vec2 targetPlayerPosition, vec2 scale, Level targetLevel, 
 	LEVEL_INDEX targetLevelIndex, bool needsInteract, std::vector<QUEST_INDEX> requirements, std::string doorText);
+Entity createRespawnTether(vec2 pos);
 // Entity renderDoor(Entity entity);
 
 Entity createNPC(RenderSystem* renderer, NPCData data);
 
 // combat
 Entity createProjectile(RenderSystem* renderer, vec2 pos, float hdir, PROJECTILE_TYPE_ID projType);
+Entity createSummonable(RenderSystem* renderer, vec2 pos);
 Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType);
 
 Entity createBreakable(RenderSystem* renderer, vec2 position, vec2 scale, TEXTURE_ASSET_ID id, int hp);
@@ -44,4 +46,4 @@ Entity createBreakable(RenderSystem* renderer, vec2 position, vec2 scale, TEXTUR
 // a red line for debugging purposes
 Entity createLine(vec2 position, vec2 size);
 
-
+void emitParticles(vec2 centre, int count, float magnitude, float size, vec3 colour);
