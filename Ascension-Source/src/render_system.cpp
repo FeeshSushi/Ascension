@@ -500,7 +500,7 @@ void RenderSystem::draw()
 
 	if (gm.state == GAME_STATE::PAUSE) {
 		renderText("GAME PAUSED", window_width_px / 2 - 150 + 4, window_height_px * 3 / 4 - 4, 1.2f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
-		renderText("GAME PAUSED", window_width_px / 2 - 150, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f))
+		renderText("GAME PAUSED", window_width_px / 2 - 150, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		for (Button& button : registry.buttons.components) {
 			drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
 		}
