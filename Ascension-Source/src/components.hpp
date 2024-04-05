@@ -1084,6 +1084,23 @@ private:
 		return data;
 	}
 
+	static NPCData defineInspectable(
+		SPEAKER_ID speaker,
+		std::string name,
+		vec2 position,
+		vec2 scale,
+		TEXTURE_ASSET_ID sprite
+	) {
+		NPCData data;
+		data.speaker = speaker;
+		data.name = name;
+		data.position = position;
+		data.scale = scale;
+		data.sprite = sprite;
+		data.interactText = "[V] Inspect";
+		return data;
+	}
+
 	void initForest_1() {
 		forest_1.levelFile = "forest_1.txt";
 		forest_1.startPos = { 1024., 1332. };
@@ -1171,9 +1188,15 @@ private:
 			{ 64., 64. },
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
+		NPCData bridge = defineInspectable(
+			SPEAKER_ID::BRIDGE,
+			"Broken bridge",
+			{ 6200., 1600. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
 		tutJump.interactText = "";
 		tutAtk.interactText = "";
-		forest_1.npcs.push_back(tutJump);
 		forest_1.npcs.push_back(tutAtk);
 
 		// define music
@@ -1324,14 +1347,13 @@ private:
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::ORION
 		);
-		NPCData bridge = defineNPC(
+		NPCData bridge = defineInspectable(
 			SPEAKER_ID::BRIDGE,
 			"Broken bridge",
 			{ 128., 696. },
 			{ 64., 84. },
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
-		bridge.interactText = "[V] Inspect";
 		forest_2.npcs.push_back(orion);
 		forest_2.npcs.push_back(bridge);
 
@@ -2245,6 +2267,32 @@ private:
 		bridgeEnd.primary.push_back(bridgeEnd_P1);
 
 		/****************************/
+		// DEFINE DIALOGUE LINES
+		DialogueSequence bridgeRightSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& bridgeRightStart = bridgeRightSeq.sequence[QUEST_STAGE::START];
+		DialogueLine bridgeRightStart_P1, bridgeRightStart_P2;
+		bridgeRightStart_P1.text = "(The bridge seems broken...)";
+		bridgeRightStart_P2.text = "(I don't think I can fix it from this side.)";
+		bridgeRightStart_P1.playerSpeaking = true;
+		bridgeRightStart_P2.playerSpeaking = true;
+
+		bridgeRightStart.primary.push_back(bridgeRightStart_P1);
+		bridgeRightStart.primary.push_back(bridgeRightStart_P2);
+
+		/****************************/
+
+		DialogueStage& bridgeRightDuring = bridgeRightSeq.sequence[QUEST_STAGE::DURING];
+
+		DialogueLine bridgeRightDuring_P1;
+		bridgeRightDuring_P1.text = "(Agh, I think I have to fix it from the other side.)";
+		bridgeRightDuring_P1.playerSpeaking = true;
+
+		bridgeRightDuring.primary.push_back(bridgeRightDuring_P1);
+
+		/****************************/
 
 
 	/*********** END BRIDGE ***********/
@@ -2281,6 +2329,12 @@ private:
 				SPEAKER_ID::BRIDGE,
 				{
 					{ QUEST_INDEX::FIX_BRIDGE, bridgeSeq },
+				}
+			},
+			{
+				SPEAKER_ID::BRIDGE_RIGHT,
+				{
+					{ QUEST_INDEX::FIX_BRIDGE, bridgeRightSeq },
 				}
 			},
 			{
@@ -2344,8 +2398,12 @@ private:
 				{ "(Hmm, this bridge might help me get back to the other side.)" }
 			},
 			{
+				SPEAKER_ID::BRIDGE,
+				{ "(I think this takes me across the river.)" }
+			},
+			{
 				SPEAKER_ID::RESPAWN_ANCHOR,
-				{ "Spawn set." }
+				{ "Game Saved." }
 			},
 			{
 				SPEAKER_ID::TUTORIAL_WALK, {}
