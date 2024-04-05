@@ -256,7 +256,7 @@ struct Physics {
 	bool inAir = false;
 	float elasticity = 0.0;// BETWEEN 0 and 1
 	float airDrag = 0.01;
-	float groundDrag = 0.07;
+	float groundDrag = 0.15;
 	float rampSpeed = 1.0; // BETWEEN 0 AND 1 
 };
 
