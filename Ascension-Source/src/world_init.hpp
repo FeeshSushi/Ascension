@@ -36,7 +36,7 @@ Entity createDoor(RenderSystem* renderer, vec2 createPosition, vec2 targetPlayer
 Entity createNPC(RenderSystem* renderer, NPCData data);
 
 // combat
-Entity createProjectile(RenderSystem* renderer, vec2 pos, float hdir, PROJECTILE_TYPE_ID projType);
+Entity createProjectile(RenderSystem* renderer, vec2 pos, vec2 dir, float hdir, PROJECTILE_TYPE_ID projType);
 Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType);
 Entity createAlert(RenderSystem* renderer, vec2 pos, ENEMY_STATE_ID alert);
 Entity createBreakable(RenderSystem* renderer, vec2 position, vec2 scale, TEXTURE_ASSET_ID id, int hp);

@@ -367,6 +367,7 @@ struct Projectile {
 	PROJECTILE_TYPE_ID projType;
 	vec2 target = { 0, 0 };
 	bool enemy = false;
+	bool boss = false;
 	bool decoy = false;
 	bool landed = false;
 	float timer;
@@ -935,8 +936,10 @@ const int player_state_count = (int)PLAYER_STATE_ID::PLAYER_COUNT;
 enum class PROJECTILE_TYPE_ID {
 	ENEMY_EGG = 0,
 	DECOY = 1,
-	ICICLE = 2,
-	FIREBALL = 3,
+	HEART = 2,
+	FEATHER = 3,
+	ICICLE = 4,
+	FIREBALL = 5,
 	PROJECTILE_COUNT = FIREBALL + 1
 };
 const int projectile_type_count = (int)PROJECTILE_TYPE_ID::PROJECTILE_COUNT;
@@ -948,7 +951,9 @@ enum class ENEMY_TYPE_ID {
 	GUARD = 3,
 	GUARDSUMMON = 4,
 	GUARDCAPTAIN = 5,
-	BOSS = 6,
+	BIRDMAN = 6,
+	RAT = 7,
+	BOSS = 8,
 	ENEMY_TYPE_COUNT = BOSS + 1
 };
 const int enemy_type_count = (int)ENEMY_TYPE_ID::ENEMY_TYPE_COUNT;

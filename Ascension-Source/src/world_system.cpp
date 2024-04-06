@@ -751,6 +751,12 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 				else if (c == '8' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::GUARDCAPTAIN);
 				}
+				else if (c == '9' && loadFromNew) {
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::BIRDMAN);
+				}
+				else if (c == 'Z' && loadFromNew) {
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::RAT);
+				}
 				else if (c == 'V' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::BOSS);
 				}
@@ -1300,11 +1306,13 @@ void WorldSystem::handle_collisions() {
 						playerComponent.health--;
 						Mix_PlayChannel(3, damage_taken, 0);
 						handleDeath();
-						if (registry.projectiles.has(entity)) {
-							registry.remove_all_components_of(entity_other);
-						}
-						
+						registry.remove_all_components_of(entity_other);
 					}
+				}
+				else if (proj.projType == PROJECTILE_TYPE_ID::HEART) {
+					playerComponent.hurt = false;
+					if (playerComponent.health < 5) playerComponent.health++;
+					registry.remove_all_components_of(entity_other);
 				}
 				else {
 					playerComponent.hurt = false;
@@ -1340,8 +1348,12 @@ void WorldSystem::handle_collisions() {
 							}
 							gm.enemiesInBattle.erase(entity);
 							if (enemy.type == ENEMY_TYPE_ID::GUARDSUMMON) {
-								Boss& boss = registry.boss.components[0];
-								boss.summonCount--;
+								if (!registry.boss.entities.empty()) {
+									Boss& boss = registry.boss.components[0];
+									boss.summonCount--;
+								}
+								Motion& motion = registry.motions.get(entity);
+								createProjectile(renderer, motion.position, motion.position, 0.f, PROJECTILE_TYPE_ID::HEART);
 							}
 							registry.remove_all_components_of(entity);
 						}
@@ -1351,7 +1363,7 @@ void WorldSystem::handle_collisions() {
 			}
 			if (registry.projectiles.has(entity_other)) {
 				Projectile& proj = registry.projectiles.get(entity_other);
-				if (!proj.decoy) {
+				if (!proj.decoy && !proj.enemy || proj.boss) {
 					Deadly& enemy = registry.deadlys.get(entity);
 					Physics& physics = registry.physicsObjs.get(entity);
 					if (!registry.invincibilityTimers.has(entity)) {
@@ -1368,8 +1380,12 @@ void WorldSystem::handle_collisions() {
 								}
 								gm.enemiesInBattle.erase(entity);
 								if (enemy.type == ENEMY_TYPE_ID::GUARDSUMMON) {
-									Boss& boss = registry.boss.components[0];
-									boss.summonCount--;
+									if (!registry.boss.entities.empty()) {
+										Boss& boss = registry.boss.components[0];
+										boss.summonCount--;
+									}
+									Motion& motion = registry.motions.get(entity);
+									createProjectile(renderer, motion.position, motion.position, 0.f, PROJECTILE_TYPE_ID::HEART);
 								}
 								registry.remove_all_components_of(entity);
 							}
@@ -1604,7 +1620,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_RELEASE && key == GLFW_KEY_X) {
 		if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
-			createProjectile(renderer, motion.position, motion.scale.x, PROJECTILE_TYPE_ID::DECOY);
+			createProjectile(renderer, motion.position, motion.position, motion.scale.x, PROJECTILE_TYPE_ID::DECOY);
 		}
 	}
 

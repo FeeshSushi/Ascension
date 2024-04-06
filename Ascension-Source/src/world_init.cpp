@@ -554,6 +554,20 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 			deadly.aggroDistance = 500;
 			mob.moveSpeed = 400.f;
 			mob.jumpSpeed = 0.f; 
+			registry.patrols.emplace(entity);
+			registry.renderRequests.insert(
+				entity,
+				{
+					TEXTURE_ASSET_ID::ENEMY,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				}
+			);
+			break;
+		case ENEMY_TYPE_ID::BIRDMAN:
+			deadly.aggroDistance = 450;
+			mob.moveSpeed = 300.f;
+			mob.jumpSpeed = 0.f;
 			registry.renderRequests.insert(
 				entity,
 				{
@@ -581,7 +595,6 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 			mob.moveSpeed = 350.f;
 			mob.jumpSpeed = -1000.f;
 			registry.gravityEntities.emplace(entity);
-			registry.patrols.emplace(entity);
 			registry.renderRequests.insert(
 				entity,
 				{
@@ -589,6 +602,20 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 					EFFECT_ASSET_ID::TEXTURED,
 					GEOMETRY_BUFFER_ID::SPRITE
 				} 
+			);
+			break;
+		case ENEMY_TYPE_ID::RAT:
+			deadly.aggroDistance = 200;
+			mob.moveSpeed = 400.f;
+			mob.jumpSpeed = -1000.f;
+			registry.gravityEntities.emplace(entity);
+			registry.renderRequests.insert(
+				entity,
+				{
+					TEXTURE_ASSET_ID::BLUEBERRY,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				}
 			);
 			break;
 		case ENEMY_TYPE_ID::GUARD:
@@ -606,10 +633,25 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 					GEOMETRY_BUFFER_ID::SPRITE
 				}
 			);
+			break;	
+		case ENEMY_TYPE_ID::GUARDCAPTAIN:
+			deadly.aggroDistance = 350;
+			deadly.alertDistance = 800;
+			mob.moveSpeed = 250.f;
+			mob.jumpSpeed = -1000.f;
+			registry.gravityEntities.emplace(entity);
+			registry.patrols.emplace(entity);
+			registry.renderRequests.insert(
+				entity,
+				{
+					TEXTURE_ASSET_ID::APPLE,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				}
+			);
 			break;
 		case ENEMY_TYPE_ID::GUARDSUMMON:
 			mob.moveSpeed = 200.f;
-			std::cout << "aaa" << std::endl;
 			registry.gravityEntities.emplace(entity);
 			registry.renderRequests.insert(
 				entity,
@@ -678,7 +720,7 @@ Entity createAlert(RenderSystem* renderer, vec2 pos, ENEMY_STATE_ID state) {
 	return entity;
 }
 
-Entity createProjectile(RenderSystem* renderer, vec2 pos, float hdir, PROJECTILE_TYPE_ID projType) {
+Entity createProjectile(RenderSystem* renderer, vec2 pos, vec2 dir, float hdir, PROJECTILE_TYPE_ID projType) {
 	auto entity = Entity();
 
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
@@ -725,11 +767,35 @@ Entity createProjectile(RenderSystem* renderer, vec2 pos, float hdir, PROJECTILE
 					GEOMETRY_BUFFER_ID::SPRITE
 				});
 			break;
+		case PROJECTILE_TYPE_ID::HEART:
+			motion.scale = { 30, 30 };
+			projectile.enemy = false;
+			registry.gravityEntities.emplace(entity);
+			registry.renderRequests.insert(
+				entity,
+				{ TEXTURE_ASSET_ID::APPLE,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				});
+			break;
+		case PROJECTILE_TYPE_ID::FEATHER:
+			motion.scale = { 30, 30 };
+			projectile.enemy = true;
+			physics.airDrag = 0;
+			physics.velocity = dir * 350.f;
+			registry.renderRequests.insert(
+				entity,
+				{ TEXTURE_ASSET_ID::APPLE,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				});
+			break;
 		case PROJECTILE_TYPE_ID::FIREBALL:
 			motion.scale = { 70, 70 };
 			physics.velocity = { 0.f, 250.f };
 			physics.airDrag = 0;
 			projectile.enemy = true;
+			projectile.boss = true;
 			registry.basicTimers.emplace(entity);
 			registry.renderRequests.insert(
 				entity,
@@ -743,6 +809,7 @@ Entity createProjectile(RenderSystem* renderer, vec2 pos, float hdir, PROJECTILE
 			if (hdir > 0) physics.velocity = { 100.f, 200.f };
 			if (hdir < 0) physics.velocity = { 100.f, 200.f };
 			projectile.enemy = true;
+			projectile.boss = true;
 			physics.airDrag = 0;
 			registry.renderRequests.insert(
 				entity,

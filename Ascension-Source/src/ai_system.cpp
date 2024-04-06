@@ -3,6 +3,8 @@
 #include <iostream>
 #include <world_init.hpp>
 
+
+
 void AISystem::doPatrol(Motion& motion, Deadly& deadly, Mob& mob, Physics& physics, Patrol& patrol) {
 	if (motion.scale.x > 0) {
 		if (motion.position.x > deadly.patrolPosition.x - 300.f) {
@@ -54,6 +56,12 @@ void AISystem::step(float elapsed_ms, RenderSystem* renderer)
 		if (ai.type == ENEMY_TYPE_ID::TREE) {
 			handleTreeAI(e);
 		}
+		else if (ai.type == ENEMY_TYPE_ID::BIRDMAN) {
+			handleBirdmanAI(e, renderer);
+		}
+		else if (ai.type == ENEMY_TYPE_ID::RAT) {
+			handleTreeAI(e);
+		}
 		else if (ai.type == ENEMY_TYPE_ID::BIRDO) {
 			handleBirdAI(e, renderer);
 		}
@@ -64,7 +72,7 @@ void AISystem::step(float elapsed_ms, RenderSystem* renderer)
 			handleGuardAI(e);
 		} 
 		else if (ai.type == ENEMY_TYPE_ID::GUARDCAPTAIN) {
-			handleGuardCaptainAI(e);
+			handleGuardCaptainAI(e, renderer);
 		}
 		else if (ai.type == ENEMY_TYPE_ID::GUARDSUMMON) {
 			handleGuardSummonAI(e);
@@ -72,6 +80,13 @@ void AISystem::step(float elapsed_ms, RenderSystem* renderer)
 		else if (ai.type == ENEMY_TYPE_ID::BOSS) {
 			handleBossAI(e, renderer);
 		}
+	}
+
+	while (!summonPosReq.empty())
+	{
+		createEnemy(renderer, summonPosReq.back(), summonTypeReq.back());
+		summonPosReq.pop_back();
+		summonTypeReq.pop_back();
 	}
 
 }
@@ -157,7 +172,7 @@ void AISystem::handleTreeAI(Entity& entity) {
 
 
 void AISystem::handleDiveBirdAI(Entity& entity) {
-	Deadly& deadly = registry.deadlys.get(entity);
+	/*Deadly& deadly = registry.deadlys.get(entity);
 	Mob& mob = registry.mobs.get(entity);
 	Motion& motion = registry.motions.get(entity);
 	Physics& physics = registry.physicsObjs.get(entity);
@@ -174,7 +189,7 @@ void AISystem::handleDiveBirdAI(Entity& entity) {
 	// deadly.attacking = false;
 	// deadly.attackTimer = 0;
 
-	/*if (deadly.aggroDistance > dist && !stealth && deadly.attackTimer <= 0) {
+	if (deadly.aggroDistance > dist && !stealth && deadly.attackTimer <= 0) {
 		deadly.attacking = false;
 		deadly.attackTimer = 5000;
 		deadly.originalPosition = motion.position;
@@ -224,7 +239,7 @@ void AISystem::handleDiveBirdAI(Entity& entity) {
 	if (motion.position.y == deadly.originalPosition.y && deadly.attacking && deadly.attackTimer <= 0) {
 		deadly.attacking = false;
 		deadly.attackTimer = 5000;
-	}*/
+	}
 
 	
 	//if (deadly.state == ENEMY_STATE_ID::IDLE) {
@@ -306,9 +321,208 @@ void AISystem::handleDiveBirdAI(Entity& entity) {
 	else {
 		motion.scale = vec2(abs(motion.scale.x), abs(motion.scale.y));
 	}
+	*/
 }
 
 void AISystem::handleBirdAI(Entity& entity, RenderSystem* renderer) {
+	Deadly& deadly = registry.deadlys.get(entity);
+	Mob& mob = registry.mobs.get(entity);
+	Motion& motion = registry.motions.get(entity);
+	Physics& physics = registry.physicsObjs.get(entity);
+	Entity& player = registry.players.entities[0];
+	Player& playerCom = registry.players.get(player);
+	GameManager& gm = registry.gameManagers.components[0];
+	Patrol& patrol = registry.patrols.components[0];
+	bool stealth = registry.stealth.has(player);
+
+
+	vec2 playerPos = registry.motions.get(player).position;
+	vec2 distVector = playerPos - motion.position;
+	float dist = glm::length(distVector);
+	vec2 dir = distVector / dist;
+	vec2 enemyDir = glm::vec2(motion.scale.x > 0 ? -1.0f : 1.0f, 0.0f);
+	float dotProduct = glm::dot(enemyDir, dir);
+	float adjustedAggroDistance = deadly.aggroDistance * glm::abs(dotProduct);
+
+	
+	if (deadly.state == ENEMY_STATE_ID::IDLE) {
+		physics.targetVelocity.x = 0;
+		physics.targetVelocity.y = 0;
+		if (deadly.aggroDistance/1.3 > dist && !gm.stealth) { // CHASE
+			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
+			deadly.state = ENEMY_STATE_ID::CHASE;
+			if (gm.enemiesInBattle.size() == 0 && gm.musicTimer <= 0) {
+				gm.musicTimer = 2000;
+			}
+			gm.enemiesInBattle.insert(entity);
+		}
+		else { // RETURN TO POSITION
+			if (abs(motion.position.x - deadly.patrolPosition.x) > 30 || abs(motion.position.y - deadly.patrolPosition.y) > 30) {
+				vec2 patrolVector = deadly.patrolPosition - motion.position;
+				vec2 dir2 = glm::normalize(patrolVector);
+				int xdir = (patrolVector.x > 0.f) - (patrolVector.x < 0.f);
+				physics.targetVelocity.x = xdir * mob.moveSpeed;
+				int ydir = (patrolVector.y > 0.f) - (patrolVector.y < 0.f);
+				physics.targetVelocity.y = ydir * mob.moveSpeed;
+				deadly.state = ENEMY_STATE_ID::IDLE;
+			}
+			else {
+				doPatrol(motion, deadly, mob, physics, patrol);
+			}
+		}
+	}
+	else if (deadly.state == ENEMY_STATE_ID::ALERT) {
+
+		physics.targetVelocity.x = 0;
+		physics.targetVelocity.y = 0;
+		if (deadly.aggroDistance > dist && !stealth) {
+			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
+			deadly.state = ENEMY_STATE_ID::CHASE;
+			gm.enemiesInBattle.insert(entity);
+		}
+		else if (deadly.alertTimer <= 0) {
+			deadly.state = ENEMY_STATE_ID::IDLE;
+			if (gm.enemiesInBattle.size() == 1 && gm.musicTimer <= 0) {
+				gm.musicTimer = 2000;
+			}
+			gm.enemiesInBattle.erase(entity);
+		}
+	}
+	else if (deadly.state == ENEMY_STATE_ID::CHASE) {
+		if (deadly.aggroDistance < dist || gm.stealth) {
+			deadly.state = ENEMY_STATE_ID::ALERT;
+			deadly.alertTimer = ENEMY_ALERT_TIMER;
+		}
+
+		if (motion.position.y + 200 > playerPos.y) {
+			physics.targetVelocity.y = -150;
+		} else if (motion.position.y - 200 < playerPos.y){
+			physics.targetVelocity.y = 150;
+		} else {
+			physics.targetVelocity.y = 0;
+		}
+		if (deadly.chaseTimer <= 0) {
+			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
+			deadly.chaseTimer = 1500;
+		}
+		if (deadly.attackTimer <= 0 && abs(motion.position.x - playerPos.x) < 30) {
+			createProjectile(renderer, motion.position, motion.position, 0.f, PROJECTILE_TYPE_ID::ENEMY_EGG);
+			deadly.attackTimer = 4000; 
+		}		
+	}
+
+	if (physics.velocity.x > 0) {
+		motion.scale = vec2(abs(motion.scale.x) * -1.f, abs(motion.scale.y));
+	}
+	else {
+		motion.scale = vec2(abs(motion.scale.x), abs(motion.scale.y));
+	}
+	
+	return;
+}
+
+void AISystem::handleGuardAI(Entity& entity) {
+	Player& playerCom = registry.players.components[0];
+	Deadly& deadly = registry.deadlys.get(entity);
+	Mob& mob = registry.mobs.get(entity);
+	Motion& motion = registry.motions.get(entity);
+	Physics& physics = registry.physicsObjs.get(entity);
+	Entity& player = registry.players.entities[0];
+	GameManager& gm = registry.gameManagers.components[0];
+	Patrol& patrol = registry.patrols.components[0];
+	bool stealth = registry.stealth.has(player);
+
+
+	vec2 playerPos = registry.motions.get(player).position;
+	vec2 distVector = playerPos - motion.position;
+	float dist = glm::length(distVector);
+	vec2 dir = distVector / dist;
+	vec2 enemyDir = glm::vec2(motion.scale.x > 0 ? -1.0f : 1.0f, 0.0f);
+	float dotProduct = glm::dot(enemyDir, dir);
+	float adjustedAggroDistance = deadly.aggroDistance * glm::abs(dotProduct);
+
+	// Start of cone
+	float diagonalConeLength = sqrt(deadly.aggroDistance * deadly.aggroDistance + motion.scale.y / 2 * motion.scale.y / 2);
+
+	Entity topLine = createLine({ motion.position.x + (deadly.aggroDistance * enemyDir.x / 2), motion.position.y - motion.scale.y / 4 }, { diagonalConeLength, 2 });
+	registry.motions.get(topLine).angle = -tan(motion.scale.y / 2 / deadly.aggroDistance) * enemyDir.x;
+	Entity bottomLine = createLine({ motion.position.x + (deadly.aggroDistance * enemyDir.x / 2), motion.position.y + motion.scale.y / 4 }, { diagonalConeLength, 2 });
+	registry.motions.get(bottomLine).angle = tan(motion.scale.y / 2 / deadly.aggroDistance) * enemyDir.x;
+	createLine({ motion.position.x + deadly.aggroDistance * enemyDir.x, motion.position.y }, { 2, motion.scale.y });
+	// End of cone
+
+	vec2 decoyDistVector = motion.position - gm.decoyPosition;
+	float decoyDist = sqrt(decoyDistVector.x * decoyDistVector.x + decoyDistVector.y * decoyDistVector.y);
+	vec2 decoyDir = glm::normalize(decoyDistVector);
+
+
+	if (deadly.state == ENEMY_STATE_ID::IDLE) {
+		physics.targetVelocity.x = 0;
+		physics.targetVelocity.y = 0;
+		if (adjustedAggroDistance > dist && !gm.stealth && dotProduct > 0 && !gm.stealth) { // CHASE
+			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
+			deadly.state = ENEMY_STATE_ID::CHASE;
+			if (gm.enemiesInBattle.size() == 0 && gm.musicTimer <= 0) {
+				gm.musicTimer = 2000;
+			}
+			gm.enemiesInBattle.insert(entity);
+		}
+		else if (deadly.alertDistance > decoyDist && gm.decoyTimer > 0) {
+			physics.targetVelocity.x = -decoyDir.x * (mob.moveSpeed + 200);
+			deadly.state = ENEMY_STATE_ID::ALERT;
+			deadly.alertTimer = ENEMY_ALERT_TIMER;
+		}
+		else { // RETURN TO POSITION
+			doPatrol(motion, deadly, mob, physics, patrol);
+		}
+	}
+	else if (deadly.state == ENEMY_STATE_ID::ALERT) {
+		physics.targetVelocity.x = 0;
+		physics.targetVelocity.y = 0;
+		if (adjustedAggroDistance > dist && !gm.stealth && dotProduct > 0 && !stealth) {
+			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
+			deadly.state = ENEMY_STATE_ID::CHASE;
+			if (gm.enemiesInBattle.size() == 0 && gm.musicTimer <= 0) {
+				gm.musicTimer = 2000;
+			}
+			gm.enemiesInBattle.insert(entity);
+		}
+		else if (gm.decoyTimer > 0) {
+			if (abs(motion.position.x - gm.decoyPosition.x) > 50) {
+				physics.targetVelocity.x = -decoyDir.x * (mob.moveSpeed + 200);
+			}
+		}
+		else if (deadly.alertTimer <= 0) {
+			deadly.state = ENEMY_STATE_ID::IDLE;
+			if (gm.enemiesInBattle.size() == 1 && gm.musicTimer <= 0) {
+				gm.musicTimer = 2000;
+			}
+			gm.enemiesInBattle.erase(entity);
+		}
+		 
+	}
+	else if (deadly.state == ENEMY_STATE_ID::CHASE) {
+		if (deadly.aggroDistance*1.3 < dist || gm.stealth) {
+			deadly.state = ENEMY_STATE_ID::ALERT;
+			deadly.alertTimer = ENEMY_ALERT_TIMER;
+		}
+		if (deadly.chaseTimer <= 0) {
+			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
+			deadly.chaseTimer = 500;
+		}
+	}
+
+	if (physics.velocity.x > 0) {
+		motion.scale = vec2(abs(motion.scale.x) * -1.f, abs(motion.scale.y));
+	}
+	else {
+		motion.scale = vec2(abs(motion.scale.x), abs(motion.scale.y));
+	}
+
+	return;
+}
+
+void AISystem::handleBirdmanAI(Entity& entity, RenderSystem* renderer) {
 	Deadly& deadly = registry.deadlys.get(entity);
 	Mob& mob = registry.mobs.get(entity);
 	Motion& motion = registry.motions.get(entity);
@@ -327,11 +541,11 @@ void AISystem::handleBirdAI(Entity& entity, RenderSystem* renderer) {
 	float dotProduct = glm::dot(enemyDir, dir);
 	float adjustedAggroDistance = deadly.aggroDistance * glm::abs(dotProduct);
 
-	
+
 	if (deadly.state == ENEMY_STATE_ID::IDLE) {
 		physics.targetVelocity.x = 0;
 		physics.targetVelocity.y = 0;
-		if (deadly.aggroDistance/1.3 > dist && !gm.stealth) { // CHASE
+		if (deadly.aggroDistance / 1.3 > dist && !gm.stealth) { // CHASE
 			physics.targetVelocity.x = -dir.x * (mob.moveSpeed + 100);
 			deadly.state = ENEMY_STATE_ID::CHASE;
 			if (gm.enemiesInBattle.size() == 0 && gm.musicTimer <= 0) {
@@ -378,21 +592,23 @@ void AISystem::handleBirdAI(Entity& entity, RenderSystem* renderer) {
 			deadly.alertTimer = ENEMY_ALERT_TIMER;
 		}
 
-		if (motion.position.y + 300 > playerPos.y) {
-			physics.targetVelocity.y = -250;
-		} else if (motion.position.y - 300 < playerPos.y){
-			physics.targetVelocity.y = 250;
-		} else {
+		if (motion.position.y + 200 > playerPos.y) {
+			physics.targetVelocity.y = -150;
+		}
+		else if (motion.position.y - 200 < playerPos.y) {
+			physics.targetVelocity.y = 150;
+		}
+		else {
 			physics.targetVelocity.y = 0;
 		}
 		if (deadly.chaseTimer <= 0) {
-			physics.targetVelocity.x = -dir.x * (mob.moveSpeed + 100);
-			deadly.chaseTimer = 2000;
+			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
+			deadly.chaseTimer = 1500;
 		}
-		if (deadly.attackTimer <= 0 && abs(motion.position.x - playerPos.x) < 30) {
-			createProjectile(renderer, motion.position, 0.f, PROJECTILE_TYPE_ID::ENEMY_EGG);
-			deadly.attackTimer = 4000; 
-		}		
+		if (deadly.attackTimer <= 0) {
+			createProjectile(renderer, motion.position, dir, 0.f, PROJECTILE_TYPE_ID::FEATHER);
+			deadly.attackTimer = 4000;
+		}
 	}
 
 	if (physics.velocity.x > 0) {
@@ -401,11 +617,11 @@ void AISystem::handleBirdAI(Entity& entity, RenderSystem* renderer) {
 	else {
 		motion.scale = vec2(abs(motion.scale.x), abs(motion.scale.y));
 	}
-	
+
 	return;
 }
 
-void AISystem::handleGuardAI(Entity& entity) {
+void AISystem::handleGuardCaptainAI(Entity& entity, RenderSystem* renderer) {
 	Player& playerCom = registry.players.components[0];
 	Deadly& deadly = registry.deadlys.get(entity);
 	Mob& mob = registry.mobs.get(entity);
@@ -434,7 +650,8 @@ void AISystem::handleGuardAI(Entity& entity) {
 		physics.targetVelocity.x = 0;
 		physics.targetVelocity.y = 0;
 		if (adjustedAggroDistance > dist && !gm.stealth && dotProduct > 0 && !gm.stealth) { // CHASE
-			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
+			deadly.attackTimer = 1500;
+			deadly.attacking = true;
 			deadly.state = ENEMY_STATE_ID::CHASE;
 			if (gm.enemiesInBattle.size() == 0 && gm.musicTimer <= 0) {
 				gm.musicTimer = 2000;
@@ -473,108 +690,31 @@ void AISystem::handleGuardAI(Entity& entity) {
 			}
 			gm.enemiesInBattle.erase(entity);
 		}
-		else std::cout << deadly.alertTimer << std::endl;
 	}
 	else if (deadly.state == ENEMY_STATE_ID::CHASE) {
-		if (deadly.aggroDistance*1.3 < dist || gm.stealth) {
-			deadly.state = ENEMY_STATE_ID::ALERT;
-			deadly.alertTimer = ENEMY_ALERT_TIMER;
+		if (deadly.attackTimer > 0) {
+			physics.targetVelocity.x = 0;
 		}
-		if (deadly.chaseTimer <= 0) {
-			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
-			deadly.chaseTimer = 500;
-		}
-	}
-
-	if (physics.velocity.x > 0) {
-		motion.scale = vec2(abs(motion.scale.x) * -1.f, abs(motion.scale.y));
-	}
-	else {
-		motion.scale = vec2(abs(motion.scale.x), abs(motion.scale.y));
-	}
-
-	return;
-}
-
-void AISystem::handleGuardCaptainAI(Entity& entity) {
-	Player& playerCom = registry.players.components[0];
-	Deadly& deadly = registry.deadlys.get(entity);
-	Mob& mob = registry.mobs.get(entity);
-	Motion& motion = registry.motions.get(entity);
-	Physics& physics = registry.physicsObjs.get(entity);
-	Entity& player = registry.players.entities[0];
-	GameManager& gm = registry.gameManagers.components[0];
-	Patrol& patrol = registry.patrols.components[0];
-	bool stealth = registry.stealth.has(player);
-
-
-	vec2 playerPos = registry.motions.get(player).position;
-	vec2 distVector = playerPos - motion.position;
-	float dist = glm::length(distVector);
-	vec2 dir = distVector / dist;
-	vec2 enemyDir = glm::vec2(motion.scale.x > 0 ? -1.0f : 1.0f, 0.0f);
-	float dotProduct = glm::dot(enemyDir, dir);
-	float adjustedAggroDistance = deadly.aggroDistance * glm::abs(dotProduct);
-
-	vec2 decoyDistVector = motion.position - gm.decoyPosition;
-	float decoyDist = sqrt(decoyDistVector.x * decoyDistVector.x + decoyDistVector.y * decoyDistVector.y);
-	vec2 decoyDir = glm::normalize(decoyDistVector);
-
-
-	if (deadly.state == ENEMY_STATE_ID::IDLE) {
-		physics.targetVelocity.x = 0;
-		physics.targetVelocity.y = 0;
-		if (adjustedAggroDistance > dist && !gm.stealth && dotProduct > 0 && !gm.stealth) { // CHASE
-			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
-			deadly.state = ENEMY_STATE_ID::CHASE;
-			if (gm.enemiesInBattle.size() == 0 && gm.musicTimer <= 0) {
-				gm.musicTimer = 2000;
+		else {
+			if (deadly.attacking) {
+				vec2 summonPos = { motion.position.x - 100, motion.position.y };
+				summonPosReq.push_back(summonPos);
+				summonTypeReq.push_back(ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPos.x += 200;
+				summonPosReq.push_back(summonPos);
+				summonTypeReq.push_back(ENEMY_TYPE_ID::GUARDSUMMON);
+				deadly.attacking = false;
 			}
-			gm.enemiesInBattle.insert(entity);
-		}
-		else if (deadly.alertDistance > decoyDist && gm.decoyTimer > 0) {
-			physics.targetVelocity.x = -decoyDir.x * (mob.moveSpeed + 200);
-			deadly.state = ENEMY_STATE_ID::ALERT;
-			deadly.alertTimer = ENEMY_ALERT_TIMER;
-		}
-		else { // RETURN TO POSITION
-			doPatrol(motion, deadly, mob, physics, patrol);
-		}
-	}
-	else if (deadly.state == ENEMY_STATE_ID::ALERT) {
-		physics.targetVelocity.x = 0;
-		physics.targetVelocity.y = 0;
-		if (adjustedAggroDistance > dist && !gm.stealth && dotProduct > 0 && !stealth) {
-			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
-			deadly.state = ENEMY_STATE_ID::CHASE;
-			if (gm.enemiesInBattle.size() == 0 && gm.musicTimer <= 0) {
-				gm.musicTimer = 2000;
+			if (deadly.aggroDistance * 1.3 < dist || gm.stealth) {
+				deadly.state = ENEMY_STATE_ID::ALERT;
+				deadly.alertTimer = ENEMY_ALERT_TIMER;
 			}
-			gm.enemiesInBattle.insert(entity);
-		}
-		else if (gm.decoyTimer > 0) {
-			if (abs(motion.position.x - gm.decoyPosition.x) > 50) {
-				physics.targetVelocity.x = -decoyDir.x * (mob.moveSpeed + 200);
+			if (deadly.chaseTimer <= 0) {
+				physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
+				deadly.chaseTimer = 500;
 			}
 		}
-		else if (deadly.alertTimer <= 0) {
-			deadly.state = ENEMY_STATE_ID::IDLE;
-			if (gm.enemiesInBattle.size() == 1 && gm.musicTimer <= 0) {
-				gm.musicTimer = 2000;
-			}
-			gm.enemiesInBattle.erase(entity);
-		}
-		else std::cout << deadly.alertTimer << std::endl;
-	}
-	else if (deadly.state == ENEMY_STATE_ID::CHASE) {
-		if (deadly.aggroDistance * 1.3 < dist || gm.stealth) {
-			deadly.state = ENEMY_STATE_ID::ALERT;
-			deadly.alertTimer = ENEMY_ALERT_TIMER;
-		}
-		if (deadly.chaseTimer <= 0) {
-			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
-			deadly.chaseTimer = 500;
-		}
+		
 	}
 
 	if (physics.velocity.x > 0) {
@@ -652,13 +792,17 @@ void AISystem::handleBossAI(Entity& entity, RenderSystem* renderer) {
 			if (boss.summonCount < 0) {
 				vec2 summonPos = {motion.position.x, motion.position.y };
 				summonPos.x = motion.position.x - 325.f;
-				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPosReq.push_back(summonPos);
+				summonTypeReq.push_back(ENEMY_TYPE_ID::GUARDSUMMON);
 				summonPos.x = motion.position.x - 250.f;
-				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPosReq.push_back(summonPos);
+				summonTypeReq.push_back(ENEMY_TYPE_ID::GUARDSUMMON);
 				summonPos.x = motion.position.x + 250.f;
-				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPosReq.push_back(summonPos);
+				summonTypeReq.push_back(ENEMY_TYPE_ID::GUARDSUMMON);
 				summonPos.x += 125.f;
-				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPosReq.push_back(summonPos);
+				summonTypeReq.push_back(ENEMY_TYPE_ID::GUARDSUMMON);
 				boss.summonCount = 4;
 			}
 			if (boss.summonCount == 0) {
@@ -668,17 +812,23 @@ void AISystem::handleBossAI(Entity& entity, RenderSystem* renderer) {
 
 				vec2 summonPos = { motion.position.x, motion.position.y };
 				summonPos.x = motion.position.x - 400.f;
-				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPosReq.push_back(summonPos);
+				summonTypeReq.push_back(ENEMY_TYPE_ID::GUARDSUMMON);
 				summonPos.x = motion.position.x - 325.f;
-				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPosReq.push_back(summonPos);
+				summonTypeReq.push_back(ENEMY_TYPE_ID::GUARDSUMMON);
 				summonPos.x = motion.position.x - 250.f;
-				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPosReq.push_back(summonPos);
+				summonTypeReq.push_back(ENEMY_TYPE_ID::GUARDSUMMON);
 				summonPos.x = motion.position.x + 250.f;
-				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPosReq.push_back(summonPos);
+				summonTypeReq.push_back(ENEMY_TYPE_ID::GUARDSUMMON);
 				summonPos.x = motion.position.x + 325.f;
-				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPosReq.push_back(summonPos);
+				summonTypeReq.push_back(ENEMY_TYPE_ID::GUARDSUMMON);
 				summonPos.x = motion.position.x + 400.f;
-				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPosReq.push_back(summonPos);
+				summonTypeReq.push_back(ENEMY_TYPE_ID::GUARDSUMMON);
 			}
 		}
 	}
@@ -690,18 +840,22 @@ void AISystem::handleBossAI(Entity& entity, RenderSystem* renderer) {
 			deadly.chaseTimer = 7000;
 			vec2 summonPos = { motion.position.x, motion.position.y };
 			summonPos.x = motion.position.x - 325.f;
-			createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+			summonPosReq.push_back(summonPos);
+			summonTypeReq.push_back(ENEMY_TYPE_ID::GUARDSUMMON);
 			summonPos.x = motion.position.x - 250.f;
-			createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+			summonPosReq.push_back(summonPos);
+			summonTypeReq.push_back(ENEMY_TYPE_ID::GUARDSUMMON);
 			summonPos.x = motion.position.x + 250.f;
-			createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+			summonPosReq.push_back(summonPos);
+			summonTypeReq.push_back(ENEMY_TYPE_ID::GUARDSUMMON);
 			summonPos.x = motion.position.x + 325.f;
-			createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+			summonPosReq.push_back(summonPos);
+			summonTypeReq.push_back(ENEMY_TYPE_ID::GUARDSUMMON);
 		}
 		else {
 			if (deadly.alertTimer <= 0) {
 				vec2 summonPos = { registry.motions.get(player).position.x,  0};
-				createProjectile(renderer, summonPos, -1.f, PROJECTILE_TYPE_ID::FIREBALL);
+				createProjectile(renderer, summonPos, summonPos, -1.f, PROJECTILE_TYPE_ID::FIREBALL);
 				deadly.alertTimer = 2000;
 			}
 		}
@@ -714,23 +868,25 @@ void AISystem::handleBossAI(Entity& entity, RenderSystem* renderer) {
 			deadly.chaseTimer = 4000;
 			vec2 summonPos = { motion.position.x, motion.position.y };
 			summonPos.x = motion.position.x - 325.f;
-			createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+			summonPosReq.push_back(summonPos);
+			summonTypeReq.push_back(ENEMY_TYPE_ID::GUARDSUMMON);
 			summonPos.x = motion.position.x + 325.f;
-			createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+			summonPosReq.push_back(summonPos);
+			summonTypeReq.push_back(ENEMY_TYPE_ID::GUARDSUMMON);
 		}
 		else {
 			if (deadly.alertTimer <= 0) {
 				vec2 summonPos = { registry.motions.get(player).position.x,  0 };
-				createProjectile(renderer, summonPos, -1.f, PROJECTILE_TYPE_ID::FIREBALL);
+				createProjectile(renderer, summonPos, summonPos, -1.f, PROJECTILE_TYPE_ID::FIREBALL);
 				deadly.alertTimer = 2000;
 			}
 			if (deadly.chaseTimer <= 0) {
 				vec2 summonPos = { registry.motions.get(player).position.x,  0 };
-				createProjectile(renderer, summonPos, motion.scale.x, PROJECTILE_TYPE_ID::ICICLE);
+				createProjectile(renderer, summonPos, summonPos, motion.scale.x, PROJECTILE_TYPE_ID::ICICLE);
 				summonPos.x += 75.f;
-				createProjectile(renderer, summonPos, motion.scale.x, PROJECTILE_TYPE_ID::ICICLE);
+				createProjectile(renderer, summonPos, summonPos, motion.scale.x, PROJECTILE_TYPE_ID::ICICLE);
 				summonPos.x -= 150.f;
-				createProjectile(renderer, summonPos, motion.scale.x, PROJECTILE_TYPE_ID::ICICLE);
+				createProjectile(renderer, summonPos, summonPos, motion.scale.x, PROJECTILE_TYPE_ID::ICICLE);
 				deadly.chaseTimer = 3000;
 			}
 		}
@@ -742,16 +898,16 @@ void AISystem::handleBossAI(Entity& entity, RenderSystem* renderer) {
 		else {
 			if (deadly.alertTimer <= 0) {
 				vec2 summonPos = { registry.motions.get(player).position.x,  0 };
-				createProjectile(renderer, summonPos, -1.f, PROJECTILE_TYPE_ID::FIREBALL);
+				createProjectile(renderer, summonPos, summonPos, -1.f, PROJECTILE_TYPE_ID::FIREBALL);
 				deadly.alertTimer = 1000;
 			}
 			if (deadly.chaseTimer <= 0) {
 				vec2 summonPos = { registry.motions.get(player).position.x,  0 };
-				createProjectile(renderer, summonPos, motion.scale.x, PROJECTILE_TYPE_ID::ICICLE);
+				createProjectile(renderer, summonPos, summonPos, motion.scale.x, PROJECTILE_TYPE_ID::ICICLE);
 				summonPos.x += 75.f;
-				createProjectile(renderer, summonPos, motion.scale.x, PROJECTILE_TYPE_ID::ICICLE);
+				createProjectile(renderer, summonPos, summonPos, motion.scale.x, PROJECTILE_TYPE_ID::ICICLE);
 				summonPos.x -= 150.f;
-				createProjectile(renderer, summonPos, motion.scale.x, PROJECTILE_TYPE_ID::ICICLE);
+				createProjectile(renderer, summonPos, summonPos, motion.scale.x, PROJECTILE_TYPE_ID::ICICLE);
 				deadly.chaseTimer = 1500;
 			}
 		}

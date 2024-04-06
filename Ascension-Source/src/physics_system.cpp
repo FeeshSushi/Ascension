@@ -426,10 +426,13 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 						if (registry.projectiles.has(entity) && !registry.projectiles.get(entity).landed) {
 							Projectile& proj = registry.projectiles.get(entity);
 							proj.timer = 2000;
+							if (proj.projType == PROJECTILE_TYPE_ID::HEART) proj.timer += 2000;
 							proj.landed = true;
-							GameManager& gm = registry.gameManagers.components[0];
-							gm.decoyPosition = registry.motions.get(entity).position;
-							gm.decoyTimer = 6000;
+							if (proj.decoy) {
+								GameManager& gm = registry.gameManagers.components[0];
+								gm.decoyPosition = registry.motions.get(entity).position;
+								gm.decoyTimer = 6000;
+							}
 						}
 					}
 					if (SATCollidesAt(entity, entity_j, { 0., vsp }) &&
