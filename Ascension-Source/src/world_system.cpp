@@ -238,8 +238,8 @@ void WorldSystem::initPlayer() {
 bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	GameManager& gameManager = registry.gameManagers.components[0];
 	gameManager.stealth = registry.stealth.has(registry.players.entities[0]);
-	
-	
+
+
 	// Handle left/right key releases
 	// There was a "bug" previously where if you press the right key while pressing the left key (or vice versa)
 	// The player would moonwalk for a brief period of time because keyboard callback can't detect the key release and key
@@ -260,7 +260,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 					}
 				);
 			}
-			playerCom.start_key_left_timer = false;			
+			playerCom.start_key_left_timer = false;
 		}
 		playerCom.key_left_release_timer += elapsed_ms_since_last_update;
 	}
@@ -283,7 +283,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 		playerCom.key_right_release_timer += elapsed_ms_since_last_update;
 	}
-	
+
 	// if you attack while holding down the right/left arrow keys, the key callbacks won't detect
 	// the pressing of the right/left keys afterwards and the player will moonwalk, this fixes that bug
 	if ((playerCom.key_right || playerCom.key_left) && !registry.attackAnimations.has(player) && !registry.attackUpAnimations.has(player)) {
@@ -291,10 +291,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			registry.runAnimations.insert(player, RunAnimation(10, 0));
 		}
 	}
-	
+
 	if (gameManager.enemiesInBattle.size() == 0) {
 		playerCom.in_battle = false;
-	} 
+	}
 	else {
 		playerCom.in_battle = true;
 	}
@@ -309,7 +309,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		if (Mix_Playing(0) == 0) {
 			Mix_PlayChannel(0, run_grass, -1);
 		}
-	} 
+	}
 	else {
 		Mix_HaltChannel(0);
 	}
@@ -317,13 +317,13 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	std::stringstream title_ss;
 
 	title_ss << gameManager.enemiesInBattle.size();
-	
+
 	glfwSetWindowTitle(window, title_ss.str().c_str());
-	
+
 
 	// Remove debug info from the last step
 	while (registry.debugComponents.entities.size() > 0)
-	    registry.remove_all_components_of(registry.debugComponents.entities.back());
+		registry.remove_all_components_of(registry.debugComponents.entities.back());
 
 	// Removing out of screen entities
 	auto& motions_registry = registry.motions;
@@ -331,32 +331,32 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// Remove entities that leave the screen on the left side
 	// Iterate backwards to be able to remove without unterfering with the next object to visit
 	// (the containers exchange the last element with the current)
-	for (int i = (int)motions_registry.components.size()-1; i>=0; --i) {
-	    Motion& motion = motions_registry.components[i];
+	for (int i = (int)motions_registry.components.size() - 1; i >= 0; --i) {
+		Motion& motion = motions_registry.components[i];
 		if (motion.position.x + abs(motion.scale.x) < 0.f) {
-			if(!registry.players.has(motions_registry.entities[i])) // don't remove the player
+			if (!registry.players.has(motions_registry.entities[i])) // don't remove the player
 				registry.remove_all_components_of(motions_registry.entities[i]);
 		}
 	}
 
 	// Processing the chicken state
 	assert(registry.screenStates.components.size() <= 1);
-    ScreenState &screen = registry.screenStates.components[0];
+	ScreenState& screen = registry.screenStates.components[0];
 
-    float min_counter_ms = 3000.f;
+	float min_counter_ms = 3000.f;
 	for (Entity entity : registry.deathTimers.entities) {
 		// progress timer
 		DeathTimer& counter = registry.deathTimers.get(entity);
 		counter.counter_ms -= elapsed_ms_since_last_update;
-		if(counter.counter_ms < min_counter_ms){
-		    min_counter_ms = counter.counter_ms;
+		if (counter.counter_ms < min_counter_ms) {
+			min_counter_ms = counter.counter_ms;
 		}
 
 		// restart the game once the death timer expired
 		if (counter.counter_ms < 0) {
 			registry.deathTimers.remove(entity);
 			screen.darken_screen_factor = 0;
-            restart_game();
+			restart_game();
 			return true;
 		}
 	}
@@ -374,9 +374,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		playerCom.dash_timer -= elapsed_ms_since_last_update;
 	}
 
-	Boss& boss = registry.boss.components[0];
-	if (boss.startTimer > 0) {
-		boss.startTimer -= elapsed_ms_since_last_update;
+	if (registry.boss.entities.size() > 0){
+		Boss& boss = registry.boss.components[0];
+		if (boss.startTimer > 0) {
+			boss.startTimer -= elapsed_ms_since_last_update;
+		}
 	}
 
 	for (Entity e : registry.basicTimers.entities) {

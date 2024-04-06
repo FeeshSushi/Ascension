@@ -609,6 +609,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 			break;
 		case ENEMY_TYPE_ID::GUARDSUMMON:
 			mob.moveSpeed = 200.f;
+			std::cout << "aaa" << std::endl;
 			registry.gravityEntities.emplace(entity);
 			registry.renderRequests.insert(
 				entity,

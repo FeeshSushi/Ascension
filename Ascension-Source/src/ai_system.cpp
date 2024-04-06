@@ -562,7 +562,7 @@ void AISystem::handleBossAI(Entity& entity, RenderSystem* renderer) {
 				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
 				summonPos.x = motion.position.x + 250.f;
 				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
-				summonPos.x = motion.position.x + 325.f;
+				summonPos.x += 125.f;
 				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
 				boss.summonCount = 4;
 			}
@@ -661,79 +661,6 @@ void AISystem::handleBossAI(Entity& entity, RenderSystem* renderer) {
 			}
 		}
 	}
-
-
-
-
-
-/*
-	if (deadly.state == ENEMY_STATE_ID::IDLE) {
-		if (deadly.attackTimer <= 0) {
-			int choose = rand() % 50;
-			std::cout << choose << std::endl;
-			if (choose > 40) { // 20% chance to summon guards
-				//std::cout << "SUMMON" << std::endl;
-				//deadly.state = ENEMY_STATE_ID::CHASE;
-				//deadly.chaseTimer = 2000;
-			}
-			else if (choose > 25) { // 40% chance to summon triple icicles
-				std::cout << "ICICLE" << std::endl; 
-				deadly.state = ENEMY_STATE_ID::ALERT;
-				deadly.alertTimer = 2000;
-			}
-			else { // 50% chance to shoot straight fireball
-				std::cout << "FIREBALL" << std::endl;
-				deadly.state = ENEMY_STATE_ID::EXTRA;
-				deadly.chaseTimer = 1000;
-			}
-		}
-	}
-	else if (deadly.state == ENEMY_STATE_ID::CHASE) {
-		if (deadly.chaseTimer <= 0) {
-			if (boss.summonCount <= 0) {
-				vec2 summonPos = { motion.position.x - 100.f, motion.position.y };
-				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
-				summonPos.x += 200.f;
-				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
-				boss.summonCount = 2;
-				deadly.attackTimer = 2000;
-				deadly.state = ENEMY_STATE_ID::IDLE;
-			}
-			else {
-				physics.targetVelocity.x = 0;
-				deadly.attackTimer = 2000;
-				deadly.state = ENEMY_STATE_ID::IDLE;
-			}
-		}
-	}
-	else if (deadly.state == ENEMY_STATE_ID::ALERT) {
-		if (deadly.alertTimer <= 0) {
-			vec2 summonPos = { motion.position.x - 100.f, motion.position.y - 100.f };
-			createProjectile(renderer, summonPos, -1.f, PROJECTILE_TYPE_ID::ICICLE);
-			summonPos = { summonPos.x - 100.f, summonPos.y - 50.f };
-			createProjectile(renderer, summonPos, -1.f, PROJECTILE_TYPE_ID::ICICLE);
-			summonPos = { summonPos.x - 100.f, summonPos.y - 50.f };
-			createProjectile(renderer, summonPos, -1.f, PROJECTILE_TYPE_ID::ICICLE);
-			deadly.attackTimer = 1200;
-			deadly.state = ENEMY_STATE_ID::IDLE;
-		}
-		else {
-			physics.targetVelocity.x = 0;
-		}
-	}
-	else if (deadly.state == ENEMY_STATE_ID::EXTRA) {
-		if (deadly.chaseTimer <= 0) {
-			vec2 summonPos = { motion.position.x - 100.f, motion.position.y };
-			createProjectile(renderer, summonPos, -1.f, PROJECTILE_TYPE_ID::FIREBALL);
-			deadly.attackTimer = 700;
-			deadly.state = ENEMY_STATE_ID::IDLE;
-		}
-		else {
-			physics.targetVelocity.x = 0;
-		}
-	}
-	*/
-
 
 	if (physics.velocity.x > 0) {
 		motion.scale = vec2(abs(motion.scale.x) * -1.f, abs(motion.scale.y));
