@@ -374,6 +374,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		playerCom.dash_timer -= elapsed_ms_since_last_update;
 	}
 
+	Boss& boss = registry.boss.components[0];
+	if (boss.startTimer > 0) {
+		boss.startTimer -= elapsed_ms_since_last_update;
+	}
+
 	for (Entity e : registry.basicTimers.entities) {
 		BasicTimer& timer = registry.basicTimers.get(e);
 		if (timer.counter_ms > 0) {
@@ -1312,7 +1317,7 @@ void WorldSystem::handle_collisions() {
 		}
 
 		// checking enemy collisions with sword
-		if (registry.deadlys.has(entity)) {
+		if (registry.deadlys.has(entity) && !registry.boss.has(entity)) {
 			if (registry.dmgTimers.has(entity_other)) {
 				Deadly& enemy = registry.deadlys.get(entity);
 				Physics& physics = registry.physicsObjs.get(entity);
@@ -1336,6 +1341,35 @@ void WorldSystem::handle_collisions() {
 							registry.remove_all_components_of(entity);
 						}
 						//std::cout << "Enemy health is currently: " << enemy.health << std::endl;
+					}
+				}
+			}
+			if (registry.projectiles.has(entity_other)) {
+				Projectile& proj = registry.projectiles.get(entity_other);
+				if (!proj.decoy) {
+					Deadly& enemy = registry.deadlys.get(entity);
+					Physics& physics = registry.physicsObjs.get(entity);
+					if (!registry.invincibilityTimers.has(entity)) {
+						if (enemy.health > 0) {
+							// decrement hp and knock back
+							registry.invincibilityTimers.insert(entity, InvincibilityTimer(500, 4));
+							physics.velocity.x = (physics.velocity.x > 0) ? -1000 : 1000;
+							enemy.hurt = true;
+							enemy.health--;
+							// if enemy hp is 0 we delete it
+							if (enemy.health <= 0) {
+								if (gm.enemiesInBattle.size() == 1 && gm.musicTimer <= 0) {
+									gm.musicTimer = 2000;
+								}
+								gm.enemiesInBattle.erase(entity);
+								if (enemy.type == ENEMY_TYPE_ID::GUARDSUMMON) {
+									Boss& boss = registry.boss.components[0];
+									boss.summonCount--;
+								}
+								registry.remove_all_components_of(entity);
+							}
+							//std::cout << "Enemy health is currently: " << enemy.health << std::endl;
+						}
 					}
 				}
 			}
@@ -1491,7 +1525,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 	}
 
-	if (action == GLFW_RELEASE && (key == GLFW_KEY_DOWN || key == GLFW_KEY_C)) {
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_C)) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			registry.invincibilityTimers.remove(player);
 			Player& playerComp = registry.players.get(player);

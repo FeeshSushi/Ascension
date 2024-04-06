@@ -588,7 +588,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 					TEXTURE_ASSET_ID::ENEMY,
 					EFFECT_ASSET_ID::TEXTURED,
 					GEOMETRY_BUFFER_ID::SPRITE
-				}
+				} 
 			);
 			break;
 		case ENEMY_TYPE_ID::GUARD:
@@ -607,8 +607,19 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 				}
 			);
 			break;
-		case ENEMY_TYPE_ID::BOSS:
+		case ENEMY_TYPE_ID::GUARDSUMMON:
+			mob.moveSpeed = 200.f;
 			registry.gravityEntities.emplace(entity);
+			registry.renderRequests.insert(
+				entity,
+				{
+					TEXTURE_ASSET_ID::APPLE,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				}
+			);
+			break;
+		case ENEMY_TYPE_ID::BOSS:
 			registry.boss.emplace(entity);
 			registry.renderRequests.insert(
 				entity,
@@ -704,6 +715,7 @@ Entity createProjectile(RenderSystem* renderer, vec2 pos, float hdir, PROJECTILE
 			if (hdir > 0) physics.velocity = { 1250.f, -750.f };
 			if (hdir < 0) physics.velocity = { -1250.f, -750.f };
 			projectile.enemy = false;
+			projectile.decoy = true;
 			registry.gravityEntities.emplace(entity);
 			registry.renderRequests.insert(
 				entity,
@@ -714,8 +726,7 @@ Entity createProjectile(RenderSystem* renderer, vec2 pos, float hdir, PROJECTILE
 			break;
 		case PROJECTILE_TYPE_ID::FIREBALL:
 			motion.scale = { 70, 70 };
-			if (hdir > 0) physics.velocity = { 350.f, 0.f };
-			if (hdir < 0) physics.velocity = { -350.f, 0.f };
+			physics.velocity = { 0.f, 250.f };
 			physics.airDrag = 0;
 			projectile.enemy = true;
 			registry.basicTimers.emplace(entity);
@@ -728,8 +739,10 @@ Entity createProjectile(RenderSystem* renderer, vec2 pos, float hdir, PROJECTILE
 			break;
 		case PROJECTILE_TYPE_ID::ICICLE:
 			motion.scale = { 40, 40 };
+			if (hdir > 0) physics.velocity = { 100.f, 200.f };
+			if (hdir < 0) physics.velocity = { 100.f, 200.f };
 			projectile.enemy = true;
-			registry.gravityEntities.emplace(entity);
+			physics.airDrag = 0;
 			registry.renderRequests.insert(
 				entity,
 				{ TEXTURE_ASSET_ID::BLUEBERRY,

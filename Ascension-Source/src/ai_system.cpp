@@ -536,24 +536,145 @@ void AISystem::handleBossAI(Entity& entity, RenderSystem* renderer) {
 	float dist = glm::length(distVector);
 	vec2 dir = distVector / dist;
 
-	// ATTACKS:
-	// - summon 2 Guard mobs (happen rarely), use chaseTimer && CHASE
-	// - Shoot 3 icicles from the sky downwards, use alertTimer && ALERT
-	// - Shoot fireball in a straight line (most common), use EXTRA
 	/*
-	Each attack uses a rotation of the attacktimer. When attack timer hits 0, chooses one of three attacks.
-	Each attack should increment attacktimer differently.
+		BOSS FIGHT:
+		4 Waves of Guards. Will constantly shoot projectiles at the player that will also hurt guards.
+		Wave 1: IDLE
+			- 4 Guards spawn. Boss will not shoot anything yet.
+		Wave 2: ALERT
+			- 6 Guards spawn. Boss will start shooting fireballs.
+		Wave 3: CHASE
+			- 4 Guards spawn. Boss will also start raining icicles.
+		Wave 4: EXTRA
+			- 2 Guards spawn. Boss will speed up magic.
 	*/
 
-	
+	if (deadly.state == ENEMY_STATE_ID::IDLE) {
+		if (boss.startTimer > 0) {
+			// some kind of mana chargin animation?
+		}
+		else {
+			if (boss.summonCount < 0) {
+				vec2 summonPos = {motion.position.x, motion.position.y };
+				summonPos.x = motion.position.x - 325.f;
+				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPos.x = motion.position.x - 250.f;
+				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPos.x = motion.position.x + 250.f;
+				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPos.x = motion.position.x + 325.f;
+				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				boss.summonCount = 4;
+			}
+			if (boss.summonCount == 0) {
+				boss.summonCount = 6;
+				deadly.state = ENEMY_STATE_ID::ALERT;
+				deadly.alertTimer = 4000;
+
+				vec2 summonPos = { motion.position.x, motion.position.y };
+				summonPos.x = motion.position.x - 400.f;
+				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPos.x = motion.position.x - 325.f;
+				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPos.x = motion.position.x - 250.f;
+				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPos.x = motion.position.x + 250.f;
+				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPos.x = motion.position.x + 325.f;
+				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+				summonPos.x = motion.position.x + 400.f;
+				createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+			}
+		}
+	}
+	else if (deadly.state == ENEMY_STATE_ID::ALERT) {
+		if (boss.summonCount == 0) {
+			boss.summonCount = 4;
+			deadly.state = ENEMY_STATE_ID::CHASE;
+			deadly.alertTimer = 4000;
+			deadly.chaseTimer = 7000;
+			vec2 summonPos = { motion.position.x, motion.position.y };
+			summonPos.x = motion.position.x - 325.f;
+			createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+			summonPos.x = motion.position.x - 250.f;
+			createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+			summonPos.x = motion.position.x + 250.f;
+			createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+			summonPos.x = motion.position.x + 325.f;
+			createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+		}
+		else {
+			if (deadly.alertTimer <= 0) {
+				vec2 summonPos = { registry.motions.get(player).position.x,  0};
+				createProjectile(renderer, summonPos, -1.f, PROJECTILE_TYPE_ID::FIREBALL);
+				deadly.alertTimer = 2000;
+			}
+		}
+	}
+	else if (deadly.state == ENEMY_STATE_ID::CHASE) {
+		if (boss.summonCount == 0) {
+			boss.summonCount = 2;
+			deadly.state = ENEMY_STATE_ID::EXTRA;
+			deadly.alertTimer = 2000;
+			deadly.chaseTimer = 4000;
+			vec2 summonPos = { motion.position.x, motion.position.y };
+			summonPos.x = motion.position.x - 325.f;
+			createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+			summonPos.x = motion.position.x + 325.f;
+			createEnemy(renderer, summonPos, ENEMY_TYPE_ID::GUARDSUMMON);
+		}
+		else {
+			if (deadly.alertTimer <= 0) {
+				vec2 summonPos = { registry.motions.get(player).position.x,  0 };
+				createProjectile(renderer, summonPos, -1.f, PROJECTILE_TYPE_ID::FIREBALL);
+				deadly.alertTimer = 2000;
+			}
+			if (deadly.chaseTimer <= 0) {
+				vec2 summonPos = { registry.motions.get(player).position.x,  0 };
+				createProjectile(renderer, summonPos, motion.scale.x, PROJECTILE_TYPE_ID::ICICLE);
+				summonPos.x += 75.f;
+				createProjectile(renderer, summonPos, motion.scale.x, PROJECTILE_TYPE_ID::ICICLE);
+				summonPos.x -= 150.f;
+				createProjectile(renderer, summonPos, motion.scale.x, PROJECTILE_TYPE_ID::ICICLE);
+				deadly.chaseTimer = 3000;
+			}
+		}
+	}
+	else if (deadly.state == ENEMY_STATE_ID::EXTRA) {
+		if (boss.summonCount == 0) {
+			// DEAD
+		}
+		else {
+			if (deadly.alertTimer <= 0) {
+				vec2 summonPos = { registry.motions.get(player).position.x,  0 };
+				createProjectile(renderer, summonPos, -1.f, PROJECTILE_TYPE_ID::FIREBALL);
+				deadly.alertTimer = 1000;
+			}
+			if (deadly.chaseTimer <= 0) {
+				vec2 summonPos = { registry.motions.get(player).position.x,  0 };
+				createProjectile(renderer, summonPos, motion.scale.x, PROJECTILE_TYPE_ID::ICICLE);
+				summonPos.x += 75.f;
+				createProjectile(renderer, summonPos, motion.scale.x, PROJECTILE_TYPE_ID::ICICLE);
+				summonPos.x -= 150.f;
+				createProjectile(renderer, summonPos, motion.scale.x, PROJECTILE_TYPE_ID::ICICLE);
+				deadly.chaseTimer = 1500;
+			}
+		}
+	}
+
+
+
+
+
+/*
 	if (deadly.state == ENEMY_STATE_ID::IDLE) {
 		if (deadly.attackTimer <= 0) {
 			int choose = rand() % 50;
 			std::cout << choose << std::endl;
 			if (choose > 40) { // 20% chance to summon guards
-				std::cout << "SUMMON" << std::endl;
-				deadly.state = ENEMY_STATE_ID::CHASE;
-				deadly.chaseTimer = 2000;
+				//std::cout << "SUMMON" << std::endl;
+				//deadly.state = ENEMY_STATE_ID::CHASE;
+				//deadly.chaseTimer = 2000;
 			}
 			else if (choose > 25) { // 40% chance to summon triple icicles
 				std::cout << "ICICLE" << std::endl; 
@@ -611,7 +732,7 @@ void AISystem::handleBossAI(Entity& entity, RenderSystem* renderer) {
 			physics.targetVelocity.x = 0;
 		}
 	}
-	
+	*/
 
 
 	if (physics.velocity.x > 0) {

@@ -109,7 +109,10 @@ struct Patrol
 
 struct Boss
 {
-	int summonCount = 0;
+	int wave;
+	int summonCount = -1;
+
+	float startTimer = 2000;
 };
  
 
@@ -362,7 +365,9 @@ struct Mob {
 
 struct Projectile {
 	PROJECTILE_TYPE_ID projType;
+	vec2 target = { 0, 0 };
 	bool enemy = false;
+	bool decoy = false;
 	bool landed = false;
 	float timer;
 };
