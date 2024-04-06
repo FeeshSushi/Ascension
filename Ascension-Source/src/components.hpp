@@ -49,12 +49,13 @@ struct GameManager
 struct Player
 {
 	// KEY CONTROLS
-	bool key_right, key_left, key_jump, key_down;
+	bool key_right, key_left, key_jump, key_down, key_dash;
 	float key_right_release_timer = 0;
 	float key_left_release_timer = 0;
 	bool start_key_right_timer = false;
 	bool start_key_left_timer = false;
 	bool key_interact, key_decline;
+	float dash_timer;
 
 	// STATES
 	bool in_battle = false;

@@ -370,6 +370,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		gameManager.decoyTimer -= elapsed_ms_since_last_update;
 	}
 
+	if (playerCom.dash_timer > 0) {
+		playerCom.dash_timer -= elapsed_ms_since_last_update;
+	}
+
 	for (Entity e : registry.basicTimers.entities) {
 		BasicTimer& timer = registry.basicTimers.get(e);
 		if (timer.counter_ms > 0) {
@@ -379,6 +383,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			registry.remove_all_components_of(e);
 		}
 	}
+
 
 	for (Entity e : registry.patrols.entities) {
 		Patrol& patrol = registry.patrols.get(e);
@@ -1485,6 +1490,16 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			playerComp.key_down = false;
 		}
 	}
+
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_DOWN || key == GLFW_KEY_C)) {
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			registry.invincibilityTimers.remove(player);
+			Player& playerComp = registry.players.get(player);
+			playerComp.dash_timer = 300;
+			registry.invincibilityTimers.insert(player, InvincibilityTimer(300, 0));
+		}
+	}
+
 	// setting upwards attack if 'w' or up pressed
 	if (action == GLFW_PRESS && (key == GLFW_KEY_UP || key == GLFW_KEY_W)) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
