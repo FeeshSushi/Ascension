@@ -748,6 +748,9 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 				else if (c == '7' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::GUARD);
 				}
+				else if (c == '8' && loadFromNew) {
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::GUARDCAPTAIN);
+				}
 				else if (c == 'V' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::BOSS);
 				}

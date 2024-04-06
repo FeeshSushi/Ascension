@@ -14,6 +14,7 @@ public:
 	void handleBirdAI(Entity& entity, RenderSystem* renderer);
 	void handleDiveBirdAI(Entity& entity);
 	void handleGuardAI(Entity& entity);
+	void handleGuardCaptainAI(Entity& entity);
 	void handleGuardSummonAI(Entity& entity);
 	void handleBossAI(Entity& entity, RenderSystem* renderer);
 

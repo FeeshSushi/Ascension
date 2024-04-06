@@ -947,7 +947,8 @@ enum class ENEMY_TYPE_ID {
 	DIVE_BIRDO = 2,
 	GUARD = 3,
 	GUARDSUMMON = 4,
-	BOSS = 5,
+	GUARDCAPTAIN = 5,
+	BOSS = 6,
 	ENEMY_TYPE_COUNT = BOSS + 1
 };
 const int enemy_type_count = (int)ENEMY_TYPE_ID::ENEMY_TYPE_COUNT;
