@@ -228,6 +228,7 @@ struct AttackUpAnimation {
 	};
 };
 
+
 // invisible things that show up only in debug mode
 struct Invisible
 {
@@ -862,7 +863,22 @@ enum class TEXTURE_ASSET_ID {
 	VENUS = APOTHECARY + 1,
 	ROPE = VENUS + 1,
 
-	TEXTURE_COUNT = ROPE + 1
+	EVIL_BIRD_FLY_1 = ROPE + 1,
+	EVIL_BIRD_FLY_2 = EVIL_BIRD_FLY_1 + 1,
+	EVIL_BIRD_FLY_3 = EVIL_BIRD_FLY_2 + 1,
+	EVIL_BIRD_FLY_4 = EVIL_BIRD_FLY_3 + 1,
+	EVIL_BIRD_FLY_5 = EVIL_BIRD_FLY_4 + 1,
+	EVIL_BIRD_FLY_6 = EVIL_BIRD_FLY_5 + 1,
+	EVIL_BIRD_FLY_7 = EVIL_BIRD_FLY_6 + 1,
+	EVIL_BIRD_FLY_8 = EVIL_BIRD_FLY_7 + 1,
+	EVIL_BIRD_FLY_9 = EVIL_BIRD_FLY_8 + 1,
+	EVIL_BIRD_FLY_10 = EVIL_BIRD_FLY_9 + 1,
+	EVIL_BIRD_FLY_11 = EVIL_BIRD_FLY_10 + 1,
+	EVIL_BIRD_FLY_12 = EVIL_BIRD_FLY_11 + 1,
+
+	EVIL_BIRD_EGG = EVIL_BIRD_FLY_12 + 1,
+
+	TEXTURE_COUNT = EVIL_BIRD_EGG + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -966,6 +982,22 @@ const std::vector<TEXTURE_ASSET_ID> itemSparkleFrames{
 	TEXTURE_ASSET_ID::SPARKLE_13
 };
 
+const std::vector<TEXTURE_ASSET_ID> evilBirdFlyFrames{
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_1,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_2,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_3,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_4,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_5,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_6,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_7,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_8,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_9,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_10,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_11,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_12,
+};
+
+
 const std::vector< std::vector<TEXTURE_ASSET_ID>> allAnimationsVector{
 	//when initializing an animation component for an entity, make sure the vector number corresponds
 	// to the index here
@@ -977,7 +1009,8 @@ const std::vector< std::vector<TEXTURE_ASSET_ID>> allAnimationsVector{
 	playerAttackFrames,
 	playerAttackUpFrames,
 	attackSlashFrames,
-	itemSparkleFrames
+	itemSparkleFrames,
+	evilBirdFlyFrames
 };
 
 enum class EFFECT_ASSET_ID {

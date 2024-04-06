@@ -16,6 +16,8 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 		DeathAnimation& deathAnimation = deathAnimationContainer.get(entity);
 
 		if (deathAnimation.currTime >= deathAnimation.frameSpeed) {
+			//RenderRequest& request = renderRequestsContainer.get(entity);
+			//request.used_texture = allAnimationsVector[deathAnimation.runFrameVectorIndex][deathAnimation.currentFrame];
 			renderRequestsContainer.remove(entity);
 			renderRequestsContainer.insert(entity, {
 				allAnimationsVector[deathAnimation.runFrameVectorIndex][deathAnimation.currentFrame],
@@ -41,6 +43,8 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 		AttackAnimation& attackAnimation = attackAnimationContainer.get(entity);
 		Motion& player_motion = registry.motions.get(registry.players.entities[0]);
 		if (attackAnimation.currTime >= attackAnimation.frameSpeed) {
+			//RenderRequest& request = renderRequestsContainer.get(entity);
+			//request.used_texture = allAnimationsVector[attackAnimation.animationVectorIndex][attackAnimation.currentFrame];
 			renderRequestsContainer.remove(entity);
 			renderRequestsContainer.insert(entity, {
 				allAnimationsVector[attackAnimation.animationVectorIndex][attackAnimation.currentFrame],
@@ -94,6 +98,8 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 	for (Entity entity : attackUpAnimationContainer.entities) {
 		AttackUpAnimation& attackUpAnimation = attackUpAnimationContainer.get(entity);
 		if (attackUpAnimation.currTime >= attackUpAnimation.frameSpeed) {
+			//RenderRequest& request = renderRequestsContainer.get(entity);
+			//request.used_texture = allAnimationsVector[attackUpAnimation.runFrameVectorIndex][attackUpAnimation.currentFrame];
 			renderRequestsContainer.remove(entity);
 			renderRequestsContainer.insert(entity, {
 				allAnimationsVector[attackUpAnimation.runFrameVectorIndex][attackUpAnimation.currentFrame],
@@ -142,6 +148,8 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 	for (Entity entity : slashAnimations.entities) {
 		SlashAnimation& slashAnimation = slashAnimations.get(entity);
 		if (slashAnimation.currTime >= slashAnimation.frameSpeed) {
+			/*RenderRequest& request = renderRequestsContainer.get(entity);
+			request.used_texture = allAnimationsVector[slashAnimation.runFrameVectorIndex][slashAnimation.currentFrame];*/
 			renderRequestsContainer.remove(entity);
 			renderRequestsContainer.insert(entity, {
 				allAnimationsVector[slashAnimation.runFrameVectorIndex][slashAnimation.currentFrame],
@@ -164,59 +172,58 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 		}
 	}
 
-	for (Entity entity : jumpUpAnimationContainer.entities) {
-		JumpUpAnimation& jumpUpAnimation = jumpUpAnimationContainer.get(entity);
-		if (jumpUpAnimation.currTime >= jumpUpAnimation.frameSpeed) {
-			/*std::cout << "current frame: " << runAnimation.currentFrame << std::endl;*/
-			renderRequestsContainer.remove(entity);
-			renderRequestsContainer.insert(entity, {
-				allAnimationsVector[jumpUpAnimation.runFrameVectorIndex][jumpUpAnimation.currentFrame],
-							EFFECT_ASSET_ID::TEXTURED,
-							GEOMETRY_BUFFER_ID::SPRITE
-				});
+	//for (Entity entity : jumpUpAnimationContainer.entities) {
+	//	JumpUpAnimation& jumpUpAnimation = jumpUpAnimationContainer.get(entity);
+	//	if (jumpUpAnimation.currTime >= jumpUpAnimation.frameSpeed) {
+	//		RenderRequest& request = renderRequestsContainer.get(entity);
+	//		request.used_texture = allAnimationsVector[jumpUpAnimation.runFrameVectorIndex][jumpUpAnimation.currentFrame];
+	//		/*std::cout << "current frame: " << runAnimation.currentFrame << std::endl;*/
+	//		/*renderRequestsContainer.remove(entity);
+	//		renderRequestsContainer.insert(entity, {
+	//			allAnimationsVector[jumpUpAnimation.runFrameVectorIndex][jumpUpAnimation.currentFrame],
+	//						EFFECT_ASSET_ID::TEXTURED,
+	//						GEOMETRY_BUFFER_ID::SPRITE
+	//			});*/
 
-			if (jumpUpAnimation.currentFrame + 1 >= jumpUpAnimation.numFrames) {
-				jumpUpAnimation.currentFrame = 0;
-			}
-			else {
-				jumpUpAnimation.currentFrame++;
-			}
-			jumpUpAnimation.currTime = 0;
-			if (registry.physicsObjs.get(entity).inAir) {
-				std::cout << "in air in frame " << jumpUpAnimation.currentFrame << std::endl;
-			}
-			else {
-				std::cout << "not in air in frame " << jumpUpAnimation.currentFrame << std::endl;
+	//		if (jumpUpAnimation.currentFrame + 1 >= jumpUpAnimation.numFrames) {
+	//			jumpUpAnimation.currentFrame = 0;
+	//		}
+	//		else {
+	//			jumpUpAnimation.currentFrame++;
+	//		}
+	//		jumpUpAnimation.currTime = 0;
+	//	}
+	//	else {
+	//		jumpUpAnimation.currTime += elapsed_ms;
+	//	}
+	//}
 
-			}
-		}
-		else {
-			jumpUpAnimation.currTime += elapsed_ms;
-		}
-	}
+	//for (Entity entity : runAnimationContainer.entities) {
+	//	RunAnimation& runAnimation = runAnimationContainer.get(entity);
+	//	if (runAnimation.currTime >= runAnimation.frameSpeed) {
+	//		RenderRequest& request = renderRequestsContainer.get(entity);
+	//		request.used_texture = allAnimationsVector[runAnimation.runFrameVectorIndex][runAnimation.currentFrame];
+	//		/*renderRequestsContainer.remove(entity);
+	//		renderRequestsContainer.insert(entity, {
+	//			allAnimationsVector[runAnimation.runFrameVectorIndex][runAnimation.currentFrame],
+	//			EFFECT_ASSET_ID::TEXTURED,
+	//			GEOMETRY_BUFFER_ID::SPRITE
+	//			});*/
 
-	for (Entity entity : runAnimationContainer.entities) {
-		RunAnimation& runAnimation = runAnimationContainer.get(entity);
-		if (runAnimation.currTime >= runAnimation.frameSpeed) {
-			renderRequestsContainer.remove(entity);
-			renderRequestsContainer.insert(entity, {
-				allAnimationsVector[runAnimation.runFrameVectorIndex][runAnimation.currentFrame],
-				EFFECT_ASSET_ID::TEXTURED,
-				GEOMETRY_BUFFER_ID::SPRITE
-				});
+	//		if (runAnimation.currentFrame + 1 >= runAnimation.numFrames) {
+	//			runAnimation.currentFrame = 0;
+	//		}
+	//		else {
+	//			runAnimation.currentFrame++;
+	//		}
+	//		runAnimation.currTime = 0;
+	//	}
+	//	else {
+	//		runAnimation.currTime += elapsed_ms;
+	//	}
+	//}
 
-			if (runAnimation.currentFrame + 1 >= runAnimation.numFrames) {
-				runAnimation.currentFrame = 0;
-			}
-			else {
-				runAnimation.currentFrame++;
-			}
-			runAnimation.currTime = 0;
-		}
-		else {
-			runAnimation.currTime += elapsed_ms;
-		}
-	}
+	handleRunAnimation(elapsed_ms, renderer, runAnimationContainer, renderRequestsContainer);
 
 	handleSparkleAnimation(elapsed_ms, renderer, sparkleAnimationContainer, renderRequestsContainer);
 }
@@ -233,6 +240,8 @@ void AnimationSystem::handleSparkleAnimation(float elapsed_ms, RenderSystem& ren
 		}
 		else {
 			if (sparkleAnimation.currTime >= sparkleAnimation.frameSpeed) {
+				//RenderRequest& request = renderRequestsContainer.get(entity);
+				//request.used_texture = allAnimationsVector[sparkleAnimation.animationVectorIndex][sparkleAnimation.currentFrame];
 				renderRequestsContainer.remove(entity);
 				renderRequestsContainer.insert(entity, {
 					allAnimationsVector[sparkleAnimation.animationVectorIndex][sparkleAnimation.currentFrame],
@@ -252,6 +261,33 @@ void AnimationSystem::handleSparkleAnimation(float elapsed_ms, RenderSystem& ren
 			else {
 				sparkleAnimation.currTime += elapsed_ms;
 			}
+		}
+	}
+}
+
+void AnimationSystem::handleRunAnimation(float elapsed_ms, RenderSystem& renderer, ComponentContainer<RunAnimation>& runAnimationContainer, ComponentContainer<RenderRequest>& renderRequestsContainer) {
+	for (Entity entity : runAnimationContainer.entities) {
+		RunAnimation& runAnimation = runAnimationContainer.get(entity);
+		if (runAnimation.currTime >= runAnimation.frameSpeed) {
+			//RenderRequest& request = renderRequestsContainer.get(entity);
+			//request.used_texture = allAnimationsVector[runAnimation.runFrameVectorIndex][runAnimation.currentFrame];
+			renderRequestsContainer.remove(entity);
+			renderRequestsContainer.insert(entity, {
+				allAnimationsVector[runAnimation.runFrameVectorIndex][runAnimation.currentFrame],
+				EFFECT_ASSET_ID::TEXTURED,
+				GEOMETRY_BUFFER_ID::SPRITE
+				});
+
+			if (runAnimation.currentFrame + 1 >= runAnimation.numFrames) {
+				runAnimation.currentFrame = 0;
+			}
+			else {
+				runAnimation.currentFrame++;
+			}
+			runAnimation.currTime = 0;
+		}
+		else {
+			runAnimation.currTime += elapsed_ms;
 		}
 	}
 }

@@ -174,7 +174,22 @@ class RenderSystem {
 			textures_path("leo.png"),
 			textures_path("apothecary.png"),
 			textures_path("venus.png"),
-			textures_path("rope.png")
+			textures_path("rope.png"),
+
+			evil_bird_fly_textures_path("Evil_Bird_1.png"),
+			evil_bird_fly_textures_path("Evil_Bird_2.png"),
+			evil_bird_fly_textures_path("Evil_Bird_3.png"),
+			evil_bird_fly_textures_path("Evil_Bird_4.png"),
+			evil_bird_fly_textures_path("Evil_Bird_5.png"),
+			evil_bird_fly_textures_path("Evil_Bird_6.png"),
+			evil_bird_fly_textures_path("Evil_Bird_7.png"),
+			evil_bird_fly_textures_path("Evil_Bird_8.png"),
+			evil_bird_fly_textures_path("Evil_Bird_9.png"),
+			evil_bird_fly_textures_path("Evil_Bird_10.png"),
+			evil_bird_fly_textures_path("Evil_Bird_11.png"),
+			evil_bird_fly_textures_path("Evil_Bird_12.png"),
+
+			textures_path("egg.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
