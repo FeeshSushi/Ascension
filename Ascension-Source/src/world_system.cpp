@@ -1458,8 +1458,10 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 					if (branch.size() <= 0) break;
 					dStage.autoTrigger = false;
 					gm.dialogueText = branch[speaker.complexLine].text;
-					if (branch[speaker.complexLine].playerSpeaking) {
+					if (branch[speaker.complexLine].line_speaker == LINE_SPEAKER::PLAYER) {
 						gm.speakerName = "Selene";
+					} else if (branch[speaker.complexLine].line_speaker == LINE_SPEAKER::WORLD) {
+						gm.speakerName = "";
 					} else {
 						gm.speakerName = speaker.name;
 					}
@@ -1751,7 +1753,8 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	// MAP
 
 	if (action == GLFW_RELEASE && key == GLFW_KEY_M) {
-		if (gameManager.state != GAME_STATE::MAP) {
+		QuestManager& qm = registry.questmanagers.components[0];
+		if (gameManager.state != GAME_STATE::MAP && qm.conditions[(int) ITEM_CONDITION_ID::MAP] > 0) {
 			gameManager.state = GAME_STATE::MAP;
 			std::cout << "State changed to map" << std::endl;
 		}
@@ -1991,10 +1994,13 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_PRESS && key == GLFW_KEY_X) {
 		Player& playerComp = registry.players.get(player);
 		Physics& playerPhys = registry.physicsObjs.get(player);
+		QuestManager& qm = registry.questmanagers.components[0];
 		playerComp.key_summon = true;
-		if (!playerPhys.inAir /*&& other condition met*/) {
+		if (!playerPhys.inAir && qm.conditions[(int) ITEM_CONDITION_ID::RING] > 0/*&& other condition met*/) {
 			if (!playerComp.is_summoning) {
-				createSummonable(renderer, registry.motions.get(player).position + vec2({0., 32.}) );
+				vec2 createPos = registry.motions.get(player).position + {0., 32.};
+				createSummonable(renderer, createPos );
+				emitParticles(createPos, 15, 300, 6, { .3f, .3f, .3f });
 			} else {
 				auto& summonable_registry = registry.summonables;
 				for (uint i = 0; i < summonable_registry.size(); i++) {
