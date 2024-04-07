@@ -594,4 +594,20 @@ void PhysicsSystem::step(float elapsed_ms)
 			draw_hitbox(m, get_bounding_box(registry.motions.get(m)));
 		}
 	}
+
+	// update player's last position
+	Entity& pEnt = registry.players.entities[0];
+	Player& player = registry.players.get(pEnt);
+	Motion& pMotion = registry.motions.get(pEnt);
+
+	if (!registry.physicsObjs.get(pEnt).inAir) {
+		player.landTime += elapsed_ms;
+		if (player.landTime >= player.landTimer) {
+			player.savedPosition = player.lastPosition;
+			player.lastPosition = pMotion.position;
+			player.landTime = 0;
+		}
+	} else {
+		player.landTime = 0;
+	}
 }

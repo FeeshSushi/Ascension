@@ -43,8 +43,8 @@ inline std::string level_path(const std::string& name) { return data_path() + "/
 inline std::string save_path(const std::string& name) { return data_path() + "/save_data/" + std::string(name); };
 inline std::string font_path(const std::string& name) { return data_path() + "/fonts/" + std::string(name); };
 
-const int window_width_px = 1920; 
-const int window_height_px = 1080;
+const int window_width_px = 1280; 
+const int window_height_px = 720;
  
 #ifndef M_PI
 #define M_PI 3.14159265358979323846f

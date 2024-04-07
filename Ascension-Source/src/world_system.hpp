@@ -63,6 +63,7 @@ private:
 	void on_mouse_click(int button, int action, int mods);
 
 	// restart level
+	void init_game();
 	void restart_game();
 	void transitionLevel(Transition& t);
 

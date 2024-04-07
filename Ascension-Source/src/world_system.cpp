@@ -203,6 +203,7 @@ void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 
 	initPlayer();
 	gameManager = createGameManager();
+	saveData.init();
 	registry.gameManagers.get(gameManager).currentLevel = LEVEL_INDEX::CABIN;
 	json data = saveData.getGameData();
 	if (data.find("current_level") != data.end()) {
@@ -210,7 +211,7 @@ void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 		
 	}
 
-	restart_game();
+	init_game();
 
 	if(data.contains("player")){
 		json playerData = data["player"];
@@ -706,10 +707,22 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	//}
 	
 	if (registry.motions.get(player).position.y > gameManager.bounds.y + 256.) {
-		registry.players.get(player).health = 0;
+		Player& playerComp = registry.players.get(player);
+		Motion& pMotion = registry.motions.get(player);
+		
 		if (!registry.deathTimers.has(player)) {
-			registry.deathTimers.emplace(player);
-			Mix_PlayChannel(-1, chicken_dead_sound, 0);
+			playerComp.health -= 1;
+
+			if (playerComp.health <= 0) {
+				playerComp.health = 0;
+				registry.deathTimers.emplace(player);
+				Mix_PlayChannel(-1, chicken_dead_sound, 0);
+			} else {
+				pMotion.position = playerComp.savedPosition;
+				if (!registry.invincibilityTimers.has(player)) {
+					registry.invincibilityTimers.insert(player, InvincibilityTimer(800, 6));
+				}
+			}
 		}
 	}
 
@@ -763,8 +776,6 @@ void WorldSystem::checkQuests(bool canComplete, int curQuest) {
 					qm.conditions[(int)it->first] += it->second;
 				}
 
-				// unlock new quests
-
 				for (int nq : tq.childQuests) {
 					Quest openQuest = *questRegistry.quest_list[nq];
 					std::cout << "New quest unlocked: " << openQuest.name << std::endl;
@@ -801,6 +812,10 @@ void WorldSystem::checkQuests(bool canComplete, int curQuest) {
 		// if the quest is open, close it
 		if ( (it = std::find(qm.openQuests.begin(), qm.openQuests.end(), qtc)) != qm.openQuests.end() ) {
 			qm.openQuests.erase(it);
+			// unlock new quests
+			if ((QUEST_INDEX) qtc == QUEST_INDEX::GATHER_FRUITS) {
+				saveData.setSpawn();
+			}
 		}
 	}
 
@@ -1005,6 +1020,15 @@ void WorldSystem::loadLevel(Level& level, LEVEL_INDEX li) {
 			int enemyType = enemy["type"];
 			createEnemy(renderer, pos, (ENEMY_TYPE_ID) enemyType);
 		}
+		for (json breakable : thisLevel["breakables"]) {
+			vec2 pos = { breakable["position"]["x"], breakable["position"]["y"] };
+			vec2 scale = { breakable["scale"]["x"], breakable["scale"]["y"] };
+			createBreakable(renderer, 
+				pos, 
+				scale,
+				(TEXTURE_ASSET_ID) breakable["sprite"],
+				(int) breakable["hp"]);
+		}
 	}
 
 	// load transitions
@@ -1088,17 +1112,9 @@ void WorldSystem::loadLevel(string filepath) {
 }
 
 // Reset the world state to its initial state
-void WorldSystem::restart_game() {
-	/*
-	* 
-	gameManager = createGameManager();
-	registry.gameManagers.get(gameManager).currentLevel = LEVEL_INDEX::CABIN;
+void WorldSystem::init_game() {
 	json data = saveData.getGameData();
 
-	restart_game();
-	*/
-	json data = saveData.getRespawnData();
-	saveData.setGameData(data);
 	if (data.find("current_level") != data.end()) {
 		registry.gameManagers.get(gameManager).currentLevel = (LEVEL_INDEX)data["current_level"];
 	}
@@ -1142,6 +1158,105 @@ void WorldSystem::restart_game() {
 			GEOMETRY_BUFFER_ID::SPRITE
 		}
 	);
+	
+	LEVEL_INDEX li = registry.gameManagers.get(gameManager).currentLevel;
+	Level& levelToLoad = *levels.level_list[(int) li];
+
+	registry.motions.get(player).position = levelToLoad.startPos;
+	registry.players.get(player).is_dead = false;
+	registry.players.get(player).in_battle = false;
+
+	// reset player position
+	if (data.contains("player")) {
+		json playerData = data["player"];
+		Player& playerStr = registry.players.get(player);
+		playerStr.health = playerData["health"];
+
+		Motion& playerMotion = registry.motions.get(player);
+		json position = playerData["position"];
+		playerMotion.position = { position["x"], position["y"] };
+	}
+
+	QuestManager& qm = registry.questmanagers.get(gameManager);
+
+	if (data.contains("quests")) {
+		for (int i = 0; i < data["quests"]["conditions"].size(); i++) {
+			int item = data["quests"]["conditions"][i];
+			qm.conditions[i] = item;
+		}
+		qm.openQuests = {};
+		for (json quest : data["quests"]["open_quests"]) {
+			auto quest_pair = quest.items().begin();
+			int quest_index = std::stoi(quest_pair.key());
+
+			qm.openQuests.push_back(quest_index);
+			questRegistry.quest_list[quest_index]->stage = (QUEST_STAGE)quest_pair.value();
+		}
+		for (int closed_quest : data["quests"]["closed_quests"]) {
+			qm.completedQuests.push_back(closed_quest);
+		}
+	}
+
+	// load level
+	loadLevel(levelToLoad, li); // default level
+
+}
+
+// Reset the world state to its initial state
+void WorldSystem::restart_game() {
+	/*
+	* 
+	gameManager = createGameManager();
+	registry.gameManagers.get(gameManager).currentLevel = LEVEL_INDEX::CABIN;
+	json data = saveData.getGameData();
+
+	restart_game();
+	*/
+	json data = saveData.getRespawnData();
+	saveData.setGameData(data);
+	if (data.find("current_level") != data.end()) {
+		registry.gameManagers.get(gameManager).currentLevel = (LEVEL_INDEX)data["current_level"];
+	}
+	// DO RESPAWN HERE, RESTART AT SPAWNPOINT
+	// Debugging for memory/component leaks
+	registry.list_all_components();
+	printf("Restarting\n");
+
+	// Reset the game speed
+	current_speed = 1.f;
+
+
+	// Remove all entities that we created
+	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
+	while (registry.levelElements.entities.size() > 0)
+	    registry.remove_all_components_of(registry.levelElements.entities.back());
+
+	// Debugging for memory/component leaks
+	registry.list_all_components();
+
+	// resume_game = Entity();
+	// quit_game = Entity();
+	// start_game = Entity();
+
+	// // dont do this or else buttons will be cleared on level change
+	// // registry.levelElements.emplace(resume_game);
+	// // registry.levelElements.emplace(quit_game);
+	// // registry.levelElements.emplace(start_game);
+
+	// registry.buttons.insert(resume_game, Button({ window_width_px / 2.f - 300, window_height_px/2.f }, {200, 100}, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::RESUME_GAME));
+	// registry.buttons.insert(quit_game, Button({ window_width_px / 2.f + 100, window_height_px / 2.f }, { 200, 100 }, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::QUIT_GAME));
+
+	// registry.players.get(player).is_dead = false;
+	// registry.players.get(player).health = 5;
+	// registry.renderRequests.remove(player);
+	// registry.renderRequests.insert(
+	// 	player,
+	// 	{
+	// 		TEXTURE_ASSET_ID::PLAYER,
+	// 		EFFECT_ASSET_ID::TEXTURED,
+	// 		GEOMETRY_BUFFER_ID::SPRITE
+	// 	}
+	// );
 	
 	LEVEL_INDEX li = registry.gameManagers.get(gameManager).currentLevel;
 	Level& levelToLoad = *levels.level_list[(int) li];
@@ -1343,8 +1458,10 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 					if (branch.size() <= 0) break;
 					dStage.autoTrigger = false;
 					gm.dialogueText = branch[speaker.complexLine].text;
-					if (branch[speaker.complexLine].playerSpeaking) {
+					if (branch[speaker.complexLine].line_speaker == LINE_SPEAKER::PLAYER) {
 						gm.speakerName = "Selene";
+					} else if (branch[speaker.complexLine].line_speaker == LINE_SPEAKER::WORLD) {
+						gm.speakerName = "";
 					} else {
 						gm.speakerName = speaker.name;
 					}
@@ -1636,7 +1753,8 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	// MAP
 
 	if (action == GLFW_RELEASE && key == GLFW_KEY_M) {
-		if (gameManager.state != GAME_STATE::MAP) {
+		QuestManager& qm = registry.questmanagers.components[0];
+		if (gameManager.state != GAME_STATE::MAP && qm.conditions[(int) ITEM_CONDITION_ID::MAP] > 0) {
 			gameManager.state = GAME_STATE::MAP;
 			std::cout << "State changed to map" << std::endl;
 		}
@@ -1876,10 +1994,13 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_PRESS && key == GLFW_KEY_X) {
 		Player& playerComp = registry.players.get(player);
 		Physics& playerPhys = registry.physicsObjs.get(player);
+		QuestManager& qm = registry.questmanagers.components[0];
 		playerComp.key_summon = true;
-		if (!playerPhys.inAir /*&& other condition met*/) {
+		if (!playerPhys.inAir && qm.conditions[(int) ITEM_CONDITION_ID::RING] > 0/*&& other condition met*/) {
 			if (!playerComp.is_summoning) {
-				createSummonable(renderer, registry.motions.get(player).position + vec2({0., 32.}) );
+				vec2 createPos = registry.motions.get(player).position + {0., 32.};
+				createSummonable(renderer, createPos );
+				emitParticles(createPos, 15, 300, 6, { .3f, .3f, .3f });
 			} else {
 				auto& summonable_registry = registry.summonables;
 				for (uint i = 0; i < summonable_registry.size(); i++) {

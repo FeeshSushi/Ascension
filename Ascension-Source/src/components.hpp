@@ -84,6 +84,10 @@ struct Player
 	bool jump_sound = false;
 	bool is_running = false;
 	bool attack_sound = false;
+
+	vec2 lastPosition = {0., 0.};
+	vec2 savedPosition = {0., 0.};
+	float landTime = 0.f, landTimer = 250.f;
 };
 
 struct Stealth
@@ -253,7 +257,9 @@ enum class ITEM_CONDITION_ID {
 	MEDICINE = COIN + 1,
 	GADGET = MEDICINE + 1,
 	CONSTELLATION_KEY = GADGET + 1,
-	ITEM_COUNT = CONSTELLATION_KEY + 1,
+	MAP = CONSTELLATION_KEY + 1,
+	RING = MAP + 1,
+	ITEM_COUNT = RING + 1,
 };
 const int item_count = (int) ITEM_CONDITION_ID::ITEM_COUNT;
 
@@ -562,10 +568,15 @@ struct Quest {
 
 
 // NON COMPONENT HELPER STRUCTS FOR DIALOGUE
+enum class LINE_SPEAKER {
+	SPEAKER = 0,
+	PLAYER = 1,
+	WORLD = 2
+};
 
 struct DialogueLine {
 	std::string text;
-	bool playerSpeaking = false;
+	LINE_SPEAKER line_speaker = LINE_SPEAKER::SPEAKER;
 };
 
 enum class DIALOGUE_BRANCH {
@@ -1749,6 +1760,9 @@ private:
 		gatherFruits.requirements = {
 			{ITEM_CONDITION_ID::FRUIT, 3}
 		};
+		gatherFruits.rewards = {
+			{ITEM_CONDITION_ID::MAP, 1}
+		};
 		gatherFruits.childQuests.push_back((int)QUEST_INDEX::FIND_BROOCH);
 		gatherFruits.name = "Gather fruits and berries for Venus";
 		gatherFruits.visible = true;
@@ -1819,8 +1833,11 @@ private:
 		scaleForResearcher.requirements = {
 			{ITEM_CONDITION_ID::SCALE, 1}
 		};
+		scaleForResearcher.rewards = {
+			{ITEM_CONDITION_ID::RING, 1}
+		};
 		scaleForResearcher.questsToClose.push_back(QUEST_INDEX::SCALE_TO_ORION);
-		scaleForResearcher.name = "Find a scale in the sewers for Leo";
+		scaleForResearcher.name = "Bring the scale back to Leo";
 		scaleForResearcher.visible = true;
 	}
 
@@ -1841,7 +1858,7 @@ private:
 			{ITEM_CONDITION_ID::GADGET, 1}
 		};
 		giveGadget.childQuests.push_back((int)QUEST_INDEX::SCALE_FOR_LEO);
-		giveGadget.name = "Find a use for the contraption";
+		giveGadget.name = "Find someone to fix up your ring";
 		giveGadget.visible = true;
 	}
 
@@ -1959,13 +1976,16 @@ private:
 		DialogueStage& berriesStart = berriesSeq.sequence[QUEST_STAGE::START];
 		berriesStart.autoTrigger = true;
 
-		DialogueLine berriesStart_P1, berriesStart_P2, berriesStart_P3;
+		DialogueLine berriesStart_P1, berriesStart_World, berriesStart_P2, berriesStart_P3;
 		berriesStart_P1.text = "Rise and shine. I’ve prepared bread and fruit on the table, if you’d like to join me for breakfast.";
 		// world dialogue after inspecting table: "You grab an apple and a loaf of bread off the table and start eating."
+		berriesStart_World.text = "(You grab an apple and a loaf of bread off the table and start eating.)";
+		berriesStart_World.line_speaker = LINE_SPEAKER::WORLD;
 		berriesStart_P2.text = "We're running low on supplies again... Could you please help me gather some more fruit?";
 		berriesStart_P3.text = "I would love to go outside with you and enjoy the sun, but I'm feeling a bit under the weather again today... Sorry.";
 
 		berriesStart.primary.push_back(berriesStart_P1);
+		berriesStart.primary.push_back(berriesStart_World);
 		berriesStart.primary.push_back(berriesStart_P2);
 		berriesStart.primary.push_back(berriesStart_P3);
 
@@ -1996,14 +2016,19 @@ private:
 		DialogueStage& broochStart = broochSeq.sequence[QUEST_STAGE::START];
 		broochStart.autoTrigger = true;
 
-		DialogueLine broochStart_P1, broochStart_P2, broochStart_P3;
+		DialogueLine broochStart_P1, broochStart_P2, broochStart_P3, broochStart_P4, broochStart_P5;
 		broochStart_P1.text = "Oh, before you leave!";
 		broochStart_P2.text = "My brooch, I left it by the window for a moment, and a bird flew away with it.";
-		broochStart_P3.text = "It's a bit hefty for a bird of that size, so I can't imagine it got very far. Please let me know if you see it out there.";
+		broochStart_P3.text = "Here’s a map so you don’t get lost wandering around in the forest.";
+		broochStart_P4.text = "It's a bit hefty for a bird of that size, so I can't imagine it got very far. Please let me know if you see it out there.";
+		broochStart_P5.text = "Press [M] to pull up a world map.";
+		broochStart_P5.line_speaker = LINE_SPEAKER::WORLD;
 
 		broochStart.primary.push_back(broochStart_P1);
 		broochStart.primary.push_back(broochStart_P2);
 		broochStart.primary.push_back(broochStart_P3);
+		broochStart.primary.push_back(broochStart_P4);
+		broochStart.primary.push_back(broochStart_P5);
 
 		/****************************/
 		
@@ -2038,7 +2063,7 @@ private:
 		medicineStart.autoTrigger = true;
 
 		DialogueLine medicineStart_P1;
-		medicineStart_P1.playerSpeaking = true;
+		medicineStart_P1.line_speaker = LINE_SPEAKER::PLAYER;
 		medicineStart_P1.text = "(Her condition seems to be worsening again. I'll have to go into town and buy more medicine)";
 
 		medicineStart.primary.push_back(medicineStart_P1);
@@ -2277,7 +2302,7 @@ private:
 		apothecaryStart_P2.text = "Medicine, is that right? It'll be 50 scales. I hate to raise the price, but the woods have been getting real dangerous recently.";
 		apothecaryStart_P3.text = "As you can imagine, nobody is willing to chance it in there just for some herbs.";
 		apothecaryStart_P4.text = "(I really need that medicine. There must be something I can do around town.)";
-		apothecaryStart_P4.playerSpeaking = true;
+		apothecaryStart_P4.line_speaker = LINE_SPEAKER::PLAYER;
 
 		apothecaryStart.primary.push_back(apothecaryStart_P1);
 		apothecaryStart.primary.push_back(apothecaryStart_P2);
@@ -2291,7 +2316,7 @@ private:
 		DialogueLine apothecaryDuring_P1, apothecaryDuring_P2;
 		apothecaryDuring_P1.text = "Sorry, miss. Like I said, it's 50 scales for the medicine.";
 		apothecaryDuring_P2.text = "(I'll have to find a way to pay for it somehow.)";
-		apothecaryDuring_P2.playerSpeaking = true;
+		apothecaryDuring_P2.line_speaker = LINE_SPEAKER::PLAYER;
 		// optional dialogue from selene: (I'll have to find a way to pay for it somehow)
 
 		apothecaryDuring.primary.push_back(apothecaryDuring_P1);
@@ -2326,8 +2351,8 @@ private:
 		DialogueLine bridgeStart_P1, bridgeStart_P2;
 		bridgeStart_P1.text = "(The bridge seems broken...)";
 		bridgeStart_P2.text = "(I might be able to fix it with some rope.)";
-		bridgeStart_P1.playerSpeaking = true;
-		bridgeStart_P2.playerSpeaking = true;
+		bridgeStart_P1.line_speaker = LINE_SPEAKER::PLAYER;
+		bridgeStart_P2.line_speaker = LINE_SPEAKER::PLAYER;
 
 		bridgeStart.primary.push_back(bridgeStart_P1);
 		bridgeStart.primary.push_back(bridgeStart_P2);
@@ -2338,7 +2363,7 @@ private:
 
 		DialogueLine bridgeDuring_P1;
 		bridgeDuring_P1.text = "(Maybe I can find a rope to fix this with.)";
-		bridgeDuring_P1.playerSpeaking = true;
+		bridgeDuring_P1.line_speaker = LINE_SPEAKER::PLAYER;
 
 		bridgeDuring.primary.push_back(bridgeDuring_P1);
 
@@ -2348,7 +2373,7 @@ private:
 
 		DialogueLine bridgeEnd_P1;
 		bridgeEnd_P1.text = "(Looks like I can cross safely now.)";
-		bridgeEnd_P1.playerSpeaking = true;
+		bridgeEnd_P1.line_speaker = LINE_SPEAKER::PLAYER;
 
 		bridgeEnd.primary.push_back(bridgeEnd_P1);
 
@@ -2362,8 +2387,8 @@ private:
 		DialogueLine bridgeRightStart_P1, bridgeRightStart_P2;
 		bridgeRightStart_P1.text = "(The bridge seems broken...)";
 		bridgeRightStart_P2.text = "(I don't think I can fix it from this side.)";
-		bridgeRightStart_P1.playerSpeaking = true;
-		bridgeRightStart_P2.playerSpeaking = true;
+		bridgeRightStart_P1.line_speaker = LINE_SPEAKER::PLAYER;
+		bridgeRightStart_P2.line_speaker = LINE_SPEAKER::PLAYER;
 
 		bridgeRightStart.primary.push_back(bridgeRightStart_P1);
 		bridgeRightStart.primary.push_back(bridgeRightStart_P2);
@@ -2374,7 +2399,7 @@ private:
 
 		DialogueLine bridgeRightDuring_P1;
 		bridgeRightDuring_P1.text = "(Agh, I think I have to fix it from the other side.)";
-		bridgeRightDuring_P1.playerSpeaking = true;
+		bridgeRightDuring_P1.line_speaker = LINE_SPEAKER::PLAYER;
 
 		bridgeRightDuring.primary.push_back(bridgeRightDuring_P1);
 

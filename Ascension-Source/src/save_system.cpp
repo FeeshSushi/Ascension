@@ -34,11 +34,14 @@ void SaveData::saveLevel() {
 
 	json enemy_array = json::array();
 	json item_array = json::array();
+	json breakables_array = json::array();
 	for (auto& entity : registry.levelElements.entities) {
 		vec2 ePos;
+		vec2 eScale;
 
 		if (registry.motions.has(entity)) {
 			ePos = registry.motions.get(entity).position;
+			eScale = registry.motions.get(entity).scale;
 		}
 
 		if (registry.deadlys.has(entity)) {
@@ -66,9 +69,28 @@ void SaveData::saveLevel() {
 			};
 			item_array.push_back(itemData);
 		}
+
+		// breakables
+		if (registry.breakables.has(entity) && !registry.summonables.has(entity)) {
+			Breakable& b = registry.breakables.get(entity);
+			json breakableData = {
+				{ "hp", b.hp },
+				{ "sprite", (int) registry.renderRequests.get(entity).used_texture },
+				{ "scale", {
+					{"x", eScale.x},
+					{"y", eScale.y}
+				}},
+				{ "position", {
+					{"x", ePos.x},
+					{"y", ePos.y}
+				}}
+			};
+			breakables_array.push_back(breakableData);
+		}
 	}
 	levelData["enemy"] = enemy_array;
 	levelData["items"] = item_array;
+	levelData["breakables"] = breakables_array;
 
 	gameData["levels"][(int) gm.currentLevel] = levelData;
 }
