@@ -938,14 +938,6 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 						TEXTURE_ASSET_ID::SPARKLE_1,
 						ITEM_CONDITION_ID::SCALE);
 				}
-				else if (c == 'S' && loadFromNew) {
-					createSpecificItem(renderer,
-						{ starting_x_coord, line_num * WALL_TILE_SIZE },
-						{ 64, 64 },
-						true, false,
-						TEXTURE_ASSET_ID::SPARKLE_1,
-						ITEM_CONDITION_ID::SCALE);
-				}
 				else if (c == 'X' && loadFromNew) {
 					createBreakable(renderer, 
 						{ starting_x_coord, line_num * WALL_TILE_SIZE }, 
@@ -955,6 +947,10 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 				}
 				else if (c == 'T') {
 					createRespawnTether({ starting_x_coord, line_num * WALL_TILE_SIZE });
+				} 
+				else if (c == 'I') {
+					// create inn
+					createInn({ starting_x_coord, line_num * WALL_TILE_SIZE }, TEXTURE_ASSET_ID::INN_BASE, LEVEL_INDEX::CABIN);
 				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
@@ -1042,73 +1038,6 @@ void WorldSystem::loadLevel(Level& level, LEVEL_INDEX li) {
 	}
 
 	registry.gameManagers.get(gameManager).mapPos = level.mapPos;
-}
-
-void WorldSystem::loadLevel(string filepath) {
-	// with the current window size, this function expects an 11 x 21 rectangle of 0s and 1s
-	
-
-	/*
-	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_3, vec2(1.004 * 11520., 1.004 * 1216.), 0.8);
-	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_2, vec2(1.004 * 11520., 1.004 * 1216.), 0.5);
-	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_1, vec2(1.004 * 11520., 1.004 * 1216.), 0.2);
-	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_0, vec2(1.004 * 11520., 1.004 * 1216.), 0.0);
-	*/
-
-	// create transitions
-	/*for (Entity entity : registry.transitions.entities) {
-		if (registry.transitions.get(entity).appearsIn == currLevel) {
-			renderDoor(entity);
-		}
-	}*/
-	
-	
-	// Create a new chicken
-	Camera& cam = registry.cameras.components[0];
-
-
-	// render the arrow keys to move prompt above player
-	if (showMovementControls == true) {
-		showMovementControls = false;
-		registry.drawInits.emplace(player);
-		registry.drawInits.get(player).x = registry.motions.get(player).position.x;
-		registry.drawInits.get(player).y = registry.motions.get(player).position.y;
-	}
-
-	// invisible wall test
-	// Entity invis = createSolid(renderer, { 100,100 });
-	// registry.invisibles.emplace(invis);
-
-	// Create a consumable item (disappears upon interaction)
-	// consumable = createItem(renderer, { window_width_px / 2 - 80, window_height_px / 3 }, true, false);
-
-	// Create an item that changes upon interaction
-	// changingItem = createItem(renderer, { window_width_px / 2 + 80, window_height_px / 3 }, false, true);
-
-	string level_file = filepath;
-	fstream file(level_file);
-	currLevel = level_file;
-	
-	// if (currLevel == "../../../src/levels/milestone1.txt") {
-	// 	createDoor(renderer, { 250, 250 }, "../../../src/levels/level1.txt", "../../../src/levels/milestone1.txt");
-	// }
-	// else if (currLevel == "../../../src/levels/level1.txt") {
-	// 	createDoor(renderer, { 250, 250 }, "../../../src/levels/milestone1.txt", "../../../src/levels/level1.txt");
-	// }
-
-	loadGeometryFile(renderer, level_file, true);
-
-	// hard coding interactables ;-; for now at least -- items from top to bottom are left to right in game
-	
-	// createSpecificItem(renderer, { 256 * 3, window_height_px - 150 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
-	// createSpecificItem(renderer, { 256 * 5 - 90, window_height_px - 200 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
-	// createSpecificItem(renderer, { 256 * 7 - 50, window_height_px - 175 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
-
-	// createSpecificItem(renderer, { 256 * 11, window_height_px + 350 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
-	// createSpecificItem(renderer, { 256 * 11 + 20, window_height_px + 370 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
-
-	// createSpecificItem(renderer, { 256 * 12 - 20, window_height_px + 175 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
-	// createSpecificItem(renderer, { 256 * 12, window_height_px + 150 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
 }
 
 // Reset the world state to its initial state
@@ -1694,7 +1623,6 @@ void WorldSystem::handle_collisions() {
 		}
 
 		if (registry.breakables.has(entity)) {
-			Breakable& breakable = registry.breakables.get(entity);
 			if (registry.dmgTimers.has(entity_other) && !registry.invincibilityTimers.has(entity)) {
 				registry.invincibilityTimers.insert(entity, InvincibilityTimer(100, 1));
 			}
@@ -1998,9 +1926,9 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		playerComp.key_summon = true;
 		if (!playerPhys.inAir && qm.conditions[(int) ITEM_CONDITION_ID::RING] > 0/*&& other condition met*/) {
 			if (!playerComp.is_summoning) {
-				vec2 createPos = registry.motions.get(player).position + {0., 32.};
-				createSummonable(renderer, createPos );
-				emitParticles(createPos, 15, 300, 6, { .3f, .3f, .3f });
+				vec2 createPos = registry.motions.get(player).position + vec2({0., 32.});
+				createSummonable(renderer, createPos);
+				emitParticles(createPos, 15, 600, 8, { .3f, .3f, .3f });
 			} else {
 				auto& summonable_registry = registry.summonables;
 				for (uint i = 0; i < summonable_registry.size(); i++) {

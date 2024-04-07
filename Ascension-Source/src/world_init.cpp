@@ -819,3 +819,24 @@ void emitParticles(vec2 centre, int count, float magnitude, float size, vec3 col
 		}
 	}
 }
+
+Entity createInn(vec2 position, TEXTURE_ASSET_ID sprite, LEVEL_INDEX inn_level /* target level, sprite*/) {
+	Entity entity = Entity();
+
+	Motion& m = registry.motions.emplace(entity);
+	m.position = position + vec2({ WALL_TILE_SIZE / 2, WALL_TILE_SIZE / 2 - INN_HEIGHT / 2 });
+	m.scale = { INN_WIDTH, INN_HEIGHT };
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::INN_BASE,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+	
+	registry.backgroundDecors.emplace(entity);
+
+	return entity;
+}

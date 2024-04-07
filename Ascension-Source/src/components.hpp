@@ -634,6 +634,8 @@ enum class SPEAKER_ID {
 	TUTORIAL_MAP = TUTORIAL_ATTACK + 1,
 	TUTORIAL_ROCK = TUTORIAL_MAP + 1,
 	TUTORIAL_STEALTH = TUTORIAL_ROCK + 1,
+
+	MAIL = TUTORIAL_STEALTH + 1,
 };
 
 // END NON COMPONENT HELPER STRUCTS FOR DIALOGUE
@@ -713,6 +715,7 @@ struct Level {
 	std::vector<NPCData> npcs;
 	std::string background_track;
 	std::string second_background_track;
+	LEVEL_INDEX inn_target_level; // if there is an inn in the world, which world does it target?
 };
 
 // component used in game
@@ -780,7 +783,9 @@ enum class TEXTURE_ASSET_ID {
 	GRASS = ROCK + 1,
 	ITEM = GRASS + 1,
 	DOOR = ITEM + 1,
-	PLAYER_RUN_1 = DOOR + 1,
+	INN_BASE = DOOR + 1, // ADD ALL OTHER INN SPRITES HERE OR BELOW
+
+	PLAYER_RUN_1 = INN_BASE + 1,
 	PLAYER_RUN_2 = PLAYER_RUN_1 + 1,
 	PLAYER_RUN_3 = PLAYER_RUN_2 + 1,
 	PLAYER_RUN_4 = PLAYER_RUN_3 + 1,
@@ -1521,7 +1526,7 @@ private:
 		);
 		Background foreground = defineBackground(
 			vec2(3040. - 64., 992. + 234.),
-			vec2(7360. - 88, 2704. - 36.),
+			vec2(7360. - 88, 2704. - 64.),
 			TEXTURE_ASSET_ID::BG_TOWN,
 			0.0f
 		);
