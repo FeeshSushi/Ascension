@@ -634,6 +634,8 @@ enum class SPEAKER_ID {
 	TUTORIAL_MAP = TUTORIAL_ATTACK + 1,
 	TUTORIAL_ROCK = TUTORIAL_MAP + 1,
 	TUTORIAL_STEALTH = TUTORIAL_ROCK + 1,
+
+	MAIL = TUTORIAL_STEALTH + 1,
 };
 
 // END NON COMPONENT HELPER STRUCTS FOR DIALOGUE
@@ -713,6 +715,8 @@ struct Level {
 	std::vector<NPCData> npcs;
 	std::string background_track;
 	std::string second_background_track;
+	LEVEL_INDEX inn_target_level; // if there is an inn in the world, which world does it target?
+	TEXTURE_ASSET_ID inn_sprite;
 };
 
 // component used in game
@@ -780,7 +784,9 @@ enum class TEXTURE_ASSET_ID {
 	GRASS = ROCK + 1,
 	ITEM = GRASS + 1,
 	DOOR = ITEM + 1,
-	PLAYER_RUN_1 = DOOR + 1,
+	INN_BASE = DOOR + 1, // ADD ALL OTHER INN SPRITES HERE OR BELOW
+
+	PLAYER_RUN_1 = INN_BASE + 1,
 	PLAYER_RUN_2 = PLAYER_RUN_1 + 1,
 	PLAYER_RUN_3 = PLAYER_RUN_2 + 1,
 	PLAYER_RUN_4 = PLAYER_RUN_3 + 1,
@@ -1104,7 +1110,9 @@ enum class LEVEL_INDEX {
 	TOWN = BRIDGE + 1,
 	PLAZA = TOWN + 1,
 	SEWERS = PLAZA + 1,
-	ARISTOCRAT = SEWERS + 1,
+
+	UNDERCITY = SEWERS + 1,
+	ARISTOCRAT = UNDERCITY + 1,
 	ARISTOCRAT_HOUSE = ARISTOCRAT + 1,
 	LEO_SHOP = ARISTOCRAT_HOUSE + 1,
 	GREENWAY = LEO_SHOP + 1,
@@ -1113,7 +1121,13 @@ enum class LEVEL_INDEX {
 	PALACE_INT_1 = PALACE_EXT + 1,
 	PALACE_INT_2 = PALACE_INT_1 + 1,
 	THRONE_ROOM = PALACE_INT_2 + 1,
-	LEVEL_COUNT = THRONE_ROOM + 1,
+
+	INN_TOWN = THRONE_ROOM + 1,
+	INN_UNDERCITY = INN_TOWN + 1,
+	INN_CITY = INN_TOWN + 1,
+	INN_SKYLANDS = INN_CITY + 1,
+
+	LEVEL_COUNT = INN_SKYLANDS + 1,
 };
 const int level_count = (int) LEVEL_INDEX::LEVEL_COUNT;
 
@@ -1521,7 +1535,7 @@ private:
 		);
 		Background foreground = defineBackground(
 			vec2(3040. - 64., 992. + 234.),
-			vec2(7360. - 88, 2704. - 36.),
+			vec2(7360. - 88, 2704. - 64.),
 			TEXTURE_ASSET_ID::BG_TOWN,
 			0.0f
 		);
@@ -1561,6 +1575,10 @@ private:
 
 		town.doors.push_back(toForest_2);
 		town.doors.push_back(toSewers);
+
+		// set up inns
+		town.inn_sprite = TEXTURE_ASSET_ID::INN_BASE;
+		town.inn_target_level = LEVEL_INDEX::INN_TOWN;
 
 		// define NPCs
 		/*
@@ -1640,6 +1658,103 @@ private:
 		sewers.background_track = "sewers.wav";
 		// sewers.second_background_track = "ASCENSION.wav";
 	}
+	
+	void initUndercity() {
+
+	}
+	
+	void initAristocrat() {
+
+	}
+	
+	void initAristocratHouse() {
+
+	}
+	
+	void initLeoShop() {
+
+	}
+	
+	void initGreenway() {
+
+	}
+	
+	void initSkylands() {
+
+	}
+	
+	void initPalaceExt() {
+
+	}
+	
+	void initPalaceInt1() {
+
+	}
+	
+	void initPalaceInt2() {
+
+	}
+	
+	void initThroneRoom() {
+
+	}
+	
+	void initInnTown() {
+		inn_town.startPos = { 640., 628. };
+		inn_town.levelFile = "inn.txt";
+		inn_town.mapPos = { 5557., 8011. };
+
+		Background foreground = defineBackground(
+			vec2(704., 384.),
+			vec2(2496., 1424.),
+			TEXTURE_ASSET_ID::BG_CABIN,
+			0.0f
+		);
+		// cabin.backgrounds.push_back(farBack);
+		inn_town.backgrounds.push_back(foreground);
+
+
+		// define transitions
+		TransitionData toTown = defineTransition(
+			{ 640., 640. },
+			{ 64., 128. },
+			{ 1608., 1524. },
+			LEVEL_INDEX::TOWN,
+			"Exit to town",
+			true
+		);
+
+		inn_town.doors.push_back(toTown);
+
+		// define NPCs
+		NPCData mail = defineNPC(
+			SPEAKER_ID::MAIL,
+			"",
+			{ 156., 576. },
+			{ 128., 128. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		mail.interactText = "[V] Send mail";
+		inn_town.npcs.push_back(mail);
+
+		// define music
+		inn_town.background_track = "BEGINNINGS.wav";
+		inn_town.second_background_track = "ASCENSION.wav";
+	
+
+	}
+	
+	void initInnUndercity() {
+
+	}
+	
+	void initInnCity() {
+
+	}
+	
+	void initInnSkylands() {
+
+	}
 
 	/*
 	TEMPLATE void initNEWROOM() {
@@ -1667,6 +1782,10 @@ private:
 
 		ROOM.doors.push_back(TRANSITION);
 
+		// set up inns
+		ROOM.inn_sprite = TEXTURE_ASSET_ID::
+		ROOM.inn_target_level = LEVEL_INDEX::
+
 		// define NPCs
 		NPCData NPC = defineNPC(
 			SPEAKER_ID,
@@ -1690,6 +1809,22 @@ private:
 		initTown();
 		initPlaza();
 		initSewers();
+		initUndercity();
+
+		initAristocrat();
+		initAristocratHouse();
+		initLeoShop();
+		initGreenway();
+		initSkylands();
+		initPalaceExt();
+		initPalaceInt1();
+		initPalaceInt2();
+		initThroneRoom();
+		
+		initInnTown();
+		initInnUndercity();
+		initInnCity();
+		initInnSkylands();
 	}
 
 public:
@@ -1703,6 +1838,20 @@ public:
 	Level town = Level();
 	Level plaza = Level();
 	Level sewers = Level();
+	Level undercity = Level();
+	Level aristocrat = Level();
+	Level aristocrat_house = Level();
+	Level leo_shop = Level();
+	Level greenway = Level();
+	Level skylands = Level();
+	Level palace_ext = Level();
+	Level palace_int_1 = Level();
+	Level palace_int_2 = Level();
+	Level throne_room = Level();
+	Level inn_town = Level();
+	Level inn_undercity = Level();
+	Level inn_city = Level();
+	Level inn_skylands = Level();
 
 	LevelRegistry() {
 		level_list.push_back(&cabin);
@@ -1713,6 +1862,22 @@ public:
 		level_list.push_back(&town);
 		level_list.push_back(&plaza);
 		level_list.push_back(&sewers);
+
+		level_list.push_back(&undercity);
+		level_list.push_back(&aristocrat);
+		level_list.push_back(&aristocrat_house);
+		level_list.push_back(&leo_shop);
+		level_list.push_back(&greenway);
+		level_list.push_back(&skylands);
+		level_list.push_back(&palace_ext);
+		level_list.push_back(&palace_int_1);
+		level_list.push_back(&palace_int_2);
+		level_list.push_back(&throne_room);
+
+		level_list.push_back(&inn_town);
+		level_list.push_back(&inn_undercity);
+		level_list.push_back(&inn_city);
+		level_list.push_back(&inn_skylands);
 
 		initLevels();
 	}
@@ -1966,6 +2131,60 @@ private:
 		tRockEnd.primary.push_back(tRockEnd_P2);
 		tRockEnd.primary.push_back(tRockEnd_P3);
 	/*********** END OF TUTORIALS ***********/
+	
+	/*********** MAILBOX ***********/
+		/****************************/
+
+		DialogueSequence mailMedicineSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& mailMedicineEnd = mailMedicineSeq.sequence[QUEST_STAGE::END];
+		mailMedicineEnd.conditional = true;
+		mailMedicineEnd.yesOption = "Send";
+		mailMedicineEnd.noOption = "Leave";
+
+		DialogueLine mailMedicineEnd_P1, mailMedicineEnd_Y1, mailMedicineEnd_N1;
+		mailMedicineEnd_P1.text = "Send mail?";
+		mailMedicineEnd_Y1.text = "You mail the medicine home.";
+		mailMedicineEnd_N1.text = "Come again next time!";
+
+		mailMedicineEnd_P1.line_speaker = LINE_SPEAKER::WORLD;
+		mailMedicineEnd_Y1.line_speaker = LINE_SPEAKER::WORLD;
+		mailMedicineEnd_N1.line_speaker = LINE_SPEAKER::WORLD;
+
+		mailMedicineEnd.primary.push_back(mailMedicineEnd_P1);
+		mailMedicineEnd.yesBranch.push_back(mailMedicineEnd_Y1);
+		mailMedicineEnd.noBranch.push_back(mailMedicineEnd_N1);
+
+		/****************************/
+
+		DialogueSequence mailGadgetSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& mailGadgetStart = mailGadgetSeq.sequence[QUEST_STAGE::START];
+		mailGadgetStart.autoTrigger = true;
+
+		DialogueLine mailGadgetStart_P1, mailGadgetStart_P2, mailGadgetStart_P3, mailGadgetStart_P4, mailGadgetStart_P5;
+		mailGadgetStart_P1.text = "(Hmm, looks like I got a letter.)";
+		mailGadgetStart_P1.line_speaker = LINE_SPEAKER::PLAYER;
+		mailGadgetStart_P2.text = "You open the letter and a ring falls out.";
+		mailGadgetStart_P2.line_speaker = LINE_SPEAKER::WORLD;
+		mailGadgetStart_P3.text = "'To my dearest,'";
+		mailGadgetStart_P3.line_speaker = LINE_SPEAKER::WORLD;
+		mailGadgetStart_P4.text = "'I've found an old ring of yours while tidying the cabinets at home. Perhaps you could find someone in town to fix it up for you?'";
+		mailGadgetStart_P4.line_speaker = LINE_SPEAKER::WORLD;
+		mailGadgetStart_P5.text = "'Love, Venus'";
+		mailGadgetStart_P5.line_speaker = LINE_SPEAKER::WORLD;
+		// selene: "(...I have nothing better to do. Might as well head into town)"
+
+		mailGadgetStart.primary.push_back(mailGadgetStart_P1);
+		mailGadgetStart.primary.push_back(mailGadgetStart_P2);
+		mailGadgetStart.primary.push_back(mailGadgetStart_P3);
+		mailGadgetStart.primary.push_back(mailGadgetStart_P4);
+		mailGadgetStart.primary.push_back(mailGadgetStart_P5);
+	/*********** END OF MAILBOX ***********/
 
 	/*********** VENUS ***********/
 		// DEFINE DIALOGUE LINES
@@ -2484,6 +2703,13 @@ private:
 					{ QUEST_INDEX::TUTORIAL_STEALTH, tutorialStealth },
 				}
 			},
+			{
+				SPEAKER_ID::MAIL,
+				{
+					{ QUEST_INDEX::BUY_MEDICINE, mailMedicineSeq },
+					{ QUEST_INDEX::GIVE_GADGET, mailGadgetSeq },
+				}
+			},
 		};
 
 		simpleLines = {
@@ -2533,6 +2759,10 @@ private:
 			},
 			{
 				SPEAKER_ID::TUTORIAL_STEALTH, {}
+			},
+			{
+				SPEAKER_ID::MAIL, 
+				{ "No new mail." }
 			},
 		};
 	}

@@ -559,6 +559,8 @@ void RenderSystem::draw()
 	// display fps counter if option turned on
 	if (fps.show_fps) {
 		renderText("fps: " + frames_string, window_width_px - 200, window_height_px - 50, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		Motion& playerPos = registry.motions.get(registry.players.entities[0]);
+		renderText("x: " + std::to_string(playerPos.position.x) + ", y: " + std::to_string(playerPos.position.y), window_width_px - 300, window_height_px - 100, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	}
 
 	// flicker-free display with a double buffer

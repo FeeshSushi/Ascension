@@ -80,6 +80,7 @@ class RenderSystem {
 			textures_path("grass.png"),
 			textures_path("spr_item.png"),
 			textures_path("door.png"),
+			textures_path("inn_base.png"),
 
 			player_run_textures_path("Player_frame_1.png"),
 			player_run_textures_path("Player_frame_2.png"),
