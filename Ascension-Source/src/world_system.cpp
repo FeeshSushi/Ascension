@@ -764,6 +764,9 @@ void WorldSystem::checkQuests(bool canComplete, int curQuest) {
 				}
 
 				// unlock new quests
+				if ((QUEST_INDEX) q == QUEST_INDEX::TUTORIAL_WALK) {
+					saveData.setSpawn();
+				}
 
 				for (int nq : tq.childQuests) {
 					Quest openQuest = *questRegistry.quest_list[nq];
@@ -1004,6 +1007,15 @@ void WorldSystem::loadLevel(Level& level, LEVEL_INDEX li) {
 			vec2 pos = { enemy["position"]["x"], enemy["position"]["y"] };
 			int enemyType = enemy["type"];
 			createEnemy(renderer, pos, (ENEMY_TYPE_ID) enemyType);
+		}
+		for (json breakable : thisLevel["breakables"]) {
+			vec2 pos = { breakable["position"]["x"], breakable["position"]["y"] };
+			vec2 scale = { breakable["scale"]["x"], breakable["scale"]["y"] };
+			createBreakable(renderer, 
+				pos, 
+				scale,
+				(TEXTURE_ASSET_ID) breakable["sprite"],
+				(int) breakable["hp"]);
 		}
 	}
 
