@@ -1664,11 +1664,21 @@ private:
 	}
 	
 	void initAristocrat() {
+		aristocrat.startPos = { 96., 2804. };
+		aristocrat.levelFile = "aristocrat.txt";
+		aristocrat.mapPos = { 4083., 9070. };
 
+		aristocrat.background_track = "sewers.wav";
+		aristocrat.second_background_track = "sewers.wav";
 	}
 	
 	void initAristocratHouse() {
+		aristocrat_house.startPos = { 128., 2933. };
+		aristocrat_house.levelFile = "aristocrat_int.txt";
+		aristocrat_house.mapPos = { 4083., 9070. };
 
+		aristocrat_house.background_track = "sewers.wav";
+		aristocrat_house.second_background_track = "sewers.wav";
 	}
 	
 	void initLeoShop() {
