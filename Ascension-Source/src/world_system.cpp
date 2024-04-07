@@ -710,16 +710,18 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		Player& playerComp = registry.players.get(player);
 		Motion& pMotion = registry.motions.get(player);
 		
-		playerComp.health -= 1;
-		
-		if (!registry.deathTimers.has(player) && playerComp.health <= 0) {
-			playerComp.health = 0;
-			registry.deathTimers.emplace(player);
-			Mix_PlayChannel(-1, chicken_dead_sound, 0);
-		} else {
-			pMotion.position = playerComp.savedPosition;
-			if (!registry.invincibilityTimers.has(player)) {
-				registry.invincibilityTimers.insert(player, InvincibilityTimer(800, 6));
+		if (!registry.deathTimers.has(player)) {
+			playerComp.health -= 1;
+
+			if (playerComp.health <= 0) {
+				playerComp.health = 0;
+				registry.deathTimers.emplace(player);
+				Mix_PlayChannel(-1, chicken_dead_sound, 0);
+			} else {
+				pMotion.position = playerComp.savedPosition;
+				if (!registry.invincibilityTimers.has(player)) {
+					registry.invincibilityTimers.insert(player, InvincibilityTimer(800, 6));
+				}
 			}
 		}
 	}
