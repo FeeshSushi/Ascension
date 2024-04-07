@@ -1082,15 +1082,6 @@ void WorldSystem::init_game() {
 
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).health = 5;
-	registry.renderRequests.remove(player);
-	registry.renderRequests.insert(
-		player,
-		{
-			TEXTURE_ASSET_ID::PLAYER,
-			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE
-		}
-	);
 	
 	LEVEL_INDEX li = registry.gameManagers.get(gameManager).currentLevel;
 	Level& levelToLoad = *levels.level_list[(int) li];
@@ -1190,6 +1181,15 @@ void WorldSystem::restart_game() {
 	// 		GEOMETRY_BUFFER_ID::SPRITE
 	// 	}
 	// );
+	registry.renderRequests.remove(player);
+	registry.renderRequests.insert(
+		player,
+		{
+			TEXTURE_ASSET_ID::PLAYER,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
 	
 	LEVEL_INDEX li = registry.gameManagers.get(gameManager).currentLevel;
 	Level& levelToLoad = *levels.level_list[(int) li];
