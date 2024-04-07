@@ -277,11 +277,14 @@ void stepMap(float elapsed_ms) {
 		vsp = (gm.key_down - gm.key_up) * step_seconds * mapSpeed;
 		gm.mapPos += vec2({ hsp, vsp });
 	}
-	gm.mapPos.x = fmax(gm.mapPos.x, 0);
-	gm.mapPos.y = fmax(gm.mapPos.y, 0);
+	float offset_x = window_width_px / 2 / gm.mapScale;
+	float offset_y = window_height_px / 2 / gm.mapScale;
 
-	gm.mapPos.x = fmin(gm.mapPos.x, 10000.f);
-	gm.mapPos.y = fmin(gm.mapPos.y, 10000.f);
+	gm.mapPos.x = fmax(gm.mapPos.x, offset_x);
+	gm.mapPos.y = fmax(gm.mapPos.y, offset_y);
+
+	gm.mapPos.x = fmin(gm.mapPos.x, 10000.f - offset_x);
+	gm.mapPos.y = fmin(gm.mapPos.y, 10000.f - offset_y);
 }
 
 // Update our game world
