@@ -84,6 +84,10 @@ struct Player
 	bool jump_sound = false;
 	bool is_running = false;
 	bool attack_sound = false;
+
+	vec2 lastPosition = {0., 0.};
+	vec2 savedPosition = {0., 0.};
+	float landTime = 0.f, landTimer = 250.f;
 };
 
 struct Stealth
