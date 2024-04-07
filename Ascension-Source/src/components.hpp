@@ -1703,7 +1703,7 @@ private:
 		inn_town.startPos = { 640., 628. };
 		inn_town.levelFile = "inn.txt";
 		inn_town.mapPos = { 5557., 8011. };
-		
+
 		Background foreground = defineBackground(
 			vec2(704., 384.),
 			vec2(2496., 1424.),
@@ -2131,6 +2131,60 @@ private:
 		tRockEnd.primary.push_back(tRockEnd_P2);
 		tRockEnd.primary.push_back(tRockEnd_P3);
 	/*********** END OF TUTORIALS ***********/
+	
+	/*********** MAILBOX ***********/
+		/****************************/
+
+		DialogueSequence mailMedicineSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& mailMedicineEnd = mailMedicineSeq.sequence[QUEST_STAGE::END];
+		mailMedicineEnd.conditional = true;
+		mailMedicineEnd.yesOption = "Send";
+		mailMedicineEnd.noOption = "Leave";
+
+		DialogueLine mailMedicineEnd_P1, mailMedicineEnd_Y1, mailMedicineEnd_N1;
+		mailMedicineEnd_P1.text = "Send mail?";
+		mailMedicineEnd_Y1.text = "You mail the medicine home.";
+		mailMedicineEnd_N1.text = "Come again next time!";
+
+		mailMedicineEnd_P1.line_speaker = LINE_SPEAKER::WORLD;
+		mailMedicineEnd_Y1.line_speaker = LINE_SPEAKER::WORLD;
+		mailMedicineEnd_N1.line_speaker = LINE_SPEAKER::WORLD;
+
+		mailMedicineEnd.primary.push_back(mailMedicineEnd_P1);
+		mailMedicineEnd.yesBranch.push_back(mailMedicineEnd_Y1);
+		mailMedicineEnd.noBranch.push_back(mailMedicineEnd_N1);
+
+		/****************************/
+
+		DialogueSequence mailGadgetSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& mailGadgetStart = mailGadgetSeq.sequence[QUEST_STAGE::START];
+		mailGadgetStart.autoTrigger = true;
+
+		DialogueLine mailGadgetStart_P1, mailGadgetStart_P2, mailGadgetStart_P3, mailGadgetStart_P4, mailGadgetStart_P5;
+		mailGadgetStart_P1.text = "(Hmm, looks like I got a letter.)";
+		mailGadgetStart_P1.line_speaker = LINE_SPEAKER::PLAYER;
+		mailGadgetStart_P2.text = "You open the letter and a ring falls out.";
+		mailGadgetStart_P2.line_speaker = LINE_SPEAKER::WORLD;
+		mailGadgetStart_P3.text = "'To my dearest,'";
+		mailGadgetStart_P3.line_speaker = LINE_SPEAKER::WORLD;
+		mailGadgetStart_P4.text = "'I've found an old ring of yours while tidying the cabinets at home. Perhaps you could find someone in town to fix it up for you?'";
+		mailGadgetStart_P4.line_speaker = LINE_SPEAKER::WORLD;
+		mailGadgetStart_P5.text = "'Love, Venus'";
+		mailGadgetStart_P5.line_speaker = LINE_SPEAKER::WORLD;
+		// selene: "(...I have nothing better to do. Might as well head into town)"
+
+		mailGadgetStart.primary.push_back(mailGadgetStart_P1);
+		mailGadgetStart.primary.push_back(mailGadgetStart_P2);
+		mailGadgetStart.primary.push_back(mailGadgetStart_P3);
+		mailGadgetStart.primary.push_back(mailGadgetStart_P4);
+		mailGadgetStart.primary.push_back(mailGadgetStart_P5);
+	/*********** END OF MAILBOX ***********/
 
 	/*********** VENUS ***********/
 		// DEFINE DIALOGUE LINES
@@ -2649,6 +2703,13 @@ private:
 					{ QUEST_INDEX::TUTORIAL_STEALTH, tutorialStealth },
 				}
 			},
+			{
+				SPEAKER_ID::MAIL,
+				{
+					{ QUEST_INDEX::BUY_MEDICINE, mailMedicineSeq },
+					{ QUEST_INDEX::GIVE_GADGET, mailGadgetSeq },
+				}
+			},
 		};
 
 		simpleLines = {
@@ -2698,6 +2759,10 @@ private:
 			},
 			{
 				SPEAKER_ID::TUTORIAL_STEALTH, {}
+			},
+			{
+				SPEAKER_ID::MAIL, 
+				{ "No new mail." }
 			},
 		};
 	}
