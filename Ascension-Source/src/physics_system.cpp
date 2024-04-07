@@ -526,6 +526,29 @@ void doSummonables(float elapsed_ms) {
 	}
 }
 
+void updateBreakables(float elapsed_ms) {
+	auto& breakable_registry = registry.breakables;
+
+	for (uint i = 0; i < breakable_registry.size(); i++) {
+		Entity& bEnt = breakable_registry.entities[i];
+
+		if (registry.physicsObjs.has(bEnt) && !registry.summonables.has(bEnt)) {
+			Physics& phys = registry.physicsObjs.get(bEnt);
+			if (phys.inAir) {
+				// if it's in air, fall downwards
+				if (registry.solids.has(bEnt)) registry.solids.remove(bEnt);
+
+				if (!registry.gravityEntities.has(bEnt)) registry.gravityEntities.emplace(bEnt);
+			} else {
+				// else, solidify
+				if (registry.gravityEntities.has(bEnt)) registry.gravityEntities.remove(bEnt);
+
+				if (!registry.solids.has(bEnt)) registry.solids.emplace(bEnt);
+			}
+		}
+	}
+}
+
 void PhysicsSystem::step(float elapsed_ms)
 {
 
@@ -549,6 +572,8 @@ void PhysicsSystem::step(float elapsed_ms)
 
 	doGravity(elapsed_ms, registry);
 	doPhysicsCollisions(elapsed_ms, registry);
+
+	updateBreakables(elapsed_ms);
 
 	// Check for collisions between all moving entities
     ComponentContainer<Collider> &collider_container = registry.colliders;

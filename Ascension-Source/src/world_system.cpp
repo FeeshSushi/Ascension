@@ -204,7 +204,7 @@ void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 	initPlayer();
 	gameManager = createGameManager();
 	saveData.init();
-	registry.gameManagers.get(gameManager).currentLevel = LEVEL_INDEX::ARISTOCRAT_HOUSE;
+	registry.gameManagers.get(gameManager).currentLevel = LEVEL_INDEX::CABIN;
 	json data = saveData.getGameData();
 	if (data.find("current_level") != data.end()) {
 		registry.gameManagers.get(gameManager).currentLevel = (LEVEL_INDEX) data["current_level"];

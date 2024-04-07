@@ -508,7 +508,7 @@ struct Summonable {
 };
 
 struct DamageTimer {
-	float counter_ms = 350;
+	float counter_ms = 50;
 };
 
 struct DrawEnemyHP {

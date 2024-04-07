@@ -343,6 +343,8 @@ Entity createBreakable(RenderSystem* renderer, vec2 position, vec2 scale, TEXTUR
 		collider.hull = Collider::getSquareHull(motion);
 	}
 
+	registry.physicsObjs.emplace(entity);
+
 	registry.renderRequests.insert(
 		entity,
 		{
