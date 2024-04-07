@@ -820,8 +820,11 @@ void emitParticles(vec2 centre, int count, float magnitude, float size, vec3 col
 	}
 }
 
-Entity createInn(vec2 position, TEXTURE_ASSET_ID sprite, LEVEL_INDEX inn_level /* target level, sprite*/) {
+Entity createInn(RenderSystem* renderer, vec2 position, TEXTURE_ASSET_ID sprite, LEVEL_INDEX inn_level /* target level, sprite*/) {
 	Entity entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
 
 	Motion& m = registry.motions.emplace(entity);
 	m.position = position + vec2({ WALL_TILE_SIZE / 2, WALL_TILE_SIZE / 2 - INN_HEIGHT / 2 });
@@ -837,6 +840,48 @@ Entity createInn(vec2 position, TEXTURE_ASSET_ID sprite, LEVEL_INDEX inn_level /
 	);
 	
 	registry.backgroundDecors.emplace(entity);
+	registry.levelElements.emplace(entity);
+
+	// create door
+	
+	Entity door = Entity();
+
+	Mesh& doorMesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(door, &doorMesh);
+
+	auto& interactable = registry.interactables.emplace(door);
+	interactable.disappears = false; // TODO: change this to set with parameters only if necessary but for now we're assuming things like doors open/close but dont' disappear
+	interactable.changes = false;
+	interactable.type = INTERACTABLE_TYPE_ID::DOOR;
+	interactable.interactText = "[V] Enter the inn";
+	registry.renderRequests.insert(
+		door,
+		{
+			TEXTURE_ASSET_ID::NOSPRITE,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
+
+	LevelRegistry levels;
+
+	auto& transition = registry.transitions.emplace(door);
+	transition.nextLevel = *levels.level_list[(int) inn_level];
+	transition.nextPos = { 256., 628. };
+	transition.needsInteract = true;
+	transition.nextLevelIndex = inn_level;
+
+	auto& motion = registry.motions.emplace(door);
+	motion.position = position;
+	motion.position.y -= WALL_TILE_SIZE / 2;
+	motion.angle = 0.0f;
+	motion.scale = { WALL_TILE_SIZE, WALL_TILE_SIZE * 2}; // TODO? change this to be the actual size of the door
+
+	Collider& collider = registry.colliders.emplace(door);
+	collider.hull = Collider::getSquareHull(motion);
+	
+	registry.backLevelObjs.emplace(door);
+	registry.levelElements.emplace(door);
 
 	return entity;
 }

@@ -52,4 +52,4 @@ Entity createLine(vec2 position, vec2 size);
 
 void emitParticles(vec2 centre, int count, float magnitude, float size, vec3 colour);
 
-Entity createInn(vec2 position, TEXTURE_ASSET_ID sprite, LEVEL_INDEX inn_level);
+Entity createInn(RenderSystem* renderer, vec2 position, TEXTURE_ASSET_ID sprite, LEVEL_INDEX inn_level);

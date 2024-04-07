@@ -716,6 +716,7 @@ struct Level {
 	std::string background_track;
 	std::string second_background_track;
 	LEVEL_INDEX inn_target_level; // if there is an inn in the world, which world does it target?
+	TEXTURE_ASSET_ID inn_sprite;
 };
 
 // component used in game
@@ -1567,6 +1568,10 @@ private:
 		town.doors.push_back(toForest_2);
 		town.doors.push_back(toSewers);
 
+		// set up inns
+		town.inn_sprite = TEXTURE_ASSET_ID::INN_BASE;
+		town.inn_target_level = LEVEL_INDEX::CABIN;
+
 		// define NPCs
 		/*
 		NPCData NPC = defineNPC(
@@ -1671,6 +1676,10 @@ private:
 		);
 
 		ROOM.doors.push_back(TRANSITION);
+
+		// set up inns
+		ROOM.inn_sprite = TEXTURE_ASSET_ID::
+		ROOM.inn_target_level = LEVEL_INDEX::
 
 		// define NPCs
 		NPCData NPC = defineNPC(

@@ -850,8 +850,10 @@ void WorldSystem::stepBackgrounds() {
 	return;
 }
 
-void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew) {
-	
+void loadGeometryFile(RenderSystem* renderer, Level& level, bool loadFromNew) {
+
+	std::string levelFile = level_path(level.levelFile);;
+
 	fstream file(levelFile);
 	float starting_x_coord = 0.0, max_width = 0.0;
 	int line_num = 0;
@@ -950,7 +952,7 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 				} 
 				else if (c == 'I') {
 					// create inn
-					createInn({ starting_x_coord, line_num * WALL_TILE_SIZE }, TEXTURE_ASSET_ID::INN_BASE, LEVEL_INDEX::CABIN);
+					createInn(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, level.inn_sprite, level.inn_target_level);
 				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
@@ -994,13 +996,12 @@ void WorldSystem::loadLevel(Level& level, LEVEL_INDEX li) {
 
 	json data = saveData.getGameData();
 
-	string level_file = level_path(level.levelFile);
 	if ((int) li >= data["levels"].size() || data["levels"][(int) li] == nullptr) {
-		loadGeometryFile(renderer, level_file, true);
+		loadGeometryFile(renderer, level, true);
 	}
 	else {
 		json thisLevel = data["levels"][(int)li];
-		loadGeometryFile(renderer, level_file, false);
+		loadGeometryFile(renderer, level, false);
 		for (json item : thisLevel["items"]) {
 			vec2 pos = { item["position"]["x"], item["position"]["y"] };
 			createSpecificItem(renderer, 
