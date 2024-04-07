@@ -867,7 +867,7 @@ Entity createInn(RenderSystem* renderer, vec2 position, TEXTURE_ASSET_ID sprite,
 
 	auto& transition = registry.transitions.emplace(door);
 	transition.nextLevel = *levels.level_list[(int) inn_level];
-	transition.nextPos = { 256., 628. };
+	transition.nextPos = { 640., 628. };
 	transition.needsInteract = true;
 	transition.nextLevelIndex = inn_level;
 
