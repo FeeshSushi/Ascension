@@ -12,9 +12,16 @@
 #include <SDL_mixer.h>
 
 #include "render_system.hpp"
+#include "save_system.hpp"
 
 // Container for all our entities and game logic. Individual rendering / update is
 // deferred to the relative update() methods
+
+// buttons
+//extern Entity resume_game;
+//extern Entity quit_game;
+//extern Entity start_game;
+
 class WorldSystem
 {
 public:
@@ -36,6 +43,7 @@ public:
 	void stepBackgrounds();
 	// Check for collisions
 	void handle_collisions();
+	void handleDeath();
 
 	// Should the game be over ?
 	bool is_over()const;
@@ -47,24 +55,29 @@ public:
 	Entity getGameManager() {
 		return gameManager;
 	}
+
 private:
 	// Input callback functions
 	void on_key(int key, int, int action, int mod);
 	void on_mouse_move(vec2 pos);
+	void on_mouse_click(int button, int action, int mods);
 
 	// restart level
+	void init_game();
 	void restart_game();
 	void transitionLevel(Transition& t);
 
 	void loadLevel(std::string filepath);
-	void loadLevel(Level& level);
+	void loadLevel(Level& level, LEVEL_INDEX li);
 
 	// inventory and quests
-	void checkQuests();
+	void checkQuests(bool canComplete, int curQuest);
 	void addToInventory(Item& item);
 	void enterBattle(bool enter);
 
 	void doInteract(Entity entity, Entity entity_other);
+	void doDialogue(Entity entity, Entity entity_other);
+	void stepAutoSpeakerSystem();
 
 	// OpenGL window handle
 	GLFWwindow* window;
@@ -81,12 +94,35 @@ private:
 	Entity gameManager;
 	Entity consumable;
 	Entity changingItem;
+	Entity resume_game;
+	Entity quit_game;
+	Entity start_game;
 
 	// music references
 	Mix_Chunk* background_music;
-	Mix_Chunk* cabin_background_music;
+	Mix_Chunk* second_background_music;
 	Mix_Chunk* chicken_dead_sound;
 	Mix_Chunk* chicken_eat_sound;
+
+	// sound effects
+	Mix_Chunk* door_open;
+	Mix_Chunk* door_close;
+	Mix_Chunk* door_shop;
+	Mix_Chunk* sword_swing;
+	Mix_Chunk* interactable_item;
+	Mix_Chunk* landing;
+	Mix_Chunk* damage_taken;
+	Mix_Chunk* run_grass;
+	Mix_Chunk* run_stone;
+
+	void musicOn();
+	void musicOff();
+
+	void sfxOn();
+	void sfxOff();
+
+	bool music_play = true;
+	bool sfx_play = true;
 
 	LevelRegistry levels;
 

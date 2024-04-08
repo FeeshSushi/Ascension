@@ -3,6 +3,7 @@
 #include "world_init.hpp"
 #include <iostream>
 
+
 // Returns the local bounding coordinates scaled by the current size of the entity
 vec2 get_bounding_box(const Motion& motion)
 {
@@ -248,8 +249,13 @@ static bool SATCollidesAt(Entity targetEntity, Entity otherEntity, vec2 collidin
 
 void stepPlayerMovement(float elapsed_ms) {
 	if (
-		registry.gameManagers.components[0].state == GAME_STATE::DIALOGUE
-	) return;
+		registry.gameManagers.components[0].state == GAME_STATE::DIALOGUE ||
+		registry.deathTimers.has(registry.players.entities[0])
+		) {
+		Physics& playerPhys = registry.physicsObjs.components[0];
+		playerPhys.targetVelocity = { 0., 0. };
+		return;
+	}
 	auto& player_registry = registry.players;
 	for (uint i = 0; i < player_registry.size(); i++) {
 		Entity playerEntity = player_registry.entities[i];
@@ -259,7 +265,12 @@ void stepPlayerMovement(float elapsed_ms) {
 		Mob& mob = registry.mobs.get(playerEntity);
 
 		if (!player.is_dead && !registry.stealth.has(playerEntity)) {
+			int attacking = registry.attackAnimations.has(playerEntity) - registry.attackUpAnimations.has(playerEntity);
 			int hdir = player.key_right - player.key_left;
+			// if attacking, we should not move until the attack animation completes
+			if (attacking) {
+				hdir = 0;
+			}
 			physics.targetVelocity.x = mob.moveSpeed * hdir;
 
 			if (player.key_jump && !physics.inAir) {
@@ -267,11 +278,13 @@ void stepPlayerMovement(float elapsed_ms) {
 				physics.velocity.y = mob.jumpSpeed;
 				physics.targetVelocity.y = mob.jumpSpeed;
 			}
-
+			
+			/*
 			if (player.key_down && physics.inAir) {
 				if (physics.velocity.y <= -mob.jumpSpeed) 
-					physics.velocity.y = -mob.jumpSpeed;
+					physics.velocity.y = -mob.jumpSpeed*1.1;
 			}
+			*/
 
 			if (player.hurt && !physics.inAir) {
 				std::cout << "player is hurt, make it jump" << std::endl;
@@ -286,6 +299,14 @@ void stepPlayerMovement(float elapsed_ms) {
 			//std::cout << "player is dead, physics system should not apply" << std::endl;
 			physics.targetVelocity = { 0.f, 0.f };
 			physics.velocity = { 0.f, 0.f };
+		}
+
+		// running sound fx
+		GameManager& gm = registry.gameManagers.components[0];
+		if (!physics.inAir && abs(physics.velocity.x) > 100) {
+			player.is_running = true;
+		} else {
+			player.is_running = false;
 		}
 	}
 }
@@ -313,11 +334,17 @@ void doGravity(float elapsed_ms, ECSRegistry& registry) {
 			physics.velocity.y += step_seconds * grav.grav;
 		}
 		
-
 		// prevent the player from mini-jumping infinitely
 		if (registry.players.has(entity) && (physics.velocity.y <= 0)) {
 			Player& playerStr = registry.players.get(entity);
 			playerStr.hurt = false;
+			
+		}
+		// play a jump sound when falling a big distance (850 big enough so sound wont play if you fall down one block)
+		if (registry.players.has(entity) && physics.velocity.y > 750) {
+			// abs(physics.velocity.y) > 850 will play a sound for sure when you hit space bar but will make a sound on ceilings
+			Player& playerStr = registry.players.get(entity);
+			playerStr.jump_sound = true;
 		}
 	}
 }
@@ -362,6 +389,7 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 		auto& collider_registry = registry.colliders;
 
 		physics.inAir = true;
+		physics.unspawnable = physics.inAir;
 
 		// we ONLY want to collide if the entity is not a solid and if it has a collider component, it already has a physics component as given
 		if (!registry.solids.has(entity) && registry.colliders.has(entity)) {
@@ -384,13 +412,38 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 				if (registry.solids.has(entity_j)) {
 					Solid& solid = registry.solids.get(entity_j);
 					
-					if (SATCollidesAt(entity, entity_j, { 0., 3. }) && vsp >= 0) 
+					if (
+							SATCollidesAt(entity, entity_j, { 0., 3. }) && 
+							vsp >= 0 &&
+							!(
+								solid.topFaceOnly &&
+								motion.position.y > motion_j.position.y - abs(motion_j.scale.y) / 2 - abs(motion.scale.y) / 2
+							)
+						) {
 						physics.inAir = false;
 
+						if (registry.projectiles.has(entity) && !registry.projectiles.get(entity).landed) {
+							Projectile& proj = registry.projectiles.get(entity);
+							proj.timer = 2000;
+							proj.landed = true;
+							GameManager& gm = registry.gameManagers.components[0];
+							gm.decoyPosition = registry.motions.get(entity).position;
+							gm.decoyTimer = 6000;
+						}
+
+						if (!registry.summonables.has(entity_j)) {
+							physics.unspawnable = physics.inAir;
+						}
+					}
 					if (SATCollidesAt(entity, entity_j, { 0., vsp }) &&
 							!(
 								solid.topFaceOnly &&
 								motion.position.y > motion_j.position.y - abs(motion_j.scale.y) / 2 - abs(motion.scale.y) / 2
+							) && 
+							!(
+								solid.topFaceOnly && registry.players.has(entity) && 
+								registry.players.get(entity).key_down &&
+								!registry.players.get(entity).is_summoning
 							)
 						)
 					{
@@ -458,6 +511,60 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 
 }
 
+void doSummonables(float elapsed_ms) {
+	auto& summonable_registry = registry.summonables;
+	float step_seconds = elapsed_ms / 1000.0f;
+	for (uint i = 0; i < summonable_registry.size(); i++) {
+
+		Entity sEntity = summonable_registry.entities[i];
+		Summonable& summ = summonable_registry.components[i];
+		Motion& sMotion = registry.motions.get(sEntity);
+		
+		if (!summ.active) continue;
+
+		Motion& playerMotion = registry.motions.get(registry.players.entities[0]);
+
+		int facing = (playerMotion.scale.x > 0) - (playerMotion.scale.x < 0);
+
+		float xOffset = facing * 0.5 * summ.max_offset, yOffset = summ.max_offset;
+		Player& playerComp = registry.players.components[0];
+		if (playerComp.is_summoning && playerComp.key_down) {
+			xOffset = facing * 3.5 * summ.max_offset;
+			yOffset = 0.2 * summ.max_offset;
+		}
+
+		vec2 targetPos = playerMotion.position - vec2({ -xOffset, yOffset }) - sMotion.position;
+		float angle = atan2(targetPos.y, targetPos.x);
+
+		vec2 spd = summ.speed * step_seconds * vec2({ cos(angle), sin(angle) });
+
+		sMotion.position += spd;
+	}
+}
+
+void updateBreakables(float elapsed_ms) {
+	auto& breakable_registry = registry.breakables;
+
+	for (uint i = 0; i < breakable_registry.size(); i++) {
+		Entity& bEnt = breakable_registry.entities[i];
+
+		if (registry.physicsObjs.has(bEnt) && !registry.summonables.has(bEnt)) {
+			Physics& phys = registry.physicsObjs.get(bEnt);
+			if (phys.inAir) {
+				// if it's in air, fall downwards
+				if (registry.solids.has(bEnt)) registry.solids.remove(bEnt);
+
+				if (!registry.gravityEntities.has(bEnt)) registry.gravityEntities.emplace(bEnt);
+			} else {
+				// else, solidify
+				if (registry.gravityEntities.has(bEnt)) registry.gravityEntities.remove(bEnt);
+
+				if (!registry.solids.has(bEnt)) registry.solids.emplace(bEnt);
+			}
+		}
+	}
+}
+
 void PhysicsSystem::step(float elapsed_ms)
 {
 
@@ -468,6 +575,11 @@ void PhysicsSystem::step(float elapsed_ms)
 
 	elapsed_ms = min(elapsed_ms, 16.6666667f);
 	stepPlayerMovement(elapsed_ms);
+	doSummonables(elapsed_ms);
+
+	auto& playerCom = registry.players.components[0];
+	auto& playerEnt = registry.players.entities[0];
+
 	// Move bug based on how much time has passed, this is to (partially) avoid
 	// having entities move at different speed based on the machine.
 	auto& motion_registry = registry.motions;
@@ -476,6 +588,8 @@ void PhysicsSystem::step(float elapsed_ms)
 
 	doGravity(elapsed_ms, registry);
 	doPhysicsCollisions(elapsed_ms, registry);
+
+	updateBreakables(elapsed_ms);
 
 	// Check for collisions between all moving entities
     ComponentContainer<Collider> &collider_container = registry.colliders;
@@ -520,5 +634,21 @@ void PhysicsSystem::step(float elapsed_ms)
 
 			draw_hitbox(m, get_bounding_box(registry.motions.get(m)));
 		}
+	}
+
+	// update player's last position
+	Entity& pEnt = registry.players.entities[0];
+	Player& player = registry.players.get(pEnt);
+	Motion& pMotion = registry.motions.get(pEnt);
+
+	if (!registry.physicsObjs.get(pEnt).unspawnable) {
+		player.landTime += elapsed_ms;
+		if (player.landTime >= player.landTimer) {
+			player.savedPosition = player.lastPosition;
+			player.lastPosition = pMotion.position;
+			player.landTime = 0;
+		}
+	} else {
+		player.landTime = 0;
 	}
 }

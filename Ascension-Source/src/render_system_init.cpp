@@ -104,7 +104,7 @@ bool RenderSystem::init(GLFWwindow* window_arg)
 	initScreenSpace();
 
 	// setup fonts
-	std::string font_filename = "..//..//..//data//fonts//Neucha-Regular.ttf";
+	std::string font_filename = font_path("Neucha-Regular.ttf");
 	unsigned int font_default_size = 48;
 	fontInit(font_filename, font_default_size);
 	

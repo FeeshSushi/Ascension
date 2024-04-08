@@ -25,4 +25,6 @@ void main()
 	if(initialHit == 1 && originalColor.z != 0.0){
 		color = vec4(1.0, 1.0, 1.0, 1.0);
 	}
+
+	color = vec4(fcolor, 1.0) * color;
 }
