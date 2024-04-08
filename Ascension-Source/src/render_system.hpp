@@ -266,6 +266,8 @@ private:
 	void drawTexturedMesh(Entity entity, const mat3& projection);
 	void drawToScreen();
 
+	vec2 halignText(std::string text, float scale, vec2 coords);
+
 	// Window handle
 	GLFWwindow* window;
 

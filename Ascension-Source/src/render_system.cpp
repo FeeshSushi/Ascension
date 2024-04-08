@@ -16,6 +16,19 @@ vec2 worldToScreenCoords(vec2 coord) {
 	return { coord.x - origin.x, origin.y - coord.y };
 }
 
+vec2 RenderSystem::halignText(std::string text, float scale, vec2 coords) {
+	float wOffset = 0.0;
+	for (char c : text) {
+		Character ch = m_ftCharacters[c];
+
+		wOffset += scale * ch.Size.x;
+		if (c == ' ' || c == '\n') {
+			wOffset += scale * 0.846153 * m_ftCharacters['I'].Size.x;
+		}
+	}
+	return coords - vec2({ wOffset / 2.0, 0. });
+}
+
 void RenderSystem::drawTexturedMesh(Entity entity,
 									const mat3 &projection)
 {
@@ -495,8 +508,10 @@ void RenderSystem::draw()
 
 
 	if (gm.state == GAME_STATE::PAUSE) {
-		renderText("GAME PAUSED", registry.cameras.components[0].dims.x / 2 - 150 + 4, registry.cameras.components[0].dims.y * 3 / 4 - 4, 1.2f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
-		renderText("GAME PAUSED", registry.cameras.components[0].dims.x / 2 - 150, registry.cameras.components[0].dims.y * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		std::string pauseStr = "GAME PAUSED";
+		vec2 center = halignText(pauseStr, 1.2f, { registry.cameras.components[0].dims.x / 2, registry.cameras.components[0].dims.y * 3 / 4 });
+		renderText(pauseStr, center.x + 4, center.y - 4, 1.2f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+		renderText(pauseStr, center.x, center.y, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		for (Button& button : registry.buttons.components) {
 			if (button.is_mouse_over) {
 				drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, button.position, button.scale, glm::mat4(1));
