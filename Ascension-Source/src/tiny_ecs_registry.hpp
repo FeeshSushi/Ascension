@@ -15,6 +15,7 @@ public:
 	ComponentContainer<GameManager> gameManagers;
 	ComponentContainer<LevelElement> levelElements;
 	ComponentContainer<DeathTimer> deathTimers;
+	ComponentContainer<BasicTimer> basicTimers;
 	ComponentContainer<Motion> motions;
 	ComponentContainer<Collider> colliders;
 	ComponentContainer<Collision> collisions;
@@ -26,6 +27,8 @@ public:
 	ComponentContainer<Mob> mobs;
 	ComponentContainer<Player> players;
 	ComponentContainer<Deadly> deadlys;
+	ComponentContainer<Patrol> patrols;
+	ComponentContainer<Boss> boss;
 	ComponentContainer<Projectile> projectiles;
 
 	ComponentContainer<Stealth> stealth;
@@ -82,6 +85,7 @@ public:
 		registry_list.push_back(&gameManagers);
 		registry_list.push_back(&levelElements);
 		registry_list.push_back(&deathTimers);
+		registry_list.push_back(&basicTimers);
 		registry_list.push_back(&motions);
 		registry_list.push_back(&colliders);
 		registry_list.push_back(&collisions);
@@ -93,6 +97,8 @@ public:
 		registry_list.push_back(&mobs);
 		registry_list.push_back(&players);
 		registry_list.push_back(&deadlys);
+		registry_list.push_back(&boss);
+		registry_list.push_back(&patrols);
 		registry_list.push_back(&projectiles);
 
 		registry_list.push_back(&stealth);

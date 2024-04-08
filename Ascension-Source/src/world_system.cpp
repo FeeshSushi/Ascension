@@ -309,7 +309,6 @@ void stepMap(float elapsed_ms) {
 bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	GameManager& gameManager = registry.gameManagers.components[0];
 	gameManager.stealth = registry.stealth.has(registry.players.entities[0]);
-	
 	stepMap(elapsed_ms_since_last_update);
 	// Handle left/right key releases
 	// There was a "bug" previously where if you press the right key while pressing the left key (or vice versa)
@@ -331,7 +330,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 					}
 				);
 			}
-			playerCom.start_key_left_timer = false;			
+			playerCom.start_key_left_timer = false;
 		}
 		playerCom.key_left_release_timer += elapsed_ms_since_last_update;
 	}
@@ -354,7 +353,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 		playerCom.key_right_release_timer += elapsed_ms_since_last_update;
 	}
-	
 
 	// if you attack while holding down the right/left arrow keys, the key callbacks won't detect
 	// the pressing of the right/left keys afterwards and the player will moonwalk, this fixes that bug
@@ -369,10 +367,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		playerCom.attack_sound = false;
 	}
 
-	
 	if (gameManager.enemiesInBattle.size() == 0) {
 		playerCom.in_battle = false;
-	} 
+	}
 	else {
 		playerCom.in_battle = true;
 	}
@@ -395,7 +392,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		if (Mix_Playing(0) == 0) {
 			Mix_PlayChannel(0, run_grass, -1);
 		}
-	} 
+	}
 	else {
 		Mix_HaltChannel(0);
 	}
@@ -403,13 +400,13 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	std::stringstream title_ss;
 
 	title_ss << gameManager.enemiesInBattle.size();
-	
+
 	glfwSetWindowTitle(window, title_ss.str().c_str());
-	
+
 
 	// Remove debug info from the last step
 	while (registry.debugComponents.entities.size() > 0)
-	    registry.remove_all_components_of(registry.debugComponents.entities.back());
+		registry.remove_all_components_of(registry.debugComponents.entities.back());
 
 	// Removing out of screen entities
 	auto& motions_registry = registry.motions;
@@ -417,32 +414,32 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	// Remove entities that leave the screen on the left side
 	// Iterate backwards to be able to remove without unterfering with the next object to visit
 	// (the containers exchange the last element with the current)
-	for (int i = (int)motions_registry.components.size()-1; i>=0; --i) {
-	    Motion& motion = motions_registry.components[i];
+	for (int i = (int)motions_registry.components.size() - 1; i >= 0; --i) {
+		Motion& motion = motions_registry.components[i];
 		if (motion.position.x + abs(motion.scale.x) < 0.f) {
-			if(!registry.players.has(motions_registry.entities[i])) // don't remove the player
+			if (!registry.players.has(motions_registry.entities[i])) // don't remove the player
 				registry.remove_all_components_of(motions_registry.entities[i]);
 		}
 	}
 
 	// Processing the chicken state
 	assert(registry.screenStates.components.size() <= 1);
-    ScreenState &screen = registry.screenStates.components[0];
+	ScreenState& screen = registry.screenStates.components[0];
 
-    float min_counter_ms = 3000.f;
+	float min_counter_ms = 3000.f;
 	for (Entity entity : registry.deathTimers.entities) {
 		// progress timer
 		DeathTimer& counter = registry.deathTimers.get(entity);
 		counter.counter_ms -= elapsed_ms_since_last_update;
-		if(counter.counter_ms < min_counter_ms){
-		    min_counter_ms = counter.counter_ms;
+		if (counter.counter_ms < min_counter_ms) {
+			min_counter_ms = counter.counter_ms;
 		}
 
 		// restart the game once the death timer expired
 		if (counter.counter_ms < 0) {
 			registry.deathTimers.remove(entity);
 			screen.darken_screen_factor = 0;
-            restart_game();
+			restart_game();
 			return true;
 		}
 	}
@@ -499,53 +496,40 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		}
 	}
 
-
-	////////////////////////////////////////////////////////////
-	// MOVEMENT SYSTEM
-	//////////////////////////////////////////////////////////////
-	/*for (Entity entity : registry.players.entities) {
-		Motion& motion = registry.motions.get(entity);
-		Mob& mob = registry.mobs.get(entity);
-		if (mob.dashLeftCounter_ms > 0) {
-			mob.dashLeftCounter_ms -= elapsed_ms_since_last_update;
-		}
-		else {
-			mob.dashLeftCounter_ms = 0;
-		}
-		if (mob.dashRightCounter_ms > 0) {
-			mob.dashRightCounter_ms -= elapsed_ms_since_last_update;
-		}
-		else {
-			mob.dashRightCounter_ms = 0;
-		}
-	};*/
-
-	// Player stealth and invincibility timer 
-	/*
-	for (Entity entity : registry.players.entities) {
-		if (registry.stealth.has(entity)) {
-			Stealth& s = registry.stealth.get(entity);
-			if (s.timer > 0) {
-				if (!registry.colors.has(entity)) registry.colors.insert(entity, { 0.5f, 0.2f, 0.2f });
-				s.timer -= elapsed_ms_since_last_update;
-			}
-			else {
-				s.timer = PLAYER_STEALTH_TIMER;
-				registry.stealth.remove(entity);
-				registry.colors.remove(entity);
-
-			}
-		}
-	
-	*/
-
-	///////////////////////////////////// TIMERS ////////////////////////////////////////////
-
 	if (gameManager.musicTimer > 0) {
 		gameManager.musicTimer -= elapsed_ms_since_last_update;
 	}
 	if (gameManager.decoyTimer > 0) {
 		gameManager.decoyTimer -= elapsed_ms_since_last_update;
+	}
+
+	if (playerCom.dash_timer > 0) {
+		playerCom.dash_timer -= elapsed_ms_since_last_update;
+	}
+
+	if (registry.boss.entities.size() > 0){
+		Boss& boss = registry.boss.components[0];
+		if (boss.startTimer > 0) {
+			boss.startTimer -= elapsed_ms_since_last_update;
+		}
+	}
+
+	for (Entity e : registry.basicTimers.entities) {
+		BasicTimer& timer = registry.basicTimers.get(e);
+		if (timer.counter_ms > 0) {
+			timer.counter_ms -= elapsed_ms_since_last_update;
+		}
+		else {
+			registry.remove_all_components_of(e);
+		}
+	}
+
+
+	for (Entity e : registry.patrols.entities) {
+		Patrol& patrol = registry.patrols.get(e);
+		if (patrol.patrolTimer > 0) {
+			patrol.patrolTimer -= elapsed_ms_since_last_update;
+		}
 	}
 
 	for (Entity entity : registry.invincibilityTimers.entities) {
@@ -938,6 +922,18 @@ void loadGeometryFile(RenderSystem* renderer, Level& level, bool loadFromNew) {
 				}
 				else if (c == '7' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::GUARD);
+				}
+				else if (c == '8' && loadFromNew) {
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::GUARDCAPTAIN);
+				}
+				else if (c == '9' && loadFromNew) {
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::BIRDMAN);
+				}
+				else if (c == 'Z' && loadFromNew) {
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::RAT);
+				}
+				else if (c == 'V' && loadFromNew) {
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::BOSS);
 				}
 				else if (c == 'B' && loadFromNew) {
 					createSpecificItem(renderer,
@@ -1592,11 +1588,13 @@ void WorldSystem::handle_collisions() {
 						playerComponent.health--;
 						Mix_PlayChannel(3, damage_taken, 0);
 						handleDeath();
-						if (registry.projectiles.has(entity)) {
-							registry.remove_all_components_of(entity_other);
-						}
-						
+						registry.remove_all_components_of(entity_other);
 					}
+				}
+				else if (proj.projType == PROJECTILE_TYPE_ID::HEART) {
+					playerComponent.hurt = false;
+					if (playerComponent.health < 5) playerComponent.health++;
+					registry.remove_all_components_of(entity_other);
 				}
 				else {
 					playerComponent.hurt = false;
@@ -1614,7 +1612,7 @@ void WorldSystem::handle_collisions() {
 		}
 
 		// checking enemy collisions with sword
-		if (registry.deadlys.has(entity)) {
+		if (registry.deadlys.has(entity) && !registry.boss.has(entity)) {
 			if (registry.dmgTimers.has(entity_other)) {
 				Deadly& enemy = registry.deadlys.get(entity);
 				Physics& physics = registry.physicsObjs.get(entity);
@@ -1631,9 +1629,50 @@ void WorldSystem::handle_collisions() {
 								gm.musicTimer = 2000;
 							}
 							gm.enemiesInBattle.erase(entity);
+							if (enemy.type == ENEMY_TYPE_ID::GUARDSUMMON) {
+								if (!registry.boss.entities.empty()) {
+									Boss& boss = registry.boss.components[0];
+									boss.summonCount--;
+								}
+								Motion& motion = registry.motions.get(entity);
+								createProjectile(renderer, motion.position, motion.position, 0.f, PROJECTILE_TYPE_ID::HEART);
+							}
 							registry.remove_all_components_of(entity);
 						}
 						//std::cout << "Enemy health is currently: " << enemy.health << std::endl;
+					}
+				}
+			}
+			if (registry.projectiles.has(entity_other)) {
+				Projectile& proj = registry.projectiles.get(entity_other);
+				if (!proj.noHurtEnemy && !proj.decoy && !proj.enemy || proj.boss) {
+					Deadly& enemy = registry.deadlys.get(entity);
+					Physics& physics = registry.physicsObjs.get(entity);
+					if (!registry.invincibilityTimers.has(entity)) {
+						if (enemy.health > 0) {
+							// decrement hp and knock back
+							registry.invincibilityTimers.insert(entity, InvincibilityTimer(500, 4));
+							physics.velocity.x = (physics.velocity.x > 0) ? -1000 : 1000;
+							enemy.hurt = true;
+							enemy.health--;
+							// if enemy hp is 0 we delete it
+							if (enemy.health <= 0) {
+								if (gm.enemiesInBattle.size() == 1 && gm.musicTimer <= 0) {
+									gm.musicTimer = 2000;
+								}
+								gm.enemiesInBattle.erase(entity);
+								if (enemy.type == ENEMY_TYPE_ID::GUARDSUMMON) {
+									if (!registry.boss.entities.empty()) {
+										Boss& boss = registry.boss.components[0];
+										boss.summonCount--;
+									}
+									Motion& motion = registry.motions.get(entity);
+									createProjectile(renderer, motion.position, motion.position, 0.f, PROJECTILE_TYPE_ID::HEART);
+								}
+								registry.remove_all_components_of(entity);
+							}
+							//std::cout << "Enemy health is currently: " << enemy.health << std::endl;
+						}
 					}
 				}
 			}
@@ -1828,6 +1867,15 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			playerComp.key_down = false;
 		}
 	}
+
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_C)) {
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			registry.invincibilityTimers.remove(player);
+			Player& playerComp = registry.players.get(player);
+			playerComp.dash_timer = 300;
+			registry.invincibilityTimers.insert(player, InvincibilityTimer(300, 0));
+		}
+	}
   
 	// setting upwards attack if 'w' or up pressed
 	if (action == GLFW_PRESS && (key == GLFW_KEY_UP || key == GLFW_KEY_W)) {
@@ -1991,7 +2039,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 /*
 		if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
-			createProjectile(renderer, motion.position, motion.scale.x, PROJECTILE_TYPE_ID::DECOY);
+			createProjectile(renderer, motion.position, motion.position, motion.scale.x, PROJECTILE_TYPE_ID::DECOY);
 		}
 */
 	}

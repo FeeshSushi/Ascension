@@ -12,6 +12,7 @@ enum class ENEMY_TYPE_ID;
 enum class ENEMY_STATE_ID;
 enum class PLAYER_STATE_ID;
 enum class INTERACTABLE_TYPE_ID;
+enum class PROJECTILE_TYPE_ID;
 enum class QUEST_INDEX;
 enum class LEVEL_INDEX;
 const float ENEMY_ALERT_TIMER = 3000;
@@ -62,12 +63,13 @@ struct GameManager
 struct Player
 {
 	// KEY CONTROLS
-	bool key_right, key_left, key_jump, key_down;
+	bool key_right, key_left, key_jump, key_down, key_dash;
 	float key_right_release_timer = 0;
 	float key_left_release_timer = 0;
 	bool start_key_right_timer = false;
 	bool start_key_left_timer = false;
 	bool key_interact, key_decline;
+	float dash_timer;
 	bool key_summon, key_attack;
 
 	// STATES
@@ -113,6 +115,26 @@ struct Deadly
 	vec2 patrolPosition; //Position where deadly will patrol back and forth from (x-30 <= patrolPosition <= x+30)
 	int health = 3;
 	bool hurt = false;
+};
+
+struct Patrol
+{
+	// While in detection radius, detection meter raises quickly. Enter ALERT.
+	// When detection meter hits 1, enter CHASE.
+	// If out, detection meter slowly drops to 0. Once it hits 0, enter PATROL.
+	// MAYBE IMPLEMENT POST MILESTONE
+	float detectionMeter;
+
+	float patrolTimer = 0;
+	bool reachEnd = false;
+};
+
+struct Boss
+{
+	int wave;
+	int summonCount = -1;
+
+	float startTimer = 2000;
 };
  
 
@@ -382,8 +404,13 @@ struct Mob {
 };
 
 struct Projectile {
+	PROJECTILE_TYPE_ID projType;
+	vec2 target = { 0, 0 };
 	bool enemy = false;
+	bool boss = false;
+	bool decoy = false;
 	bool landed = false;
+	bool noHurtEnemy = false;
 	float timer;
 };
 
@@ -461,6 +488,11 @@ struct DebugComponent
 struct DeathTimer
 {
 	float counter_ms = 3000;
+};
+
+struct BasicTimer
+{
+	float counter_ms = 2000;
 };
 
 // Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl & chicken.vs.glsl)
@@ -1072,7 +1104,11 @@ const int player_state_count = (int)PLAYER_STATE_ID::PLAYER_COUNT;
 enum class PROJECTILE_TYPE_ID {
 	ENEMY_EGG = 0,
 	DECOY = 1,
-	PROJECTILE_COUNT = DECOY + 1
+	HEART = 2,
+	FEATHER = 3,
+	ICICLE = 4,
+	FIREBALL = 5,
+	PROJECTILE_COUNT = FIREBALL + 1
 };
 const int projectile_type_count = (int)PROJECTILE_TYPE_ID::PROJECTILE_COUNT;
 
@@ -1081,7 +1117,12 @@ enum class ENEMY_TYPE_ID {
 	BIRDO = 1,
 	DIVE_BIRDO = 2,
 	GUARD = 3,
-	ENEMY_TYPE_COUNT = GUARD + 1
+	GUARDSUMMON = 4,
+	GUARDCAPTAIN = 5,
+	BIRDMAN = 6,
+	RAT = 7,
+	BOSS = 8,
+	ENEMY_TYPE_COUNT = BOSS + 1
 };
 const int enemy_type_count = (int)ENEMY_TYPE_ID::ENEMY_TYPE_COUNT;
 
@@ -1089,7 +1130,8 @@ enum class ENEMY_STATE_ID {
 	IDLE = 0,
 	ALERT = 1,
 	CHASE = 2,
-	ENEMY_COUNT = CHASE + 1
+	EXTRA = 3,
+	ENEMY_COUNT = EXTRA + 1
 };
 const int enemy_state_count = (int)ENEMY_STATE_ID::ENEMY_COUNT;
 

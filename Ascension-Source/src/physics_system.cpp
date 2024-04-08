@@ -267,32 +267,43 @@ void stepPlayerMovement(float elapsed_ms) {
 		if (!player.is_dead && !registry.stealth.has(playerEntity)) {
 			int attacking = registry.attackAnimations.has(playerEntity) - registry.attackUpAnimations.has(playerEntity);
 			int hdir = player.key_right - player.key_left;
+
 			// if attacking, we should not move until the attack animation completes
-			if (attacking) {
+			if (attacking || player.dash_timer > 0) {
 				hdir = 0;
 			}
-			physics.targetVelocity.x = mob.moveSpeed * hdir;
 
-			if (player.key_jump && !physics.inAir) {
-				physics.velocity.x *= 1.2;
-				physics.velocity.y = mob.jumpSpeed;
-				physics.targetVelocity.y = mob.jumpSpeed;
-			}
-			
-			/*
-			if (player.key_down && physics.inAir) {
-				if (physics.velocity.y <= -mob.jumpSpeed) 
-					physics.velocity.y = -mob.jumpSpeed*1.1;
-			}
-			*/
-
-			if (player.hurt && !physics.inAir) {
-				std::cout << "player is hurt, make it jump" << std::endl;
-				physics.velocity.y = mob.hurtSpeed;
-				physics.targetVelocity.y = mob.hurtSpeed;
-			}
-			if (hdir) { 
+			if (hdir) {
 				motion.scale.x = hdir * abs(motion.scale).x;
+			}
+
+			if (registry.invincibilityTimers.has(playerEntity) && player.dash_timer > 0) {
+				if (motion.scale.x > 0) {
+					physics.targetVelocity.x = mob.moveSpeed * 1.5;
+				}
+				else {
+					physics.targetVelocity.x = mob.moveSpeed * -1.5;
+				}
+			}
+			else {
+				physics.targetVelocity.x = mob.moveSpeed * hdir * 1.2;
+
+				if (player.key_jump && !physics.inAir) {
+					physics.velocity.x *= 1.2;
+					physics.velocity.y = mob.jumpSpeed;
+					physics.targetVelocity.y = mob.jumpSpeed;
+				}
+
+				if (player.key_down && physics.inAir) {
+					if (physics.velocity.y <= -mob.jumpSpeed)
+						physics.velocity.y = -mob.jumpSpeed * 1.1;
+				}
+
+				if (player.hurt && !physics.inAir) {
+					std::cout << "player is hurt, make it jump" << std::endl;
+					physics.velocity.y = mob.hurtSpeed;
+					physics.targetVelocity.y = mob.hurtSpeed;
+				}
 			}
 		}
 		else {
@@ -425,10 +436,13 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 						if (registry.projectiles.has(entity) && !registry.projectiles.get(entity).landed) {
 							Projectile& proj = registry.projectiles.get(entity);
 							proj.timer = 2000;
+							if (proj.projType == PROJECTILE_TYPE_ID::HEART) proj.timer += 2000;
 							proj.landed = true;
-							GameManager& gm = registry.gameManagers.components[0];
-							gm.decoyPosition = registry.motions.get(entity).position;
-							gm.decoyTimer = 6000;
+							if (proj.decoy) {
+								GameManager& gm = registry.gameManagers.components[0];
+								gm.decoyPosition = registry.motions.get(entity).position;
+								gm.decoyTimer = 6000;
+							}
 						}
 
 						if (!registry.summonables.has(entity_j)) {
