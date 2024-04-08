@@ -536,7 +536,7 @@ void RenderSystem::draw()
 		// quest display
 		QuestManager& qm = registry.questmanagers.components[0];
 		float startY = window_height_px - 128;
-		renderText("[TAB] Quests:", 16.f, startY, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		renderText("Quests [TAB]", 16.f, startY, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		for (int q : qm.openQuests) {
 			if (questRegistry.quest_list[q]->stage != QUEST_STAGE::START && questRegistry.quest_list[q]->visible) {
 				startY -= 36;
@@ -635,7 +635,7 @@ void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& 
 	// draw text background
 
 	// split the string up and render screen
-	float width_bounds = 550.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 616.f, scale = 0.6f;
+	float width_bounds = 530.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 616.f, scale = 0.6f;
 	float line_width = 0.f, word_width = 0.f;
 	std::string line = "", next_word = "";
 
@@ -717,7 +717,7 @@ void RenderSystem::drawQuests() {
 
 	float width_bounds = 780.f, 
 		height_bounds = 220.f,
-		title_bounds = 540.f,
+		title_bounds = 480.f,
 		draw_x = window_width_px / 4.f - 72, 
 		draw_y = 480.f, 
 		scale = 0.6f, 
@@ -734,11 +734,10 @@ void RenderSystem::drawQuests() {
 			std::string questDesc = questRegistry.quest_list[q]->description;
 
 			if (questRegistry.quest_list[q]->stage == QUEST_STAGE::END) {
-				renderText("Done!", progress_x, draw_y, scale, glm::vec3(0.0f, 0.8f, 0.3f), glm::mat4(1.0f));
+				renderText("Wrapping up...", progress_x, draw_y, scale, glm::vec3(0.0f, 0.8f, 0.3f), glm::mat4(1.0f));
 			} else {
-				renderText("In progress...", progress_x, draw_y, scale, glm::vec3(0.5f, 0.8f, 0.0f), glm::mat4(1.0f));
+				renderText("In progress...", progress_x, draw_y, scale, glm::vec3(0.8f, 0.8f, 0.0f), glm::mat4(1.0f));
 			}
-			drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, { draw_x, width_bounds }, { line_width, 32 }, glm::mat4(1.0f));
 
 			for (char c : questName) {
 				Character ch = m_ftCharacters[c];
@@ -751,7 +750,6 @@ void RenderSystem::drawQuests() {
 				}
 
 				if (line_width >= title_bounds) {
-					drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, { draw_x, draw_y }, { line_width, 32 }, glm::mat4(1.0f));
 					renderText(line, draw_x, draw_y, scale, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 
 					line_width = word_width;
@@ -778,7 +776,7 @@ void RenderSystem::drawQuests() {
 			line += next_word;
 			renderText(line, draw_x, draw_y, scale, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 
-			draw_y -= 36.f;
+			draw_y -= 32.f;
 			line = "";
 			line_width = 0.f;
 			word_width = 0.f;
@@ -820,7 +818,11 @@ void RenderSystem::drawQuests() {
 			}
 			line += next_word;
 			renderText(line, draw_x, draw_y, 0.7f * scale, glm::vec3(0.8f, 1.0f, 1.0f), glm::mat4(1.0f));
-			draw_y -= 36;
+			draw_y -= 44;
+			line = "";
+			line_width = 0.f;
+			word_width = 0.f;
+			next_word = "";
 		}
 	}
 }

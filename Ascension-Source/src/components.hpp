@@ -2221,7 +2221,7 @@ private:
 		};
 		gatherFruits.childQuests.push_back((int)QUEST_INDEX::FIND_BROOCH);
 		gatherFruits.name = "Treetop Scavenger";
-		gatherFruits.description = "Find some fruits and berries in the forest and bring them back to Venus in your cabin.";
+		gatherFruits.description = "Find three fruits and berries in the forest and bring them back to Venus in your cabin.";
 		gatherFruits.visible = true;
 	}
 
@@ -2308,7 +2308,7 @@ private:
 			{ITEM_CONDITION_ID::SCALE, 1}
 		};
 		scaleToOrion.questsToClose.push_back(QUEST_INDEX::SCALE_FOR_LEO);
-		scaleToOrion.name = "For me?";
+		scaleToOrion.name = "For Me?";
 		scaleToOrion.description = "Find something shiny and glimmery as a gift for Orion's daughter.";
 		scaleToOrion.visible = true;
 
