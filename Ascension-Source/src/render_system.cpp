@@ -539,8 +539,9 @@ void RenderSystem::draw()
 		// renderText("HP: " + lives_string, 0.0f, window_height_px - 50, 1.0f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		// quest display
 		QuestManager& qm = registry.questmanagers.components[0];
-		float startY = window_height_px - 96;
-		renderText("Quests [TAB]", 16.f, startY, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		float startY = window_height_px - 128;
+		drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, { 12., startY - 14}, { 140., 44. }, glm::mat4(1.0f));
+		renderText("Quests [TAB]", 24.f, startY, 0.5f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 		for (int q : qm.openQuests) {
 			if (questRegistry.quest_list[q]->stage != QUEST_STAGE::START && questRegistry.quest_list[q]->visible) {
 				startY -= 36;
