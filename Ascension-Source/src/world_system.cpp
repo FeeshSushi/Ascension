@@ -239,7 +239,9 @@ void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 			questRegistry.quest_list[quest_index]->stage = (QUEST_STAGE) quest_pair.value();
 		}
 		for (int closed_quest : data["quests"]["closed_quests"]) {
-			qm.completedQuests.push_back(closed_quest);
+			if (std::find(qm.completedQuests.begin(), qm.completedQuests.end(), closed_quest) == qm.completedQuests.end()) {
+				qm.completedQuests.push_back(closed_quest);
+			}
 		}
 	}
 
@@ -792,7 +794,9 @@ void WorldSystem::checkQuests(bool canComplete, int curQuest) {
 				questsToClose.push_back(q);
 
 				// add quest to completed quests list
-				qm.completedQuests.push_back(q); // add quest_index q to completedQuests
+				if (std::find(qm.completedQuests.begin(), qm.completedQuests.end(), q) == qm.completedQuests.end()) {
+					qm.completedQuests.push_back(q); // add quest_index q to completedQuests
+				}
 				for (QUEST_INDEX qi : tq.questsToClose) {
 					// find their index in 
 					questsToClose.push_back((int) qi);
@@ -1102,24 +1106,6 @@ void WorldSystem::init_game() {
 	}
 
 	QuestManager& qm = registry.questmanagers.get(gameManager);
-
-	if (data.contains("quests")) {
-		for (int i = 0; i < data["quests"]["conditions"].size(); i++) {
-			int item = data["quests"]["conditions"][i];
-			qm.conditions[i] = item;
-		}
-		qm.openQuests = {};
-		for (json quest : data["quests"]["open_quests"]) {
-			auto quest_pair = quest.items().begin();
-			int quest_index = std::stoi(quest_pair.key());
-
-			qm.openQuests.push_back(quest_index);
-			questRegistry.quest_list[quest_index]->stage = (QUEST_STAGE)quest_pair.value();
-		}
-		for (int closed_quest : data["quests"]["closed_quests"]) {
-			qm.completedQuests.push_back(closed_quest);
-		}
-	}
 
 	// load level
 	loadLevel(levelToLoad, li); // default level
