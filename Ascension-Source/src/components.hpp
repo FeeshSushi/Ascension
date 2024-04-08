@@ -14,6 +14,7 @@ enum class PLAYER_STATE_ID;
 enum class INTERACTABLE_TYPE_ID;
 enum class QUEST_INDEX;
 enum class LEVEL_INDEX;
+enum class MATERIAL;
 const float ENEMY_ALERT_TIMER = 3000;
 
 enum class GAME_STATE {
@@ -86,6 +87,7 @@ struct Player
 	bool jump_sound = false;
 	bool is_running = false;
 	bool attack_sound = false;
+	MATERIAL on_material;
 
 	vec2 lastPosition = {0., 0.};
 	vec2 savedPosition = {0., 0.};

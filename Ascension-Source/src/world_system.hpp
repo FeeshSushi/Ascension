@@ -114,6 +114,8 @@ private:
 	Mix_Chunk* damage_taken;
 	Mix_Chunk* run_grass;
 	Mix_Chunk* run_stone;
+	Mix_Chunk* break_box;
+	Mix_Chunk* stealth;
 
 	void musicOn();
 	void musicOff();
