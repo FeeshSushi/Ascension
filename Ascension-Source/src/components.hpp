@@ -770,7 +770,12 @@ enum class TEXTURE_ASSET_ID {
 	BG_SEWERS = BG_TOWN_1 + 1,
 	BG_SEWERS_1 = BG_SEWERS + 1,
 
-	DIALOGUE_BOX = BG_SEWERS_1 + 1,
+	BG_PLAZA = BG_SEWERS_1 + 1,
+	BG_ARISTOCRAT = BG_PLAZA + 1,
+	BG_ARISTOCRAT_HOUSE = BG_ARISTOCRAT + 1,
+	BG_GREENWAY = BG_ARISTOCRAT_HOUSE + 1,
+
+	DIALOGUE_BOX = BG_GREENWAY + 1,
 	MINI_MAP = DIALOGUE_BOX + 1,
 	MAP_CTRLS = MINI_MAP + 1,
 
@@ -1629,6 +1634,14 @@ private:
 		plaza.levelFile = "plaza.txt";
 		plaza.mapPos = { 7040., 7437. };
 
+		Background foreground = defineBackground(
+			vec2(1280., 416.),
+			vec2(3904, 1616),
+			TEXTURE_ASSET_ID::BG_PLAZA,
+			0.0f
+		);
+		plaza.backgrounds.push_back(foreground);
+
 		TransitionData toTown = defineTransition(
 			{ 24., 740. },
 			{ 64., 256. },
@@ -1703,6 +1716,14 @@ private:
 		aristocrat.levelFile = "aristocrat.txt";
 		aristocrat.mapPos = { 4083., 9070. };
 
+		Background foreground = defineBackground(
+			vec2(960., 1504.),
+			vec2(3264, 3792),
+			TEXTURE_ASSET_ID::BG_ARISTOCRAT,
+			0.0f
+		);
+		aristocrat.backgrounds.push_back(foreground);
+
 		plaza.startPos = { 96., 757. };
 
 		TransitionData toPlaza = defineTransition(
@@ -1755,6 +1776,14 @@ private:
 		aristocrat_house.levelFile = "aristocrat_int.txt";
 		aristocrat_house.mapPos = { 4083., 9070. };
 
+		Background foreground = defineBackground(
+			vec2(1344., 1568.),
+			vec2(4032, 3920),
+			TEXTURE_ASSET_ID::BG_ARISTOCRAT_HOUSE,
+			0.0f
+		);
+		aristocrat_house.backgrounds.push_back(foreground);
+
 		TransitionData toAristocratExt = defineTransition(
 			{ 160., 2944. },
 			{ 64., 128. },
@@ -1805,6 +1834,14 @@ private:
 		greenway.startPos = { 3840., 2100. };
 		greenway.levelFile = "greenway.txt";
 		greenway.mapPos = { 7525., 4820. };
+
+		Background foreground = defineBackground(
+			vec2(1984., 1152.),
+			vec2(5312, 3088),
+			TEXTURE_ASSET_ID::BG_GREENWAY,
+			0.0f
+		);
+		greenway.backgrounds.push_back(foreground);
 
 		TransitionData toAristocratHouse = defineTransition(
 			{ 3840., 2240. },
@@ -2448,7 +2485,7 @@ private:
 		berriesStart.autoTrigger = true;
 
 		DialogueLine berriesStart_P1, berriesStart_World, berriesStart_P2, berriesStart_P3;
-		berriesStart_P1.text = "Rise and shine. I’ve prepared bread and fruit on the table, if you’d like to join me for breakfast.";
+		berriesStart_P1.text = "Rise and shine. Iï¿½ve prepared bread and fruit on the table, if youï¿½d like to join me for breakfast.";
 		// world dialogue after inspecting table: "You grab an apple and a loaf of bread off the table and start eating."
 		berriesStart_World.text = "(You grab an apple and a loaf of bread off the table and start eating.)";
 		berriesStart_World.line_speaker = LINE_SPEAKER::WORLD;
@@ -2490,7 +2527,7 @@ private:
 		DialogueLine broochStart_P1, broochStart_P2, broochStart_P3, broochStart_P4, broochStart_P5;
 		broochStart_P1.text = "Oh, before you leave!";
 		broochStart_P2.text = "My brooch, I left it by the window for a moment, and a bird flew away with it.";
-		broochStart_P3.text = "Here’s a map so you don’t get lost wandering around in the forest.";
+		broochStart_P3.text = "Hereï¿½s a map so you donï¿½t get lost wandering around in the forest.";
 		broochStart_P4.text = "It's a bit hefty for a bird of that size, so I can't imagine it got very far. Please let me know if you see it out there.";
 		broochStart_P5.text = "Press [M] to pull up a world map.";
 		broochStart_P5.line_speaker = LINE_SPEAKER::WORLD;
@@ -2506,7 +2543,7 @@ private:
 		DialogueStage& broochDuring = broochSeq.sequence[QUEST_STAGE::DURING];
 		
 		DialogueLine broochDuring_P1;
-		broochDuring_P1.text = "I hope it’s still nearby... Hm? Oh, I mean my brooch.";
+		broochDuring_P1.text = "I hope itï¿½s still nearby... Hm? Oh, I mean my brooch.";
 
 		broochDuring.primary.push_back(broochDuring_P1);
 
@@ -2653,7 +2690,7 @@ private:
 		leoScaleDuring_P1.text = "You find anything yet?";
 		leoScaleDuring_P2.text = "I know it might be a lost cause.";
 		leoScaleDuring_P3.text = "I liked that scale though.";
-		// selene, upon picking up the scale: (looks like I won’t be able to get out of here the same way I came in.)
+		// selene, upon picking up the scale: (looks like I wonï¿½t be able to get out of here the same way I came in.)
 
 		leoScaleDuring.primary.push_back(leoScaleDuring_P1);
 		leoScaleDuring.primary.push_back(leoScaleDuring_P2);
@@ -2972,7 +3009,7 @@ private:
 			{
 				SPEAKER_ID::LEO,
 				{ "Hmm.. What if I..",
-					"No, no.. that's not right. How about-"} // find a way to add this - Selene: (Seems like he’s preoccupied. Better leave him alone for now.)
+					"No, no.. that's not right. How about-"} // find a way to add this - Selene: (Seems like heï¿½s preoccupied. Better leave him alone for now.)
 			},
 			{
 				SPEAKER_ID::ORION,
