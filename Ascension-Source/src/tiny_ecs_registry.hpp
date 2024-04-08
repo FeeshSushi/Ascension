@@ -39,11 +39,13 @@ public:
 	ComponentContainer<DebugComponent> debugComponents;
 	ComponentContainer<vec3> colors;
 	ComponentContainer<Solid> solids;
+	ComponentContainer<Particle> particles;
 
 	ComponentContainer<Item> items;
 	ComponentContainer<Interactable> interactables;
 
 	ComponentContainer<Breakable> breakables;
+	ComponentContainer<Summonable> summonables;
 
 	ComponentContainer<Transition> transitions;
 	ComponentContainer<drawHelp> drawHelps;
@@ -72,6 +74,8 @@ public:
 
 	ComponentContainer<Quest> quests;
 	ComponentContainer<QuestManager> questmanagers;
+
+	ComponentContainer<Button> buttons;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -105,11 +109,13 @@ public:
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);
 		registry_list.push_back(&solids);
+		registry_list.push_back(&particles);
 
 		registry_list.push_back(&items);
 		registry_list.push_back(&interactables);
 
 		registry_list.push_back(&breakables);
+		registry_list.push_back(&summonables);
 
 		registry_list.push_back(&transitions);
 		registry_list.push_back(&drawHelps);
@@ -138,6 +144,8 @@ public:
 
 		registry_list.push_back(&quests);
 		registry_list.push_back(&questmanagers);
+
+		registry_list.push_back(&buttons);
 	}
 
 	void clear_all_components() {

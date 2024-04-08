@@ -63,17 +63,31 @@ class RenderSystem {
 			textures_path("bg_town_1.png"),
 			textures_path("bg_sewers.png"),
 			textures_path("bg_sewers.png"),
+
+			textures_path("bg_plaza.png"),
+			textures_path("bg_aristocrat.png"),
+			textures_path("bg_aristocrat_int.png"),
+			textures_path("bg_greenway.png"),
 			
 			textures_path("dialogue_box.png"),
+			textures_path("in_game_map.png"),
+			textures_path("mapctrls.png"),
+			textures_path("quests.png"),
+			textures_path("health_heart.png"),
 
 			textures_path("eagle.png"),
 			textures_path("Player_standing.png"),
 			textures_path("evil_tree.png"),
 			textures_path("spr_greybox_solid.png"),
 			textures_path("spr_greybox_ramp.png"),
+
+			textures_path("/particles/part_1.png"),
+			textures_path("rock.png"),
+
 			textures_path("grass.png"),
 			textures_path("spr_item.png"),
 			textures_path("door.png"),
+			textures_path("inn_base.png"),
 
 			player_run_textures_path("Player_frame_1.png"),
 			player_run_textures_path("Player_frame_2.png"),
@@ -168,7 +182,22 @@ class RenderSystem {
 			textures_path("leo.png"),
 			textures_path("apothecary.png"),
 			textures_path("venus.png"),
-			textures_path("rope.png")
+			textures_path("rope.png"),
+
+			evil_bird_fly_textures_path("Evil_Bird_1.png"),
+			evil_bird_fly_textures_path("Evil_Bird_2.png"),
+			evil_bird_fly_textures_path("Evil_Bird_3.png"),
+			evil_bird_fly_textures_path("Evil_Bird_4.png"),
+			evil_bird_fly_textures_path("Evil_Bird_5.png"),
+			evil_bird_fly_textures_path("Evil_Bird_6.png"),
+			evil_bird_fly_textures_path("Evil_Bird_7.png"),
+			evil_bird_fly_textures_path("Evil_Bird_8.png"),
+			evil_bird_fly_textures_path("Evil_Bird_9.png"),
+			evil_bird_fly_textures_path("Evil_Bird_10.png"),
+			evil_bird_fly_textures_path("Evil_Bird_11.png"),
+			evil_bird_fly_textures_path("Evil_Bird_12.png"),
+
+			textures_path("egg.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -216,10 +245,15 @@ public:
 	bool fontInit(const std::string& font_filename, unsigned int font_default_size);
 	bool initScreenSpace();
 
+	void updateScreenSpace();
+
 	void renderText(const std::string& text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans);
 	void drawSpriteToScreen(const TEXTURE_ASSET_ID texture, vec2 position, vec2 scale, const glm::mat4& trans);
 
 	void drawDialogue(const std::string& dialogue, const std::string& speaker, bool conditional);
+
+	void drawMap();
+	void drawQuests();
 
 	double clockToMilliseconds(clock_t ticks);
 
@@ -231,6 +265,8 @@ private:
 	// Internal drawing functions for each entity type
 	void drawTexturedMesh(Entity entity, const mat3& projection);
 	void drawToScreen();
+
+	vec2 halignText(std::string text, float scale, vec2 coords);
 
 	// Window handle
 	GLFWwindow* window;

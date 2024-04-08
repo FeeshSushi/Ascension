@@ -16,6 +16,12 @@
 
 // Container for all our entities and game logic. Individual rendering / update is
 // deferred to the relative update() methods
+
+// buttons
+//extern Entity resume_game;
+//extern Entity quit_game;
+//extern Entity start_game;
+
 class WorldSystem
 {
 public:
@@ -49,6 +55,7 @@ public:
 	Entity getGameManager() {
 		return gameManager;
 	}
+
 private:
 	// Input callback functions
 	void on_key(int key, int, int action, int mod);
@@ -56,6 +63,7 @@ private:
 	void on_mouse_click(int button, int action, int mods);
 
 	// restart level
+	void init_game();
 	void restart_game();
 	void transitionLevel(Transition& t);
 
@@ -86,10 +94,13 @@ private:
 	Entity gameManager;
 	Entity consumable;
 	Entity changingItem;
+	Entity resume_game;
+	Entity quit_game;
+	Entity start_game;
 
 	// music references
 	Mix_Chunk* background_music;
-	Mix_Chunk* cabin_background_music;
+	Mix_Chunk* second_background_music;
 	Mix_Chunk* chicken_dead_sound;
 	Mix_Chunk* chicken_eat_sound;
 
@@ -103,6 +114,15 @@ private:
 	Mix_Chunk* damage_taken;
 	Mix_Chunk* run_grass;
 	Mix_Chunk* run_stone;
+
+	void musicOn();
+	void musicOff();
+
+	void sfxOn();
+	void sfxOff();
+
+	bool music_play = true;
+	bool sfx_play = true;
 
 	LevelRegistry levels;
 

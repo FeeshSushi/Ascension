@@ -21,8 +21,13 @@ enum class GAME_STATE {
 	MENU = 0,
 	PLAY = MENU + 1,
 	PAUSE = PLAY + 1,
+
 	DIALOGUE = PAUSE + 1,
-	TRANSITION = DIALOGUE + 1,
+	MAP = DIALOGUE + 1,
+	QUEST_MENU = MAP + 1,
+
+	TRANSITION = QUEST_MENU + 1,
+
 	END = TRANSITION + 1,
 	STATE_COUNT = END + 1,
 };
@@ -32,9 +37,12 @@ struct GameManager
 {
 	GAME_STATE state;
 	std::string dialogueText = "";
-	std::string defaultOptionText = "[E] Next";
+	std::string speakerName;
+	std::string defaultOptionText = "[V] Next";
 	std::string optionText = defaultOptionText;
 	LEVEL_INDEX currentLevel;
+
+	bool key_left, key_right, key_up, key_down;
 
 	std::unordered_set<unsigned int> enemiesInBattle;
 	float musicTimer;
@@ -43,6 +51,12 @@ struct GameManager
 	float decoyTimer;
 	vec2 bounds;
 	float transitionTimer, transitionTime = 1000.f;
+
+	float particleTimer, particleTime = 250;
+	vec2 mapPos = { 3356., 8531. };
+	float mapScale = 0.6;
+	int mapTimer, mapTime = 400;
+	// vec2 mapPos = { 804., 8646. };
 };
 
 // Player component
@@ -56,20 +70,28 @@ struct Player
 	bool start_key_left_timer = false;
 	bool key_interact, key_decline;
 	float dash_timer;
+	bool key_summon, key_attack;
 
 	// STATES
 	bool in_battle = false;
 	bool is_dead = false;
 	bool is_falling = false;
+	bool is_summoning = false;
 
 	// STATS
-	int health = 5;
+	int spawnHealth = 5;
+	int health = spawnHealth;
 	bool hurt = false;
 	bool is_up = false;
 
 	// sound effects
 	bool jump_sound = false;
 	bool is_running = false;
+	bool attack_sound = false;
+
+	vec2 lastPosition = {0., 0.};
+	vec2 savedPosition = {0., 0.};
+	float landTime = 0.f, landTimer = 250.f;
 };
 
 struct Stealth
@@ -148,11 +170,25 @@ enum class SOLID_TYPE {
 	UP_LEFT_SLOPE = UP_RIGHT_SLOPE + 1
 };
 
+enum class MATERIAL {
+	STONE = 0,
+	GRASSY = STONE + 1,
+	MATERIAL_COUNT = GRASSY + 1
+};
+const int material_count = (int) MATERIAL::MATERIAL_COUNT;
+
 // all things that the player can platform with or collide on
 struct Solid
 {
 	vec2 position = { 0, 0 };
 	bool topFaceOnly = false;
+	SOLID_TYPE type; // UNUSED
+	MATERIAL mat;
+};
+
+struct Particle
+{
+	float ttl = 3000;
 };
 
 struct InvincibilityTimer {
@@ -220,6 +256,7 @@ struct AttackUpAnimation {
 	};
 };
 
+
 // invisible things that show up only in debug mode
 struct Invisible
 {
@@ -244,7 +281,9 @@ enum class ITEM_CONDITION_ID {
 	MEDICINE = COIN + 1,
 	GADGET = MEDICINE + 1,
 	CONSTELLATION_KEY = GADGET + 1,
-	ITEM_COUNT = CONSTELLATION_KEY + 1,
+	MAP = CONSTELLATION_KEY + 1,
+	RING = MAP + 1,
+	ITEM_COUNT = RING + 1,
 };
 const int item_count = (int) ITEM_CONDITION_ID::ITEM_COUNT;
 
@@ -266,9 +305,10 @@ struct Physics {
 	vec2 velocity = { 0.f, 0.f };
 	vec2 targetVelocity = { 0.f, 0.f };
 	bool inAir = false;
+	bool unspawnable = inAir;
 	float elasticity = 0.0;// BETWEEN 0 and 1
 	float airDrag = 0.01;
-	float groundDrag = 0.07;
+	float groundDrag = 0.15;
 	float rampSpeed = 1.0; // BETWEEN 0 AND 1 
 };
 
@@ -374,6 +414,26 @@ struct Projectile {
 	float timer;
 };
 
+enum class BUTTON_FUNCTION {
+	RESUME_GAME = 0,
+	QUIT_GAME = RESUME_GAME + 1,
+};
+
+struct Button  {
+	bool is_mouse_over = false;
+	vec2 position;
+	vec2 scale;
+	TEXTURE_ASSET_ID texture;
+	BUTTON_FUNCTION function;
+
+	Button(vec2 position, vec2 scale, TEXTURE_ASSET_ID texture, BUTTON_FUNCTION function) {
+		this->texture = texture;
+		this->position = position;
+		this->scale = scale;
+		this->function = function;
+	}
+};
+
 // All data relevant to the shape and motion of entities
 struct Motion {
 	vec2 position = { 0, 0 };
@@ -475,19 +535,53 @@ struct Collider
 	std::vector<vec2> workingHull;
 };
 
+struct Summonable {
+	float offset_y = 0.f;
+	float speed = 156.f;
+	float max_offset = 72.f;
+	bool active = true;
+};
+
 struct DamageTimer {
-	float counter_ms = 350;
+	float counter_ms = 50;
 };
 
 struct DrawEnemyHP {
 
 };
 
+/***********************************************/
+// NOTE: KEEP THIS IN SYNC WITH THE push_back order of the registry
+enum class QUEST_INDEX {
+	TUTORIAL_WALK = 0,
+	TUTORIAL_JUMP = TUTORIAL_WALK + 1,
+	TUTORIAL_ATTACK = TUTORIAL_JUMP + 1,
+	TUTORIAL_MAP = TUTORIAL_ATTACK + 1,
+	TUTORIAL_ROCK = TUTORIAL_MAP + 1,
+	TUTORIAL_STEALTH = TUTORIAL_ROCK + 1,
+	GATHER_FRUITS = TUTORIAL_STEALTH + 1,
+	FIX_BRIDGE = GATHER_FRUITS + 1,
+	FIND_BROOCH = FIX_BRIDGE + 1,
+	COINS_FROM_ORION = FIND_BROOCH + 1,
+	BUY_MEDICINE = COINS_FROM_ORION + 1,
+	STEAL_MONEY = BUY_MEDICINE + 1,
+	SCALE_FOR_LEO = STEAL_MONEY + 1,
+	SCALE_TO_ORION = SCALE_FOR_LEO + 1,
+	GIVE_GADGET = SCALE_TO_ORION + 1,
+	QUEST_COUNT = GIVE_GADGET + 1,
+};
+
 // QUESTS
 struct QuestManager {
 	// component that is held by the player?
 	int conditions[item_count] = { 0 };
-	std::vector<int> openQuests = { 0 };
+	std::vector<int> openQuests = { 
+		(int) QUEST_INDEX::FIX_BRIDGE,
+		(int) QUEST_INDEX::TUTORIAL_WALK, 
+		(int) QUEST_INDEX::TUTORIAL_ATTACK,
+		(int) QUEST_INDEX::TUTORIAL_JUMP,
+		(int) QUEST_INDEX::GATHER_FRUITS,
+	};
 	std::vector<int> completedQuests;
 };
 
@@ -499,19 +593,26 @@ enum class QUEST_STAGE {
 
 struct Quest {
 	std::string name = "";
+	std::string description = "";
 	QUEST_STAGE stage = QUEST_STAGE::START;
 	std::map<ITEM_CONDITION_ID, int> requirements; // key items and how many of each
 	std::vector<int> childQuests;
 	std::vector<QUEST_INDEX> questsToClose;
 	std::map<ITEM_CONDITION_ID, int> rewards; // key items and how many of each
+	bool visible;
 };
 
 
 // NON COMPONENT HELPER STRUCTS FOR DIALOGUE
+enum class LINE_SPEAKER {
+	SPEAKER = 0,
+	PLAYER = 1,
+	WORLD = 2
+};
 
 struct DialogueLine {
 	std::string text;
-	bool playerSpeaking = false;
+	LINE_SPEAKER line_speaker = LINE_SPEAKER::SPEAKER;
 };
 
 enum class DIALOGUE_BRANCH {
@@ -556,9 +657,21 @@ enum class SPEAKER_ID {
 
 	VENUS = NO_SPEAKER + 1,
 	BRIDGE = VENUS + 1,
-	ORION = BRIDGE + 1,
+	BRIDGE_RIGHT = BRIDGE + 1,
+	ORION = BRIDGE_RIGHT + 1,
 	LEO = ORION + 1,
 	APOTHECARY = LEO + 1,
+
+	RESPAWN_ANCHOR = APOTHECARY + 1,
+
+	TUTORIAL_WALK = RESPAWN_ANCHOR + 1,
+	TUTORIAL_JUMP = TUTORIAL_WALK + 1,
+	TUTORIAL_ATTACK = TUTORIAL_JUMP + 1,
+	TUTORIAL_MAP = TUTORIAL_ATTACK + 1,
+	TUTORIAL_ROCK = TUTORIAL_MAP + 1,
+	TUTORIAL_STEALTH = TUTORIAL_ROCK + 1,
+
+	MAIL = TUTORIAL_STEALTH + 1,
 };
 
 // END NON COMPONENT HELPER STRUCTS FOR DIALOGUE
@@ -567,6 +680,8 @@ struct Speaker {
 	int nextLine = 0;
 	int complexLine = 0;
 	SPEAKER_ID speaker;
+	std::string name;
+	std::string interactText;
 	std::map <QUEST_INDEX, DialogueSequence> complexDialogueSequences;
 	std::vector<std::string> simpleDialogueLines; // these will only be spoken by the speaker, there will not be back and forth
 	vec2 autoTriggerRadii = { 256., 64.};
@@ -619,6 +734,8 @@ struct TransitionData {
 
 struct NPCData {
 	SPEAKER_ID speaker = SPEAKER_ID::NO_SPEAKER;
+	std::string name;
+	std::string interactText = "[V] Speak";
 	vec2 position;
 	vec2 scale;
 	TEXTURE_ASSET_ID sprite;
@@ -628,11 +745,14 @@ struct NPCData {
 struct Level {
 	std::string levelFile;
 	vec2 startPos; // not used with level transitions, but can be used to starting the world or respawning on save
+	vec2 mapPos;
 	std::vector<Background> backgrounds; // include them in reverse render order: last background gets rendered first
 	std::vector<TransitionData> doors;
 	std::vector<NPCData> npcs;
 	std::string background_track;
 	std::string second_background_track;
+	LEVEL_INDEX inn_target_level; // if there is an inn in the world, which world does it target?
+	TEXTURE_ASSET_ID inn_sprite;
 };
 
 // component used in game
@@ -684,17 +804,32 @@ enum class TEXTURE_ASSET_ID {
 	BG_SEWERS = BG_TOWN_1 + 1,
 	BG_SEWERS_1 = BG_SEWERS + 1,
 
-	DIALOGUE_BOX = BG_SEWERS_1 + 1,
+	BG_PLAZA = BG_SEWERS_1 + 1,
+	BG_ARISTOCRAT = BG_PLAZA + 1,
+	BG_ARISTOCRAT_HOUSE = BG_ARISTOCRAT + 1,
+	BG_GREENWAY = BG_ARISTOCRAT_HOUSE + 1,
 
-	EAGLE = DIALOGUE_BOX + 1,
+	DIALOGUE_BOX = BG_GREENWAY + 1,
+	MINI_MAP = DIALOGUE_BOX + 1,
+	MAP_CTRLS = MINI_MAP + 1,
+	QUEST_MENU = MAP_CTRLS + 1,
+	HEART = QUEST_MENU + 1,
+
+	EAGLE = HEART + 1,
 	PLAYER = EAGLE + 1,
 	ENEMY = PLAYER + 1,
 	SOLID = ENEMY + 1,
 	RAMP = SOLID + 1,
-	GRASS = RAMP + 1,
+
+	PARTICLE = RAMP + 1,
+	ROCK = PARTICLE + 1,
+
+	GRASS = ROCK + 1,
 	ITEM = GRASS + 1,
 	DOOR = ITEM + 1,
-	PLAYER_RUN_1 = DOOR + 1,
+	INN_BASE = DOOR + 1, // ADD ALL OTHER INN SPRITES HERE OR BELOW
+
+	PLAYER_RUN_1 = INN_BASE + 1,
 	PLAYER_RUN_2 = PLAYER_RUN_1 + 1,
 	PLAYER_RUN_3 = PLAYER_RUN_2 + 1,
 	PLAYER_RUN_4 = PLAYER_RUN_3 + 1,
@@ -788,7 +923,22 @@ enum class TEXTURE_ASSET_ID {
 	VENUS = APOTHECARY + 1,
 	ROPE = VENUS + 1,
 
-	TEXTURE_COUNT = ROPE + 1
+	EVIL_BIRD_FLY_1 = ROPE + 1,
+	EVIL_BIRD_FLY_2 = EVIL_BIRD_FLY_1 + 1,
+	EVIL_BIRD_FLY_3 = EVIL_BIRD_FLY_2 + 1,
+	EVIL_BIRD_FLY_4 = EVIL_BIRD_FLY_3 + 1,
+	EVIL_BIRD_FLY_5 = EVIL_BIRD_FLY_4 + 1,
+	EVIL_BIRD_FLY_6 = EVIL_BIRD_FLY_5 + 1,
+	EVIL_BIRD_FLY_7 = EVIL_BIRD_FLY_6 + 1,
+	EVIL_BIRD_FLY_8 = EVIL_BIRD_FLY_7 + 1,
+	EVIL_BIRD_FLY_9 = EVIL_BIRD_FLY_8 + 1,
+	EVIL_BIRD_FLY_10 = EVIL_BIRD_FLY_9 + 1,
+	EVIL_BIRD_FLY_11 = EVIL_BIRD_FLY_10 + 1,
+	EVIL_BIRD_FLY_12 = EVIL_BIRD_FLY_11 + 1,
+
+	EVIL_BIRD_EGG = EVIL_BIRD_FLY_12 + 1,
+
+	TEXTURE_COUNT = EVIL_BIRD_EGG + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -892,6 +1042,22 @@ const std::vector<TEXTURE_ASSET_ID> itemSparkleFrames{
 	TEXTURE_ASSET_ID::SPARKLE_13
 };
 
+const std::vector<TEXTURE_ASSET_ID> evilBirdFlyFrames{
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_1,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_2,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_3,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_4,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_5,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_6,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_7,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_8,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_9,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_10,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_11,
+	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_12,
+};
+
+
 const std::vector< std::vector<TEXTURE_ASSET_ID>> allAnimationsVector{
 	//when initializing an animation component for an entity, make sure the vector number corresponds
 	// to the index here
@@ -903,7 +1069,8 @@ const std::vector< std::vector<TEXTURE_ASSET_ID>> allAnimationsVector{
 	playerAttackFrames,
 	playerAttackUpFrames,
 	attackSlashFrames,
-	itemSparkleFrames
+	itemSparkleFrames,
+	evilBirdFlyFrames
 };
 
 enum class EFFECT_ASSET_ID {
@@ -973,7 +1140,8 @@ enum class INTERACTABLE_TYPE_ID {
 	DOOR = ITEM + 1,
 	STEALTH = DOOR + 1,
 	NPC = STEALTH + 1,
-	INTERACTABLE_COUNT = NPC + 1
+	RESPAWN_TETHER = NPC + 1,
+	INTERACTABLE_COUNT = RESPAWN_TETHER + 1
 };
 const int interactable_state_count = (int)INTERACTABLE_TYPE_ID::INTERACTABLE_COUNT;
 
@@ -995,25 +1163,28 @@ enum class LEVEL_INDEX {
 	TOWN = BRIDGE + 1,
 	PLAZA = TOWN + 1,
 	SEWERS = PLAZA + 1,
-	LEVEL_COUNT = SEWERS + 1,
+
+	UNDERCITY = SEWERS + 1,
+	ARISTOCRAT = UNDERCITY + 1,
+	ARISTOCRAT_HOUSE = ARISTOCRAT + 1,
+	LEO_SHOP = ARISTOCRAT_HOUSE + 1,
+	GREENWAY = LEO_SHOP + 1,
+	SKYLANDS = GREENWAY + 1,
+	PALACE_EXT = SKYLANDS + 1,
+	PALACE_INT_1 = PALACE_EXT + 1,
+	PALACE_INT_2 = PALACE_INT_1 + 1,
+	THRONE_ROOM = PALACE_INT_2 + 1,
+
+	INN_TOWN = THRONE_ROOM + 1,
+	INN_UNDERCITY = INN_TOWN + 1,
+	INN_CITY = INN_UNDERCITY + 1,
+	INN_SKYLANDS = INN_CITY + 1,
+
+	LEVEL_COUNT = INN_SKYLANDS + 1,
 };
 const int level_count = (int) LEVEL_INDEX::LEVEL_COUNT;
 
 
-/***********************************************/
-// NOTE: KEEP THIS IN SYNC WITH THE push_back order of the registry
-enum class QUEST_INDEX {
-	GATHER_FRUITS = 0,
-	FIX_BRIDGE = GATHER_FRUITS + 1,
-	FIND_BROOCH = FIX_BRIDGE + 1,
-	COINS_FROM_ORION = FIND_BROOCH + 1,
-	BUY_MEDICINE = COINS_FROM_ORION + 1,
-	STEAL_MONEY = BUY_MEDICINE + 1,
-	SCALE_FOR_LEO = STEAL_MONEY + 1,
-	SCALE_TO_ORION = SCALE_FOR_LEO + 1,
-	GIVE_GADGET = SCALE_TO_ORION + 1,
-	QUEST_COUNT = GIVE_GADGET + 1,
-};
 /**************/
 class LevelRegistry {
 
@@ -1054,21 +1225,41 @@ private:
 
 	static NPCData defineNPC(
 		SPEAKER_ID speaker,
+		std::string name,
 		vec2 position,
 		vec2 scale,
 		TEXTURE_ASSET_ID sprite
 	) {
 		NPCData data;
 		data.speaker = speaker;
+		data.name = name;
 		data.position = position;
 		data.scale = scale;
 		data.sprite = sprite;
 		return data;
 	}
 
+	static NPCData defineInspectable(
+		SPEAKER_ID speaker,
+		std::string name,
+		vec2 position,
+		vec2 scale,
+		TEXTURE_ASSET_ID sprite
+	) {
+		NPCData data;
+		data.speaker = speaker;
+		data.name = name;
+		data.position = position;
+		data.scale = scale;
+		data.sprite = sprite;
+		data.interactText = "[V] Inspect";
+		return data;
+	}
+
 	void initForest_1() {
 		forest_1.levelFile = "forest_1.txt";
 		forest_1.startPos = { 1024., 1332. };
+		forest_1.mapPos = { 831., 8634 };
 
 		// define backgrounds
 		Background farBack = defineBackground(
@@ -1139,6 +1330,32 @@ private:
 		forest_1.doors.push_back(toBridge);
 
 		// define NPCs
+		NPCData tutJump = defineNPC(
+			SPEAKER_ID::TUTORIAL_JUMP,
+			"",
+			{ 3320., 1052. },
+			{ 64., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		NPCData tutAtk = defineNPC(
+			SPEAKER_ID::TUTORIAL_ATTACK,
+			"",
+			{ 5700., 1600. },
+			{ 64., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		NPCData bridge = defineInspectable(
+			SPEAKER_ID::BRIDGE_RIGHT,
+			"Bridge",
+			{ 6232., 1600. },
+			{ 128., 84. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		tutJump.interactText = "";
+		tutAtk.interactText = "";
+		forest_1.npcs.push_back(tutJump);
+		forest_1.npcs.push_back(tutAtk);
+		forest_1.npcs.push_back(bridge);
 
 		// define music
 		forest_1.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
@@ -1148,6 +1365,7 @@ private:
 	void initCabin() {
 		cabin.startPos = {256., 308. };
 		cabin.levelFile = "cabin.txt";
+		cabin.mapPos = { 592., 8806. };
 
 		// define backgrounds
 		Background farBack = defineBackground(
@@ -1181,11 +1399,21 @@ private:
 		// define NPCs
 		NPCData venus = defineNPC(
 			SPEAKER_ID::VENUS,
+			"Venus",
 			{ 600., 628. },
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::VENUS
 		);
+		NPCData tutWalk = defineNPC(
+			SPEAKER_ID::TUTORIAL_WALK,
+			"",
+			{ 256., 308. },
+			{ 64., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		tutWalk.interactText = "";
 		cabin.npcs.push_back(venus);
+		cabin.npcs.push_back(tutWalk);
 
 		// define music
 		cabin.background_track = "BEGINNINGS.wav";
@@ -1195,6 +1423,8 @@ private:
 	void initForest_2() {
 		forest_2.startPos = { 640., 630. };
 		forest_2.levelFile = "forest_2.txt";
+		forest_2.mapPos = { 3363., 8527. };
+
 		Background farBack = defineBackground(
 			vec2(6432. - 74., 390.),
 			vec2(2700., 720.),
@@ -1273,26 +1503,30 @@ private:
 		*/
 		NPCData orion = defineNPC(
 			SPEAKER_ID::ORION,
+			"Orion",
 			{ 10800., 308. },
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::ORION
 		);
-		NPCData bridge = defineNPC(
+		NPCData bridge = defineInspectable(
 			SPEAKER_ID::BRIDGE,
-			{ 48., 696. },
-			{ 8., 84. },
+			"Bridge",
+			{ 128., 696. },
+			{ 64., 84. },
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
 		forest_2.npcs.push_back(orion);
 		forest_2.npcs.push_back(bridge);
 
 		forest_2.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+		forest_2.second_background_track = "ASCENSION.wav";
 
 	}
 
 	void initCanopy() {
 		canopy.startPos = { 200., 692. };
 		canopy.levelFile = "canopy.txt";
+		canopy.mapPos = { 2016., 8137. };
 
 		// define backgrounds
 		Background foreground = defineBackground(
@@ -1337,6 +1571,7 @@ private:
 	void initTown() {
 		town.startPos = { 192., 1500. };
 		town.levelFile = "town.txt";
+		town.mapPos = { 5557., 8011. };
 
 		// define backgrounds
 		Background farBack = defineBackground(
@@ -1353,7 +1588,7 @@ private:
 		);
 		Background foreground = defineBackground(
 			vec2(3040. - 64., 992. + 234.),
-			vec2(7360. - 88, 2704. - 36.),
+			vec2(7360. - 88, 2704. - 64.),
 			TEXTURE_ASSET_ID::BG_TOWN,
 			0.0f
 		);
@@ -1389,10 +1624,23 @@ private:
 			"",
 			false
 		);
+		TransitionData toPlaza = defineTransition(
+			{ 5916., 848. },
+			{ 64., 256. },
+			{ 96., 756. },
+			LEVEL_INDEX::PLAZA,
+			"",
+			false
+		);
 		toSewers.requirements.push_back(QUEST_INDEX::GIVE_GADGET);
 
 		town.doors.push_back(toForest_2);
 		town.doors.push_back(toSewers);
+		town.doors.push_back(toPlaza);
+
+		// set up inns
+		town.inn_sprite = TEXTURE_ASSET_ID::INN_BASE;
+		town.inn_target_level = LEVEL_INDEX::INN_TOWN;
 
 		// define NPCs
 		/*
@@ -1407,6 +1655,7 @@ private:
 		*/
 		NPCData leo = defineNPC(
 			SPEAKER_ID::LEO,
+			"Leo",
 			{ 2064., 1528. },
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::LEO
@@ -1415,6 +1664,7 @@ private:
 
 		NPCData apothecary = defineNPC(
 			SPEAKER_ID::APOTHECARY,
+			"Apothecary",
 			{ 1900., 1910. },
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::APOTHECARY
@@ -1426,12 +1676,45 @@ private:
 	}
 
 	void initPlaza() {
+		plaza.startPos = { 96., 757. };
+		plaza.levelFile = "plaza.txt";
+		plaza.mapPos = { 7040., 7437. };
 
+		Background foreground = defineBackground(
+			vec2(1280., 416.),
+			vec2(3904, 1616),
+			TEXTURE_ASSET_ID::BG_PLAZA,
+			0.0f
+		);
+		plaza.backgrounds.push_back(foreground);
+
+		TransitionData toTown = defineTransition(
+			{ 24., 740. },
+			{ 64., 256. },
+			{ 5832., 885. },
+			LEVEL_INDEX::TOWN,
+			"",
+			false
+		);
+		TransitionData toAristocrat = defineTransition(
+			{ 2516., 740. },
+			{ 64., 256. },
+			{ 96., 2804. },
+			LEVEL_INDEX::ARISTOCRAT,
+			"Cross bridge",
+			false
+		);
+		plaza.doors.push_back(toTown);
+		plaza.doors.push_back(toAristocrat);
+
+		plaza.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+		plaza.second_background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 	}
 
 	void initSewers() {
 		sewers.startPos = { 3968., 0. };
 		sewers.levelFile = "sewers.txt";
+		sewers.mapPos = { 4083., 9070. };
 
 		// define backgrounds
 		Background foreground = defineBackground(
@@ -1469,6 +1752,344 @@ private:
 		sewers.background_track = "sewers.wav";
 		// sewers.second_background_track = "ASCENSION.wav";
 	}
+	
+	void initUndercity() {
+
+	}
+	
+	void initAristocrat() {
+		aristocrat.startPos = { 96., 2804. };
+		aristocrat.levelFile = "aristocrat.txt";
+		aristocrat.mapPos = { 4083., 9070. };
+
+		Background foreground = defineBackground(
+			vec2(960., 1504.),
+			vec2(3264, 3792),
+			TEXTURE_ASSET_ID::BG_ARISTOCRAT,
+			0.0f
+		);
+		aristocrat.backgrounds.push_back(foreground);
+
+		plaza.startPos = { 96., 757. };
+
+		TransitionData toPlaza = defineTransition(
+			{ 24., 2780. },
+			{ 64., 256. },
+			{ 2440., 757. },
+			LEVEL_INDEX::PLAZA,
+			"",
+			false
+		);
+		TransitionData toAristocratInt = defineTransition(
+			{ 1440., 2048. },
+			{ 64., 128. },
+			{ 160., 2933. },
+			LEVEL_INDEX::ARISTOCRAT_HOUSE,
+			"Enter",
+			true
+		);
+		TransitionData toAristocratLowerWindow = defineTransition(
+			{ 1762., 1536. },
+			{ 128., 128. },
+			{ 2500., 2229. },
+			LEVEL_INDEX::ARISTOCRAT_HOUSE,
+			"Climb in through window",
+			true
+		);
+		TransitionData toAristocratUpperWindow = defineTransition(
+			{ 1126., 512. },
+			{ 128., 128. },
+			{ 160., 437. },
+			LEVEL_INDEX::ARISTOCRAT_HOUSE,
+			"Climb in through window",
+			true
+		);
+		// toAristocratUpperWindow.requirements = //
+		aristocrat.doors.push_back(toPlaza);
+		aristocrat.doors.push_back(toAristocratInt);
+		aristocrat.doors.push_back(toAristocratLowerWindow);
+		aristocrat.doors.push_back(toAristocratUpperWindow);
+
+		aristocrat.inn_sprite = TEXTURE_ASSET_ID::INN_BASE;
+		aristocrat.inn_target_level = LEVEL_INDEX::INN_CITY;
+
+		aristocrat.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+		aristocrat.second_background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+	}
+	
+	void initAristocratHouse() {
+		aristocrat_house.startPos = { 160., 2933. };
+		aristocrat_house.levelFile = "aristocrat_int.txt";
+		aristocrat_house.mapPos = { 4083., 9070. };
+
+		Background foreground = defineBackground(
+			vec2(1344., 1568.),
+			vec2(4032, 3920),
+			TEXTURE_ASSET_ID::BG_ARISTOCRAT_HOUSE,
+			0.0f
+		);
+		aristocrat_house.backgrounds.push_back(foreground);
+
+		TransitionData toAristocratExt = defineTransition(
+			{ 160., 2944. },
+			{ 64., 128. },
+			{ 1440., 2037. },
+			LEVEL_INDEX::ARISTOCRAT,
+			"Enter",
+			true
+		);
+		TransitionData toAristocratLowerWindow = defineTransition(
+			{ 2500., 2240. },
+			{ 128., 128. },
+			{ 1762., 1525. },
+			LEVEL_INDEX::ARISTOCRAT,
+			"Climb out through window",
+			true
+		);
+		TransitionData toAristocratUpperWindow = defineTransition(
+			{ 160., 448. },
+			{ 128., 128. },
+			{ 1126., 501. },
+			LEVEL_INDEX::ARISTOCRAT,
+			"Climb out through window",
+			true
+		);
+		// toAristocratUpperWindow.requirements = //
+		TransitionData toGreenway = defineTransition(
+			{ 1688., 64. },
+			{ 64., 128. },
+			{ 3840., 2229. },
+			LEVEL_INDEX::GREENWAY,
+			"",
+			false
+		);
+		aristocrat_house.doors.push_back(toAristocratExt);
+		aristocrat_house.doors.push_back(toAristocratLowerWindow);
+		aristocrat_house.doors.push_back(toAristocratUpperWindow);
+		aristocrat_house.doors.push_back(toGreenway);
+
+		aristocrat_house.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+		aristocrat_house.second_background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+	}
+	
+	void initLeoShop() {
+
+	}
+	
+	void initGreenway() {
+		greenway.startPos = { 3840., 2100. };
+		greenway.levelFile = "greenway.txt";
+		greenway.mapPos = { 7525., 4820. };
+
+		Background foreground = defineBackground(
+			vec2(1984., 1152.),
+			vec2(5312, 3088),
+			TEXTURE_ASSET_ID::BG_GREENWAY,
+			0.0f
+		);
+		greenway.backgrounds.push_back(foreground);
+
+		TransitionData toAristocratHouse = defineTransition(
+			{ 3840., 2240. },
+			{ 64., 128. },
+			{ 1600., 64. },
+			LEVEL_INDEX::ARISTOCRAT_HOUSE,
+			"Enter",
+			true
+		);
+		greenway.doors.push_back(toAristocratHouse);
+
+		greenway.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+		greenway.second_background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+	}
+	
+	void initSkylands() {
+
+	}
+	
+	void initPalaceExt() {
+
+	}
+	
+	void initPalaceInt1() {
+
+	}
+	
+	void initPalaceInt2() {
+
+	}
+	
+	void initThroneRoom() {
+
+	}
+	
+	void initInnTown() {
+		inn_town.startPos = { 640., 628. };
+		inn_town.levelFile = "inn.txt";
+		inn_town.mapPos = { 5557., 8011. };
+
+		Background foreground = defineBackground(
+			vec2(704., 384.),
+			vec2(2496., 1424.),
+			TEXTURE_ASSET_ID::BG_CABIN,
+			0.0f
+		);
+		// cabin.backgrounds.push_back(farBack);
+		inn_town.backgrounds.push_back(foreground);
+
+
+		// define transitions
+		TransitionData toTown = defineTransition(
+			{ 640., 640. },
+			{ 64., 128. },
+			{ 1608., 1524. },
+			LEVEL_INDEX::TOWN,
+			"Exit to Town",
+			true
+		);
+
+		inn_town.doors.push_back(toTown);
+
+		// define NPCs
+		NPCData mail = defineNPC(
+			SPEAKER_ID::MAIL,
+			"",
+			{ 156., 576. },
+			{ 128., 128. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		mail.interactText = "[V] Send mail";
+		inn_town.npcs.push_back(mail);
+
+		// define music
+		inn_town.background_track = "BEGINNINGS.wav";
+		inn_town.second_background_track = "ASCENSION.wav";
+	
+
+	}
+	
+	void initInnUndercity() {
+		inn_undercity.startPos = { 640., 628. };
+		inn_undercity.levelFile = "inn.txt";
+		inn_undercity.mapPos = { 5557., 8011. };
+
+		Background foreground = defineBackground(
+			vec2(704., 384.),
+			vec2(2496., 1424.),
+			TEXTURE_ASSET_ID::BG_CABIN,
+			0.0f
+		);
+		// cabin.backgrounds.push_back(farBack);
+		inn_undercity.backgrounds.push_back(foreground);
+
+
+		// define transitions
+		TransitionData toTown = defineTransition(
+			{ 640., 640. },
+			{ 64., 128. },
+			{ 1608., 1524. },
+			LEVEL_INDEX::TOWN,
+			"Exit to Undercity",
+			true
+		);
+
+		inn_undercity.doors.push_back(toTown);
+
+		// define NPCs
+
+		// define music
+		inn_undercity.background_track = "BEGINNINGS.wav";
+		inn_undercity.second_background_track = "ASCENSION.wav";
+
+	}
+	
+	void initInnCity() {
+		inn_city.startPos = { 640., 628. };
+		inn_city.levelFile = "inn.txt";
+		inn_city.mapPos = { 5557., 8011. };
+
+		Background foreground = defineBackground(
+			vec2(704., 384.),
+			vec2(2496., 1424.),
+			TEXTURE_ASSET_ID::BG_CABIN,
+			0.0f
+		);
+		// cabin.backgrounds.push_back(farBack);
+		inn_city.backgrounds.push_back(foreground);
+
+
+		// define transitions
+		TransitionData toTown = defineTransition(
+			{ 640., 640. },
+			{ 64., 128. },
+			{ 1152, 2805. },
+			LEVEL_INDEX::ARISTOCRAT,
+			"Exit to Aristocrat's Quarters",
+			true
+		);
+
+		inn_city.doors.push_back(toTown);
+
+		// define NPCs
+		NPCData mail = defineNPC(
+			SPEAKER_ID::MAIL,
+			"",
+			{ 156., 576. },
+			{ 128., 128. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		mail.interactText = "[V] Send mail";
+		inn_city.npcs.push_back(mail);
+
+		// define music
+		inn_city.background_track = "BEGINNINGS.wav";
+		inn_city.second_background_track = "ASCENSION.wav";
+
+	}
+	
+	void initInnSkylands() {
+		inn_skylands.startPos = { 640., 628. };
+		inn_skylands.levelFile = "inn.txt";
+		inn_skylands.mapPos = { 5557., 8011. };
+
+		Background foreground = defineBackground(
+			vec2(704., 384.),
+			vec2(2496., 1424.),
+			TEXTURE_ASSET_ID::BG_CABIN,
+			0.0f
+		);
+		// cabin.backgrounds.push_back(farBack);
+		inn_skylands.backgrounds.push_back(foreground);
+
+
+		// define transitions
+		TransitionData toTown = defineTransition(
+			{ 640., 640. },
+			{ 64., 128. },
+			{ 1608., 1524. },
+			LEVEL_INDEX::TOWN,
+			"Exit to Skylands",
+			true
+		);
+
+		inn_skylands.doors.push_back(toTown);
+
+		// define NPCs
+		NPCData mail = defineNPC(
+			SPEAKER_ID::MAIL,
+			"",
+			{ 156., 576. },
+			{ 128., 128. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		mail.interactText = "[V] Send mail";
+		inn_skylands.npcs.push_back(mail);
+
+		// define music
+		inn_skylands.background_track = "BEGINNINGS.wav";
+		inn_skylands.second_background_track = "ASCENSION.wav";
+
+	}
 
 	/*
 	TEMPLATE void initNEWROOM() {
@@ -1496,6 +2117,10 @@ private:
 
 		ROOM.doors.push_back(TRANSITION);
 
+		// set up inns
+		ROOM.inn_sprite = TEXTURE_ASSET_ID::
+		ROOM.inn_target_level = LEVEL_INDEX::
+
 		// define NPCs
 		NPCData NPC = defineNPC(
 			SPEAKER_ID,
@@ -1519,6 +2144,22 @@ private:
 		initTown();
 		initPlaza();
 		initSewers();
+		initUndercity();
+
+		initAristocrat();
+		initAristocratHouse();
+		initLeoShop();
+		initGreenway();
+		initSkylands();
+		initPalaceExt();
+		initPalaceInt1();
+		initPalaceInt2();
+		initThroneRoom();
+		
+		initInnTown();
+		initInnUndercity();
+		initInnCity();
+		initInnSkylands();
 	}
 
 public:
@@ -1532,6 +2173,20 @@ public:
 	Level town = Level();
 	Level plaza = Level();
 	Level sewers = Level();
+	Level undercity = Level();
+	Level aristocrat = Level();
+	Level aristocrat_house = Level();
+	Level leo_shop = Level();
+	Level greenway = Level();
+	Level skylands = Level();
+	Level palace_ext = Level();
+	Level palace_int_1 = Level();
+	Level palace_int_2 = Level();
+	Level throne_room = Level();
+	Level inn_town = Level();
+	Level inn_undercity = Level();
+	Level inn_city = Level();
+	Level inn_skylands = Level();
 
 	LevelRegistry() {
 		level_list.push_back(&cabin);
@@ -1543,6 +2198,22 @@ public:
 		level_list.push_back(&plaza);
 		level_list.push_back(&sewers);
 
+		level_list.push_back(&undercity);
+		level_list.push_back(&aristocrat);
+		level_list.push_back(&aristocrat_house);
+		level_list.push_back(&leo_shop);
+		level_list.push_back(&greenway);
+		level_list.push_back(&skylands);
+		level_list.push_back(&palace_ext);
+		level_list.push_back(&palace_int_1);
+		level_list.push_back(&palace_int_2);
+		level_list.push_back(&throne_room);
+
+		level_list.push_back(&inn_town);
+		level_list.push_back(&inn_undercity);
+		level_list.push_back(&inn_city);
+		level_list.push_back(&inn_skylands);
+
 		initLevels();
 	}
 
@@ -1553,15 +2224,49 @@ public:
 class QuestRegistry {
 private:
 
+	void initTutorials() {
+		// Quest tutorialMove, tutorialJump, tutorialAttack, tutorialMap, tutorialRock, tutorialStealth;
+		tutorialMove = Quest();
+		tutorialJump = Quest();
+		tutorialAttack = Quest();
+		tutorialMap = Quest();
+		tutorialRock = Quest();
+		tutorialStealth = Quest();
+
+		tutorialMove.stage = QUEST_STAGE::END;
+		tutorialJump.stage = QUEST_STAGE::END;
+		tutorialAttack.stage = QUEST_STAGE::END;
+		tutorialMap.stage = QUEST_STAGE::END;
+		tutorialRock.stage = QUEST_STAGE::END;
+		tutorialStealth.stage = QUEST_STAGE::END;
+
+		tutorialMove.name = "tutorial";
+		tutorialMove.visible = false;
+		tutorialJump.name = "tutorial";
+		tutorialJump.visible = false;
+		tutorialAttack.name = "tutorial";
+		tutorialAttack.visible = false;
+		tutorialMap.name = "tutorial";
+		tutorialMap.visible = false;
+		tutorialRock.name = "tutorial";
+		tutorialRock.visible = false;
+		tutorialStealth.name = "tutorial";
+		tutorialStealth.visible = false;
+	}
+
 	void initGatherFruits() {
 		//
 		gatherFruits = Quest();
 		gatherFruits.requirements = {
 			{ITEM_CONDITION_ID::FRUIT, 3}
 		};
-		gatherFruits.childQuests.push_back((int)QUEST_INDEX::FIX_BRIDGE);
+		gatherFruits.rewards = {
+			{ITEM_CONDITION_ID::MAP, 1}
+		};
 		gatherFruits.childQuests.push_back((int)QUEST_INDEX::FIND_BROOCH);
-		gatherFruits.name = "Gather fruits and berries for Venus";
+		gatherFruits.name = "Treetop Scavenger";
+		gatherFruits.description = "Find three fruits and berries in the forest and bring them back to Venus in your cabin.";
+		gatherFruits.visible = true;
 	}
 
 	void initFixBridge() {
@@ -1571,7 +2276,7 @@ private:
 			{ITEM_CONDITION_ID::ROPE, 1}
 		};
 		fixBridge.name = "Fix the bridge";
-
+		fixBridge.visible = false;
 	}
 
 	void initFindBrooch() {
@@ -1582,7 +2287,10 @@ private:
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::COINS_FROM_ORION);
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::BUY_MEDICINE);
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::STEAL_MONEY);
-		findBrooch.name = "Look for Venus's brooch";
+		findBrooch.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_MAP);
+		findBrooch.name = "Nested and Nestled";
+		findBrooch.description = "Bring back Venus's brooch from the birds in the treetop canopies.";
+		findBrooch.visible = true;
 	}
 
 	void initCoinsFromOrion() {
@@ -1594,6 +2302,7 @@ private:
 		getCoinsFromOrion.childQuests.push_back((int)QUEST_INDEX::SCALE_TO_ORION);
 		getCoinsFromOrion.childQuests.push_back((int)QUEST_INDEX::STEAL_MONEY);
 		getCoinsFromOrion.name = "Talk to Orion";
+		getCoinsFromOrion.visible = false;
 	}
 
 	void initBuyMedicine() {
@@ -1605,7 +2314,9 @@ private:
 			{ITEM_CONDITION_ID::GADGET, 1}
 		};
 		buyMedicine.childQuests.push_back((int)QUEST_INDEX::GIVE_GADGET);
-		buyMedicine.name = "Go into town to buy medicine for Venus";
+		buyMedicine.name = "Apothecariate";
+		buyMedicine.description = "Find the Apothecary in town and buy some medicine for Venus.";
+		buyMedicine.visible = true;
 	}
 
 	void initStealMoney() {
@@ -1616,7 +2327,9 @@ private:
 		stealMoney.rewards = {
 			{ITEM_CONDITION_ID::MEDICINE, 1}
 		};
-		stealMoney.name = "Find a way to get 50 scales";
+		stealMoney.name = "Tipping the Scales";
+		stealMoney.description = "Find a way to get or steal 50 scales to buy medicine.";
+		stealMoney.visible = true;
 	}
 
 	void initScaleForResearcher() {
@@ -1624,8 +2337,13 @@ private:
 		scaleForResearcher.requirements = {
 			{ITEM_CONDITION_ID::SCALE, 1}
 		};
+		scaleForResearcher.rewards = {
+			{ITEM_CONDITION_ID::RING, 1}
+		};
 		scaleForResearcher.questsToClose.push_back(QUEST_INDEX::SCALE_TO_ORION);
-		scaleForResearcher.name = "Find a scale in the sewers for Leo";
+		scaleForResearcher.name = "The Researcher's Prize";
+		scaleForResearcher.description = "Find a starwyrm scale in the sewers and bring it back to Leo for his research.";
+		scaleForResearcher.visible = true;
 	}
 
 	void initScaleToOrion() {
@@ -1634,7 +2352,9 @@ private:
 			{ITEM_CONDITION_ID::SCALE, 1}
 		};
 		scaleToOrion.questsToClose.push_back(QUEST_INDEX::SCALE_FOR_LEO);
-		scaleToOrion.name = "Find something shiny for Orion";
+		scaleToOrion.name = "For Me?";
+		scaleToOrion.description = "Find something shiny and glimmery as a gift for Orion's daughter.";
+		scaleToOrion.visible = true;
 
 	}
 
@@ -1644,10 +2364,13 @@ private:
 			{ITEM_CONDITION_ID::GADGET, 1}
 		};
 		giveGadget.childQuests.push_back((int)QUEST_INDEX::SCALE_FOR_LEO);
-		giveGadget.name = "Find a use for the contraption";
+		giveGadget.name = "The One Ring";
+		giveGadget.description = "Find someone crafty in town to fix up your ring";
+		giveGadget.visible = true;
 	}
 
 	void init() {
+		initTutorials();
 		initGatherFruits();
 		initFixBridge();
 		initFindBrooch();
@@ -1661,6 +2384,7 @@ private:
 public:
 	std::vector<Quest*> quest_list;
 
+	Quest tutorialMove, tutorialJump, tutorialAttack, tutorialMap, tutorialRock, tutorialStealth; 
 	Quest gatherFruits;
 	Quest fixBridge;
 	Quest findBrooch;
@@ -1673,6 +2397,13 @@ public:
 	Quest giveGadget;
 
 	QuestRegistry() {
+		quest_list.push_back(&tutorialMove);
+		quest_list.push_back(&tutorialJump);
+		quest_list.push_back(&tutorialAttack);
+		quest_list.push_back(&tutorialMap);
+		quest_list.push_back(&tutorialRock);
+		quest_list.push_back(&tutorialStealth);
+
 		quest_list.push_back(&gatherFruits);
 		quest_list.push_back(&fixBridge);
 		quest_list.push_back(&findBrooch);
@@ -1692,6 +2423,111 @@ extern QuestRegistry questRegistry;
 class DialogueRegistry {
 private:
 	void init() {
+	/*********** TUTORIALS ***********/
+		DialogueSequence tutorialWalk = DialogueSequence(), 
+			tutorialJump = DialogueSequence(),
+			tutorialAttack = DialogueSequence(),
+			tutorialMap = DialogueSequence(),
+			tutorialRock = DialogueSequence(),
+			tutorialStealth = DialogueSequence();
+
+		DialogueStage& tWalkEnd = tutorialWalk.sequence[QUEST_STAGE::END];
+		tWalkEnd.autoTrigger = true;
+		DialogueLine tWalk_P1;
+		tWalk_P1.text = "Use arrow keys [<][>] to walk.";
+		tWalkEnd.primary.push_back(tWalk_P1);
+
+		DialogueStage& tJumpEnd = tutorialJump.sequence[QUEST_STAGE::END];
+		tJumpEnd.autoTrigger = true;
+		DialogueLine tJump_P1;
+		tJump_P1.text = "Press [SPACE] to jump up.";
+		tJumpEnd.primary.push_back(tJump_P1);
+
+		DialogueStage& tAtkEnd = tutorialAttack.sequence[QUEST_STAGE::END];
+		tAtkEnd.autoTrigger = true;
+		DialogueLine tAtkEnd_P1, tAtkEnd_P2;
+		tAtkEnd_P1.text = "Press [Z] to swing your sword."; 
+		tAtkEnd_P2.text = "Press [^] + [Z] to attack upwards.";
+		tAtkEnd.primary.push_back(tAtkEnd_P1);
+		tAtkEnd.primary.push_back(tAtkEnd_P2);
+
+		DialogueStage& tMapEnd = tutorialMap.sequence[QUEST_STAGE::END];
+		tMapEnd.autoTrigger = true;
+		DialogueLine tMapEnd_P1;
+		tMapEnd_P1.text = "Press [M] to open your map.";
+		tMapEnd.primary.push_back(tMapEnd_P1);
+
+		DialogueStage& tStlthEnd = tutorialStealth.sequence[QUEST_STAGE::END];
+		tStlthEnd.autoTrigger = true;
+		DialogueLine tStlthEnd_P1;
+		tStlthEnd_P1.text = "Press [V] over any hiding spot to hide from enemies.";
+		tStlthEnd.primary.push_back(tStlthEnd_P1);
+
+		DialogueStage& tRockEnd = tutorialRock.sequence[QUEST_STAGE::END];
+		tRockEnd.autoTrigger = true;
+		DialogueLine tRockEnd_P1, tRockEnd_P2, tRockEnd_P3;
+		tRockEnd_P1.text = "Press [X] to summon a rock.";
+		tRockEnd_P2.text = "Press [X] again to solidify the rock into a platform you can jump onto.";
+		tRockEnd_P3.text = "Press [Z] to throw the rock at an enemy. Run side to side to aim your throw.";
+		tRockEnd.primary.push_back(tRockEnd_P1);
+		tRockEnd.primary.push_back(tRockEnd_P2);
+		tRockEnd.primary.push_back(tRockEnd_P3);
+	/*********** END OF TUTORIALS ***********/
+	
+	/*********** MAILBOX ***********/
+		/****************************/
+
+		DialogueSequence mailMedicineSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& mailMedicineEnd = mailMedicineSeq.sequence[QUEST_STAGE::END];
+		mailMedicineEnd.conditional = true;
+		mailMedicineEnd.yesOption = "Send";
+		mailMedicineEnd.noOption = "Leave";
+
+		DialogueLine mailMedicineEnd_P1, mailMedicineEnd_Y1, mailMedicineEnd_N1;
+		mailMedicineEnd_P1.text = "Send mail?";
+		mailMedicineEnd_Y1.text = "You mail the medicine home.";
+		mailMedicineEnd_N1.text = "Come again next time!";
+
+		mailMedicineEnd_P1.line_speaker = LINE_SPEAKER::WORLD;
+		mailMedicineEnd_Y1.line_speaker = LINE_SPEAKER::WORLD;
+		mailMedicineEnd_N1.line_speaker = LINE_SPEAKER::WORLD;
+
+		mailMedicineEnd.primary.push_back(mailMedicineEnd_P1);
+		mailMedicineEnd.yesBranch.push_back(mailMedicineEnd_Y1);
+		mailMedicineEnd.noBranch.push_back(mailMedicineEnd_N1);
+
+		/****************************/
+
+		DialogueSequence mailGadgetSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& mailGadgetStart = mailGadgetSeq.sequence[QUEST_STAGE::START];
+		mailGadgetStart.autoTrigger = true;
+
+		DialogueLine mailGadgetStart_P1, mailGadgetStart_P2, mailGadgetStart_P3, mailGadgetStart_P4, mailGadgetStart_P5;
+		mailGadgetStart_P1.text = "(Hmm, looks like I got a letter.)";
+		mailGadgetStart_P1.line_speaker = LINE_SPEAKER::PLAYER;
+		mailGadgetStart_P2.text = "You open the letter and a ring falls out.";
+		mailGadgetStart_P2.line_speaker = LINE_SPEAKER::WORLD;
+		mailGadgetStart_P3.text = "'To my dearest,'";
+		mailGadgetStart_P3.line_speaker = LINE_SPEAKER::WORLD;
+		mailGadgetStart_P4.text = "'I've found an old ring of yours while tidying the cabinets at home. Perhaps you could find someone in Town to fix it up for you?'";
+		mailGadgetStart_P4.line_speaker = LINE_SPEAKER::WORLD;
+		mailGadgetStart_P5.text = "'Love, Venus'";
+		mailGadgetStart_P5.line_speaker = LINE_SPEAKER::WORLD;
+		// selene: "(...I have nothing better to do. Might as well head into town)"
+
+		mailGadgetStart.primary.push_back(mailGadgetStart_P1);
+		mailGadgetStart.primary.push_back(mailGadgetStart_P2);
+		mailGadgetStart.primary.push_back(mailGadgetStart_P3);
+		mailGadgetStart.primary.push_back(mailGadgetStart_P4);
+		mailGadgetStart.primary.push_back(mailGadgetStart_P5);
+	/*********** END OF MAILBOX ***********/
+
 	/*********** VENUS ***********/
 		// DEFINE DIALOGUE LINES
 		DialogueSequence berriesSeq = DialogueSequence();
@@ -1701,13 +2537,16 @@ private:
 		DialogueStage& berriesStart = berriesSeq.sequence[QUEST_STAGE::START];
 		berriesStart.autoTrigger = true;
 
-		DialogueLine berriesStart_P1, berriesStart_P2, berriesStart_P3;
-		berriesStart_P1.text = "Rise and shine. I’ve prepared bread and fruit on the table, if you’d like to join me for breakfast.";
+		DialogueLine berriesStart_P1, berriesStart_World, berriesStart_P2, berriesStart_P3;
+		berriesStart_P1.text = "Rise and shine. Iï¿½ve prepared bread and fruit on the table, if youï¿½d like to join me for breakfast.";
 		// world dialogue after inspecting table: "You grab an apple and a loaf of bread off the table and start eating."
+		berriesStart_World.text = "(You grab an apple and a loaf of bread off the table and start eating.)";
+		berriesStart_World.line_speaker = LINE_SPEAKER::WORLD;
 		berriesStart_P2.text = "We're running low on supplies again... Could you please help me gather some more fruit?";
 		berriesStart_P3.text = "I would love to go outside with you and enjoy the sun, but I'm feeling a bit under the weather again today... Sorry.";
 
 		berriesStart.primary.push_back(berriesStart_P1);
+		berriesStart.primary.push_back(berriesStart_World);
 		berriesStart.primary.push_back(berriesStart_P2);
 		berriesStart.primary.push_back(berriesStart_P3);
 
@@ -1738,21 +2577,26 @@ private:
 		DialogueStage& broochStart = broochSeq.sequence[QUEST_STAGE::START];
 		broochStart.autoTrigger = true;
 
-		DialogueLine broochStart_P1, broochStart_P2, broochStart_P3;
+		DialogueLine broochStart_P1, broochStart_P2, broochStart_P3, broochStart_P4, broochStart_P5;
 		broochStart_P1.text = "Oh, before you leave!";
 		broochStart_P2.text = "My brooch, I left it by the window for a moment, and a bird flew away with it.";
-		broochStart_P3.text = "It's a bit hefty for a bird of that size, so I can't imagine it got very far. Please let me know if you see it out there.";
+		broochStart_P3.text = "Hereï¿½s a map so you donï¿½t get lost wandering around in the forest.";
+		broochStart_P4.text = "It's a bit hefty for a bird of that size, so I can't imagine it got very far. Please let me know if you see it out there.";
+		broochStart_P5.text = "Press [M] to pull up a world map.";
+		broochStart_P5.line_speaker = LINE_SPEAKER::WORLD;
 
 		broochStart.primary.push_back(broochStart_P1);
 		broochStart.primary.push_back(broochStart_P2);
 		broochStart.primary.push_back(broochStart_P3);
+		broochStart.primary.push_back(broochStart_P4);
+		broochStart.primary.push_back(broochStart_P5);
 
 		/****************************/
 		
 		DialogueStage& broochDuring = broochSeq.sequence[QUEST_STAGE::DURING];
 		
 		DialogueLine broochDuring_P1;
-		broochDuring_P1.text = "I hope it’s still nearby... Hm? Oh, I mean my brooch.";
+		broochDuring_P1.text = "I hope itï¿½s still nearby... Hm? Oh, I mean my brooch.";
 
 		broochDuring.primary.push_back(broochDuring_P1);
 
@@ -1780,8 +2624,8 @@ private:
 		medicineStart.autoTrigger = true;
 
 		DialogueLine medicineStart_P1;
-		medicineStart_P1.playerSpeaking = true;
-		medicineStart_P1.text = "(Her condition seems to be worsening again. I'll have to go into town and buy more medicine)";
+		medicineStart_P1.line_speaker = LINE_SPEAKER::PLAYER;
+		medicineStart_P1.text = "(Her condition seems to be worsening again. I'll have to go into Town and buy more medicine)";
 
 		medicineStart.primary.push_back(medicineStart_P1);
 
@@ -1899,7 +2743,7 @@ private:
 		leoScaleDuring_P1.text = "You find anything yet?";
 		leoScaleDuring_P2.text = "I know it might be a lost cause.";
 		leoScaleDuring_P3.text = "I liked that scale though.";
-		// selene, upon picking up the scale: (looks like I won’t be able to get out of here the same way I came in.)
+		// selene, upon picking up the scale: (looks like I wonï¿½t be able to get out of here the same way I came in.)
 
 		leoScaleDuring.primary.push_back(leoScaleDuring_P1);
 		leoScaleDuring.primary.push_back(leoScaleDuring_P2);
@@ -1909,12 +2753,14 @@ private:
 
 		DialogueStage& leoScaleEnd = leoScaleSeq.sequence[QUEST_STAGE::END];
 
-		DialogueLine leoScaleEnd_P1, leoScaleEnd_P2, leoScaleEnd_P3, leoScaleEnd_P4, leoScaleEnd_P5;
+		DialogueLine leoScaleEnd_P1, leoScaleEnd_P2, leoScaleEnd_P3, leoScaleEnd_P4, leoScaleEnd_P5, leoScaleEnd_P6;
 		leoScaleEnd_P1.text = "Oh, you've returned! Would it be bad if I said I didn't expect you to?";
 		leoScaleEnd_P2.text = "Well, no matter. You're here now, and with that scale intact too.";
 		leoScaleEnd_P3.text = "Here, take these.";
 		leoScaleEnd_P4.text = "I fixed up something fun with that trinket you gave me earlier.";
 		leoScaleEnd_P5.text = "As thanks.";
+		leoScaleEnd_P6.text = "(TEMP TUTORIAL) Press [X] to levitate a rock. Press [X] again to solidify, or [Z] to throw it.";
+		leoScaleEnd_P6.line_speaker = LINE_SPEAKER::WORLD;
 		// TODO: add the no scale dialogue (check that the player has given the scale away)
 
 		leoScaleEnd.primary.push_back(leoScaleEnd_P1);
@@ -1922,6 +2768,7 @@ private:
 		leoScaleEnd.primary.push_back(leoScaleEnd_P3);
 		leoScaleEnd.primary.push_back(leoScaleEnd_P4);
 		leoScaleEnd.primary.push_back(leoScaleEnd_P5);
+		leoScaleEnd.primary.push_back(leoScaleEnd_P6);
 
 		/****************************/
 	/*********** END LEO ***********/
@@ -2004,7 +2851,7 @@ private:
 
 		orionScaleEnd.noBranch.push_back(orionScaleEnd_N1);
 
-	/*********** END LEO ***********/
+	/*********** END ORION ***********/
 
 	/*********** APOTHECARY ***********/
 		// DEFINE DIALOGUE LINES
@@ -2018,8 +2865,8 @@ private:
 		apothecaryStart_P1.text = "What can I do for you?";
 		apothecaryStart_P2.text = "Medicine, is that right? It'll be 50 scales. I hate to raise the price, but the woods have been getting real dangerous recently.";
 		apothecaryStart_P3.text = "As you can imagine, nobody is willing to chance it in there just for some herbs.";
-		apothecaryStart_P4.text = "(I really need that medicine. There must be something I can do around town.)";
-		apothecaryStart_P4.playerSpeaking = true;
+		apothecaryStart_P4.text = "(I really need that medicine. There must be something I can do around Town.)";
+		apothecaryStart_P4.line_speaker = LINE_SPEAKER::PLAYER;
 
 		apothecaryStart.primary.push_back(apothecaryStart_P1);
 		apothecaryStart.primary.push_back(apothecaryStart_P2);
@@ -2033,7 +2880,7 @@ private:
 		DialogueLine apothecaryDuring_P1, apothecaryDuring_P2;
 		apothecaryDuring_P1.text = "Sorry, miss. Like I said, it's 50 scales for the medicine.";
 		apothecaryDuring_P2.text = "(I'll have to find a way to pay for it somehow.)";
-		apothecaryDuring_P2.playerSpeaking = true;
+		apothecaryDuring_P2.line_speaker = LINE_SPEAKER::PLAYER;
 		// optional dialogue from selene: (I'll have to find a way to pay for it somehow)
 
 		apothecaryDuring.primary.push_back(apothecaryDuring_P1);
@@ -2065,13 +2912,11 @@ private:
 		/****************************/
 
 		DialogueStage& bridgeStart = bridgeSeq.sequence[QUEST_STAGE::START];
-		bridgeStart.autoTrigger = true;
-
 		DialogueLine bridgeStart_P1, bridgeStart_P2;
 		bridgeStart_P1.text = "(The bridge seems broken...)";
 		bridgeStart_P2.text = "(I might be able to fix it with some rope.)";
-		bridgeStart_P1.playerSpeaking = true;
-		bridgeStart_P2.playerSpeaking = true;
+		bridgeStart_P1.line_speaker = LINE_SPEAKER::PLAYER;
+		bridgeStart_P2.line_speaker = LINE_SPEAKER::PLAYER;
 
 		bridgeStart.primary.push_back(bridgeStart_P1);
 		bridgeStart.primary.push_back(bridgeStart_P2);
@@ -2082,7 +2927,7 @@ private:
 
 		DialogueLine bridgeDuring_P1;
 		bridgeDuring_P1.text = "(Maybe I can find a rope to fix this with.)";
-		bridgeDuring_P1.playerSpeaking = true;
+		bridgeDuring_P1.line_speaker = LINE_SPEAKER::PLAYER;
 
 		bridgeDuring.primary.push_back(bridgeDuring_P1);
 
@@ -2092,9 +2937,35 @@ private:
 
 		DialogueLine bridgeEnd_P1;
 		bridgeEnd_P1.text = "(Looks like I can cross safely now.)";
-		bridgeEnd_P1.playerSpeaking = true;
+		bridgeEnd_P1.line_speaker = LINE_SPEAKER::PLAYER;
 
 		bridgeEnd.primary.push_back(bridgeEnd_P1);
+
+		/****************************/
+		// DEFINE DIALOGUE LINES
+		DialogueSequence bridgeRightSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& bridgeRightStart = bridgeRightSeq.sequence[QUEST_STAGE::START];
+		DialogueLine bridgeRightStart_P1, bridgeRightStart_P2;
+		bridgeRightStart_P1.text = "(The bridge seems broken...)";
+		bridgeRightStart_P2.text = "(I don't think I can fix it from this side.)";
+		bridgeRightStart_P1.line_speaker = LINE_SPEAKER::PLAYER;
+		bridgeRightStart_P2.line_speaker = LINE_SPEAKER::PLAYER;
+
+		bridgeRightStart.primary.push_back(bridgeRightStart_P1);
+		bridgeRightStart.primary.push_back(bridgeRightStart_P2);
+
+		/****************************/
+
+		DialogueStage& bridgeRightDuring = bridgeRightSeq.sequence[QUEST_STAGE::DURING];
+
+		DialogueLine bridgeRightDuring_P1;
+		bridgeRightDuring_P1.text = "(Agh, I think I have to fix it from the other side.)";
+		bridgeRightDuring_P1.line_speaker = LINE_SPEAKER::PLAYER;
+
+		bridgeRightDuring.primary.push_back(bridgeRightDuring_P1);
 
 		/****************************/
 
@@ -2135,6 +3006,55 @@ private:
 					{ QUEST_INDEX::FIX_BRIDGE, bridgeSeq },
 				}
 			},
+			{
+				SPEAKER_ID::BRIDGE_RIGHT,
+				{
+					{ QUEST_INDEX::FIX_BRIDGE, bridgeRightSeq },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_WALK,
+				{
+					{ QUEST_INDEX::TUTORIAL_WALK, tutorialWalk },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_JUMP,
+				{
+					{ QUEST_INDEX::TUTORIAL_JUMP, tutorialJump },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_ATTACK,
+				{
+					{ QUEST_INDEX::TUTORIAL_ATTACK, tutorialAttack },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_MAP,
+				{
+					{ QUEST_INDEX::TUTORIAL_MAP, tutorialMap },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_ROCK,
+				{
+					{ QUEST_INDEX::TUTORIAL_ROCK, tutorialRock },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_STEALTH,
+				{
+					{ QUEST_INDEX::TUTORIAL_STEALTH, tutorialStealth },
+				}
+			},
+			{
+				SPEAKER_ID::MAIL,
+				{
+					{ QUEST_INDEX::BUY_MEDICINE, mailMedicineSeq },
+					{ QUEST_INDEX::GIVE_GADGET, mailGadgetSeq },
+				}
+			},
 		};
 
 		simpleLines = {
@@ -2145,7 +3065,7 @@ private:
 			{
 				SPEAKER_ID::LEO,
 				{ "Hmm.. What if I..",
-					"No, no.. that's not right. How about-"} // find a way to add this - Selene: (Seems like he’s preoccupied. Better leave him alone for now.)
+					"No, no.. that's not right. How about-"} // find a way to add this - Selene: (Seems like heï¿½s preoccupied. Better leave him alone for now.)
 			},
 			{
 				SPEAKER_ID::ORION,
@@ -2158,6 +3078,36 @@ private:
 			{
 				SPEAKER_ID::BRIDGE,
 				{ "(Hmm, this bridge might help me get back to the other side.)" }
+			},
+			{
+				SPEAKER_ID::BRIDGE_RIGHT,
+				{ "(I think this takes me across the river.)" }
+			},
+			{
+				SPEAKER_ID::RESPAWN_ANCHOR,
+				{ "Game Saved." }
+			},
+			{
+				SPEAKER_ID::TUTORIAL_WALK, {}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_JUMP, {}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_ATTACK, {}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_MAP, {}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_ROCK, {}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_STEALTH, {}
+			},
+			{
+				SPEAKER_ID::MAIL, 
+				{ "No new mail." }
 			},
 		};
 	}

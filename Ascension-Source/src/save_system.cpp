@@ -7,7 +7,7 @@ SaveData saveData;
 
 void SaveData::init() {
 	// try loading game file
-	std::fstream gameFile(save_path("save.json"));
+	std::fstream gameFile(data_path);
 
 	if (gameFile.is_open()) {
 		gameFile >> gameData;
@@ -15,6 +15,14 @@ void SaveData::init() {
 		gameFile.close();
 	}
 	
+	// try loading respawn file
+	std::fstream respawnFile(respawn_path);
+
+	if (respawnFile.is_open()) {
+		respawnFile >> lastSavedGameState;
+
+		respawnFile.close();
+	}
 
 }
 
@@ -26,11 +34,14 @@ void SaveData::saveLevel() {
 
 	json enemy_array = json::array();
 	json item_array = json::array();
+	json breakables_array = json::array();
 	for (auto& entity : registry.levelElements.entities) {
 		vec2 ePos;
+		vec2 eScale;
 
 		if (registry.motions.has(entity)) {
 			ePos = registry.motions.get(entity).position;
+			eScale = registry.motions.get(entity).scale;
 		}
 
 		if (registry.deadlys.has(entity)) {
@@ -58,9 +69,28 @@ void SaveData::saveLevel() {
 			};
 			item_array.push_back(itemData);
 		}
+
+		// breakables
+		if (registry.breakables.has(entity) && !registry.summonables.has(entity)) {
+			Breakable& b = registry.breakables.get(entity);
+			json breakableData = {
+				{ "hp", b.hp },
+				{ "sprite", (int) registry.renderRequests.get(entity).used_texture },
+				{ "scale", {
+					{"x", eScale.x},
+					{"y", eScale.y}
+				}},
+				{ "position", {
+					{"x", ePos.x},
+					{"y", ePos.y}
+				}}
+			};
+			breakables_array.push_back(breakableData);
+		}
 	}
 	levelData["enemy"] = enemy_array;
 	levelData["items"] = item_array;
+	levelData["breakables"] = breakables_array;
 
 	gameData["levels"][(int) gm.currentLevel] = levelData;
 }
@@ -107,8 +137,21 @@ void SaveData::savePlayer() {
 }
 
 void SaveData::saveGame() {
-	std::ofstream saveFile(save_path("save.json"));
+	std::ofstream saveFile(data_path);
 	saveFile << std::setw(4) << gameData << std::endl;
 	saveFile.close();
 
+}
+
+void SaveData::setSpawn() {
+	savePlayer();
+	saveLevel();
+	lastSavedGameState = gameData;
+	saveSpawn();
+}
+
+void SaveData::saveSpawn() {
+	std::ofstream saveFile(respawn_path);
+	saveFile << std::setw(4) << lastSavedGameState << std::endl;
+	saveFile.close();
 }
