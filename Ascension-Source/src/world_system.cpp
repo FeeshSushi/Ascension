@@ -1502,6 +1502,7 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 		}
 	}
 	else if (interactable.type == INTERACTABLE_TYPE_ID::RESPAWN_TETHER) {
+		registry.players.components[0].health = registry.players.components[0].spawnHealth;
 		saveData.setSpawn();
 	}
 }

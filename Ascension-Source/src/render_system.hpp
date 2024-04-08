@@ -73,6 +73,7 @@ class RenderSystem {
 			textures_path("in_game_map.png"),
 			textures_path("mapctrls.png"),
 			textures_path("quests.png"),
+			textures_path("health_heart.png"),
 
 			textures_path("eagle.png"),
 			textures_path("Player_standing.png"),

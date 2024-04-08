@@ -439,10 +439,6 @@ void RenderSystem::draw()
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	// RENDER TEXT HERE!!!!! because glfwSwapBuffers clears screen 
 	// renderText("TEST - text blablabla", 0.0f, 0.0f, 5.0f, glm::vec3(1.0f, 0.0f, 0.0f), glm::mat4(1.0f));
-
-	Player& player = registry.players.get(registry.players.entities[0]);
-	std::string lives_string = std::to_string(player.health);
-	renderText("HP: " + lives_string, 0.0f, window_height_px - 50, 1.0f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	
 	// display initial movement controls
 
@@ -532,10 +528,18 @@ void RenderSystem::draw()
 	else if (gm.state == GAME_STATE::QUEST_MENU) {
 		drawQuests();
 	}
-	else {
+	else { // PLAY
+		Player& player = registry.players.get(registry.players.entities[0]);
+		float start_x = 16.0;
+		for (int i = 0; i < player.health; i++) {
+			drawSpriteToScreen(TEXTURE_ASSET_ID::HEART, { start_x, window_height_px - 64. }, { 48., 48. }, glm::mat4(1.0f));
+			start_x += 24;
+		}
+		// std::string lives_string = std::to_string(player.health);
+		// renderText("HP: " + lives_string, 0.0f, window_height_px - 50, 1.0f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		// quest display
 		QuestManager& qm = registry.questmanagers.components[0];
-		float startY = window_height_px - 128;
+		float startY = window_height_px - 96;
 		renderText("Quests [TAB]", 16.f, startY, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		for (int q : qm.openQuests) {
 			if (questRegistry.quest_list[q]->stage != QUEST_STAGE::START && questRegistry.quest_list[q]->visible) {
