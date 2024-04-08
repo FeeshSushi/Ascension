@@ -1147,7 +1147,7 @@ private:
 
 	void initCabin() {
 		cabin.startPos = {256., 308. };
-		cabin.levelFile = "level1.txt";
+		cabin.levelFile = "cabin.txt";
 
 		// define backgrounds
 		Background farBack = defineBackground(

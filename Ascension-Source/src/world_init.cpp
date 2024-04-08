@@ -770,7 +770,7 @@ Entity createProjectile(RenderSystem* renderer, vec2 pos, vec2 dir, float hdir, 
 		case PROJECTILE_TYPE_ID::HEART:
 			motion.scale = { 30, 30 };
 			projectile.enemy = false;
-			//projectile.noHurtEnemy = true;
+			projectile.noHurtEnemy = true;
 			registry.gravityEntities.emplace(entity);
 			registry.renderRequests.insert(
 				entity,
