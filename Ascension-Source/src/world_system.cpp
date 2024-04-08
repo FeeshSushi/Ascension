@@ -270,14 +270,28 @@ void WorldSystem::initPlayer() {
 }
 
 void stepMap(float elapsed_ms) {
-	int mapSpeed = 256.;
+	int mapSpeed = 360.;
 	float step_seconds = elapsed_ms / 1000.f;
 	GameManager& gm = registry.gameManagers.components[0];
 	if (gm.state == GAME_STATE::MAP) {
+
+		float mult = 1 + gm.mapTimer / gm.mapTime;
+		mult = fmin(4.0f, mult);
+
+		mapSpeed *= mult;
+
 		float hsp, vsp;
 		hsp = (gm.key_right - gm.key_left) * step_seconds * mapSpeed;
 		vsp = (gm.key_down - gm.key_up) * step_seconds * mapSpeed;
 		gm.mapPos += vec2({ hsp, vsp });
+
+		if (hsp != 0 || vsp != 0) {
+			gm.mapTimer += elapsed_ms;
+		} else {
+			gm.mapTimer = 0;
+		}
+	} else {
+		gm.mapTimer = 0;
 	}
 	float offset_x = window_width_px / 2 / gm.mapScale;
 	float offset_y = window_height_px / 2 / gm.mapScale;

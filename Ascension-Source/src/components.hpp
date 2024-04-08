@@ -54,6 +54,7 @@ struct GameManager
 	float particleTimer, particleTime = 250;
 	vec2 mapPos = { 3356., 8531. };
 	float mapScale = 0.6;
+	int mapTimer, mapTime = 400;
 	// vec2 mapPos = { 804., 8646. };
 };
 
