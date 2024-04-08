@@ -46,7 +46,7 @@ int main()
 	// initialize the main systems
 	renderer.init(window);
 	world.init(&renderer, levels);
-
+	renderer.updateScreenSpace();
 
 	// matrix transformation
 	glm::mat4 trans = glm::mat4(1.0f);
