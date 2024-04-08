@@ -1685,6 +1685,18 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 		
 	}
+
+	if (action == GLFW_RELEASE && key == GLFW_KEY_TAB) {
+		if (gameManager.state != GAME_STATE::QUEST_MENU) {
+			gameManager.state = GAME_STATE::QUEST_MENU;
+			std::cout << "State changed to quest menu" << std::endl;
+		}
+		else if (gameManager.state == GAME_STATE::QUEST_MENU) {
+			gameManager.state = GAME_STATE::PLAY;
+			std::cout << "State changed to play" << std::endl;
+		}
+
+	}
 	
 	
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////

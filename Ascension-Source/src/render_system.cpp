@@ -528,18 +528,21 @@ void RenderSystem::draw()
 	}
 	else if (gm.state == GAME_STATE::MAP) {
 		drawMap();
-	} 
+	}
+	else if (gm.state == GAME_STATE::QUEST_MENU) {
+		drawQuests();
+	}
 	else {
 		// quest display
 		QuestManager& qm = registry.questmanagers.components[0];
 		float startY = window_height_px - 128;
-		renderText("Open quests:", 16.f, startY, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		renderText("[TAB] Quests:", 16.f, startY, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		for (int q : qm.openQuests) {
 			if (questRegistry.quest_list[q]->stage != QUEST_STAGE::START && questRegistry.quest_list[q]->visible) {
 				startY -= 36;
 				std::string questName = questRegistry.quest_list[q]->name;
-				vec3 renderColour = { 1.0, 1.0, 0.0 };
-				if (questRegistry.quest_list[q]->stage == QUEST_STAGE::END) renderColour = { 0.0, 1.0, 0.3 };
+				vec3 renderColour = { 1.0, 1.0, 1.0 };
+				// if (questRegistry.quest_list[q]->stage == QUEST_STAGE::END) renderColour = { 0.0, 1.0, 0.3 };
 				renderText(questName, 16.f, startY, 0.4f, renderColour, glm::mat4(1.0f));
 			}
 		}	
@@ -632,7 +635,7 @@ void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& 
 	// draw text background
 
 	// split the string up and render screen
-	float width_bounds = 430.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 616.f, scale = 0.6f;
+	float width_bounds = 550.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 616.f, scale = 0.6f;
 	float line_width = 0.f, word_width = 0.f;
 	std::string line = "", next_word = "";
 
@@ -652,7 +655,7 @@ void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& 
 		word_width += scale * ch.Size.x;
 
 		if (c == ' ' || c == '\n') {
-			line_width += word_width;
+			line_width += word_width + scale * 0.846153 * m_ftCharacters['I'].Size.x;
 		}
 
 		if (line_width >= width_bounds) {
@@ -703,6 +706,123 @@ void RenderSystem::drawMap() {
 
 	drawSpriteToScreen(TEXTURE_ASSET_ID::MINI_MAP, drawPos, { gm.mapScale * 10000., gm.mapScale * 10000. }, glm::mat4(1.0f));
 	drawSpriteToScreen(TEXTURE_ASSET_ID::MAP_CTRLS, {32., 32.}, {96., 96.}, glm::mat4(1.0f));
+}
+
+void RenderSystem::drawQuests() {
+	drawSpriteToScreen(TEXTURE_ASSET_ID::QUEST_MENU, { 0, 0 }, { window_width_px, window_height_px }, glm::mat4(1.0f));
+	// quest display
+	QuestManager& qm = registry.questmanagers.components[0];
+	float startY = window_height_px - 84;
+	renderText("Quests", window_width_px / 2 - 64, startY, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+
+	float width_bounds = 780.f, 
+		height_bounds = 220.f,
+		title_bounds = 540.f,
+		draw_x = window_width_px / 4.f - 72, 
+		draw_y = 480.f, 
+		scale = 0.6f, 
+		progress_x = 0.66 * window_width_px;
+	float line_width = 0.f, word_width = 0.f;
+	std::string line = "", next_word = "";
+	
+	for (int q : qm.openQuests) {
+		if (questRegistry.quest_list[q]->stage != QUEST_STAGE::START && questRegistry.quest_list[q]->visible) {
+			if (draw_y <= height_bounds) {
+				renderText("...", draw_x, draw_y, scale, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+			}
+			std::string questName = questRegistry.quest_list[q]->name;
+			std::string questDesc = questRegistry.quest_list[q]->description;
+
+			if (questRegistry.quest_list[q]->stage == QUEST_STAGE::END) {
+				renderText("Done!", progress_x, draw_y, scale, glm::vec3(0.0f, 0.8f, 0.3f), glm::mat4(1.0f));
+			} else {
+				renderText("In progress...", progress_x, draw_y, scale, glm::vec3(0.5f, 0.8f, 0.0f), glm::mat4(1.0f));
+			}
+			drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, { draw_x, width_bounds }, { line_width, 32 }, glm::mat4(1.0f));
+
+			for (char c : questName) {
+				Character ch = m_ftCharacters[c];
+
+				next_word += c;
+				word_width += scale * ch.Size.x;
+
+				if (c == ' ' || c == '\n') {
+					line_width += word_width + scale * 0.846153 * m_ftCharacters['I'].Size.x;
+				}
+
+				if (line_width >= title_bounds) {
+					drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, { draw_x, draw_y }, { line_width, 32 }, glm::mat4(1.0f));
+					renderText(line, draw_x, draw_y, scale, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+
+					line_width = word_width;
+					draw_y -= 32.f;
+					line = "";
+				}
+
+				if (c == ' ' || c == '\n') {
+					line += next_word;
+
+					word_width = 0.f;
+					next_word = "";
+				}
+			}
+			// termination, add last word and print last line.
+			line_width += word_width;
+			if (line_width >= title_bounds) {
+				renderText(line, draw_x, draw_y, scale, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+
+				line_width = word_width;
+				draw_y -= 32.f;
+				line = "";
+			}
+			line += next_word;
+			renderText(line, draw_x, draw_y, scale, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+
+			draw_y -= 36.f;
+			line = "";
+			line_width = 0.f;
+			word_width = 0.f;
+			next_word = "";
+
+			for (char c : questDesc) {
+				Character ch = m_ftCharacters[c];
+
+				next_word += c;
+				word_width += 0.7f * scale * ch.Size.x;
+
+				if (c == ' ' || c == '\n') {
+					line_width += word_width + scale * 0.846153 * m_ftCharacters['I'].Size.x;
+				}
+
+				if (line_width >= width_bounds) {
+					renderText(line, draw_x, draw_y, 0.7f * scale, glm::vec3(0.8f, 1.0f, 1.0f), glm::mat4(1.0f));
+
+					line_width = word_width;
+					draw_y -= 24.f;
+					line = "";
+				}
+
+				if (c == ' ' || c == '\n') {
+					line += next_word;
+
+					word_width = 0.f;
+					next_word = "";
+				}
+			}
+			// termination, add last word and print last line.
+			line_width += word_width;
+			if (line_width >= width_bounds) {
+				renderText(line, draw_x, draw_y, 0.7f * scale, glm::vec3(0.8f, 1.0f, 1.0f), glm::mat4(1.0f));
+
+				line_width = word_width;
+				draw_y -= 24.f;
+				line = "";
+			}
+			line += next_word;
+			renderText(line, draw_x, draw_y, 0.7f * scale, glm::vec3(0.8f, 1.0f, 1.0f), glm::mat4(1.0f));
+			draw_y -= 36;
+		}
+	}
 }
 
 void RenderSystem::renderText(const std::string& text, float x, float y,

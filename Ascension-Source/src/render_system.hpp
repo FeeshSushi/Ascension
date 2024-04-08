@@ -72,6 +72,7 @@ class RenderSystem {
 			textures_path("dialogue_box.png"),
 			textures_path("in_game_map.png"),
 			textures_path("mapctrls.png"),
+			textures_path("quests.png"),
 
 			textures_path("eagle.png"),
 			textures_path("Player_standing.png"),
@@ -249,6 +250,7 @@ public:
 	void drawDialogue(const std::string& dialogue, const std::string& speaker, bool conditional);
 
 	void drawMap();
+	void drawQuests();
 
 	double clockToMilliseconds(clock_t ticks);
 

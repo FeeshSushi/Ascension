@@ -560,6 +560,7 @@ enum class QUEST_STAGE {
 
 struct Quest {
 	std::string name = "";
+	std::string description = "";
 	QUEST_STAGE stage = QUEST_STAGE::START;
 	std::map<ITEM_CONDITION_ID, int> requirements; // key items and how many of each
 	std::vector<int> childQuests;
@@ -778,8 +779,9 @@ enum class TEXTURE_ASSET_ID {
 	DIALOGUE_BOX = BG_GREENWAY + 1,
 	MINI_MAP = DIALOGUE_BOX + 1,
 	MAP_CTRLS = MINI_MAP + 1,
+	QUEST_MENU = MAP_CTRLS + 1,
 
-	EAGLE = MAP_CTRLS + 1,
+	EAGLE = QUEST_MENU + 1,
 	PLAYER = EAGLE + 1,
 	ENEMY = PLAYER + 1,
 	SOLID = ENEMY + 1,
@@ -2218,7 +2220,8 @@ private:
 			{ITEM_CONDITION_ID::MAP, 1}
 		};
 		gatherFruits.childQuests.push_back((int)QUEST_INDEX::FIND_BROOCH);
-		gatherFruits.name = "Gather fruits and berries for Venus";
+		gatherFruits.name = "Treetop Scavenger";
+		gatherFruits.description = "Find some fruits and berries in the forest and bring them back to Venus in your cabin.";
 		gatherFruits.visible = true;
 	}
 
@@ -2241,7 +2244,8 @@ private:
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::BUY_MEDICINE);
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::STEAL_MONEY);
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_MAP);
-		findBrooch.name = "Look for Venus's brooch";
+		findBrooch.name = "Nested and Nestled";
+		findBrooch.description = "Bring back Venus's brooch from the birds in the treetop canopies.";
 		findBrooch.visible = true;
 	}
 
@@ -2266,7 +2270,8 @@ private:
 			{ITEM_CONDITION_ID::GADGET, 1}
 		};
 		buyMedicine.childQuests.push_back((int)QUEST_INDEX::GIVE_GADGET);
-		buyMedicine.name = "Go into town to buy medicine for Venus";
+		buyMedicine.name = "Apothecariate";
+		buyMedicine.description = "Find the Apothecary in town and buy some medicine for Venus.";
 		buyMedicine.visible = true;
 	}
 
@@ -2278,7 +2283,8 @@ private:
 		stealMoney.rewards = {
 			{ITEM_CONDITION_ID::MEDICINE, 1}
 		};
-		stealMoney.name = "Find a way to get 50 scales";
+		stealMoney.name = "Tipping the Scales";
+		stealMoney.description = "Find a way to get or steal 50 scales to buy medicine.";
 		stealMoney.visible = true;
 	}
 
@@ -2291,7 +2297,8 @@ private:
 			{ITEM_CONDITION_ID::RING, 1}
 		};
 		scaleForResearcher.questsToClose.push_back(QUEST_INDEX::SCALE_TO_ORION);
-		scaleForResearcher.name = "Bring the scale back to Leo";
+		scaleForResearcher.name = "The Researcher's Prize";
+		scaleForResearcher.description = "Find a starwyrm scale in the sewers and bring it back to Leo for his research.";
 		scaleForResearcher.visible = true;
 	}
 
@@ -2301,7 +2308,8 @@ private:
 			{ITEM_CONDITION_ID::SCALE, 1}
 		};
 		scaleToOrion.questsToClose.push_back(QUEST_INDEX::SCALE_FOR_LEO);
-		scaleToOrion.name = "Find something shiny for Orion";
+		scaleToOrion.name = "For me?";
+		scaleToOrion.description = "Find something shiny and glimmery as a gift for Orion's daughter.";
 		scaleToOrion.visible = true;
 
 	}
@@ -2312,7 +2320,8 @@ private:
 			{ITEM_CONDITION_ID::GADGET, 1}
 		};
 		giveGadget.childQuests.push_back((int)QUEST_INDEX::SCALE_FOR_LEO);
-		giveGadget.name = "Find someone to fix up your ring";
+		giveGadget.name = "The One Ring";
+		giveGadget.description = "Find someone crafty in town to fix up your ring";
 		giveGadget.visible = true;
 	}
 
