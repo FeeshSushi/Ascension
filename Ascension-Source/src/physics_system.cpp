@@ -435,7 +435,9 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 								motion.position.y > motion_j.position.y - abs(motion_j.scale.y) / 2 - abs(motion.scale.y) / 2
 							) && 
 							!(
-								solid.topFaceOnly && registry.players.has(entity) && registry.players.get(entity).key_down
+								solid.topFaceOnly && registry.players.has(entity) && 
+								registry.players.get(entity).key_down &&
+								!registry.players.get(entity).is_summoning
 							)
 						)
 					{
@@ -516,13 +518,44 @@ void doSummonables(float elapsed_ms) {
 
 		Motion& playerMotion = registry.motions.get(registry.players.entities[0]);
 
-		float xOffset = playerMotion.scale.x;
-		vec2 targetPos = playerMotion.position - vec2({ -xOffset, summ.max_offset }) - sMotion.position;
+		int facing = (playerMotion.scale.x > 0) - (playerMotion.scale.x < 0);
+
+		float xOffset = facing * 0.5 * summ.max_offset, yOffset = summ.max_offset;
+		Player& playerComp = registry.players.components[0];
+		if (playerComp.is_summoning && playerComp.key_down) {
+			xOffset = facing * 3.5 * summ.max_offset;
+			yOffset = 0.2 * summ.max_offset;
+		}
+
+		vec2 targetPos = playerMotion.position - vec2({ -xOffset, yOffset }) - sMotion.position;
 		float angle = atan2(targetPos.y, targetPos.x);
 
 		vec2 spd = summ.speed * step_seconds * vec2({ cos(angle), sin(angle) });
 
 		sMotion.position += spd;
+	}
+}
+
+void updateBreakables(float elapsed_ms) {
+	auto& breakable_registry = registry.breakables;
+
+	for (uint i = 0; i < breakable_registry.size(); i++) {
+		Entity& bEnt = breakable_registry.entities[i];
+
+		if (registry.physicsObjs.has(bEnt) && !registry.summonables.has(bEnt)) {
+			Physics& phys = registry.physicsObjs.get(bEnt);
+			if (phys.inAir) {
+				// if it's in air, fall downwards
+				if (registry.solids.has(bEnt)) registry.solids.remove(bEnt);
+
+				if (!registry.gravityEntities.has(bEnt)) registry.gravityEntities.emplace(bEnt);
+			} else {
+				// else, solidify
+				if (registry.gravityEntities.has(bEnt)) registry.gravityEntities.remove(bEnt);
+
+				if (!registry.solids.has(bEnt)) registry.solids.emplace(bEnt);
+			}
+		}
 	}
 }
 
@@ -549,6 +582,8 @@ void PhysicsSystem::step(float elapsed_ms)
 
 	doGravity(elapsed_ms, registry);
 	doPhysicsCollisions(elapsed_ms, registry);
+
+	updateBreakables(elapsed_ms);
 
 	// Check for collisions between all moving entities
     ComponentContainer<Collider> &collider_container = registry.colliders;

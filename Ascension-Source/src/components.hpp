@@ -76,7 +76,8 @@ struct Player
 	bool is_summoning = false;
 
 	// STATS
-	int health = 5;
+	int spawnHealth = 5;
+	int health = spawnHealth;
 	bool hurt = false;
 	bool is_up = false;
 
@@ -502,13 +503,13 @@ struct Collider
 
 struct Summonable {
 	float offset_y = 0.f;
-	float speed = 72.f;
+	float speed = 156.f;
 	float max_offset = 72.f;
 	bool active = true;
 };
 
 struct DamageTimer {
-	float counter_ms = 350;
+	float counter_ms = 50;
 };
 
 struct DrawEnemyHP {
@@ -1124,7 +1125,7 @@ enum class LEVEL_INDEX {
 
 	INN_TOWN = THRONE_ROOM + 1,
 	INN_UNDERCITY = INN_TOWN + 1,
-	INN_CITY = INN_TOWN + 1,
+	INN_CITY = INN_UNDERCITY + 1,
 	INN_SKYLANDS = INN_CITY + 1,
 
 	LEVEL_COUNT = INN_SKYLANDS + 1,
@@ -1571,10 +1572,19 @@ private:
 			"",
 			false
 		);
+		TransitionData toPlaza = defineTransition(
+			{ 5916., 848. },
+			{ 64., 256. },
+			{ 96., 756. },
+			LEVEL_INDEX::PLAZA,
+			"",
+			false
+		);
 		toSewers.requirements.push_back(QUEST_INDEX::GIVE_GADGET);
 
 		town.doors.push_back(toForest_2);
 		town.doors.push_back(toSewers);
+		town.doors.push_back(toPlaza);
 
 		// set up inns
 		town.inn_sprite = TEXTURE_ASSET_ID::INN_BASE;
@@ -1614,7 +1624,31 @@ private:
 	}
 
 	void initPlaza() {
+		plaza.startPos = { 96., 757. };
+		plaza.levelFile = "plaza.txt";
+		plaza.mapPos = { 7040., 7437. };
 
+		TransitionData toTown = defineTransition(
+			{ 24., 740. },
+			{ 64., 256. },
+			{ 5832., 885. },
+			LEVEL_INDEX::TOWN,
+			"",
+			false
+		);
+		TransitionData toAristocrat = defineTransition(
+			{ 2516., 740. },
+			{ 64., 256. },
+			{ 96., 2804. },
+			LEVEL_INDEX::ARISTOCRAT,
+			"Cross bridge",
+			false
+		);
+		plaza.doors.push_back(toTown);
+		plaza.doors.push_back(toAristocrat);
+
+		plaza.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+		plaza.second_background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 	}
 
 	void initSewers() {
@@ -1664,11 +1698,102 @@ private:
 	}
 	
 	void initAristocrat() {
+		aristocrat.startPos = { 96., 2804. };
+		aristocrat.levelFile = "aristocrat.txt";
+		aristocrat.mapPos = { 4083., 9070. };
 
+		plaza.startPos = { 96., 757. };
+
+		TransitionData toPlaza = defineTransition(
+			{ 24., 2780. },
+			{ 64., 256. },
+			{ 2440., 757. },
+			LEVEL_INDEX::PLAZA,
+			"",
+			false
+		);
+		TransitionData toAristocratInt = defineTransition(
+			{ 1440., 2048. },
+			{ 64., 128. },
+			{ 160., 2933. },
+			LEVEL_INDEX::ARISTOCRAT_HOUSE,
+			"Enter",
+			true
+		);
+		TransitionData toAristocratLowerWindow = defineTransition(
+			{ 1762., 1536. },
+			{ 128., 128. },
+			{ 2500., 2229. },
+			LEVEL_INDEX::ARISTOCRAT_HOUSE,
+			"Climb in through window",
+			true
+		);
+		TransitionData toAristocratUpperWindow = defineTransition(
+			{ 1126., 512. },
+			{ 128., 128. },
+			{ 160., 437. },
+			LEVEL_INDEX::ARISTOCRAT_HOUSE,
+			"Climb in through window",
+			true
+		);
+		// toAristocratUpperWindow.requirements = //
+		aristocrat.doors.push_back(toPlaza);
+		aristocrat.doors.push_back(toAristocratInt);
+		aristocrat.doors.push_back(toAristocratLowerWindow);
+		aristocrat.doors.push_back(toAristocratUpperWindow);
+
+		aristocrat.inn_sprite = TEXTURE_ASSET_ID::INN_BASE;
+		aristocrat.inn_target_level = LEVEL_INDEX::INN_CITY;
+
+		aristocrat.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+		aristocrat.second_background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 	}
 	
 	void initAristocratHouse() {
+		aristocrat_house.startPos = { 160., 2933. };
+		aristocrat_house.levelFile = "aristocrat_int.txt";
+		aristocrat_house.mapPos = { 4083., 9070. };
 
+		TransitionData toAristocratExt = defineTransition(
+			{ 160., 2944. },
+			{ 64., 128. },
+			{ 1440., 2037. },
+			LEVEL_INDEX::ARISTOCRAT,
+			"Enter",
+			true
+		);
+		TransitionData toAristocratLowerWindow = defineTransition(
+			{ 2500., 2240. },
+			{ 128., 128. },
+			{ 1762., 1525. },
+			LEVEL_INDEX::ARISTOCRAT,
+			"Climb out through window",
+			true
+		);
+		TransitionData toAristocratUpperWindow = defineTransition(
+			{ 160., 448. },
+			{ 128., 128. },
+			{ 1126., 501. },
+			LEVEL_INDEX::ARISTOCRAT,
+			"Climb out through window",
+			true
+		);
+		// toAristocratUpperWindow.requirements = //
+		TransitionData toGreenway = defineTransition(
+			{ 1688., 64. },
+			{ 64., 128. },
+			{ 3840., 2229. },
+			LEVEL_INDEX::GREENWAY,
+			"",
+			false
+		);
+		aristocrat_house.doors.push_back(toAristocratExt);
+		aristocrat_house.doors.push_back(toAristocratLowerWindow);
+		aristocrat_house.doors.push_back(toAristocratUpperWindow);
+		aristocrat_house.doors.push_back(toGreenway);
+
+		aristocrat_house.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+		aristocrat_house.second_background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 	}
 	
 	void initLeoShop() {
@@ -1676,7 +1801,22 @@ private:
 	}
 	
 	void initGreenway() {
+		greenway.startPos = { 3840., 2100. };
+		greenway.levelFile = "greenway.txt";
+		greenway.mapPos = { 7525., 4820. };
 
+		TransitionData toAristocratHouse = defineTransition(
+			{ 3840., 2240. },
+			{ 64., 128. },
+			{ 1600., 64. },
+			LEVEL_INDEX::ARISTOCRAT_HOUSE,
+			"Enter",
+			true
+		);
+		greenway.doors.push_back(toAristocratHouse);
+
+		greenway.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+		greenway.second_background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 	}
 	
 	void initSkylands() {
@@ -1720,7 +1860,7 @@ private:
 			{ 64., 128. },
 			{ 1608., 1524. },
 			LEVEL_INDEX::TOWN,
-			"Exit to town",
+			"Exit to Town",
 			true
 		);
 
@@ -1745,14 +1885,125 @@ private:
 	}
 	
 	void initInnUndercity() {
+		inn_undercity.startPos = { 640., 628. };
+		inn_undercity.levelFile = "inn.txt";
+		inn_undercity.mapPos = { 5557., 8011. };
+
+		Background foreground = defineBackground(
+			vec2(704., 384.),
+			vec2(2496., 1424.),
+			TEXTURE_ASSET_ID::BG_CABIN,
+			0.0f
+		);
+		// cabin.backgrounds.push_back(farBack);
+		inn_undercity.backgrounds.push_back(foreground);
+
+
+		// define transitions
+		TransitionData toTown = defineTransition(
+			{ 640., 640. },
+			{ 64., 128. },
+			{ 1608., 1524. },
+			LEVEL_INDEX::TOWN,
+			"Exit to Undercity",
+			true
+		);
+
+		inn_undercity.doors.push_back(toTown);
+
+		// define NPCs
+
+		// define music
+		inn_undercity.background_track = "BEGINNINGS.wav";
+		inn_undercity.second_background_track = "ASCENSION.wav";
 
 	}
 	
 	void initInnCity() {
+		inn_city.startPos = { 640., 628. };
+		inn_city.levelFile = "inn.txt";
+		inn_city.mapPos = { 5557., 8011. };
+
+		Background foreground = defineBackground(
+			vec2(704., 384.),
+			vec2(2496., 1424.),
+			TEXTURE_ASSET_ID::BG_CABIN,
+			0.0f
+		);
+		// cabin.backgrounds.push_back(farBack);
+		inn_city.backgrounds.push_back(foreground);
+
+
+		// define transitions
+		TransitionData toTown = defineTransition(
+			{ 640., 640. },
+			{ 64., 128. },
+			{ 1152, 2805. },
+			LEVEL_INDEX::ARISTOCRAT,
+			"Exit to Aristocrat's Quarters",
+			true
+		);
+
+		inn_city.doors.push_back(toTown);
+
+		// define NPCs
+		NPCData mail = defineNPC(
+			SPEAKER_ID::MAIL,
+			"",
+			{ 156., 576. },
+			{ 128., 128. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		mail.interactText = "[V] Send mail";
+		inn_city.npcs.push_back(mail);
+
+		// define music
+		inn_city.background_track = "BEGINNINGS.wav";
+		inn_city.second_background_track = "ASCENSION.wav";
 
 	}
 	
 	void initInnSkylands() {
+		inn_skylands.startPos = { 640., 628. };
+		inn_skylands.levelFile = "inn.txt";
+		inn_skylands.mapPos = { 5557., 8011. };
+
+		Background foreground = defineBackground(
+			vec2(704., 384.),
+			vec2(2496., 1424.),
+			TEXTURE_ASSET_ID::BG_CABIN,
+			0.0f
+		);
+		// cabin.backgrounds.push_back(farBack);
+		inn_skylands.backgrounds.push_back(foreground);
+
+
+		// define transitions
+		TransitionData toTown = defineTransition(
+			{ 640., 640. },
+			{ 64., 128. },
+			{ 1608., 1524. },
+			LEVEL_INDEX::TOWN,
+			"Exit to Skylands",
+			true
+		);
+
+		inn_skylands.doors.push_back(toTown);
+
+		// define NPCs
+		NPCData mail = defineNPC(
+			SPEAKER_ID::MAIL,
+			"",
+			{ 156., 576. },
+			{ 128., 128. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		mail.interactText = "[V] Send mail";
+		inn_skylands.npcs.push_back(mail);
+
+		// define music
+		inn_skylands.background_track = "BEGINNINGS.wav";
+		inn_skylands.second_background_track = "ASCENSION.wav";
 
 	}
 
@@ -2173,7 +2424,7 @@ private:
 		mailGadgetStart_P2.line_speaker = LINE_SPEAKER::WORLD;
 		mailGadgetStart_P3.text = "'To my dearest,'";
 		mailGadgetStart_P3.line_speaker = LINE_SPEAKER::WORLD;
-		mailGadgetStart_P4.text = "'I've found an old ring of yours while tidying the cabinets at home. Perhaps you could find someone in town to fix it up for you?'";
+		mailGadgetStart_P4.text = "'I've found an old ring of yours while tidying the cabinets at home. Perhaps you could find someone in Town to fix it up for you?'";
 		mailGadgetStart_P4.line_speaker = LINE_SPEAKER::WORLD;
 		mailGadgetStart_P5.text = "'Love, Venus'";
 		mailGadgetStart_P5.line_speaker = LINE_SPEAKER::WORLD;
@@ -2283,7 +2534,7 @@ private:
 
 		DialogueLine medicineStart_P1;
 		medicineStart_P1.line_speaker = LINE_SPEAKER::PLAYER;
-		medicineStart_P1.text = "(Her condition seems to be worsening again. I'll have to go into town and buy more medicine)";
+		medicineStart_P1.text = "(Her condition seems to be worsening again. I'll have to go into Town and buy more medicine)";
 
 		medicineStart.primary.push_back(medicineStart_P1);
 
@@ -2520,7 +2771,7 @@ private:
 		apothecaryStart_P1.text = "What can I do for you?";
 		apothecaryStart_P2.text = "Medicine, is that right? It'll be 50 scales. I hate to raise the price, but the woods have been getting real dangerous recently.";
 		apothecaryStart_P3.text = "As you can imagine, nobody is willing to chance it in there just for some herbs.";
-		apothecaryStart_P4.text = "(I really need that medicine. There must be something I can do around town.)";
+		apothecaryStart_P4.text = "(I really need that medicine. There must be something I can do around Town.)";
 		apothecaryStart_P4.line_speaker = LINE_SPEAKER::PLAYER;
 
 		apothecaryStart.primary.push_back(apothecaryStart_P1);

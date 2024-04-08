@@ -1194,9 +1194,12 @@ void WorldSystem::restart_game() {
 	LEVEL_INDEX li = registry.gameManagers.get(gameManager).currentLevel;
 	Level& levelToLoad = *levels.level_list[(int) li];
 
+	Player& pc = registry.players.get(player);
+
 	registry.motions.get(player).position = levelToLoad.startPos;
-	registry.players.get(player).is_dead = false;
-	registry.players.get(player).in_battle = false;
+	pc.is_dead = false;
+	pc.health = pc.spawnHealth;
+	pc.in_battle = false;
 
 	// reset player position
 	if (data.contains("player")) {
@@ -1928,7 +1931,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		Physics& playerPhys = registry.physicsObjs.get(player);
 		QuestManager& qm = registry.questmanagers.components[0];
 		playerComp.key_summon = true;
-		if (!playerPhys.inAir && qm.conditions[(int) ITEM_CONDITION_ID::RING] > 0/*&& other condition met*/) {
+		if (!playerPhys.inAir && qm.conditions[(int) ITEM_CONDITION_ID::RING] > 0 /* other condition met*/) {
 			if (!playerComp.is_summoning) {
 				vec2 createPos = registry.motions.get(player).position + vec2({0., 32.});
 				createSummonable(renderer, createPos);
@@ -1954,6 +1957,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			}
 
 			playerComp.is_summoning = !playerComp.is_summoning;
+			playerComp.key_down = false;
 		}
 	}
 
