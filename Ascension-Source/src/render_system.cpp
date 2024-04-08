@@ -13,7 +13,7 @@ vec2 worldToScreenCoords(vec2 coord) {
 	// drawx = cTTx - xx
 	// drawy = cTTy + yy
 	vec2 origin = { camera.position.x - camera.dims.x / 2, camera.position.y + camera.dims.y / 2 };
-	return { coord.x - origin.x, origin.y - coord.y };
+	return { camera.zoom * (coord.x - origin.x), camera.zoom * (origin.y - coord.y) };
 }
 
 vec2 RenderSystem::halignText(std::string text, float scale, vec2 coords) {
@@ -486,12 +486,8 @@ void RenderSystem::draw()
 			vec2 position = worldToScreenCoords(registry.motions.get(entity).position);
 			float width = 0.0;
 			std::string helpText = registry.drawHelps.get(entity).text;
-			for (char c : helpText) {
-				Character ch = m_ftCharacters[c];
-
-				width += 0.4 * ch.Size.x;
-			}
-			renderText(helpText, position.x - width / 2, position.y + 48., 0.4f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+			vec2 centre = halignText(helpText, 0.4f, position);
+			renderText(helpText, centre.x, centre.y + 48., 0.4f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 			// registry.drawHelps.remove(entity);
 		}
 	}
