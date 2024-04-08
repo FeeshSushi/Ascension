@@ -370,6 +370,7 @@ struct Projectile {
 	bool boss = false;
 	bool decoy = false;
 	bool landed = false;
+	bool noHurtEnemy = false;
 	float timer;
 };
 

@@ -1363,7 +1363,7 @@ void WorldSystem::handle_collisions() {
 			}
 			if (registry.projectiles.has(entity_other)) {
 				Projectile& proj = registry.projectiles.get(entity_other);
-				if (!proj.decoy && !proj.enemy || proj.boss) {
+				if (!proj.noHurtEnemy && !proj.decoy && !proj.enemy || proj.boss) {
 					Deadly& enemy = registry.deadlys.get(entity);
 					Physics& physics = registry.physicsObjs.get(entity);
 					if (!registry.invincibilityTimers.has(entity)) {
