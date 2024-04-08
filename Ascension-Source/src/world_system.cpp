@@ -90,7 +90,7 @@ GLFWwindow* WorldSystem::create_window() {
 	// window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
 
 	// windowed version of create window for debugging purposes
-	window = glfwCreateWindow(1920, 1080, "Ascension", nullptr, nullptr);
+	window = glfwCreateWindow(window_width_px, window_height_px, "Ascension", nullptr, nullptr);
 
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
@@ -205,6 +205,7 @@ void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 
 	initPlayer();
 	gameManager = createGameManager();
+	saveData.init();
 	registry.gameManagers.get(gameManager).currentLevel = LEVEL_INDEX::CABIN;
 	json data = saveData.getGameData();
 	if (data.find("current_level") != data.end()) {
@@ -212,7 +213,7 @@ void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 		
 	}
 
-	restart_game();
+	init_game();
 
 	if(data.contains("player")){
 		json playerData = data["player"];
@@ -240,7 +241,9 @@ void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 			questRegistry.quest_list[quest_index]->stage = (QUEST_STAGE) quest_pair.value();
 		}
 		for (int closed_quest : data["quests"]["closed_quests"]) {
-			qm.completedQuests.push_back(closed_quest);
+			if (std::find(qm.completedQuests.begin(), qm.completedQuests.end(), closed_quest) == qm.completedQuests.end()) {
+				qm.completedQuests.push_back(closed_quest);
+			}
 		}
 	}
 
@@ -268,12 +271,46 @@ void WorldSystem::initPlayer() {
 	cam.dims[0] = ((float) width_px / (float) height_px) * cam.dims[1];
 }
 
+void stepMap(float elapsed_ms) {
+	int mapSpeed = 360.;
+	float step_seconds = elapsed_ms / 1000.f;
+	GameManager& gm = registry.gameManagers.components[0];
+	if (gm.state == GAME_STATE::MAP) {
+
+		float mult = 1 + gm.mapTimer / gm.mapTime;
+		mult = fmin(4.0f, mult);
+
+		mapSpeed *= mult;
+
+		float hsp, vsp;
+		hsp = (gm.key_right - gm.key_left) * step_seconds * mapSpeed;
+		vsp = (gm.key_down - gm.key_up) * step_seconds * mapSpeed;
+		gm.mapPos += vec2({ hsp, vsp });
+
+		if (hsp != 0 || vsp != 0) {
+			gm.mapTimer += elapsed_ms;
+		} else {
+			gm.mapTimer = 0;
+		}
+	} else {
+		gm.mapTimer = 0;
+	}
+	float offset_x = window_width_px / 2 / gm.mapScale;
+	float offset_y = window_height_px / 2 / gm.mapScale;
+
+	gm.mapPos.x = fmax(gm.mapPos.x, offset_x);
+	gm.mapPos.y = fmax(gm.mapPos.y, offset_y);
+
+	gm.mapPos.x = fmin(gm.mapPos.x, 10000.f - offset_x);
+	gm.mapPos.y = fmin(gm.mapPos.y, 10000.f - offset_y);
+}
+
 // Update our game world
 bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	GameManager& gameManager = registry.gameManagers.components[0];
 	gameManager.stealth = registry.stealth.has(registry.players.entities[0]);
 	
-	
+	stepMap(elapsed_ms_since_last_update);
 	// Handle left/right key releases
 	// There was a "bug" previously where if you press the right key while pressing the left key (or vice versa)
 	// The player would moonwalk for a brief period of time because keyboard callback can't detect the key release and key
@@ -325,6 +362,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		if (!registry.runAnimations.has(player)) {
 			registry.runAnimations.insert(player, RunAnimation(10, 0));
 		}
+	}
+
+	if (playerCom.attack_sound) {
+		Mix_PlayChannel(2, sword_swing, 0);
+		playerCom.attack_sound = false;
 	}
 
 	
@@ -563,26 +605,31 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	for (Entity entity : registry.deadlys.entities) {
 		if (registry.motions.has(entity)) {
+			Deadly& deadly = registry.deadlys.get(entity);
 			Physics& physics = registry.physicsObjs.get(entity);
-			if (physics.velocity.x != 0) {
-				if (!registry.runAnimations.has(entity)) {
-					registry.runAnimations.insert(entity, RunAnimation(8, 1));
+
+			//the run animation of birds should stop if they are stationary (they should still flap their wings)
+			if (deadly.type != ENEMY_TYPE_ID::BIRDO) {
+				if (physics.velocity.x != 0) {
+					if (!registry.runAnimations.has(entity)) {
+						registry.runAnimations.insert(entity, RunAnimation(8, 1));
+					}
+		
+		}
+				else {
+					registry.runAnimations.remove(entity);
+					registry.renderRequests.remove(entity);
+					registry.renderRequests.insert(
+						entity,
+						{
+							TEXTURE_ASSET_ID::ENEMY,
+							EFFECT_ASSET_ID::TEXTURED,
+							GEOMETRY_BUFFER_ID::SPRITE
+						}
+					);
 				}
 			}
-			else {
-				registry.runAnimations.remove(entity);
-				registry.renderRequests.remove(entity);
-				registry.renderRequests.insert(
-					entity,
-					{
-						TEXTURE_ASSET_ID::ENEMY,
-						EFFECT_ASSET_ID::TEXTURED,
-						GEOMETRY_BUFFER_ID::SPRITE
-					}
-				);
-			}
 
-			Deadly& deadly = registry.deadlys.get(entity);
 			if (deadly.alertTimer > 0) {
 				deadly.alertTimer -= elapsed_ms_since_last_update;
 			}
@@ -637,7 +684,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			inSpeakerRange = true;
 		}
 	}
-	if (!inSpeakerRange) gameManager.state = GAME_STATE::PLAY;
+	if (!inSpeakerRange && gameManager.state == GAME_STATE::DIALOGUE) gameManager.state = GAME_STATE::PLAY;
 
 	//if (mob.falling && physics.inAir) {
 	//if (physics.inAir) {
@@ -681,10 +728,22 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	//}
 	
 	if (registry.motions.get(player).position.y > gameManager.bounds.y + 256.) {
-		registry.players.get(player).health = 0;
+		Player& playerComp = registry.players.get(player);
+		Motion& pMotion = registry.motions.get(player);
+		
 		if (!registry.deathTimers.has(player)) {
-			registry.deathTimers.emplace(player);
-			Mix_PlayChannel(-1, chicken_dead_sound, 0);
+			playerComp.health -= 1;
+
+			if (playerComp.health <= 0) {
+				playerComp.health = 0;
+				registry.deathTimers.emplace(player);
+				Mix_PlayChannel(-1, chicken_dead_sound, 0);
+			} else {
+				pMotion.position = playerComp.savedPosition;
+				if (!registry.invincibilityTimers.has(player)) {
+					registry.invincibilityTimers.insert(player, InvincibilityTimer(800, 6));
+				}
+			}
 		}
 	}
 
@@ -738,8 +797,6 @@ void WorldSystem::checkQuests(bool canComplete, int curQuest) {
 					qm.conditions[(int)it->first] += it->second;
 				}
 
-				// unlock new quests
-
 				for (int nq : tq.childQuests) {
 					Quest openQuest = *questRegistry.quest_list[nq];
 					std::cout << "New quest unlocked: " << openQuest.name << std::endl;
@@ -753,7 +810,9 @@ void WorldSystem::checkQuests(bool canComplete, int curQuest) {
 				questsToClose.push_back(q);
 
 				// add quest to completed quests list
-				qm.completedQuests.push_back(q); // add quest_index q to completedQuests
+				if (std::find(qm.completedQuests.begin(), qm.completedQuests.end(), q) == qm.completedQuests.end()) {
+					qm.completedQuests.push_back(q); // add quest_index q to completedQuests
+				}
 				for (QUEST_INDEX qi : tq.questsToClose) {
 					// find their index in 
 					questsToClose.push_back((int) qi);
@@ -776,6 +835,10 @@ void WorldSystem::checkQuests(bool canComplete, int curQuest) {
 		// if the quest is open, close it
 		if ( (it = std::find(qm.openQuests.begin(), qm.openQuests.end(), qtc)) != qm.openQuests.end() ) {
 			qm.openQuests.erase(it);
+			// unlock new quests
+			if ((QUEST_INDEX) qtc == QUEST_INDEX::GATHER_FRUITS) {
+				saveData.setSpawn();
+			}
 		}
 	}
 
@@ -810,8 +873,10 @@ void WorldSystem::stepBackgrounds() {
 	return;
 }
 
-void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew) {
-	
+void loadGeometryFile(RenderSystem* renderer, Level& level, bool loadFromNew) {
+
+	std::string levelFile = level_path(level.levelFile);;
+
 	fstream file(levelFile);
 	float starting_x_coord = 0.0, max_width = 0.0;
 	int line_num = 0;
@@ -852,10 +917,15 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 					createGrass(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE });
 				}
 				else if (c == 'i' && loadFromNew) {
-					createItem(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, true, false);
+					createSpecificItem(renderer,
+						{ starting_x_coord, line_num * WALL_TILE_SIZE },
+						{ 64, 64 },
+						true, false,
+						TEXTURE_ASSET_ID::APPLE,
+						ITEM_CONDITION_ID::FRUIT);
 				}
 				else if (c == '3' && loadFromNew) {
-					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::TREE);
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::BIRDO);
 				}
 				else if (c == '4') {
 					createCameraTether(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 1080, 720 }, 1.4);
@@ -893,14 +963,6 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 						TEXTURE_ASSET_ID::SPARKLE_1,
 						ITEM_CONDITION_ID::SCALE);
 				}
-				else if (c == 'S' && loadFromNew) {
-					createSpecificItem(renderer,
-						{ starting_x_coord, line_num * WALL_TILE_SIZE },
-						{ 64, 64 },
-						true, false,
-						TEXTURE_ASSET_ID::SPARKLE_1,
-						ITEM_CONDITION_ID::SCALE);
-				}
 				else if (c == 'X' && loadFromNew) {
 					createBreakable(renderer, 
 						{ starting_x_coord, line_num * WALL_TILE_SIZE }, 
@@ -910,6 +972,10 @@ void loadGeometryFile(RenderSystem* renderer, string levelFile, bool loadFromNew
 				}
 				else if (c == 'T') {
 					createRespawnTether({ starting_x_coord, line_num * WALL_TILE_SIZE });
+				} 
+				else if (c == 'I') {
+					// create inn
+					createInn(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, level.inn_sprite, level.inn_target_level);
 				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
@@ -953,13 +1019,12 @@ void WorldSystem::loadLevel(Level& level, LEVEL_INDEX li) {
 
 	json data = saveData.getGameData();
 
-	string level_file = level_path(level.levelFile);
 	if ((int) li >= data["levels"].size() || data["levels"][(int) li] == nullptr) {
-		loadGeometryFile(renderer, level_file, true);
+		loadGeometryFile(renderer, level, true);
 	}
 	else {
 		json thisLevel = data["levels"][(int)li];
-		loadGeometryFile(renderer, level_file, false);
+		loadGeometryFile(renderer, level, false);
 		for (json item : thisLevel["items"]) {
 			vec2 pos = { item["position"]["x"], item["position"]["y"] };
 			createSpecificItem(renderer, 
@@ -975,6 +1040,15 @@ void WorldSystem::loadLevel(Level& level, LEVEL_INDEX li) {
 			int enemyType = enemy["type"];
 			createEnemy(renderer, pos, (ENEMY_TYPE_ID) enemyType);
 		}
+		for (json breakable : thisLevel["breakables"]) {
+			vec2 pos = { breakable["position"]["x"], breakable["position"]["y"] };
+			vec2 scale = { breakable["scale"]["x"], breakable["scale"]["y"] };
+			createBreakable(renderer, 
+				pos, 
+				scale,
+				(TEXTURE_ASSET_ID) breakable["sprite"],
+				(int) breakable["hp"]);
+		}
 	}
 
 	// load transitions
@@ -986,73 +1060,72 @@ void WorldSystem::loadLevel(Level& level, LEVEL_INDEX li) {
 	for (auto& n : level.npcs) {
 		createNPC(renderer, n);
 	}
+
+	registry.gameManagers.get(gameManager).mapPos = level.mapPos;
 }
 
-void WorldSystem::loadLevel(string filepath) {
-	// with the current window size, this function expects an 11 x 21 rectangle of 0s and 1s
+// Reset the world state to its initial state
+void WorldSystem::init_game() {
+	json data = saveData.getGameData();
+
+	if (data.find("current_level") != data.end()) {
+		registry.gameManagers.get(gameManager).currentLevel = (LEVEL_INDEX)data["current_level"];
+	}
+	// DO RESPAWN HERE, RESTART AT SPAWNPOINT
+	// Debugging for memory/component leaks
+	registry.list_all_components();
+	printf("Restarting\n");
+
+	// Reset the game speed
+	current_speed = 1.f;
+
+
+	// Remove all entities that we created
+	// All that have a motion, we could also iterate over all bug, eagles, ... but that would be more cumbersome
+	while (registry.levelElements.entities.size() > 0)
+	    registry.remove_all_components_of(registry.levelElements.entities.back());
+
+	// Debugging for memory/component leaks
+	registry.list_all_components();
+
+	resume_game = Entity();
+	quit_game = Entity();
+	start_game = Entity();
+
+	// dont do this or else buttons will be cleared on level change
+	// registry.levelElements.emplace(resume_game);
+	// registry.levelElements.emplace(quit_game);
+	// registry.levelElements.emplace(start_game);
+
+	registry.buttons.insert(resume_game, Button({ window_width_px / 2.f - 300, window_height_px/2.f }, {200, 100}, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::RESUME_GAME));
+	registry.buttons.insert(quit_game, Button({ window_width_px / 2.f + 100, window_height_px / 2.f }, { 200, 100 }, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::QUIT_GAME));
+
+	registry.players.get(player).is_dead = false;
+	registry.players.get(player).health = 5;
 	
+	LEVEL_INDEX li = registry.gameManagers.get(gameManager).currentLevel;
+	Level& levelToLoad = *levels.level_list[(int) li];
 
-	/*
-	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_3, vec2(1.004 * 11520., 1.004 * 1216.), 0.8);
-	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_2, vec2(1.004 * 11520., 1.004 * 1216.), 0.5);
-	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_1, vec2(1.004 * 11520., 1.004 * 1216.), 0.2);
-	createBackground(renderer, vec2(5748., 596.), TEXTURE_ASSET_ID::BG_FOREST_1_0, vec2(1.004 * 11520., 1.004 * 1216.), 0.0);
-	*/
+	registry.motions.get(player).position = levelToLoad.startPos;
+	registry.players.get(player).is_dead = false;
+	registry.players.get(player).in_battle = false;
 
-	// create transitions
-	/*for (Entity entity : registry.transitions.entities) {
-		if (registry.transitions.get(entity).appearsIn == currLevel) {
-			renderDoor(entity);
-		}
-	}*/
-	
-	
-	// Create a new chicken
-	Camera& cam = registry.cameras.components[0];
+	// reset player position
+	if (data.contains("player")) {
+		json playerData = data["player"];
+		Player& playerStr = registry.players.get(player);
+		playerStr.health = playerData["health"];
 
-
-	// render the arrow keys to move prompt above player
-	if (showMovementControls == true) {
-		showMovementControls = false;
-		registry.drawInits.emplace(player);
-		registry.drawInits.get(player).x = registry.motions.get(player).position.x;
-		registry.drawInits.get(player).y = registry.motions.get(player).position.y;
+		Motion& playerMotion = registry.motions.get(player);
+		json position = playerData["position"];
+		playerMotion.position = { position["x"], position["y"] };
 	}
 
-	// invisible wall test
-	// Entity invis = createSolid(renderer, { 100,100 });
-	// registry.invisibles.emplace(invis);
+	QuestManager& qm = registry.questmanagers.get(gameManager);
 
-	// Create a consumable item (disappears upon interaction)
-	// consumable = createItem(renderer, { window_width_px / 2 - 80, window_height_px / 3 }, true, false);
+	// load level
+	loadLevel(levelToLoad, li); // default level
 
-	// Create an item that changes upon interaction
-	// changingItem = createItem(renderer, { window_width_px / 2 + 80, window_height_px / 3 }, false, true);
-
-	string level_file = filepath;
-	fstream file(level_file);
-	currLevel = level_file;
-	
-	// if (currLevel == "../../../src/levels/milestone1.txt") {
-	// 	createDoor(renderer, { 250, 250 }, "../../../src/levels/level1.txt", "../../../src/levels/milestone1.txt");
-	// }
-	// else if (currLevel == "../../../src/levels/level1.txt") {
-	// 	createDoor(renderer, { 250, 250 }, "../../../src/levels/milestone1.txt", "../../../src/levels/level1.txt");
-	// }
-
-	loadGeometryFile(renderer, level_file, true);
-
-	// hard coding interactables ;-; for now at least -- items from top to bottom are left to right in game
-	
-	// createSpecificItem(renderer, { 256 * 3, window_height_px - 150 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
-	// createSpecificItem(renderer, { 256 * 5 - 90, window_height_px - 200 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
-	// createSpecificItem(renderer, { 256 * 7 - 50, window_height_px - 175 }, { 40, 40 }, true, false, TEXTURE_ASSET_ID::APPLE);
-
-	// createSpecificItem(renderer, { 256 * 11, window_height_px + 350 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
-	// createSpecificItem(renderer, { 256 * 11 + 20, window_height_px + 370 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
-
-	// createSpecificItem(renderer, { 256 * 12 - 20, window_height_px + 175 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
-	// createSpecificItem(renderer, { 256 * 12, window_height_px + 150 }, { 35, 35 }, true, false, TEXTURE_ASSET_ID::BLUEBERRY);
 }
 
 // Reset the world state to its initial state
@@ -1087,8 +1160,29 @@ void WorldSystem::restart_game() {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
-	registry.players.get(player).is_dead = false;
-	registry.players.get(player).health = 5;
+	// resume_game = Entity();
+	// quit_game = Entity();
+	// start_game = Entity();
+
+	// // dont do this or else buttons will be cleared on level change
+	// // registry.levelElements.emplace(resume_game);
+	// // registry.levelElements.emplace(quit_game);
+	// // registry.levelElements.emplace(start_game);
+
+	// registry.buttons.insert(resume_game, Button({ window_width_px / 2.f - 300, window_height_px/2.f }, {200, 100}, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::RESUME_GAME));
+	// registry.buttons.insert(quit_game, Button({ window_width_px / 2.f + 100, window_height_px / 2.f }, { 200, 100 }, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::QUIT_GAME));
+
+	// registry.players.get(player).is_dead = false;
+	// registry.players.get(player).health = 5;
+	// registry.renderRequests.remove(player);
+	// registry.renderRequests.insert(
+	// 	player,
+	// 	{
+	// 		TEXTURE_ASSET_ID::PLAYER,
+	// 		EFFECT_ASSET_ID::TEXTURED,
+	// 		GEOMETRY_BUFFER_ID::SPRITE
+	// 	}
+	// );
 	registry.renderRequests.remove(player);
 	registry.renderRequests.insert(
 		player,
@@ -1104,10 +1198,13 @@ void WorldSystem::restart_game() {
 
 	GameManager& gm = registry.gameManagers.components[0];
 	gm.enemiesInBattle.clear();
+  
+	Player& pc = registry.players.get(player);
 
 	registry.motions.get(player).position = levelToLoad.startPos;
-	registry.players.get(player).is_dead = false;
-	registry.players.get(player).in_battle = false;
+	pc.is_dead = false;
+	pc.health = pc.spawnHealth;
+	pc.in_battle = false;
 
 	// reset player position
 	if (data.contains("player")) {
@@ -1306,8 +1403,10 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 					if (branch.size() <= 0) break;
 					dStage.autoTrigger = false;
 					gm.dialogueText = branch[speaker.complexLine].text;
-					if (branch[speaker.complexLine].playerSpeaking) {
+					if (branch[speaker.complexLine].line_speaker == LINE_SPEAKER::PLAYER) {
 						gm.speakerName = "Selene";
+					} else if (branch[speaker.complexLine].line_speaker == LINE_SPEAKER::WORLD) {
+						gm.speakerName = "";
 					} else {
 						gm.speakerName = speaker.name;
 					}
@@ -1319,7 +1418,7 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 						// check if this is the primary, yes, or no branch
 						// if primary, check 
 						if (dStage.cur_stage == DIALOGUE_BRANCH::PRIMARY && dStage.conditional) {
-							gm.optionText = "[E] " + dStage.yesOption + " - [Q] " + dStage.noOption;
+							gm.optionText = "[V] " + dStage.yesOption + " - [C] " + dStage.noOption;
 							speaker.complexLine = -1;
 						} else {
 							gm.optionText = gm.defaultOptionText;
@@ -1365,6 +1464,8 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 
 		// ELSE: SIMPLE DIALOGUE
 		if (foundQuest == -1 && registry.players.get(player).key_interact && speaker.simpleDialogueLines.size() > 0) {
+			if (speaker.simpleDialogueLines.size() <= 0) return;
+
 			gm.dialogueText = speaker.simpleDialogueLines[speaker.nextLine];
 			gm.speakerName = speaker.name;
 
@@ -1410,6 +1511,7 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 		}
 	}
 	else if (interactable.type == INTERACTABLE_TYPE_ID::RESPAWN_TETHER) {
+		registry.players.components[0].health = registry.players.components[0].spawnHealth;
 		saveData.setSpawn();
 	}
 }
@@ -1434,6 +1536,19 @@ void WorldSystem::handle_collisions() {
 			if (registry.interactables.has(entity_other)) {
 				registry.drawHelps.emplace_with_duplicates(entity_other);
 				registry.drawHelps.get(entity_other).text = registry.interactables.get(entity_other).interactText;
+				
+				auto interactable = registry.interactables.get(entity_other);
+				if (interactable.type == INTERACTABLE_TYPE_ID::DOOR) {
+					Transition& transition = registry.transitions.get(entity_other);
+					QuestManager& qm = registry.questmanagers.components[0];
+					for (QUEST_INDEX req : transition.requirements) {
+						// if one of the reqs isn't complete, don't transition
+						if (std::find(qm.completedQuests.begin(), qm.completedQuests.end(), (int) req) == qm.completedQuests.end()) {	
+							registry.drawHelps.get(entity_other).text = "Locked";
+						}
+					}
+				} 
+
 				if (playerComponent.key_interact) {
 					doInteract(entity, entity_other);
 					playerComponent.key_interact = false;
@@ -1450,7 +1565,7 @@ void WorldSystem::handle_collisions() {
 			//if (registry.deadlys.has(entity_other) && !registry.stealth.has(entity)) { //for future stealth
 			if (registry.deadlys.has(entity_other)) {
 				if (!registry.stealth.has(player)) {
-					if (!playerComponent.is_dead && !registry.invincibilityTimers.has(entity)) {
+					if (!playerComponent.is_dead && !registry.invincibilityTimers.has(entity) && !registry.attackAnimations.has(player) && !registry.attackUpAnimations.has(player)) {
 						Physics& physics = registry.physicsObjs.get(entity);
 						physics.velocity.x = (physics.velocity.x > 0) ? -200 : 200;
 						playerComponent.hurt = true;
@@ -1470,7 +1585,7 @@ void WorldSystem::handle_collisions() {
 				if (!registry.stealth.has(player) && proj.enemy) {
 					if (!playerComponent.is_dead && !registry.invincibilityTimers.has(entity)) {
 						Physics& physics = registry.physicsObjs.get(entity);
-						physics.velocity.x = (physics.velocity.x > 0) ? -200 : 200;
+						physics.velocity.x = (physics.velocity.x > 0) ? -140 : 140;
 						playerComponent.hurt = true;
 						//std::cout << "player collided with enemy, should jump back" << std::endl;
 						registry.invincibilityTimers.insert(entity, InvincibilityTimer(1000, 6));
@@ -1507,7 +1622,7 @@ void WorldSystem::handle_collisions() {
 					if (enemy.health > 0) {
 						// decrement hp and knock back
 						registry.invincibilityTimers.insert(entity, InvincibilityTimer(500, 4));
-						physics.velocity.x = (physics.velocity.x > 0) ? -1000 : 1000;
+						physics.velocity.x = (physics.velocity.x > 0) ? -1500 : 1500;
 						enemy.hurt = true;
 						enemy.health--;
 						// if enemy hp is 0 we delete it
@@ -1525,7 +1640,6 @@ void WorldSystem::handle_collisions() {
 		}
 
 		if (registry.breakables.has(entity)) {
-			Breakable& breakable = registry.breakables.get(entity);
 			if (registry.dmgTimers.has(entity_other) && !registry.invincibilityTimers.has(entity)) {
 				registry.invincibilityTimers.insert(entity, InvincibilityTimer(100, 1));
 			}
@@ -1560,6 +1674,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	GameManager& gameManager = registry.gameManagers.components[0];
 
+	/* the button now quits game
 	// QUIT GAME ON ESCAPE: NECESSARY FOR FULL SCREEN
 	if (action == GLFW_REPEAT && key == GLFW_KEY_ESCAPE) {
 		saveData.savePlayer();
@@ -1567,28 +1682,54 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		saveData.saveGame();
 		glfwSetWindowShouldClose(window, 1);
 	}
+	*/
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
-		GameManager& gm = registry.gameManagers.components[0];
-		if (gm.state == GAME_STATE::PLAY) {
-			gm.state = GAME_STATE::PAUSE;
+		if (gameManager.state == GAME_STATE::PLAY) {
+			gameManager.state = GAME_STATE::PAUSE;
+			std::cout << "State changed to pause" << std::endl;
 		}
 		else {
-			gm.state = GAME_STATE::PLAY;
+			gameManager.state = GAME_STATE::PLAY;
+			std::cout << "State changed to play" << std::endl;
 		}
 	}
 	Mob& mob = registry.mobs.get(player);
+
+	// MAP
+
+	if (action == GLFW_RELEASE && key == GLFW_KEY_M) {
+		QuestManager& qm = registry.questmanagers.components[0];
+		if (gameManager.state != GAME_STATE::MAP && qm.conditions[(int) ITEM_CONDITION_ID::MAP] > 0) {
+			gameManager.state = GAME_STATE::MAP;
+			std::cout << "State changed to map" << std::endl;
+		}
+		else if (gameManager.state == GAME_STATE::MAP) {
+			gameManager.state = GAME_STATE::PLAY;
+			std::cout << "State changed to play" << std::endl;
+		}
+		
+	}
+
+	if (action == GLFW_RELEASE && key == GLFW_KEY_TAB) {
+		if (gameManager.state != GAME_STATE::QUEST_MENU) {
+			gameManager.state = GAME_STATE::QUEST_MENU;
+			std::cout << "State changed to quest menu" << std::endl;
+		}
+		else if (gameManager.state == GAME_STATE::QUEST_MENU) {
+			gameManager.state = GAME_STATE::PLAY;
+			std::cout << "State changed to play" << std::endl;
+		}
+
+	}
+	
+	
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// Movement 
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
-		Player& playerCt = registry.players.get(player);
-		playerCt.key_right = false;
-		playerCt.start_key_right_timer = true;
-	}
-
-
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
+		gameManager.key_left = true;
+		
 		Player& playerCt = registry.players.get(player);
 		if (gameManager.state == GAME_STATE::PLAY) {
 			if (!playerCt.is_dead) {
@@ -1613,15 +1754,17 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_A || key == GLFW_KEY_LEFT)) {
+		gameManager.key_left = false;
+
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_left = false;
 		playerCt.start_key_left_timer = true;
 	}
 
-	
 	if ((action == GLFW_PRESS || action == GLFW_REPEAT) && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
+		gameManager.key_right = true;
+		
 		Player& playerCt = registry.players.get(player);
-
 		if (gameManager.state == GAME_STATE::PLAY) {
 			if (!playerCt.is_dead) {
 				playerCt.key_right = true;
@@ -1643,11 +1786,13 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			}
 		}
 	}
+  
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_D || key == GLFW_KEY_RIGHT)) {
+		gameManager.key_right = false;
 
-	// transitions
-	if (action == GLFW_PRESS && key == GLFW_KEY_E) {
-		Player& playerComp = registry.players.get(player);
-		playerComp.key_interact = true;
+		Player& playerCt = registry.players.get(player);
+		playerCt.key_right = false;
+		playerCt.start_key_right_timer = true;
 	}
 
 	if (action == GLFW_PRESS && (key == GLFW_KEY_SPACE)) {
@@ -1666,6 +1811,8 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	if (action == GLFW_PRESS && (key == GLFW_KEY_DOWN || key == GLFW_KEY_S)) {
+		gameManager.key_down = true;
+
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Motion& motion = registry.motions.get(player);
 			Player& playerComp = registry.players.get(player);
@@ -1674,16 +1821,30 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	if (action == GLFW_RELEASE && (key == GLFW_KEY_DOWN || key == GLFW_KEY_S)) {
+		gameManager.key_down = false;
+
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Player& playerComp = registry.players.get(player);
 			playerComp.key_down = false;
 		}
 	}
+  
 	// setting upwards attack if 'w' or up pressed
 	if (action == GLFW_PRESS && (key == GLFW_KEY_UP || key == GLFW_KEY_W)) {
+		gameManager.key_up = true;
+
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			Player& playerComp = registry.players.get(player);
 			playerComp.is_up = true;
+		}
+	}
+
+	if (action == GLFW_RELEASE && (key == GLFW_KEY_UP || key == GLFW_KEY_W)) {
+		gameManager.key_up = false;
+
+		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
+			Player& playerComp = registry.players.get(player);
+			playerComp.is_up = false;
 		}
 	}
 /*
@@ -1696,9 +1857,13 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	// player attacking
 	if (action == GLFW_PRESS && key == GLFW_KEY_Z) {
+		bool is_up = false;
 		Player& playerCt = registry.players.get(player);
 		playerCt.key_attack = true;
 
+		if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) {
+			is_up = true;
+		}
 		if (gameManager.state == GAME_STATE::PLAY && !playerCt.is_dead && !playerCt.is_summoning) {
 			if (registry.motions.has(player) && !registry.dmgTimers.has(player)) {
 				if (registry.dmgTimers.entities.size() == 0) {
@@ -1707,20 +1872,19 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 					//Physics& physics = registry.physicsObjs.get(player);
 
 					if (!registry.attackUpAnimations.has(player) && !registry.attackAnimations.has(player)) {
-						if (p.is_up) {
+						if (is_up) {
 							registry.runAnimations.remove(player);
 							registry.attackUpAnimations.insert(player, AttackUpAnimation(7, 6, 1));
 							// run the upwards animation here
 						}
 						else {
 							registry.runAnimations.remove(player);
-							registry.attackAnimations.insert(player, AttackAnimation(9, 5, 1, 3));
+							registry.attackAnimations.insert(player, AttackAnimation(9, 5, 1, 2));
 							//physics.velocity.x = m.scale.x > 0 ? 500 : -500;
 							// don't make the run and attack animations clash
 						}
 					}
 				}
-				Mix_PlayChannel(2, sword_swing, 0);
 			}
 		}
 		else {
@@ -1787,10 +1951,13 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_PRESS && key == GLFW_KEY_X) {
 		Player& playerComp = registry.players.get(player);
 		Physics& playerPhys = registry.physicsObjs.get(player);
+		QuestManager& qm = registry.questmanagers.components[0];
 		playerComp.key_summon = true;
-		if (!playerPhys.inAir /*&& other condition met*/) {
+		if (!playerPhys.inAir && qm.conditions[(int) ITEM_CONDITION_ID::RING] > 0 /* other condition met*/) {
 			if (!playerComp.is_summoning) {
-				createSummonable(renderer, registry.motions.get(player).position + vec2({0., 32.}) );
+				vec2 createPos = registry.motions.get(player).position + vec2({0., 32.});
+				createSummonable(renderer, createPos);
+				emitParticles(createPos, 15, 600, 8, { .3f, .3f, .3f });
 			} else {
 				auto& summonable_registry = registry.summonables;
 				for (uint i = 0; i < summonable_registry.size(); i++) {
@@ -1812,6 +1979,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			}
 
 			playerComp.is_summoning = !playerComp.is_summoning;
+			playerComp.key_down = false;
 		}
 	}
 
@@ -1896,8 +2064,8 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if ((action == GLFW_RELEASE || action == GLFW_REPEAT) && (mod & GLFW_MOD_SHIFT) && key == GLFW_KEY_MINUS) {
 		camera.zoom += 0.05f;
 	}
-	camera.zoom = fmax(0.7f, camera.zoom);
-	camera.zoom = fmin(2.0f, camera.zoom);
+	//camera.zoom = fmax(0.7f, camera.zoom);
+	//camera.zoom = fmin(2.0f, camera.zoom);
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
@@ -1908,7 +2076,32 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 	(vec2)mouse_position; // dummy to avoid compiler warning
+	float mouse_x = mouse_position.x;
+	float mouse_y = mouse_position.y;
+	std::cout << "mouse position: " << mouse_x << ", " << mouse_y << std::endl;
 
+	//std::cout << "fb to window width ratio: " << frame_buffer_to_window_width_ratio << ", fb to window height ratio" << frame_buffer_to_window_height_ratio << std::endl;
+
+	for (Button& button: registry.buttons.components) {
+		float posx = button.position.x;
+		float scalex = button.scale.x;
+		float posy = button.position.y;
+		float scaley = button.scale.y;
+
+		float minX = posx;
+		float maxX = posx + scalex;
+		float minY = posy - scaley;
+		float maxY = posy;
+
+		// std::cout << "button area min max: " << minX << " " << maxX << " " << minY << " " << maxY << std::endl;
+
+		if (minX <= mouse_x && mouse_x <= maxX && minY <= mouse_y && mouse_y <= maxY) {
+			// std::cout << "WITHIN BOUNDS!!!" << std::endl;
+			button.is_mouse_over = true;
+		} else {
+			button.is_mouse_over = false;
+		}	
+	}
 }
 
 void WorldSystem::on_mouse_click(int button, int action, int mods)
@@ -1916,22 +2109,21 @@ void WorldSystem::on_mouse_click(int button, int action, int mods)
 	GameManager& gm = registry.gameManagers.components[0];
 	if (gm.state == GAME_STATE::PAUSE) {
 		if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
-			/* 
-			float resume_min_x =
-			float resume_max_x =
-			float resume_min_y =
-			float resume_max_y =
-
-			float quit_min_x =
-			float quit_max_x =
-			float quit_min_y =
-			float quit_max_y =
-			*/
-			std::cout << "HIIII" << std::endl;
-
-			// check resume button
-
-			// check quit button
+			// if mouse_over, check function to determine what to do 
+			for (Button& button : registry.buttons.components) {
+				if (button.is_mouse_over) {
+					if (button.function == BUTTON_FUNCTION::RESUME_GAME) {
+						gm.state = GAME_STATE::PLAY;
+					}
+					if (button.function == BUTTON_FUNCTION::QUIT_GAME) {
+						saveData.savePlayer();
+						saveData.saveLevel();
+						saveData.saveGame();
+						glfwSetWindowShouldClose(window, 1);
+					}
+					std::cout << "clicked on a button!" << std::endl;
+				}
+			}
 		}
 	}
     

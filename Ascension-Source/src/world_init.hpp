@@ -11,7 +11,11 @@ const float EAGLE_BB_WIDTH = 0.6f * 300.f;
 const float EAGLE_BB_HEIGHT = 0.6f * 202.f;
 const float PLAYER_BB_SIZE = 84.f;
 const float ENEMY_BB_SIZE = 84.f;
+const float BIRDO_BB_SIZE = 110.f;
 const float WALL_TILE_SIZE = 64.f;
+
+const float INN_WIDTH = 512.f;
+const float INN_HEIGHT = 512.f;
 
 Entity createGameManager();
 
@@ -47,3 +51,5 @@ Entity createBreakable(RenderSystem* renderer, vec2 position, vec2 scale, TEXTUR
 Entity createLine(vec2 position, vec2 size);
 
 void emitParticles(vec2 centre, int count, float magnitude, float size, vec3 colour);
+
+Entity createInn(RenderSystem* renderer, vec2 position, TEXTURE_ASSET_ID sprite, LEVEL_INDEX inn_level);
