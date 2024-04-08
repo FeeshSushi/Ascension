@@ -389,6 +389,7 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 		auto& collider_registry = registry.colliders;
 
 		physics.inAir = true;
+		physics.unspawnable = physics.inAir;
 
 		// we ONLY want to collide if the entity is not a solid and if it has a collider component, it already has a physics component as given
 		if (!registry.solids.has(entity) && registry.colliders.has(entity)) {
@@ -420,6 +421,7 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 							)
 						) {
 						physics.inAir = false;
+
 						if (registry.projectiles.has(entity) && !registry.projectiles.get(entity).landed) {
 							Projectile& proj = registry.projectiles.get(entity);
 							proj.timer = 2000;
@@ -427,6 +429,10 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 							GameManager& gm = registry.gameManagers.components[0];
 							gm.decoyPosition = registry.motions.get(entity).position;
 							gm.decoyTimer = 6000;
+						}
+
+						if (!registry.summonables.has(entity_j)) {
+							physics.unspawnable = physics.inAir;
 						}
 					}
 					if (SATCollidesAt(entity, entity_j, { 0., vsp }) &&
@@ -635,7 +641,7 @@ void PhysicsSystem::step(float elapsed_ms)
 	Player& player = registry.players.get(pEnt);
 	Motion& pMotion = registry.motions.get(pEnt);
 
-	if (!registry.physicsObjs.get(pEnt).inAir) {
+	if (!registry.physicsObjs.get(pEnt).unspawnable) {
 		player.landTime += elapsed_ms;
 		if (player.landTime >= player.landTimer) {
 			player.savedPosition = player.lastPosition;

@@ -282,6 +282,7 @@ struct Physics {
 	vec2 velocity = { 0.f, 0.f };
 	vec2 targetVelocity = { 0.f, 0.f };
 	bool inAir = false;
+	bool unspawnable = inAir;
 	float elasticity = 0.0;// BETWEEN 0 and 1
 	float airDrag = 0.01;
 	float groundDrag = 0.15;
