@@ -644,18 +644,22 @@ void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& 
 	// draw text background
 
 	// split the string up and render screen
-	float width_bounds = 530.f, draw_x = registry.cameras.components[0].dims.x / 4.f + 48.f, draw_y = 616.f, scale = 0.6f;
+	float width_bounds = 530.f, 
+		box_half_width = window_width_px / 4,
+		draw_x = registry.cameras.components[0].dims.x / 2.f - box_half_width, 
+		draw_y = 616.f, 
+		scale = 0.6f;
 	float line_width = 0.f, word_width = 0.f;
 	std::string line = "", next_word = "";
 
 	// draw speaker name
 	GameManager& gm = registry.gameManagers.components[0];
 	if (gm.speakerName.size() > 0) {
-		drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, { registry.cameras.components[0].dims.x / 4 + 24., 660 }, { 156, 48 }, glm::mat4(1.0f));
-		renderText(gm.speakerName, registry.cameras.components[0].dims.x / 4 + 40.f, 675., 0.55, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+		drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, { draw_x + 24., 660 }, { 156, 48 }, glm::mat4(1.0f));
+		renderText(gm.speakerName, draw_x + 40.f, 675., 0.55, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 	}
 
-	drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, { registry.cameras.components[0].dims.x / 4, 436 }, { 640, 240 }, glm::mat4(1.0f));
+	drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, { draw_x, 436 }, { 640, 240 }, glm::mat4(1.0f));
 	// split line
 	for (char c : dialogue) {
 		Character ch = m_ftCharacters[c];
@@ -668,7 +672,7 @@ void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& 
 		}
 
 		if (line_width >= width_bounds) {
-			renderText(line, draw_x, draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+			renderText(line, draw_x + 48., draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 
 			line_width = word_width;
 			draw_y -= 32.f;
@@ -685,25 +689,25 @@ void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& 
 	// termination, add last word and print last line.
 	line_width += word_width;
 	if (line_width >= width_bounds) {
-		renderText(line, draw_x, draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+		renderText(line, draw_x + 48., draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 
 		line_width = word_width;
 		draw_y -= 32.f;
 		line = "";
 	}
 	line += next_word;
-	renderText(line, draw_x, draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+	renderText(line, draw_x + 48., draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 	
 	std::string optText = registry.gameManagers.components[0].optionText;
-	renderText(optText, draw_x, 416., 0.5, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+	renderText(optText, draw_x + 48., 416., 0.5, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 }
 
 void RenderSystem::drawMap() {
 	GameManager& gm = registry.gameManagers.components[0];
 
 	vec2 drawPos; // do math here
-	drawPos.x = 640. - gm.mapScale * gm.mapPos.x;
-	drawPos.y =  - gm.mapScale * (10000. - gm.mapPos.y) + 360.;
+	drawPos.x = 640. / window_width_px * registry.cameras.components[0].dims.x - gm.mapScale * gm.mapPos.x;
+	drawPos.y =  - gm.mapScale * (10000. - gm.mapPos.y) + 360. / window_width_px * registry.cameras.components[0].dims.x;
 	/*
 	804 = 640.
 	8648 = 360.
@@ -724,9 +728,9 @@ void RenderSystem::drawQuests() {
 	float startY = registry.cameras.components[0].dims.y - 84;
 	renderText("Quests", registry.cameras.components[0].dims.x / 2 - 64, startY, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 
-	float width_bounds = 780.f, 
+	float width_bounds = 780.f / window_width_px * registry.cameras.components[0].dims.x, 
 		height_bounds = 220.f,
-		title_bounds = 480.f,
+		title_bounds = 480.f / window_width_px * registry.cameras.components[0].dims.x,
 		draw_x = registry.cameras.components[0].dims.x / 4.f - 72, 
 		draw_y = 480.f, 
 		scale = 0.6f, 
