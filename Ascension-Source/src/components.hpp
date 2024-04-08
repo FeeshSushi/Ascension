@@ -2700,12 +2700,14 @@ private:
 
 		DialogueStage& leoScaleEnd = leoScaleSeq.sequence[QUEST_STAGE::END];
 
-		DialogueLine leoScaleEnd_P1, leoScaleEnd_P2, leoScaleEnd_P3, leoScaleEnd_P4, leoScaleEnd_P5;
+		DialogueLine leoScaleEnd_P1, leoScaleEnd_P2, leoScaleEnd_P3, leoScaleEnd_P4, leoScaleEnd_P5, leoScaleEnd_P6;
 		leoScaleEnd_P1.text = "Oh, you've returned! Would it be bad if I said I didn't expect you to?";
 		leoScaleEnd_P2.text = "Well, no matter. You're here now, and with that scale intact too.";
 		leoScaleEnd_P3.text = "Here, take these.";
 		leoScaleEnd_P4.text = "I fixed up something fun with that trinket you gave me earlier.";
 		leoScaleEnd_P5.text = "As thanks.";
+		leoScaleEnd_P6.text = "(TEMP TUTORIAL) Press [X] to levitate a rock. Press [X] again to solidify, or [Z] to throw it.";
+		leoScaleEnd_P6.line_speaker = LINE_SPEAKER::WORLD;
 		// TODO: add the no scale dialogue (check that the player has given the scale away)
 
 		leoScaleEnd.primary.push_back(leoScaleEnd_P1);
@@ -2713,6 +2715,7 @@ private:
 		leoScaleEnd.primary.push_back(leoScaleEnd_P3);
 		leoScaleEnd.primary.push_back(leoScaleEnd_P4);
 		leoScaleEnd.primary.push_back(leoScaleEnd_P5);
+		leoScaleEnd.primary.push_back(leoScaleEnd_P6);
 
 		/****************************/
 	/*********** END LEO ***********/
