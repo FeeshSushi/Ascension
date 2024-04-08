@@ -245,6 +245,8 @@ public:
 	bool fontInit(const std::string& font_filename, unsigned int font_default_size);
 	bool initScreenSpace();
 
+	void updateScreenSpace();
+
 	void renderText(const std::string& text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans);
 	void drawSpriteToScreen(const TEXTURE_ASSET_ID texture, vec2 position, vec2 scale, const glm::mat4& trans);
 
@@ -263,6 +265,8 @@ private:
 	// Internal drawing functions for each entity type
 	void drawTexturedMesh(Entity entity, const mat3& projection);
 	void drawToScreen();
+
+	vec2 halignText(std::string text, float scale, vec2 coords);
 
 	// Window handle
 	GLFWwindow* window;

@@ -13,7 +13,20 @@ vec2 worldToScreenCoords(vec2 coord) {
 	// drawx = cTTx - xx
 	// drawy = cTTy + yy
 	vec2 origin = { camera.position.x - camera.dims.x / 2, camera.position.y + camera.dims.y / 2 };
-	return { coord.x - origin.x, origin.y - coord.y };
+	return { camera.zoom * (coord.x - origin.x), camera.zoom * (origin.y - coord.y) };
+}
+
+vec2 RenderSystem::halignText(std::string text, float scale, vec2 coords) {
+	float wOffset = 0.0;
+	for (char c : text) {
+		Character ch = m_ftCharacters[c];
+
+		wOffset += scale * ch.Size.x;
+		if (c == ' ' || c == '\n') {
+			wOffset += scale * 0.846153 * m_ftCharacters['I'].Size.x;
+		}
+	}
+	return coords - vec2({ wOffset / 2.0, 0. });
 }
 
 void RenderSystem::drawTexturedMesh(Entity entity,
@@ -473,12 +486,8 @@ void RenderSystem::draw()
 			vec2 position = worldToScreenCoords(registry.motions.get(entity).position);
 			float width = 0.0;
 			std::string helpText = registry.drawHelps.get(entity).text;
-			for (char c : helpText) {
-				Character ch = m_ftCharacters[c];
-
-				width += 0.4 * ch.Size.x;
-			}
-			renderText(helpText, position.x - width / 2, position.y + 48., 0.4f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+			vec2 centre = halignText(helpText, 0.4f, position);
+			renderText(helpText, centre.x, centre.y + 48., 0.4f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 			// registry.drawHelps.remove(entity);
 		}
 	}
@@ -495,28 +504,34 @@ void RenderSystem::draw()
 
 
 	if (gm.state == GAME_STATE::PAUSE) {
-		renderText("GAME PAUSED", window_width_px / 2 - 150 + 4, window_height_px * 3 / 4 - 4, 1.2f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
-		renderText("GAME PAUSED", window_width_px / 2 - 150, window_height_px * 3 / 4, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		std::string pauseStr = "GAME PAUSED";
+		vec2 center = halignText(pauseStr, 1.2f, { registry.cameras.components[0].dims.x / 2, registry.cameras.components[0].dims.y * 3 / 4 });
+		renderText(pauseStr, center.x + 4, center.y - 4, 1.2f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+		renderText(pauseStr, center.x, center.y, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		for (Button& button : registry.buttons.components) {
-			drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
+			if (button.is_mouse_over) {
+				drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, button.position, button.scale, glm::mat4(1));
+			} else {
+				drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
+			}
 		}
 		// add buttons
-		//drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, {window_width_px / 2.f - 250, window_height_px / 2}, {200, 100}, glm::mat4(1));
+		//drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, {registry.cameras.components[0].dims.x / 2.f - 250, registry.cameras.components[0].dims.y / 2}, {200, 100}, glm::mat4(1));
 		//drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, { 0, 0 }, { 200, 100 }, glm::mat4(1));
 
-		//std::cout << "minx: " << (window_width_px / 2.f) - 250 - (200 / 2.f) << std::endl;
-		//std::cout << "maxx: " << (window_width_px / 2.f) - 250 + (200 / 2.f) << std::endl;
-		//std::cout << "miny: " << (window_height_px / 2.f) - (100 / 2.f) << std::endl;
-		//std::cout << "maxy: " << (window_height_px / 2.f) + (100 / 2.f) << std::endl;
+		//std::cout << "minx: " << (registry.cameras.components[0].dims.x / 2.f) - 250 - (200 / 2.f) << std::endl;
+		//std::cout << "maxx: " << (registry.cameras.components[0].dims.x / 2.f) - 250 + (200 / 2.f) << std::endl;
+		//std::cout << "miny: " << (registry.cameras.components[0].dims.y / 2.f) - (100 / 2.f) << std::endl;
+		//std::cout << "maxy: " << (registry.cameras.components[0].dims.y / 2.f) + (100 / 2.f) << std::endl;
 
 		//if (!registry.buttons.has(resume_game)) {
 		//	//																						position	 	   + 	scale
-		//	registry.buttons.insert(resume_game, Button(TEXTURE_ASSET_ID::BREAKABLE_BOX, (window_width_px / 2.f) - 250 - (200 / 2.f), (window_width_px / 2.f) - 250 + (200 / 2.f), (window_height_px / 2.f) - (100 / 2.f), (window_height_px / 2.f) + (100 / 2.f)));
+		//	registry.buttons.insert(resume_game, Button(TEXTURE_ASSET_ID::BREAKABLE_BOX, (registry.cameras.components[0].dims.x / 2.f) - 250 - (200 / 2.f), (registry.cameras.components[0].dims.x / 2.f) - 250 + (200 / 2.f), (registry.cameras.components[0].dims.y / 2.f) - (100 / 2.f), (registry.cameras.components[0].dims.y / 2.f) + (100 / 2.f)));
 		//}
 
-		//drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, {window_width_px / 2 + 50, window_height_px / 2}, {200, 100}, glm::mat4(1));
+		//drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, {registry.cameras.components[0].dims.x / 2 + 50, registry.cameras.components[0].dims.y / 2}, {200, 100}, glm::mat4(1));
 		//if (!registry.buttons.has(quit_game)) {
-		//	registry.buttons.insert(quit_game, Button(TEXTURE_ASSET_ID::BREAKABLE_BOX, (window_width_px / 2.f) + 50 - (200 / 2.f), (window_width_px / 2.f) + 50 + (200 / 2.f), (window_height_px / 2.f) - (100 / 2.f), (window_height_px / 2.f) + (100 / 2.f)));
+		//	registry.buttons.insert(quit_game, Button(TEXTURE_ASSET_ID::BREAKABLE_BOX, (registry.cameras.components[0].dims.x / 2.f) + 50 - (200 / 2.f), (registry.cameras.components[0].dims.x / 2.f) + 50 + (200 / 2.f), (registry.cameras.components[0].dims.y / 2.f) - (100 / 2.f), (registry.cameras.components[0].dims.y / 2.f) + (100 / 2.f)));
 		//}
 
 	} else if (gm.state == GAME_STATE::DIALOGUE) {
@@ -532,14 +547,14 @@ void RenderSystem::draw()
 		Player& player = registry.players.get(registry.players.entities[0]);
 		float start_x = 16.0;
 		for (int i = 0; i < player.health; i++) {
-			drawSpriteToScreen(TEXTURE_ASSET_ID::HEART, { start_x, window_height_px - 64. }, { 48., 48. }, glm::mat4(1.0f));
+			drawSpriteToScreen(TEXTURE_ASSET_ID::HEART, { start_x, registry.cameras.components[0].dims.y - 64. }, { 48., 48. }, glm::mat4(1.0f));
 			start_x += 24;
 		}
 		// std::string lives_string = std::to_string(player.health);
-		// renderText("HP: " + lives_string, 0.0f, window_height_px - 50, 1.0f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		// renderText("HP: " + lives_string, 0.0f, registry.cameras.components[0].dims.y - 50, 1.0f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		// quest display
 		QuestManager& qm = registry.questmanagers.components[0];
-		float startY = window_height_px - 128;
+		float startY = registry.cameras.components[0].dims.y - 128;
 		drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, { 12., startY - 14}, { 140., 44. }, glm::mat4(1.0f));
 		renderText("Quests [TAB]", 24.f, startY, 0.5f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 		for (int q : qm.openQuests) {
@@ -566,9 +581,9 @@ void RenderSystem::draw()
 
 	// display fps counter if option turned on
 	if (fps.show_fps) {
-		renderText("fps: " + frames_string, window_width_px - 200, window_height_px - 50, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		renderText("fps: " + frames_string, registry.cameras.components[0].dims.x - 200, registry.cameras.components[0].dims.y - 50, 0.8f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		Motion& playerPos = registry.motions.get(registry.players.entities[0]);
-		renderText("x: " + std::to_string(playerPos.position.x) + ", y: " + std::to_string(playerPos.position.y), window_width_px - 300, window_height_px - 100, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+		renderText("x: " + std::to_string(playerPos.position.x) + ", y: " + std::to_string(playerPos.position.y), registry.cameras.components[0].dims.x - 300, registry.cameras.components[0].dims.y - 100, 0.5f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	}
 
 	// flicker-free display with a double buffer
@@ -640,18 +655,22 @@ void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& 
 	// draw text background
 
 	// split the string up and render screen
-	float width_bounds = 530.f, draw_x = window_width_px / 4.f + 48.f, draw_y = 616.f, scale = 0.6f;
+	float width_bounds = 530.f, 
+		box_half_width = window_width_px / 4,
+		draw_x = registry.cameras.components[0].dims.x / 2.f - box_half_width, 
+		draw_y = 616.f, 
+		scale = 0.6f;
 	float line_width = 0.f, word_width = 0.f;
 	std::string line = "", next_word = "";
 
 	// draw speaker name
 	GameManager& gm = registry.gameManagers.components[0];
 	if (gm.speakerName.size() > 0) {
-		drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, { window_width_px / 4 + 24., 660 }, { 156, 48 }, glm::mat4(1.0f));
-		renderText(gm.speakerName, window_width_px / 4 + 40.f, 675., 0.55, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+		drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, { draw_x + 24., 660 }, { 156, 48 }, glm::mat4(1.0f));
+		renderText(gm.speakerName, draw_x + 40.f, 675., 0.55, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 	}
 
-	drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, { window_width_px / 4, 436 }, { 640, 240 }, glm::mat4(1.0f));
+	drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, { draw_x, 436 }, { 640, 240 }, glm::mat4(1.0f));
 	// split line
 	for (char c : dialogue) {
 		Character ch = m_ftCharacters[c];
@@ -664,7 +683,7 @@ void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& 
 		}
 
 		if (line_width >= width_bounds) {
-			renderText(line, draw_x, draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+			renderText(line, draw_x + 48., draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 
 			line_width = word_width;
 			draw_y -= 32.f;
@@ -681,25 +700,25 @@ void RenderSystem::drawDialogue(const std::string& dialogue, const std::string& 
 	// termination, add last word and print last line.
 	line_width += word_width;
 	if (line_width >= width_bounds) {
-		renderText(line, draw_x, draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+		renderText(line, draw_x + 48., draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 
 		line_width = word_width;
 		draw_y -= 32.f;
 		line = "";
 	}
 	line += next_word;
-	renderText(line, draw_x, draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+	renderText(line, draw_x + 48., draw_y, scale, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 	
 	std::string optText = registry.gameManagers.components[0].optionText;
-	renderText(optText, draw_x, 416., 0.5, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+	renderText(optText, draw_x + 48., 416., 0.5, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 }
 
 void RenderSystem::drawMap() {
 	GameManager& gm = registry.gameManagers.components[0];
 
 	vec2 drawPos; // do math here
-	drawPos.x = 640. - gm.mapScale * gm.mapPos.x;
-	drawPos.y =  - gm.mapScale * (10000. - gm.mapPos.y) + 360.;
+	drawPos.x = 640. / window_width_px * registry.cameras.components[0].dims.x - gm.mapScale * gm.mapPos.x;
+	drawPos.y =  - gm.mapScale * (10000. - gm.mapPos.y) + 360. / window_width_px * registry.cameras.components[0].dims.x;
 	/*
 	804 = 640.
 	8648 = 360.
@@ -714,19 +733,19 @@ void RenderSystem::drawMap() {
 }
 
 void RenderSystem::drawQuests() {
-	drawSpriteToScreen(TEXTURE_ASSET_ID::QUEST_MENU, { 0, 0 }, { window_width_px, window_height_px }, glm::mat4(1.0f));
+	drawSpriteToScreen(TEXTURE_ASSET_ID::QUEST_MENU, { 0, 0 }, { registry.cameras.components[0].dims.x, registry.cameras.components[0].dims.y }, glm::mat4(1.0f));
 	// quest display
 	QuestManager& qm = registry.questmanagers.components[0];
-	float startY = window_height_px - 84;
-	renderText("Quests", window_width_px / 2 - 64, startY, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+	float startY = registry.cameras.components[0].dims.y - 84;
+	renderText("Quests", registry.cameras.components[0].dims.x / 2 - 64, startY, 1.0f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 
-	float width_bounds = 780.f, 
+	float width_bounds = 780.f / window_width_px * registry.cameras.components[0].dims.x, 
 		height_bounds = 220.f,
-		title_bounds = 480.f,
-		draw_x = window_width_px / 4.f - 72, 
+		title_bounds = 480.f / window_width_px * registry.cameras.components[0].dims.x,
+		draw_x = registry.cameras.components[0].dims.x / 4.f - 72, 
 		draw_y = 480.f, 
 		scale = 0.6f, 
-		progress_x = 0.66 * window_width_px;
+		progress_x = 0.66 * registry.cameras.components[0].dims.x;
 	float line_width = 0.f, word_width = 0.f;
 	std::string line = "", next_word = "";
 	

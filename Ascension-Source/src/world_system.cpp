@@ -90,7 +90,7 @@ GLFWwindow* WorldSystem::create_window() {
 	// window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
 
 	// windowed version of create window for debugging purposes
-	window = glfwCreateWindow(window_width_px, window_height_px, "Ascension", nullptr, nullptr);
+	window = glfwCreateWindow(1600, 900, "Ascension", nullptr, nullptr);
 
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
@@ -295,8 +295,8 @@ void stepMap(float elapsed_ms) {
 	} else {
 		gm.mapTimer = 0;
 	}
-	float offset_x = window_width_px / 2 / gm.mapScale;
-	float offset_y = window_height_px / 2 / gm.mapScale;
+	float offset_x = registry.cameras.components[0].dims.x / 2 / gm.mapScale;
+	float offset_y = registry.cameras.components[0].dims.y / 2 / gm.mapScale;
 
 	gm.mapPos.x = fmax(gm.mapPos.x, offset_x);
 	gm.mapPos.y = fmax(gm.mapPos.y, offset_y);
@@ -1097,8 +1097,8 @@ void WorldSystem::init_game() {
 	// registry.levelElements.emplace(quit_game);
 	// registry.levelElements.emplace(start_game);
 
-	registry.buttons.insert(resume_game, Button({ window_width_px / 2.f - 300, window_height_px/2.f }, {200, 100}, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::RESUME_GAME));
-	registry.buttons.insert(quit_game, Button({ window_width_px / 2.f + 100, window_height_px / 2.f }, { 200, 100 }, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::QUIT_GAME));
+	registry.buttons.insert(resume_game, Button({ registry.cameras.components[0].dims.x / 2.f - 300, registry.cameras.components[0].dims.y/2.f }, {200, 100}, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::RESUME_GAME));
+	registry.buttons.insert(quit_game, Button({ registry.cameras.components[0].dims.x / 2.f + 100, registry.cameras.components[0].dims.y / 2.f }, { 200, 100 }, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::QUIT_GAME));
 
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).health = 5;
@@ -1169,8 +1169,8 @@ void WorldSystem::restart_game() {
 	// // registry.levelElements.emplace(quit_game);
 	// // registry.levelElements.emplace(start_game);
 
-	// registry.buttons.insert(resume_game, Button({ window_width_px / 2.f - 300, window_height_px/2.f }, {200, 100}, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::RESUME_GAME));
-	// registry.buttons.insert(quit_game, Button({ window_width_px / 2.f + 100, window_height_px / 2.f }, { 200, 100 }, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::QUIT_GAME));
+	// registry.buttons.insert(resume_game, Button({ registry.cameras.components[0].dims.x / 2.f - 300, registry.cameras.components[0].dims.y/2.f }, {200, 100}, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::RESUME_GAME));
+	// registry.buttons.insert(quit_game, Button({ registry.cameras.components[0].dims.x / 2.f + 100, registry.cameras.components[0].dims.y / 2.f }, { 200, 100 }, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::QUIT_GAME));
 
 	// registry.players.get(player).is_dead = false;
 	// registry.players.get(player).health = 5;
@@ -2078,25 +2078,26 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	(vec2)mouse_position; // dummy to avoid compiler warning
 	float mouse_x = mouse_position.x;
 	float mouse_y = mouse_position.y;
-	std::cout << "mouse position: " << mouse_x << ", " << mouse_y << std::endl;
+	// std::cout << "mouse position: " << mouse_x << ", " << mouse_y << std::endl;
 
 	//std::cout << "fb to window width ratio: " << frame_buffer_to_window_width_ratio << ", fb to window height ratio" << frame_buffer_to_window_height_ratio << std::endl;
 
 	for (Button& button: registry.buttons.components) {
-		float posx = button.position.x;
-		float scalex = button.scale.x;
+		float xmult = window_width_px / registry.cameras.components[0].dims.x;
+		float posx = xmult * button.position.x;
+		float scalex = xmult * button.scale.x;
 		float posy = button.position.y;
-		float scaley = button.scale.y;
+		float scaley = xmult * button.scale.y;
 
 		float minX = posx;
 		float maxX = posx + scalex;
-		float minY = posy - scaley;
-		float maxY = posy;
+		float minY = posy;
+		float maxY = posy + scaley;
 
 		// std::cout << "button area min max: " << minX << " " << maxX << " " << minY << " " << maxY << std::endl;
 
 		if (minX <= mouse_x && mouse_x <= maxX && minY <= mouse_y && mouse_y <= maxY) {
-			// std::cout << "WITHIN BOUNDS!!!" << std::endl;
+			std::cout << "WITHIN BOUNDS!!!" << std::endl;
 			button.is_mouse_over = true;
 		} else {
 			button.is_mouse_over = false;

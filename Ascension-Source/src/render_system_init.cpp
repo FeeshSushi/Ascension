@@ -101,14 +101,16 @@ bool RenderSystem::init(GLFWwindow* window_arg)
 	initializeGlEffects();
 	initializeGlGeometryBuffers();
 	
+	return true;
+}
+
+void RenderSystem::updateScreenSpace() {	
 	initScreenSpace();
 
 	// setup fonts
 	std::string font_filename = font_path("Neucha-Regular.ttf");
 	unsigned int font_default_size = 48;
 	fontInit(font_filename, font_default_size);
-	
-	return true;
 }
 
 void RenderSystem::initializeGlTextures()
@@ -460,7 +462,10 @@ bool RenderSystem::fontInit(const std::string& font_filename, unsigned int font_
 	glUseProgram(m_font_shaderProgram);
 
 	// apply projection matrix for font
-	glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(window_width_px), 0.0f, static_cast<float>(window_height_px));
+	Camera& cam = registry.cameras.components[0];
+	float wwidth = cam.dims.x, wheight = cam.dims.y;
+
+	glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(wwidth), 0.0f, static_cast<float>(wheight));
 	GLint project_location = glGetUniformLocation(m_font_shaderProgram, "projection");
 	assert(project_location > -1);
 	std::cout << "project_location: " << project_location << std::endl;
@@ -581,7 +586,10 @@ bool RenderSystem::initScreenSpace() {
 	glUseProgram(m_screen_shaderProgram);
 
 	// apply projection matrix for font
-	glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(window_width_px), 0.0f, static_cast<float>(window_height_px));
+	Camera& cam = registry.cameras.components[0];
+	float wwidth = cam.dims.x, wheight = cam.dims.y;
+
+	glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(wwidth), 0.0f, static_cast<float>(wheight));
 	GLint screen_location = glGetUniformLocation(m_screen_shaderProgram, "projection");
 	assert(screen_location > -1);
 	std::cout << "project_location: " << screen_location << std::endl;
