@@ -131,6 +131,7 @@ Entity createNPC(RenderSystem* renderer, NPCData data) {
 		Speaker& speaker = registry.speakers.emplace(entity);
 		speaker.speaker = data.speaker;
 		speaker.name = data.name;
+		speaker.autoTriggerRadii = data.radius;
 		speaker.complexDialogueSequences = importDialogue.complexSequences[data.speaker];
 		speaker.simpleDialogueLines = importDialogue.simpleLines[data.speaker];
 	}

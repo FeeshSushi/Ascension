@@ -494,7 +494,6 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 						// setting player running sfx
 						if (registry.players.has(entity)) {
 							Player& p = registry.players.get(entity);
-							std::cout << "player material: " << (int)p.on_material << std::endl;
 							p.on_material = solid.mat;
 						}
 

@@ -594,7 +594,9 @@ enum class QUEST_INDEX {
 
 	KINGDOM = ASTRONOMER_ENCHANT + 1,
 
-	QUEST_COUNT = KINGDOM + 1,
+	UNLOCK_WINDOW = KINGDOM + 1,
+
+	QUEST_COUNT = UNLOCK_WINDOW + 1,
 };
 
 // QUESTS
@@ -607,6 +609,7 @@ struct QuestManager {
 		(int) QUEST_INDEX::TUTORIAL_ATTACK,
 		(int) QUEST_INDEX::TUTORIAL_JUMP,
 		(int) QUEST_INDEX::GATHER_FRUITS,
+		(int) QUEST_INDEX::UNLOCK_WINDOW,
 	};
 	std::vector<int> completedQuests;
 };
@@ -710,6 +713,7 @@ enum class SPEAKER_ID {
 	TUTORIAL_INN_INT = TUTORIAL_INN_EXT + 1,
 
 	MAIL = TUTORIAL_INN_INT + 1,
+	WINDOW = MAIL + 1,
 };
 
 // END NON COMPONENT HELPER STRUCTS FOR DIALOGUE
@@ -775,6 +779,7 @@ struct NPCData {
 	std::string name;
 	std::string interactText = "[V] Speak";
 	vec2 position;
+	vec2 radius = { 256., 64.};
 	vec2 scale;
 	TEXTURE_ASSET_ID sprite;
 };
@@ -979,7 +984,9 @@ enum class TEXTURE_ASSET_ID {
 
 	ASCENSION_TITLE = EVIL_BIRD_EGG + 1,
 
-	TEXTURE_COUNT = ASCENSION_TITLE + 1
+	INN_KEEPER = ASCENSION_TITLE + 1,
+
+	TEXTURE_COUNT = INN_KEEPER + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -1697,8 +1704,8 @@ private:
 		NPCData leo = defineNPC(
 			SPEAKER_ID::LEO,
 			"Leo",
-			{ 2064., 1528. },
-			{ 84., 84. },
+			{ 2064., 1520. },
+			{ 96., 96. },
 			TEXTURE_ASSET_ID::LEO
 		);
 		town.npcs.push_back(leo);
@@ -1719,7 +1726,16 @@ private:
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
 		tutInn.interactText = "";
+		NPCData innkeeper = defineNPC(
+			SPEAKER_ID::INN_KEEPER,
+			"",
+			{ 1507., 1520. },
+			{ 96., 96. },
+			TEXTURE_ASSET_ID::INN_KEEPER
+		);
+		innkeeper.radius = {48., 64.};
 		town.npcs.push_back(tutInn);
+		town.npcs.push_back(innkeeper);
 
 		town.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 
@@ -1887,6 +1903,7 @@ private:
 			"Climb in through window",
 			true
 		);
+		toAristocratUpperWindow.requirements.push_back(QUEST_INDEX::UNLOCK_WINDOW);
 		// toAristocratUpperWindow.requirements = //
 		aristocrat.doors.push_back(toPlaza);
 		aristocrat.doors.push_back(toAristocratInt);
@@ -1946,10 +1963,31 @@ private:
 			"",
 			false
 		);
+		toAristocratUpperWindow.requirements.push_back(QUEST_INDEX::UNLOCK_WINDOW);
 		aristocrat_house.doors.push_back(toAristocratExt);
 		aristocrat_house.doors.push_back(toAristocratLowerWindow);
 		aristocrat_house.doors.push_back(toAristocratUpperWindow);
 		aristocrat_house.doors.push_back(toGreenway);
+
+
+		NPCData window = defineNPC(
+			SPEAKER_ID::WINDOW,
+			"",
+			{ 160., 454. },
+			{ 64., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		NPCData tutRock = defineNPC(
+			SPEAKER_ID::TUTORIAL_ROCK,
+			"",
+			{ 688, 2933. },
+			{ 64., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		window.interactText = "[V] Unlock";
+		tutRock.interactText = "";
+		aristocrat_house.npcs.push_back(tutRock);
+		aristocrat_house.npcs.push_back(window);
 
 		aristocrat_house.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 		aristocrat_house.second_background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
@@ -2061,16 +2099,18 @@ private:
 			{ 128., 128. },
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
+		mail.radius = {128., 128.};
 		mail.interactText = "[V] Send mail";
 		inn_town.npcs.push_back(mail);
 
 		NPCData tutInn = defineNPC(
 			SPEAKER_ID::TUTORIAL_INN_INT,
 			"",
-			{ 971., 630. },
+			{ 800., 630. },
 			{ 64., 64. },
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
+		tutInn.radius = {64., 64.};
 		tutInn.interactText = "";
 		inn_town.npcs.push_back(tutInn);
 
@@ -2591,6 +2631,12 @@ private:
 		kingdom = Quest();
 	}
 
+	void initUnlockWindow() {
+		unlockWindow = Quest();
+		unlockWindow.stage = QUEST_STAGE::END;
+		unlockWindow.visible = false;
+	}
+
 	void init() {
 		initTutorials();
 
@@ -2613,6 +2659,8 @@ private:
 		initColosseum();
 		initAstronomer();
 		initKingdom();
+
+		initUnlockWindow();
 	}
 public:
 	std::vector<Quest*> quest_list;
@@ -2645,6 +2693,8 @@ public:
 	Quest astronomer_enchant;
 
 	Quest kingdom;
+
+	Quest unlockWindow;
 
 	QuestRegistry() {
 		quest_list.push_back(&tutorialMove);
@@ -2681,6 +2731,8 @@ public:
 		quest_list.push_back(&astronomer_enchant);
 
 		quest_list.push_back(&kingdom);
+
+		quest_list.push_back(&unlockWindow);
 
 		init();
 	}
@@ -2773,7 +2825,7 @@ private:
 		tInnDuring.primary.push_back(tInnDuring_P1);
 
 		DialogueStage& tInnEnd = tutorialInnInt.sequence[QUEST_STAGE::END];
-		tInnDuring.autoTrigger = true;
+		tInnEnd.autoTrigger = true;
 		DialogueLine tInnEnd_P1, tInnEnd_P2;
 		tInnEnd_P1.text = "If you have ongoing quests, you can finish quests by mailing items to people around Pureia.";
 		tInnEnd_P2.text = "Visit the mail counter to the left to give it a try.";
@@ -3450,6 +3502,23 @@ private:
 
 		/****************************/
 	/*********** END BRIDGE ***********/
+
+	/*********** BRIDGE ***********/
+		// DEFINE DIALOGUE LINES
+		DialogueSequence windowSeq = DialogueSequence();
+
+		DialogueStage& windowEnd = windowSeq.sequence[QUEST_STAGE::END];
+
+		DialogueLine windowEnd_P1;
+		windowEnd_P1.text = "Window unlocked.";
+		windowEnd_P1.line_speaker = LINE_SPEAKER::WORLD;
+
+		windowEnd.primary.push_back(windowEnd_P1);
+
+		/****************************/
+	/*********** END BRIDGE ***********/
+	
+
 		// ADD IT TO THE COMPLEX SEQUENCES
 		complexSequences = {
 			{ SPEAKER_ID::VENUS,
@@ -3562,6 +3631,12 @@ private:
 				{
 					{ QUEST_INDEX::BUY_MEDICINE, mailMedicineSeq },
 					{ QUEST_INDEX::GIVE_GADGET, mailGadgetSeq },
+				}
+			},
+			{
+				SPEAKER_ID::WINDOW,
+				{
+					{ QUEST_INDEX::UNLOCK_WINDOW, windowSeq },
 				}
 			},
 		};

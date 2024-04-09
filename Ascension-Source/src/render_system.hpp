@@ -200,7 +200,8 @@ class RenderSystem {
 
 			textures_path("egg.png"),
 
-			textures_path("ascension_title.png")
+			textures_path("ascension_title.png"),
+			textures_path("inn_keeper.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
