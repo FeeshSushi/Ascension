@@ -28,6 +28,12 @@ landing: https://pixabay.com/sound-effects/jump-landing-30946/
 
 grass steps: https://pixabay.com/sound-effects/running-in-grass-6237/
 
-stone steps: https://pixabay.com/sound-effects/running-14658/
+stone steps: https://pixabay.com/sound-effects/running-sounds-6003/
+
+entering stealth: https://pixabay.com/sound-effects/swoosh-swish-5855/
+
+breaking box: https://pixabay.com/sound-effects/wood-smash-1-170410/
+
+
 
 
