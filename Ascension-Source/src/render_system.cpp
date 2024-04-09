@@ -500,6 +500,8 @@ void RenderSystem::draw()
 		for (Button& button : registry.buttons.components) {
 			drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
 		}
+		renderText("RESUME", window_width_px / 2 - 260, window_height_px * 1 / 2 + 35, 0.9f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
+		renderText("QUIT", window_width_px / 2 + 165, window_height_px * 1 / 2 + 35, 0.9f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 		// add buttons
 		//drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, {window_width_px / 2.f - 250, window_height_px / 2}, {200, 100}, glm::mat4(1));
 		//drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, { 0, 0 }, { 200, 100 }, glm::mat4(1));
