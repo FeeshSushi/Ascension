@@ -1508,6 +1508,10 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 	}
 	else if (interactable.type == INTERACTABLE_TYPE_ID::RESPAWN_TETHER) {
 		registry.players.components[0].health = registry.players.components[0].spawnHealth;
+		
+		QuestManager& qm = registry.questmanagers.get(gameManager);
+
+		qm.conditions[(int) ITEM_CONDITION_ID::SPAWN_SET]++;
 		saveData.setSpawn();
 	}
 }

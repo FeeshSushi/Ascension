@@ -283,7 +283,10 @@ enum class ITEM_CONDITION_ID {
 	CONSTELLATION_KEY = GADGET + 1,
 	MAP = CONSTELLATION_KEY + 1,
 	RING = MAP + 1,
-	ITEM_COUNT = RING + 1,
+
+	SPAWN_SET = RING + 1,
+
+	ITEM_COUNT = SPAWN_SET + 1,
 };
 const int item_count = (int) ITEM_CONDITION_ID::ITEM_COUNT;
 
@@ -555,19 +558,33 @@ struct DrawEnemyHP {
 enum class QUEST_INDEX {
 	TUTORIAL_WALK = 0,
 	TUTORIAL_JUMP = TUTORIAL_WALK + 1,
-	TUTORIAL_ATTACK = TUTORIAL_JUMP + 1,
+	TUTORIAL_DROP = TUTORIAL_JUMP + 1,
+	TUTORIAL_ATTACK = TUTORIAL_DROP + 1,
 	TUTORIAL_MAP = TUTORIAL_ATTACK + 1,
 	TUTORIAL_ROCK = TUTORIAL_MAP + 1,
-	TUTORIAL_STEALTH = TUTORIAL_ROCK + 1,
+	TUTORIAL_ROCK_2 = TUTORIAL_ROCK + 1,
+	TUTORIAL_ROCK_3 = TUTORIAL_ROCK_2 + 1,
+	TUTORIAL_INN = TUTORIAL_ROCK_3 + 1,
+
+	TUTORIAL_STEALTH = TUTORIAL_INN + 1,
 	GATHER_FRUITS = TUTORIAL_STEALTH + 1,
 	FIX_BRIDGE = GATHER_FRUITS + 1,
 	FIND_BROOCH = FIX_BRIDGE + 1,
 	COINS_FROM_ORION = FIND_BROOCH + 1,
 	BUY_MEDICINE = COINS_FROM_ORION + 1,
 	STEAL_MONEY = BUY_MEDICINE + 1,
+
 	SCALE_FOR_LEO = STEAL_MONEY + 1,
 	SCALE_TO_ORION = SCALE_FOR_LEO + 1,
-	GIVE_GADGET = SCALE_TO_ORION + 1,
+	NO_SCALE_LEO = SCALE_TO_ORION + 1,
+
+	GIVE_GADGET = NO_SCALE_LEO + 1,
+	GET_BROOCH = GIVE_GADGET + 1,
+	GO_TO_SKYLANDS = GET_BROOCH + 1,
+	TRAVERSE_GREENWAY = GO_TO_SKYLANDS + 1,
+	COLOSSEUM = TRAVERSE_GREENWAY + 1,
+	ASTRONOMER = COLOSSEUM + 1,
+
 	QUEST_COUNT = GIVE_GADGET + 1,
 };
 
@@ -669,9 +686,13 @@ enum class SPEAKER_ID {
 	TUTORIAL_ATTACK = TUTORIAL_JUMP + 1,
 	TUTORIAL_MAP = TUTORIAL_ATTACK + 1,
 	TUTORIAL_ROCK = TUTORIAL_MAP + 1,
-	TUTORIAL_STEALTH = TUTORIAL_ROCK + 1,
+	TUTORIAL_ROCK_2 = TUTORIAL_ROCK + 1,
+	TUTORIAL_ROCK_3 = TUTORIAL_ROCK_2 + 1,
+	TUTORIAL_STEALTH = TUTORIAL_ROCK_3 + 1,
+	TUTORIAL_INN_EXT = TUTORIAL_STEALTH + 1,
+	TUTORIAL_INN_INT = TUTORIAL_INN_EXT + 1,
 
-	MAIL = TUTORIAL_STEALTH + 1,
+	MAIL = TUTORIAL_INN_INT + 1,
 };
 
 // END NON COMPONENT HELPER STRUCTS FOR DIALOGUE
@@ -1671,6 +1692,15 @@ private:
 			TEXTURE_ASSET_ID::APOTHECARY
 		);
 		town.npcs.push_back(apothecary);
+		NPCData tutInn = defineNPC(
+			SPEAKER_ID::TUTORIAL_INN_EXT,
+			"",
+			{ 1605., 1525. },
+			{ 64., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		tutInn.interactText = "";
+		town.npcs.push_back(tutInn);
 
 		town.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 
@@ -1915,6 +1945,26 @@ private:
 		);
 		greenway.doors.push_back(toAristocratHouse);
 
+		NPCData tutRock2 = defineNPC(
+			SPEAKER_ID::TUTORIAL_ROCK_2,
+			"",
+			{ 3228., 2230. },
+			{ 64., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		tutRock2.interactText = "";
+		greenway.npcs.push_back(tutRock2);
+
+		NPCData tutRock3 = defineNPC(
+			SPEAKER_ID::TUTORIAL_ROCK_3,
+			"",
+			{ 1360., 2230. },
+			{ 64., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		tutRock3.interactText = "";
+		greenway.npcs.push_back(tutRock3);
+
 		greenway.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 		greenway.second_background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 	}
@@ -1976,6 +2026,16 @@ private:
 		);
 		mail.interactText = "[V] Send mail";
 		inn_town.npcs.push_back(mail);
+
+		NPCData tutInn = defineNPC(
+			SPEAKER_ID::TUTORIAL_INN_INT,
+			"",
+			{ 971., 630. },
+			{ 64., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		tutInn.interactText = "";
+		inn_town.npcs.push_back(tutInn);
 
 		// define music
 		inn_town.background_track = "BEGINNINGS.wav";
@@ -2244,28 +2304,58 @@ private:
 		// Quest tutorialMove, tutorialJump, tutorialAttack, tutorialMap, tutorialRock, tutorialStealth;
 		tutorialMove = Quest();
 		tutorialJump = Quest();
+		tutorialDrop = Quest();
+
 		tutorialAttack = Quest();
 		tutorialMap = Quest();
+
 		tutorialRock = Quest();
+		tutorialRock_2 = Quest();
+		tutorialRock_3 = Quest();
+
+		tutorialInn = Quest();
+
 		tutorialStealth = Quest();
 
 		tutorialMove.stage = QUEST_STAGE::END;
 		tutorialJump.stage = QUEST_STAGE::END;
+		tutorialDrop.stage = QUEST_STAGE::END;
+
 		tutorialAttack.stage = QUEST_STAGE::END;
 		tutorialMap.stage = QUEST_STAGE::END;
+
 		tutorialRock.stage = QUEST_STAGE::END;
+		tutorialRock_2.stage = QUEST_STAGE::END;
+		tutorialRock_3.stage = QUEST_STAGE::END;
+
+		tutorialInn.requirements = {
+			{ITEM_CONDITION_ID::SPAWN_SET, 1}
+		};
+
 		tutorialStealth.stage = QUEST_STAGE::END;
 
 		tutorialMove.name = "tutorial";
 		tutorialMove.visible = false;
 		tutorialJump.name = "tutorial";
 		tutorialJump.visible = false;
+		tutorialDrop.name = "tutorial";
+		tutorialDrop.visible = false;
+
 		tutorialAttack.name = "tutorial";
 		tutorialAttack.visible = false;
 		tutorialMap.name = "tutorial";
 		tutorialMap.visible = false;
+
 		tutorialRock.name = "tutorial";
 		tutorialRock.visible = false;
+		tutorialRock_2.name = "tutorial";
+		tutorialRock_2.visible = false;
+		tutorialRock_3.name = "tutorial";
+		tutorialRock_3.visible = false;
+
+		tutorialInn.name = "";
+		tutorialInn.visible = false;
+
 		tutorialStealth.name = "tutorial";
 		tutorialStealth.visible = false;
 	}
@@ -2343,6 +2433,7 @@ private:
 		stealMoney.rewards = {
 			{ITEM_CONDITION_ID::MEDICINE, 1}
 		};
+		stealMoney.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_INN);
 		stealMoney.name = "Tipping the Scales";
 		stealMoney.description = "Find a way to get or steal 50 scales to buy medicine.";
 		stealMoney.visible = true;
@@ -2357,6 +2448,9 @@ private:
 			{ITEM_CONDITION_ID::RING, 1}
 		};
 		scaleForResearcher.questsToClose.push_back(QUEST_INDEX::SCALE_TO_ORION);
+		scaleForResearcher.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK);
+		scaleForResearcher.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK_2);
+		scaleForResearcher.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK_3);
 		scaleForResearcher.name = "The Researcher's Prize";
 		scaleForResearcher.description = "Find a starwyrm scale in the sewers and bring it back to Leo for his research.";
 		scaleForResearcher.visible = true;
@@ -2400,7 +2494,14 @@ private:
 public:
 	std::vector<Quest*> quest_list;
 
-	Quest tutorialMove, tutorialJump, tutorialAttack, tutorialMap, tutorialRock, tutorialStealth; 
+	Quest tutorialMove, 
+		tutorialJump, 
+		tutorialDrop,
+		tutorialAttack, 
+		tutorialMap, 
+		tutorialRock, tutorialRock_2, tutorialRock_3,
+		tutorialInn,
+		tutorialStealth; 
 	Quest gatherFruits;
 	Quest fixBridge;
 	Quest findBrooch;
@@ -2410,14 +2511,27 @@ public:
 	Quest stealMoney;
 	Quest scaleForResearcher;
 	Quest scaleToOrion;
+	Quest noScaleLeo;
 	Quest giveGadget;
+
+	Quest getBrooch;
+	Quest goSkylands;
+	Quest traverseGreenway;
+	Quest colosseum;
+	Quest astronomer;
 
 	QuestRegistry() {
 		quest_list.push_back(&tutorialMove);
 		quest_list.push_back(&tutorialJump);
+		quest_list.push_back(&tutorialDrop);
 		quest_list.push_back(&tutorialAttack);
 		quest_list.push_back(&tutorialMap);
+
 		quest_list.push_back(&tutorialRock);
+		quest_list.push_back(&tutorialRock_2);
+		quest_list.push_back(&tutorialRock_3);
+		quest_list.push_back(&tutorialInn);
+		
 		quest_list.push_back(&tutorialStealth);
 
 		quest_list.push_back(&gatherFruits);
@@ -2427,9 +2541,17 @@ public:
 		quest_list.push_back(&getCoinsFromOrion);
 		quest_list.push_back(&buyMedicine);
 		quest_list.push_back(&stealMoney);
+
 		quest_list.push_back(&scaleForResearcher);
 		quest_list.push_back(&scaleToOrion);
+		quest_list.push_back(&noScaleLeo);
 		quest_list.push_back(&giveGadget);
+		
+		quest_list.push_back(&getBrooch);
+		quest_list.push_back(&goSkylands);
+		quest_list.push_back(&traverseGreenway);
+		quest_list.push_back(&colosseum);
+		quest_list.push_back(&astronomer);
 
 		init();
 	}
@@ -2445,6 +2567,10 @@ private:
 			tutorialAttack = DialogueSequence(),
 			tutorialMap = DialogueSequence(),
 			tutorialRock = DialogueSequence(),
+			tutorialRock2 = DialogueSequence(),
+			tutorialRock3 = DialogueSequence(),
+			tutorialInnExt = DialogueSequence(),
+			tutorialInnInt = DialogueSequence(),
 			tutorialStealth = DialogueSequence();
 
 		DialogueStage& tWalkEnd = tutorialWalk.sequence[QUEST_STAGE::END];
@@ -2482,12 +2608,49 @@ private:
 		DialogueStage& tRockEnd = tutorialRock.sequence[QUEST_STAGE::END];
 		tRockEnd.autoTrigger = true;
 		DialogueLine tRockEnd_P1, tRockEnd_P2, tRockEnd_P3;
-		tRockEnd_P1.text = "Press [X] to summon a rock.";
-		tRockEnd_P2.text = "Press [X] again to solidify the rock into a platform you can jump onto.";
-		tRockEnd_P3.text = "Press [Z] to throw the rock at an enemy. Run side to side to aim your throw.";
+		tRockEnd_P1.text = "Press [X] to bend a rock.";
+		tRockEnd_P2.text = "Press [Z] to throw the rock at an enemy. Run side to side to aim your throw.";
 		tRockEnd.primary.push_back(tRockEnd_P1);
 		tRockEnd.primary.push_back(tRockEnd_P2);
-		tRockEnd.primary.push_back(tRockEnd_P3);
+
+		DialogueStage& tRockEnd2 = tutorialRock2.sequence[QUEST_STAGE::END];
+		tRockEnd2.autoTrigger = true;
+		DialogueLine tRockEnd2_P1, tRockEnd2_P2;
+		tRockEnd2_P1.text = "While bending a rock, you can recast [X] to solidify the rock into a platform you can jump onto.";
+		tRockEnd2_P2.text = "Try using it to jump over the gate.";
+		tRockEnd2.primary.push_back(tRockEnd2_P1);
+		tRockEnd2.primary.push_back(tRockEnd2_P2);
+
+		DialogueStage& tRockEnd3 = tutorialRock3.sequence[QUEST_STAGE::END];
+		tRockEnd3.autoTrigger = true;
+		DialogueLine tRockEnd3_P1, tRockEnd3_P2;
+		tRockEnd3_P1.text = "While bending a rock, you can press [v] to push the rock in front of you.";
+		tRockEnd3_P2.text = "Recast [X] to solidify the rock into a platform you can jump onto.";
+		tRockEnd3.primary.push_back(tRockEnd3_P1);
+		tRockEnd3.primary.push_back(tRockEnd3_P2);
+
+		DialogueStage& tInnStart = tutorialInnExt.sequence[QUEST_STAGE::START];
+		tInnStart.autoTrigger = true;
+		DialogueLine tInnStart_P1, tInnStart_P2;
+		tInnStart_P1.text = "Inns are checkpoints in the world";
+		tInnStart_P2.text = "Inside, you can send mail, which you can use to finish quests, or you can take a long rest, which regens your health and sets your spawn.";
+		tInnStart.primary.push_back(tInnStart_P1);
+		tInnStart.primary.push_back(tInnStart_P2);
+
+		DialogueStage& tInnDuring = tutorialInnInt.sequence[QUEST_STAGE::DURING];
+		tInnDuring.autoTrigger = true;
+		DialogueLine tInnDuring_P1;
+		tInnDuring_P1.text = "Check in at the receptionist to the right to take a rest.";
+		tInnDuring.primary.push_back(tInnDuring_P1);
+
+		DialogueStage& tInnEnd = tutorialInnInt.sequence[QUEST_STAGE::END];
+		tInnDuring.autoTrigger = true;
+		DialogueLine tInnEnd_P1, tInnEnd_P2;
+		tInnEnd_P1.text = "If you have ongoing quests, you can finish quests by mailing items to people around Pureia.";
+		tInnEnd_P2.text = "Visit the mail counter to the left to give it a try.";
+		tInnEnd.primary.push_back(tInnEnd_P1);
+		tInnEnd.primary.push_back(tInnEnd_P2);
+		
 	/*********** END OF TUTORIALS ***********/
 	
 	/*********** MAILBOX ***********/
@@ -2596,8 +2759,8 @@ private:
 		DialogueLine broochStart_P1, broochStart_P2, broochStart_P3, broochStart_P4, broochStart_P5;
 		broochStart_P1.text = "Oh, before you leave!";
 		broochStart_P2.text = "My brooch, I left it by the window for a moment, and a bird flew away with it.";
-		broochStart_P3.text = "Here�s a map so you don�t get lost wandering around in the forest.";
-		broochStart_P4.text = "It's a bit hefty for a bird of that size, so I can't imagine it got very far. Please let me know if you see it out there.";
+		broochStart_P3.text = "It's a bit hefty for a bird of that size, so I can't imagine it got very far. Please let me know if you see it out there.";
+		broochStart_P4.text = "Here�s a map so you don�t get lost wandering around in the forest.";
 		broochStart_P5.text = "Press [M] to pull up a world map.";
 		broochStart_P5.line_speaker = LINE_SPEAKER::WORLD;
 
@@ -3056,6 +3219,36 @@ private:
 				SPEAKER_ID::TUTORIAL_ROCK,
 				{
 					{ QUEST_INDEX::TUTORIAL_ROCK, tutorialRock },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_ROCK,
+				{
+					{ QUEST_INDEX::TUTORIAL_ROCK, tutorialRock },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_ROCK_2,
+				{
+					{ QUEST_INDEX::TUTORIAL_ROCK_2, tutorialRock2 },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_ROCK_3,
+				{
+					{ QUEST_INDEX::TUTORIAL_ROCK_3, tutorialRock3 },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_INN_EXT,
+				{
+					{ QUEST_INDEX::TUTORIAL_INN, tutorialInnExt },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_INN_INT,
+				{
+					{ QUEST_INDEX::TUTORIAL_INN, tutorialInnInt },
 				}
 			},
 			{
