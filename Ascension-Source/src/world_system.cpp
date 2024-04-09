@@ -1508,6 +1508,10 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 	}
 	else if (interactable.type == INTERACTABLE_TYPE_ID::RESPAWN_TETHER) {
 		registry.players.components[0].health = registry.players.components[0].spawnHealth;
+		
+		QuestManager& qm = registry.questmanagers.get(gameManager);
+
+		qm.conditions[(int) ITEM_CONDITION_ID::SPAWN_SET]++;
 		saveData.setSpawn();
 	}
 }
@@ -1868,7 +1872,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		}
 	}
 
-	if (action == GLFW_RELEASE && (key == GLFW_KEY_C)) {
+	if (action == GLFW_PRESS && (key == GLFW_KEY_LEFT_SHIFT)) {
 		if (registry.motions.has(player) && !registry.deathTimers.has(player)) {
 			registry.invincibilityTimers.remove(player);
 			Player& playerComp = registry.players.get(player);

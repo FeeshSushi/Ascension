@@ -283,7 +283,13 @@ enum class ITEM_CONDITION_ID {
 	CONSTELLATION_KEY = GADGET + 1,
 	MAP = CONSTELLATION_KEY + 1,
 	RING = MAP + 1,
-	ITEM_COUNT = RING + 1,
+
+	SPAWN_SET = RING + 1,
+
+	TALONS = SPAWN_SET + 1,
+	POLISHED_BROOCH = TALONS + 1,
+
+	ITEM_COUNT = POLISHED_BROOCH + 1,
 };
 const int item_count = (int) ITEM_CONDITION_ID::ITEM_COUNT;
 
@@ -555,20 +561,37 @@ struct DrawEnemyHP {
 enum class QUEST_INDEX {
 	TUTORIAL_WALK = 0,
 	TUTORIAL_JUMP = TUTORIAL_WALK + 1,
-	TUTORIAL_ATTACK = TUTORIAL_JUMP + 1,
+	TUTORIAL_DROP = TUTORIAL_JUMP + 1,
+	TUTORIAL_ATTACK = TUTORIAL_DROP + 1,
 	TUTORIAL_MAP = TUTORIAL_ATTACK + 1,
 	TUTORIAL_ROCK = TUTORIAL_MAP + 1,
-	TUTORIAL_STEALTH = TUTORIAL_ROCK + 1,
+	TUTORIAL_ROCK_2 = TUTORIAL_ROCK + 1,
+	TUTORIAL_ROCK_3 = TUTORIAL_ROCK_2 + 1,
+	TUTORIAL_INN = TUTORIAL_ROCK_3 + 1,
+
+	TUTORIAL_STEALTH = TUTORIAL_INN + 1,
 	GATHER_FRUITS = TUTORIAL_STEALTH + 1,
 	FIX_BRIDGE = GATHER_FRUITS + 1,
 	FIND_BROOCH = FIX_BRIDGE + 1,
 	COINS_FROM_ORION = FIND_BROOCH + 1,
 	BUY_MEDICINE = COINS_FROM_ORION + 1,
 	STEAL_MONEY = BUY_MEDICINE + 1,
+
 	SCALE_FOR_LEO = STEAL_MONEY + 1,
 	SCALE_TO_ORION = SCALE_FOR_LEO + 1,
-	GIVE_GADGET = SCALE_TO_ORION + 1,
-	QUEST_COUNT = GIVE_GADGET + 1,
+	NO_SCALE_LEO = SCALE_TO_ORION + 1,
+
+	GIVE_GADGET = NO_SCALE_LEO + 1,
+	GET_BROOCH = GIVE_GADGET + 1,
+	GO_TO_SKYLANDS = GET_BROOCH + 1,
+	TRAVERSE_GREENWAY = GO_TO_SKYLANDS + 1,
+	COLOSSEUM = TRAVERSE_GREENWAY + 1,
+	ASTRONOMER_END = COLOSSEUM + 1,
+	ASTRONOMER_ENCHANT = ASTRONOMER_END + 1,
+
+	KINGDOM = ASTRONOMER_ENCHANT + 1,
+
+	QUEST_COUNT = KINGDOM + 1,
 };
 
 // QUESTS
@@ -662,16 +685,28 @@ enum class SPEAKER_ID {
 	LEO = ORION + 1,
 	APOTHECARY = LEO + 1,
 
-	RESPAWN_ANCHOR = APOTHECARY + 1,
+	INN_KEEPER = APOTHECARY + 1,
+	GREENWAY_GUARD = INN_KEEPER + 1,
+	POLARIS = GREENWAY_GUARD + 1,
+	ASTRONOMER = POLARIS + 1,
+	STARSEEKER_MONUMENT = ASTRONOMER + 1,
+	TOWN_FAMILY = STARSEEKER_MONUMENT + 1,
+	GOSSIP_GIRLS = TOWN_FAMILY + 1,
+
+	RESPAWN_ANCHOR = GOSSIP_GIRLS + 1,
 
 	TUTORIAL_WALK = RESPAWN_ANCHOR + 1,
 	TUTORIAL_JUMP = TUTORIAL_WALK + 1,
 	TUTORIAL_ATTACK = TUTORIAL_JUMP + 1,
 	TUTORIAL_MAP = TUTORIAL_ATTACK + 1,
 	TUTORIAL_ROCK = TUTORIAL_MAP + 1,
-	TUTORIAL_STEALTH = TUTORIAL_ROCK + 1,
+	TUTORIAL_ROCK_2 = TUTORIAL_ROCK + 1,
+	TUTORIAL_ROCK_3 = TUTORIAL_ROCK_2 + 1,
+	TUTORIAL_STEALTH = TUTORIAL_ROCK_3 + 1,
+	TUTORIAL_INN_EXT = TUTORIAL_STEALTH + 1,
+	TUTORIAL_INN_INT = TUTORIAL_INN_EXT + 1,
 
-	MAIL = TUTORIAL_STEALTH + 1,
+	MAIL = TUTORIAL_INN_INT + 1,
 };
 
 // END NON COMPONENT HELPER STRUCTS FOR DIALOGUE
@@ -1671,6 +1706,15 @@ private:
 			TEXTURE_ASSET_ID::APOTHECARY
 		);
 		town.npcs.push_back(apothecary);
+		NPCData tutInn = defineNPC(
+			SPEAKER_ID::TUTORIAL_INN_EXT,
+			"",
+			{ 1605., 1525. },
+			{ 64., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		tutInn.interactText = "";
+		town.npcs.push_back(tutInn);
 
 		town.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 
@@ -1915,6 +1959,26 @@ private:
 		);
 		greenway.doors.push_back(toAristocratHouse);
 
+		NPCData tutRock2 = defineNPC(
+			SPEAKER_ID::TUTORIAL_ROCK_2,
+			"",
+			{ 3228., 2230. },
+			{ 64., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		tutRock2.interactText = "";
+		greenway.npcs.push_back(tutRock2);
+
+		NPCData tutRock3 = defineNPC(
+			SPEAKER_ID::TUTORIAL_ROCK_3,
+			"",
+			{ 1360., 2230. },
+			{ 64., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		tutRock3.interactText = "";
+		greenway.npcs.push_back(tutRock3);
+
 		greenway.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 		greenway.second_background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 	}
@@ -1976,6 +2040,16 @@ private:
 		);
 		mail.interactText = "[V] Send mail";
 		inn_town.npcs.push_back(mail);
+
+		NPCData tutInn = defineNPC(
+			SPEAKER_ID::TUTORIAL_INN_INT,
+			"",
+			{ 971., 630. },
+			{ 64., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		tutInn.interactText = "";
+		inn_town.npcs.push_back(tutInn);
 
 		// define music
 		inn_town.background_track = "BEGINNINGS.wav";
@@ -2244,28 +2318,58 @@ private:
 		// Quest tutorialMove, tutorialJump, tutorialAttack, tutorialMap, tutorialRock, tutorialStealth;
 		tutorialMove = Quest();
 		tutorialJump = Quest();
+		tutorialDrop = Quest();
+
 		tutorialAttack = Quest();
 		tutorialMap = Quest();
+
 		tutorialRock = Quest();
+		tutorialRock_2 = Quest();
+		tutorialRock_3 = Quest();
+
+		tutorialInn = Quest();
+
 		tutorialStealth = Quest();
 
 		tutorialMove.stage = QUEST_STAGE::END;
 		tutorialJump.stage = QUEST_STAGE::END;
+		tutorialDrop.stage = QUEST_STAGE::END;
+
 		tutorialAttack.stage = QUEST_STAGE::END;
 		tutorialMap.stage = QUEST_STAGE::END;
+
 		tutorialRock.stage = QUEST_STAGE::END;
+		tutorialRock_2.stage = QUEST_STAGE::END;
+		tutorialRock_3.stage = QUEST_STAGE::END;
+
+		tutorialInn.requirements = {
+			{ITEM_CONDITION_ID::SPAWN_SET, 1}
+		};
+
 		tutorialStealth.stage = QUEST_STAGE::END;
 
 		tutorialMove.name = "tutorial";
 		tutorialMove.visible = false;
 		tutorialJump.name = "tutorial";
 		tutorialJump.visible = false;
+		tutorialDrop.name = "tutorial";
+		tutorialDrop.visible = false;
+
 		tutorialAttack.name = "tutorial";
 		tutorialAttack.visible = false;
 		tutorialMap.name = "tutorial";
 		tutorialMap.visible = false;
+
 		tutorialRock.name = "tutorial";
 		tutorialRock.visible = false;
+		tutorialRock_2.name = "tutorial";
+		tutorialRock_2.visible = false;
+		tutorialRock_3.name = "tutorial";
+		tutorialRock_3.visible = false;
+
+		tutorialInn.name = "";
+		tutorialInn.visible = false;
+
 		tutorialStealth.name = "tutorial";
 		tutorialStealth.visible = false;
 	}
@@ -2343,6 +2447,7 @@ private:
 		stealMoney.rewards = {
 			{ITEM_CONDITION_ID::MEDICINE, 1}
 		};
+		stealMoney.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_INN);
 		stealMoney.name = "Tipping the Scales";
 		stealMoney.description = "Find a way to get or steal 50 scales to buy medicine.";
 		stealMoney.visible = true;
@@ -2357,9 +2462,30 @@ private:
 			{ITEM_CONDITION_ID::RING, 1}
 		};
 		scaleForResearcher.questsToClose.push_back(QUEST_INDEX::SCALE_TO_ORION);
+		scaleForResearcher.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK);
+		scaleForResearcher.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK_2);
+		scaleForResearcher.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK_3);
+		noScaleLeo.childQuests.push_back((int)QUEST_INDEX::GET_BROOCH);
 		scaleForResearcher.name = "The Researcher's Prize";
 		scaleForResearcher.description = "Find a starwyrm scale in the sewers and bring it back to Leo for his research.";
 		scaleForResearcher.visible = true;
+	}
+
+	void initNoScaleLeo() {
+		noScaleLeo = Quest();
+
+		noScaleLeo.stage = QUEST_STAGE::END;
+
+		noScaleLeo.rewards = {
+			{ITEM_CONDITION_ID::RING, 1}
+		};
+		noScaleLeo.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK);
+		noScaleLeo.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK_2);
+		noScaleLeo.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK_3);
+		noScaleLeo.childQuests.push_back((int)QUEST_INDEX::GET_BROOCH);
+		noScaleLeo.name = "The Researcher's Prize";
+		noScaleLeo.description = "Visit Leo in the town and inform him of the bad news.";
+		noScaleLeo.visible = true;
 	}
 
 	void initScaleToOrion() {
@@ -2367,6 +2493,7 @@ private:
 		scaleToOrion.requirements = {
 			{ITEM_CONDITION_ID::SCALE, 1}
 		};
+		scaleToOrion.childQuests.push_back((int) QUEST_INDEX::NO_SCALE_LEO);
 		scaleToOrion.questsToClose.push_back(QUEST_INDEX::SCALE_FOR_LEO);
 		scaleToOrion.name = "For Me?";
 		scaleToOrion.description = "Find something shiny and glimmery as a gift for Orion's daughter.";
@@ -2385,22 +2512,96 @@ private:
 		giveGadget.visible = true;
 	}
 
+	void initGetBrooch() {
+		getBrooch = Quest();
+		getBrooch.requirements = {
+			{ITEM_CONDITION_ID::COIN, 5}
+		};
+		getBrooch.childQuests.push_back((int)QUEST_INDEX::GO_TO_SKYLANDS);
+		getBrooch.childQuests.push_back((int)QUEST_INDEX::TRAVERSE_GREENWAY);
+		getBrooch.name = "Unexpected Package";
+		getBrooch.description = "Check your mail in an inn.";
+		getBrooch.visible = true;
+	}
+
+	void initGoSkylands() {
+		// just put a speaker in the skylands to end the quest, don't have requirements
+		goSkylands = Quest();
+		goSkylands.childQuests.push_back((int) QUEST_INDEX::COLOSSEUM);
+		goSkylands.name = "Ascend";
+		goSkylands.description = "Orion is urging you to seek an audience with the king. You don’t know what for, but it seems important. Make your way upwards to the skylands.";
+		goSkylands.visible = true;
+	}
+
+	void initTraverseGreenway() {
+		traverseGreenway = Quest();
+		traverseGreenway.name = "The Guarded Greenways?";
+		traverseGreenway.description = "It looks like Orion neglected to warn the guards of your arrival. Find a way over the gate and make your way to the skyship landing.";
+		traverseGreenway.visible = true;
+	}
+
+	void initColosseum() {
+		colosseum = Quest();
+		colosseum.name = "Metal on Mettle";
+		colosseum.childQuests.push_back((int)QUEST_INDEX::ASTRONOMER_END);
+		colosseum.description = "The starseeker captain doesn’t think very highly of you and refuses to let you proceed to the castle. Defeat the enemies in the colosseum to change her mind.";
+		colosseum.visible = true;
+	}
+
+	void initAstronomer() {
+		// astronomerend and astronomerenchant
+		astronomer_end = Quest();
+		astronomer_end.childQuests.push_back((int)QUEST_INDEX::ASTRONOMER_ENCHANT);
+		astronomer_end.stage = QUEST_STAGE::END;
+		astronomer_end.visible = false;
+
+		astronomer_enchant = Quest();
+		astronomer_enchant.requirements = {
+			{ITEM_CONDITION_ID::TALONS, 7}
+		};
+		astronomer_enchant.name = "Wings and Talons";
+		astronomer_enchant.description = "Collect 7 talons for the astronomer to reenchant the skyship.";
+		astronomer_enchant.visible = true;
+	}
+
+	void initKingdom() {
+		kingdom = Quest();
+	}
+
 	void init() {
 		initTutorials();
+
 		initGatherFruits();
 		initFixBridge();
 		initFindBrooch();
+
 		initCoinsFromOrion();
 		initBuyMedicine();
 		initStealMoney();
+
 		initScaleForResearcher();
 		initScaleToOrion();
+		initNoScaleLeo();
 		initGiveGadget();
+
+		initGetBrooch();
+		initGoSkylands();
+		initTraverseGreenway();
+		initColosseum();
+		initAstronomer();
+		initKingdom();
 	}
 public:
 	std::vector<Quest*> quest_list;
 
-	Quest tutorialMove, tutorialJump, tutorialAttack, tutorialMap, tutorialRock, tutorialStealth; 
+	Quest tutorialMove, 
+		tutorialJump, 
+		tutorialDrop,
+		tutorialAttack, 
+		tutorialMap, 
+		tutorialRock, tutorialRock_2, tutorialRock_3,
+		tutorialInn,
+		tutorialStealth; 
 	Quest gatherFruits;
 	Quest fixBridge;
 	Quest findBrooch;
@@ -2410,14 +2611,30 @@ public:
 	Quest stealMoney;
 	Quest scaleForResearcher;
 	Quest scaleToOrion;
+	Quest noScaleLeo;
 	Quest giveGadget;
+
+	Quest getBrooch;
+	Quest goSkylands;
+	Quest traverseGreenway;
+	Quest colosseum;
+	Quest astronomer_end;
+	Quest astronomer_enchant;
+
+	Quest kingdom;
 
 	QuestRegistry() {
 		quest_list.push_back(&tutorialMove);
 		quest_list.push_back(&tutorialJump);
+		quest_list.push_back(&tutorialDrop);
 		quest_list.push_back(&tutorialAttack);
 		quest_list.push_back(&tutorialMap);
+
 		quest_list.push_back(&tutorialRock);
+		quest_list.push_back(&tutorialRock_2);
+		quest_list.push_back(&tutorialRock_3);
+		quest_list.push_back(&tutorialInn);
+		
 		quest_list.push_back(&tutorialStealth);
 
 		quest_list.push_back(&gatherFruits);
@@ -2427,9 +2644,20 @@ public:
 		quest_list.push_back(&getCoinsFromOrion);
 		quest_list.push_back(&buyMedicine);
 		quest_list.push_back(&stealMoney);
+
 		quest_list.push_back(&scaleForResearcher);
 		quest_list.push_back(&scaleToOrion);
+		quest_list.push_back(&noScaleLeo);
 		quest_list.push_back(&giveGadget);
+		
+		quest_list.push_back(&getBrooch);
+		quest_list.push_back(&goSkylands);
+		quest_list.push_back(&traverseGreenway);
+		quest_list.push_back(&colosseum);
+		quest_list.push_back(&astronomer_end);
+		quest_list.push_back(&astronomer_enchant);
+
+		quest_list.push_back(&kingdom);
 
 		init();
 	}
@@ -2445,6 +2673,10 @@ private:
 			tutorialAttack = DialogueSequence(),
 			tutorialMap = DialogueSequence(),
 			tutorialRock = DialogueSequence(),
+			tutorialRock2 = DialogueSequence(),
+			tutorialRock3 = DialogueSequence(),
+			tutorialInnExt = DialogueSequence(),
+			tutorialInnInt = DialogueSequence(),
 			tutorialStealth = DialogueSequence();
 
 		DialogueStage& tWalkEnd = tutorialWalk.sequence[QUEST_STAGE::END];
@@ -2482,12 +2714,49 @@ private:
 		DialogueStage& tRockEnd = tutorialRock.sequence[QUEST_STAGE::END];
 		tRockEnd.autoTrigger = true;
 		DialogueLine tRockEnd_P1, tRockEnd_P2, tRockEnd_P3;
-		tRockEnd_P1.text = "Press [X] to summon a rock.";
-		tRockEnd_P2.text = "Press [X] again to solidify the rock into a platform you can jump onto.";
-		tRockEnd_P3.text = "Press [Z] to throw the rock at an enemy. Run side to side to aim your throw.";
+		tRockEnd_P1.text = "Press [X] to bend a rock.";
+		tRockEnd_P2.text = "Press [Z] to throw the rock at an enemy. Run side to side to aim your throw.";
 		tRockEnd.primary.push_back(tRockEnd_P1);
 		tRockEnd.primary.push_back(tRockEnd_P2);
-		tRockEnd.primary.push_back(tRockEnd_P3);
+
+		DialogueStage& tRockEnd2 = tutorialRock2.sequence[QUEST_STAGE::END];
+		tRockEnd2.autoTrigger = true;
+		DialogueLine tRockEnd2_P1, tRockEnd2_P2;
+		tRockEnd2_P1.text = "While bending a rock, you can recast [X] to solidify the rock into a platform you can jump onto.";
+		tRockEnd2_P2.text = "Try using it to jump over the gate.";
+		tRockEnd2.primary.push_back(tRockEnd2_P1);
+		tRockEnd2.primary.push_back(tRockEnd2_P2);
+
+		DialogueStage& tRockEnd3 = tutorialRock3.sequence[QUEST_STAGE::END];
+		tRockEnd3.autoTrigger = true;
+		DialogueLine tRockEnd3_P1, tRockEnd3_P2;
+		tRockEnd3_P1.text = "While bending a rock, you can press [v] to push the rock in front of you.";
+		tRockEnd3_P2.text = "Recast [X] to solidify the rock into a platform you can jump onto.";
+		tRockEnd3.primary.push_back(tRockEnd3_P1);
+		tRockEnd3.primary.push_back(tRockEnd3_P2);
+
+		DialogueStage& tInnStart = tutorialInnExt.sequence[QUEST_STAGE::START];
+		tInnStart.autoTrigger = true;
+		DialogueLine tInnStart_P1, tInnStart_P2;
+		tInnStart_P1.text = "Inns are checkpoints in the world";
+		tInnStart_P2.text = "Inside, you can send mail, which you can use to finish quests, or you can take a long rest, which regens your health and sets your spawn.";
+		tInnStart.primary.push_back(tInnStart_P1);
+		tInnStart.primary.push_back(tInnStart_P2);
+
+		DialogueStage& tInnDuring = tutorialInnInt.sequence[QUEST_STAGE::DURING];
+		tInnDuring.autoTrigger = true;
+		DialogueLine tInnDuring_P1;
+		tInnDuring_P1.text = "Check in at the receptionist to the right to take a rest.";
+		tInnDuring.primary.push_back(tInnDuring_P1);
+
+		DialogueStage& tInnEnd = tutorialInnInt.sequence[QUEST_STAGE::END];
+		tInnDuring.autoTrigger = true;
+		DialogueLine tInnEnd_P1, tInnEnd_P2;
+		tInnEnd_P1.text = "If you have ongoing quests, you can finish quests by mailing items to people around Pureia.";
+		tInnEnd_P2.text = "Visit the mail counter to the left to give it a try.";
+		tInnEnd.primary.push_back(tInnEnd_P1);
+		tInnEnd.primary.push_back(tInnEnd_P2);
+		
 	/*********** END OF TUTORIALS ***********/
 	
 	/*********** MAILBOX ***********/
@@ -2596,8 +2865,8 @@ private:
 		DialogueLine broochStart_P1, broochStart_P2, broochStart_P3, broochStart_P4, broochStart_P5;
 		broochStart_P1.text = "Oh, before you leave!";
 		broochStart_P2.text = "My brooch, I left it by the window for a moment, and a bird flew away with it.";
-		broochStart_P3.text = "Here�s a map so you don�t get lost wandering around in the forest.";
-		broochStart_P4.text = "It's a bit hefty for a bird of that size, so I can't imagine it got very far. Please let me know if you see it out there.";
+		broochStart_P3.text = "It's a bit hefty for a bird of that size, so I can't imagine it got very far. Please let me know if you see it out there.";
+		broochStart_P4.text = "Here�s a map so you don�t get lost wandering around in the forest.";
 		broochStart_P5.text = "Press [M] to pull up a world map.";
 		broochStart_P5.line_speaker = LINE_SPEAKER::WORLD;
 
@@ -2769,14 +3038,12 @@ private:
 
 		DialogueStage& leoScaleEnd = leoScaleSeq.sequence[QUEST_STAGE::END];
 
-		DialogueLine leoScaleEnd_P1, leoScaleEnd_P2, leoScaleEnd_P3, leoScaleEnd_P4, leoScaleEnd_P5, leoScaleEnd_P6;
+		DialogueLine leoScaleEnd_P1, leoScaleEnd_P2, leoScaleEnd_P3, leoScaleEnd_P4, leoScaleEnd_P5;
 		leoScaleEnd_P1.text = "Oh, you've returned! Would it be bad if I said I didn't expect you to?";
 		leoScaleEnd_P2.text = "Well, no matter. You're here now, and with that scale intact too.";
 		leoScaleEnd_P3.text = "Here, take these.";
 		leoScaleEnd_P4.text = "I fixed up something fun with that trinket you gave me earlier.";
 		leoScaleEnd_P5.text = "As thanks.";
-		leoScaleEnd_P6.text = "(TEMP TUTORIAL) Press [X] to levitate a rock. Press [X] again to solidify, or [Z] to throw it.";
-		leoScaleEnd_P6.line_speaker = LINE_SPEAKER::WORLD;
 		// TODO: add the no scale dialogue (check that the player has given the scale away)
 
 		leoScaleEnd.primary.push_back(leoScaleEnd_P1);
@@ -2784,7 +3051,24 @@ private:
 		leoScaleEnd.primary.push_back(leoScaleEnd_P3);
 		leoScaleEnd.primary.push_back(leoScaleEnd_P4);
 		leoScaleEnd.primary.push_back(leoScaleEnd_P5);
-		leoScaleEnd.primary.push_back(leoScaleEnd_P6);
+
+		/****************************/
+
+		DialogueSequence noScaleSeq = DialogueSequence();
+
+		DialogueStage& noScaleEnd = noScaleSeq.sequence[QUEST_STAGE::END];
+
+		DialogueLine noScaleEnd_P1, noScaleEnd_P2, noScaleEnd_P3, noScaleEnd_P4;
+		noScaleEnd_P1.text = "No luck? I see… a valiant effort nonetheless.";
+		noScaleEnd_P2.text = "I’ll just have to try again myself.";
+		noScaleEnd_P3.text = "By the by, I put that ring you gave me earlier to good use. I don’t really need this myself, so I’ll be giving it to you.";
+		noScaleEnd_P4.text = "Goodbye then.";
+		// TODO: add the no scale dialogue (check that the player has given the scale away)
+
+		noScaleEnd.primary.push_back(noScaleEnd_P1);
+		noScaleEnd.primary.push_back(noScaleEnd_P2);
+		noScaleEnd.primary.push_back(noScaleEnd_P3);
+		noScaleEnd.primary.push_back(noScaleEnd_P4);
 
 		/****************************/
 	/*********** END LEO ***********/
@@ -2867,6 +3151,39 @@ private:
 
 		orionScaleEnd.noBranch.push_back(orionScaleEnd_N1);
 
+		/****************************/
+
+		DialogueSequence orionBroochSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& orionBroochStart = orionBroochSeq.sequence[QUEST_STAGE::START];
+		orionBroochStart.autoTrigger = true;
+
+		DialogueLine orionBroochStart_P1, orionBroochStart_P2, orionBroochStart_P3, orionBroochStart_P4, orionBroochStart_P5, orionBroochStart_P6;
+		orionBroochStart_P1.text = "... ..!!";
+		orionBroochStart_P2.text = "That emblem... Isn't that-";
+		orionBroochStart_P3.text = "I must report to the king immediately.";
+		orionBroochStart_P4.text = "Could you make your way to the skylands as well? I think you should seek an audience with the king";
+		orionBroochStart_P5.text = "Don't worry, you haven't done anything wrong. On the contrary, I think you might be able to get permission to move to the skylands with us.";
+		orionBroochStart_P6.text = "Please hurry on ahead. We'll explain things once you get there.";
+
+		orionBroochStart.primary.push_back(orionBroochStart_P1);
+		orionBroochStart.primary.push_back(orionBroochStart_P2);
+		orionBroochStart.primary.push_back(orionBroochStart_P3);
+		orionBroochStart.primary.push_back(orionBroochStart_P4);
+		orionBroochStart.primary.push_back(orionBroochStart_P5);
+		orionBroochStart.primary.push_back(orionBroochStart_P6);
+
+		/****************************/
+
+		DialogueStage& orionBroochDuring = orionBroochSeq.sequence[QUEST_STAGE::DURING];
+		
+		DialogueLine orionBroochDuring_P1;
+		orionBroochDuring_P1.text = "Please head up through the Gilded Greenway to the skyship landing."; // default line
+
+		orionBroochDuring.primary.push_back(orionBroochDuring_P1);
+
 	/*********** END ORION ***********/
 
 	/*********** APOTHECARY ***********/
@@ -2918,8 +3235,133 @@ private:
 
 		/****************************/
 
-
 	/*********** END APOTHECARY ***********/
+
+	/*********** INNKEEPER ***********/
+		// DEFINE DIALOGUE LINES
+		DialogueSequence innkeeperSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& innkeeperStart = innkeeperSeq.sequence[QUEST_STAGE::START];
+		innkeeperStart.autoTrigger = true;
+		
+		DialogueLine innkeeperStart_P1, innkeeperStart_P2, innkeeperStart_P3;
+		innkeeperStart_P1.text = "Wait, miss!";
+		innkeeperStart_P2.text = "A parcel meant for you arrived at the inn just a moment ago.";
+		innkeeperStart_P3.text = "Come on in! We'll hand it to you at the counter.";
+
+		innkeeperStart.primary.push_back(innkeeperStart_P1);
+		innkeeperStart.primary.push_back(innkeeperStart_P2);
+		innkeeperStart.primary.push_back(innkeeperStart_P3);
+
+	/*********** END INNKEEPER ***********/
+
+	/*********** GREENWAY GUARD ***********/
+		// DEFINE DIALOGUE LINES
+		DialogueSequence greenwayGuardSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& greenwayGuardStart = greenwayGuardSeq.sequence[QUEST_STAGE::START];
+		
+		DialogueLine greenwayGuardStart_P1, greenwayGuardStart_P2, greenwayGuardStart_P3, greenwayGuardStart_P4;
+		greenwayGuardStart_P1.text = "….hm? Who are you?";
+		greenwayGuardStart_P2.text = "…Oh. I don’t care what you think Orion has to say. I’m not letting a commoner through.";
+		greenwayGuardStart_P3.text = "(He seems sleepy. Maybe I can sneak around him somehow)";
+		greenwayGuardStart_P3.line_speaker = LINE_SPEAKER::PLAYER;
+
+		greenwayGuardStart.primary.push_back(greenwayGuardStart_P1);
+		greenwayGuardStart.primary.push_back(greenwayGuardStart_P2);
+		greenwayGuardStart.primary.push_back(greenwayGuardStart_P3);
+
+		/****************************/
+
+		DialogueStage& greenwayGuardDuring = greenwayGuardSeq.sequence[QUEST_STAGE::DURING];
+
+		DialogueLine greenwayGuardDuring_P1;
+		greenwayGuardDuring_P1.text = "Go away.";
+
+		greenwayGuardDuring.primary.push_back(greenwayGuardDuring_P1);
+
+	/*********** END GREENWAY GUARD ***********/
+
+	/*********** POLARIS ***********/
+
+		DialogueSequence polarisColosseumSeq = DialogueSequence();
+
+		DialogueStage& polarisColosseumStart = polarisColosseumSeq.sequence[QUEST_STAGE::START];
+
+		DialogueLine polarisColosseumStart_P1, polarisColosseumStart_P2, polarisColosseumStart_P3, polarisColosseumStart_P4, polarisColosseumStart_P5;
+		DialogueLine polarisColosseumStart_Y1, polarisColosseumStart_N1;
+		polarisColosseumStart_P1.text = "Halt.";
+		polarisColosseumStart_P2.text = "I don’t recognize you. State your purpose.";
+		polarisColosseumStart_P3.text = "...Is that so. I did receive a message of that sort from Orion.";
+		polarisColosseumStart_P4.text = "Unfortunately for you, I’m not as softhearted as he is.";
+		polarisColosseumStart_P5.text = "How about you prove yourself? We’ve got a few recruits who could learn from observing a battle or two. In other words, I won’t let you through unless your performance in the colosseum impresses me. So? Do you have what it takes to move forward?";
+
+		polarisColosseumStart_Y1.text = "That’s what I like to hear. Guards! Let the preparations begin!";
+
+		polarisColosseumStart_N1.text = "Didn’t take you for a coward. I’ll be waiting in case you change your mind.";
+
+		polarisColosseumStart.primary.push_back(polarisColosseumStart_P1);
+		polarisColosseumStart.primary.push_back(polarisColosseumStart_P2);
+		polarisColosseumStart.primary.push_back(polarisColosseumStart_P3);
+		polarisColosseumStart.primary.push_back(polarisColosseumStart_P4);
+		polarisColosseumStart.primary.push_back(polarisColosseumStart_P5);
+		
+		polarisColosseumStart.yesBranch.push_back(polarisColosseumStart_Y1);
+		
+		polarisColosseumStart.noBranch.push_back(polarisColosseumStart_N1);
+
+	/*********** END POLARIS ***********/
+	
+	/*********** ASTRONOMER ***********/
+
+		DialogueSequence astronomerEndSeq = DialogueSequence();
+
+		DialogueStage& astronomerEnd = astronomerEndSeq.sequence[QUEST_STAGE::END];
+
+		DialogueLine astronomerEnd_P1, astronomerEnd_P2, astronomerEnd_P3;
+		astronomerEnd_P1.text = "Hi.";
+		astronomerEnd_P2.text = "...You want a flight enchantment for the skyship? I think I'll pass.";
+		astronomerEnd_P3.text = "Bye.";
+
+		astronomerEnd.primary.push_back(astronomerEnd_P1);
+		astronomerEnd.primary.push_back(astronomerEnd_P2);
+		astronomerEnd.primary.push_back(astronomerEnd_P3);
+
+		DialogueSequence astronomerEnchantSeq = DialogueSequence();
+
+		DialogueStage& astronomerEnchantStart = astronomerEnchantSeq.sequence[QUEST_STAGE::START];
+		DialogueLine astronomerEnchantStart_P1, astronomerEnchantStart_P2, astronomerEnchantStart_P3;
+
+		astronomerEnchantStart_P1.text = "...By orders of Captain Polaris? Fine. I’ll do it if you do something for me first.";
+		astronomerEnchantStart_P2.text = "Go collect some black talons for me. I need them for a new spell I’m trying to develop.";
+		astronomerEnchantStart_P3.text = "You’ll find them around these islands. Be prepared to get your hands dirty.";
+
+		astronomerEnchantStart.primary.push_back(astronomerEnchantStart_P1);
+		astronomerEnchantStart.primary.push_back(astronomerEnchantStart_P2);
+		astronomerEnchantStart.primary.push_back(astronomerEnchantStart_P3);
+		
+		DialogueStage& astronomerEnchantDuring = astronomerEnchantSeq.sequence[QUEST_STAGE::DURING];
+		DialogueLine astronomerEnchantDuring_P1, astronomerEnchantDuring_P2, astronomerEnchantDuring_P3;
+
+		astronomerEnchantDuring_P1.text = "Hurry up and fetch me those talons. That dagger’s not just for show, is it?";
+
+		astronomerEnchantDuring.primary.push_back(astronomerEnchantDuring_P1);
+
+		DialogueStage& astronomerEnchantEnd = astronomerEnchantSeq.sequence[QUEST_STAGE::END];
+		DialogueLine astronomerEnchantEnd_P1, astronomerEnchantEnd_P2;
+
+		astronomerEnchantEnd_P1.text = "Thanks. I’ll be done by the time you reach the landing.";
+		astronomerEnchantEnd_P2.text = "Run along, then.";
+
+		astronomerEnchantEnd.primary.push_back(astronomerEnchantEnd_P1);
+		astronomerEnchantEnd.primary.push_back(astronomerEnchantEnd_P2);
+
+
+	/*********** END ASTRONOMER ***********/
 
 	/*********** BRIDGE ***********/
 		// DEFINE DIALOGUE LINES
@@ -2984,10 +3426,7 @@ private:
 		bridgeRightDuring.primary.push_back(bridgeRightDuring_P1);
 
 		/****************************/
-
-
 	/*********** END BRIDGE ***********/
-		
 		// ADD IT TO THE COMPLEX SEQUENCES
 		complexSequences = {
 			{ SPEAKER_ID::VENUS,
@@ -3002,6 +3441,7 @@ private:
 				{ //map
 					{ QUEST_INDEX::GIVE_GADGET, gadgetSeqLeo },
 					{ QUEST_INDEX::SCALE_FOR_LEO, leoScaleSeq },
+					{ QUEST_INDEX::NO_SCALE_LEO, noScaleSeq },
 				},
 			},
 			{ SPEAKER_ID::ORION,
@@ -3056,6 +3496,36 @@ private:
 				SPEAKER_ID::TUTORIAL_ROCK,
 				{
 					{ QUEST_INDEX::TUTORIAL_ROCK, tutorialRock },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_ROCK,
+				{
+					{ QUEST_INDEX::TUTORIAL_ROCK, tutorialRock },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_ROCK_2,
+				{
+					{ QUEST_INDEX::TUTORIAL_ROCK_2, tutorialRock2 },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_ROCK_3,
+				{
+					{ QUEST_INDEX::TUTORIAL_ROCK_3, tutorialRock3 },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_INN_EXT,
+				{
+					{ QUEST_INDEX::TUTORIAL_INN, tutorialInnExt },
+				}
+			},
+			{
+				SPEAKER_ID::TUTORIAL_INN_INT,
+				{
+					{ QUEST_INDEX::TUTORIAL_INN, tutorialInnInt },
 				}
 			},
 			{

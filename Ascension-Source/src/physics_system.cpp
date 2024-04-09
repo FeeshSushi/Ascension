@@ -279,10 +279,12 @@ void stepPlayerMovement(float elapsed_ms) {
 
 			if (registry.invincibilityTimers.has(playerEntity) && player.dash_timer > 0) {
 				if (motion.scale.x > 0) {
-					physics.targetVelocity.x = mob.moveSpeed * 1.5;
+					physics.targetVelocity.x = mob.moveSpeed * 2.5;
+					physics.velocity.x = mob.moveSpeed * 2.5;
 				}
 				else {
-					physics.targetVelocity.x = mob.moveSpeed * -1.5;
+					physics.targetVelocity.x = mob.moveSpeed * -2.5;
+					physics.velocity.x = mob.moveSpeed * -2.5;
 				}
 			}
 			else {
