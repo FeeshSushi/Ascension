@@ -805,7 +805,8 @@ enum class TEXTURE_ASSET_ID {
 	BG_SEWERS_1 = BG_SEWERS + 1,
 
 	BG_PLAZA = BG_SEWERS_1 + 1,
-	BG_ARISTOCRAT = BG_PLAZA + 1,
+	BG_PLAZA_2 = BG_PLAZA + 1,
+	BG_ARISTOCRAT = BG_PLAZA_2 + 1,
 	BG_ARISTOCRAT_HOUSE = BG_ARISTOCRAT + 1,
 	BG_GREENWAY = BG_ARISTOCRAT_HOUSE + 1,
 
@@ -1680,12 +1681,27 @@ private:
 		plaza.levelFile = "plaza.txt";
 		plaza.mapPos = { 7040., 7437. };
 
+
+		Background farBack = defineBackground(
+			vec2(1280., 480.),
+			vec2(2700., 720.),
+			TEXTURE_ASSET_ID::BG_PRIMARY_BACK,
+			0.95f
+		);
+		Background closeBack = defineBackground(
+			vec2(1280., 416.),
+			vec2(3904, 1616),
+			TEXTURE_ASSET_ID::BG_PLAZA_2,
+			0.1f
+		);
 		Background foreground = defineBackground(
 			vec2(1280., 416.),
 			vec2(3904, 1616),
 			TEXTURE_ASSET_ID::BG_PLAZA,
 			0.0f
 		);
+		plaza.backgrounds.push_back(farBack);
+		plaza.backgrounds.push_back(closeBack);
 		plaza.backgrounds.push_back(foreground);
 
 		TransitionData toTown = defineTransition(

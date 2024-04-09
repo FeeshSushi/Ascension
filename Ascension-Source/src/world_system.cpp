@@ -2131,11 +2131,17 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	//std::cout << "fb to window width ratio: " << frame_buffer_to_window_width_ratio << ", fb to window height ratio" << frame_buffer_to_window_height_ratio << std::endl;
 
 	for (Button& button: registry.buttons.components) {
-		float xmult = window_width_px / registry.cameras.components[0].dims.x;
+		
+		int width_px, height_px;
+		glfwGetWindowSize(window, &width_px, &height_px);
+		
+		float xmult = width_px / registry.cameras.components[0].dims.x;
+		float ymult = height_px / registry.cameras.components[0].dims.y;
+
 		float posx = xmult * button.position.x;
 		float scalex = xmult * button.scale.x;
-		float posy = button.position.y;
-		float scaley = xmult * button.scale.y;
+		float posy = ymult * button.position.y;
+		float scaley = ymult * button.scale.y;
 
 		float minX = posx;
 		float maxX = posx + scalex;
