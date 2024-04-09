@@ -594,7 +594,9 @@ enum class QUEST_INDEX {
 
 	KINGDOM = ASTRONOMER_ENCHANT + 1,
 
-	QUEST_COUNT = KINGDOM + 1,
+	UNLOCK_WINDOW = KINGDOM + 1,
+
+	QUEST_COUNT = UNLOCK_WINDOW + 1,
 };
 
 // QUESTS
@@ -607,6 +609,7 @@ struct QuestManager {
 		(int) QUEST_INDEX::TUTORIAL_ATTACK,
 		(int) QUEST_INDEX::TUTORIAL_JUMP,
 		(int) QUEST_INDEX::GATHER_FRUITS,
+		(int) QUEST_INDEX::UNLOCK_WINDOW,
 	};
 	std::vector<int> completedQuests;
 };
@@ -710,6 +713,7 @@ enum class SPEAKER_ID {
 	TUTORIAL_INN_INT = TUTORIAL_INN_EXT + 1,
 
 	MAIL = TUTORIAL_INN_INT + 1,
+	WINDOW = MAIL + 1,
 };
 
 // END NON COMPONENT HELPER STRUCTS FOR DIALOGUE
@@ -1899,6 +1903,7 @@ private:
 			"Climb in through window",
 			true
 		);
+		toAristocratUpperWindow.requirements.push_back(QUEST_INDEX::UNLOCK_WINDOW);
 		// toAristocratUpperWindow.requirements = //
 		aristocrat.doors.push_back(toPlaza);
 		aristocrat.doors.push_back(toAristocratInt);
@@ -1958,11 +1963,20 @@ private:
 			"",
 			false
 		);
+		toAristocratUpperWindow.requirements.push_back(QUEST_INDEX::UNLOCK_WINDOW);
 		aristocrat_house.doors.push_back(toAristocratExt);
 		aristocrat_house.doors.push_back(toAristocratLowerWindow);
 		aristocrat_house.doors.push_back(toAristocratUpperWindow);
 		aristocrat_house.doors.push_back(toGreenway);
 
+
+		NPCData window = defineNPC(
+			SPEAKER_ID::WINDOW,
+			"",
+			{ 160., 454. },
+			{ 64., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
 		NPCData tutRock = defineNPC(
 			SPEAKER_ID::TUTORIAL_ROCK,
 			"",
@@ -1970,8 +1984,10 @@ private:
 			{ 64., 64. },
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
+		window.interactText = "[V] Unlock";
 		tutRock.interactText = "";
 		aristocrat_house.npcs.push_back(tutRock);
+		aristocrat_house.npcs.push_back(window);
 
 		aristocrat_house.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 		aristocrat_house.second_background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
@@ -2615,6 +2631,12 @@ private:
 		kingdom = Quest();
 	}
 
+	void initUnlockWindow() {
+		unlockWindow = Quest();
+		unlockWindow.stage = QUEST_STAGE::END;
+		unlockWindow.visible = false;
+	}
+
 	void init() {
 		initTutorials();
 
@@ -2637,6 +2659,8 @@ private:
 		initColosseum();
 		initAstronomer();
 		initKingdom();
+
+		initUnlockWindow();
 	}
 public:
 	std::vector<Quest*> quest_list;
@@ -2669,6 +2693,8 @@ public:
 	Quest astronomer_enchant;
 
 	Quest kingdom;
+
+	Quest unlockWindow;
 
 	QuestRegistry() {
 		quest_list.push_back(&tutorialMove);
@@ -2705,6 +2731,8 @@ public:
 		quest_list.push_back(&astronomer_enchant);
 
 		quest_list.push_back(&kingdom);
+
+		quest_list.push_back(&unlockWindow);
 
 		init();
 	}
@@ -3474,6 +3502,23 @@ private:
 
 		/****************************/
 	/*********** END BRIDGE ***********/
+
+	/*********** BRIDGE ***********/
+		// DEFINE DIALOGUE LINES
+		DialogueSequence windowSeq = DialogueSequence();
+
+		DialogueStage& windowEnd = windowSeq.sequence[QUEST_STAGE::END];
+
+		DialogueLine windowEnd_P1;
+		windowEnd_P1.text = "Window unlocked.";
+		windowEnd_P1.line_speaker = LINE_SPEAKER::WORLD;
+
+		windowEnd.primary.push_back(windowEnd_P1);
+
+		/****************************/
+	/*********** END BRIDGE ***********/
+	
+
 		// ADD IT TO THE COMPLEX SEQUENCES
 		complexSequences = {
 			{ SPEAKER_ID::VENUS,
@@ -3586,6 +3631,12 @@ private:
 				{
 					{ QUEST_INDEX::BUY_MEDICINE, mailMedicineSeq },
 					{ QUEST_INDEX::GIVE_GADGET, mailGadgetSeq },
+				}
+			},
+			{
+				SPEAKER_ID::WINDOW,
+				{
+					{ QUEST_INDEX::UNLOCK_WINDOW, windowSeq },
 				}
 			},
 		};
