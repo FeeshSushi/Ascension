@@ -144,10 +144,12 @@ GLFWwindow* WorldSystem::create_window() {
 	damage_taken = Mix_LoadWAV(sfx_audio_path("sfx_damage_taken.wav").c_str());
 	run_grass = Mix_LoadWAV(sfx_audio_path("sfx_run_grass.wav").c_str());
 	run_stone = Mix_LoadWAV(sfx_audio_path("sfx_run_stone.wav").c_str());
+	break_box = Mix_LoadWAV(sfx_audio_path("sfx_break_box.wav").c_str());
+	stealth = Mix_LoadWAV(sfx_audio_path("sfx_stealth.wav").c_str());
 
 	// TODO: add other sound fx to printed string
 	if (door_open == nullptr || door_close == nullptr || door_shop == nullptr || sword_swing == nullptr || interactable_item == nullptr ||
-		landing == nullptr || damage_taken == nullptr || run_grass == nullptr || run_stone == nullptr) {
+		landing == nullptr || damage_taken == nullptr || run_grass == nullptr || run_stone == nullptr || break_box == nullptr || stealth == nullptr) {
 		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n %s\n make sure the data directory is present\n",
 			sfx_audio_path("sfx_door_open.wav").c_str(),
 			sfx_audio_path("sfx_door_close.wav").c_str(),
@@ -182,6 +184,9 @@ void WorldSystem::sfxOn() {
 	Mix_Volume(3, 32); // lower hurt volume
 	Mix_Volume(4, 32); // lower door volume
 	Mix_Volume(5, 128);
+	Mix_Volume(8, 128);
+	Mix_Volume(9, 128);
+	Mix_Volume(10, 16); // break_box quieter
 }
 
 void WorldSystem::sfxOff() {
@@ -192,15 +197,20 @@ void WorldSystem::sfxOff() {
 	Mix_Volume(3, 0);
 	Mix_Volume(4, 0);
 	Mix_Volume(5, 0);
+	Mix_Volume(8, 0);
+	Mix_Volume(9, 0);
+	Mix_Volume(10, 0);
 }
 
 void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 	this->renderer = renderer_arg;
+	// allocating max audio channels to 20
+	Mix_AllocateChannels(20);
 	// Playing background music indefinitely
 	Mix_PlayChannel(6, background_music, -1); //CHANNEL 6: normal theme
 	Mix_PlayChannel(7, second_background_music, -1); //CHANNEL 7: battle theme 
 	musicOn();
-	sfxOff();
+	sfxOn();
 	fprintf(stderr, "Loaded music\n");
 
 	initPlayer();
@@ -381,6 +391,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	}
 
 	if (gameManager.state == GAME_STATE::PLAY && playerCom.is_running) {
+		Player& p = registry.players.components[0];
 		if (gameManager.particleTimer <= 0) {
 			vec2 pm = registry.motions.get(player).position;	
 			emitParticles(pm + vec2({ 0., 32. }), 2, 200, 4, { .5f, .5f, .5f });
@@ -389,12 +400,27 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		else {
 			gameManager.particleTimer -= elapsed_ms_since_last_update;
 		}
-		if (Mix_Playing(0) == 0) {
-			Mix_PlayChannel(0, run_grass, -1);
+		if (p.on_material == MATERIAL::GRASSY) {
+			if (Mix_Playing(8) != 0) {
+				Mix_HaltChannel(8);
+			}
+			if (Mix_Playing(0) == 0) {
+				Mix_PlayChannel(0, run_grass, -1);
+			}
+			
+		}
+		else if (p.on_material == MATERIAL::STONE) {
+			if (Mix_Playing(0) != 0) {
+				Mix_HaltChannel(0);
+			}
+			if (Mix_Playing(8) == 0) {
+				Mix_PlayChannel(8, run_stone, -1);
+			}
 		}
 	}
 	else {
 		Mix_HaltChannel(0);
+		Mix_HaltChannel(8);
 	}
 
 	std::stringstream title_ss;
@@ -1481,6 +1507,9 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 	Interactable& interactable = registry.interactables.get(entity_other);
 
 	if (interactable.type == INTERACTABLE_TYPE_ID::STEALTH) {
+		if (!Mix_Playing(9)) {
+			Mix_PlayChannel(9, stealth, 0);
+		}
 		if (!registry.stealth.has(entity)) {
 			registry.stealth.emplace_with_duplicates(entity);
 		}
@@ -1491,7 +1520,6 @@ void WorldSystem::doInteract(Entity entity, Entity entity_other) {
 	else if (interactable.type == INTERACTABLE_TYPE_ID::DOOR) {
 		Transition& transition = registry.transitions.get(entity_other);
 		if (!Mix_Playing(4)){
-			std::cout << "PLAYING DOOR SOUND" << std::endl;
 			Mix_PlayChannel(4, door_open, 0);
 		}
 		transitionLevel(transition);
@@ -1684,6 +1712,7 @@ void WorldSystem::handle_collisions() {
 
 		if (registry.breakables.has(entity)) {
 			if (registry.dmgTimers.has(entity_other) && !registry.invincibilityTimers.has(entity)) {
+				Mix_PlayChannel(10, break_box, 0);
 				registry.invincibilityTimers.insert(entity, InvincibilityTimer(100, 1));
 			}
 		}

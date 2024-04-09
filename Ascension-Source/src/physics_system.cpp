@@ -421,6 +421,7 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 					continue;
 				}
 
+
 				// check if the collision is between entity and a solid
 				if (registry.solids.has(entity_j)) {
 					Solid& solid = registry.solids.get(entity_j);
@@ -490,6 +491,13 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 						}
 						*/
 
+						// setting player running sfx
+						if (registry.players.has(entity)) {
+							Player& p = registry.players.get(entity);
+							std::cout << "player material: " << (int)p.on_material << std::endl;
+							p.on_material = solid.mat;
+						}
+
 					}
 
 					// if they're colliding at the incremented position:
@@ -548,7 +556,7 @@ void doSummonables(float elapsed_ms) {
 			xOffset = facing * 3.5 * summ.max_offset;
 			yOffset = 0.2 * summ.max_offset;
 		}
-
+		
 		vec2 targetPos = playerMotion.position - vec2({ -xOffset, yOffset }) - sMotion.position;
 		float angle = atan2(targetPos.y, targetPos.x);
 
