@@ -596,11 +596,13 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 			registry.renderRequests.insert(
 				entity,
 				{
-					TEXTURE_ASSET_ID::ENEMY,
+					TEXTURE_ASSET_ID::EVIL_BIRD_FLY_1,
 					EFFECT_ASSET_ID::TEXTURED,
 					GEOMETRY_BUFFER_ID::SPRITE
 				}
 			);
+
+			registry.runAnimations.insert(entity, RunAnimation(12, 9));
 			break;
 		case ENEMY_TYPE_ID::BIRDMAN:
 			deadly.aggroDistance = 450;
