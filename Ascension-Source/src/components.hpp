@@ -775,6 +775,7 @@ struct NPCData {
 	std::string name;
 	std::string interactText = "[V] Speak";
 	vec2 position;
+	vec2 radius = { 256., 64.};
 	vec2 scale;
 	TEXTURE_ASSET_ID sprite;
 };
@@ -979,7 +980,9 @@ enum class TEXTURE_ASSET_ID {
 
 	ASCENSION_TITLE = EVIL_BIRD_EGG + 1,
 
-	TEXTURE_COUNT = ASCENSION_TITLE + 1
+	INN_KEEPER = ASCENSION_TITLE + 1,
+
+	TEXTURE_COUNT = INN_KEEPER + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -1697,8 +1700,8 @@ private:
 		NPCData leo = defineNPC(
 			SPEAKER_ID::LEO,
 			"Leo",
-			{ 2064., 1528. },
-			{ 84., 84. },
+			{ 2064., 1520. },
+			{ 96., 96. },
 			TEXTURE_ASSET_ID::LEO
 		);
 		town.npcs.push_back(leo);
@@ -1719,7 +1722,16 @@ private:
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
 		tutInn.interactText = "";
+		NPCData innkeeper = defineNPC(
+			SPEAKER_ID::INN_KEEPER,
+			"",
+			{ 1507., 1520. },
+			{ 96., 96. },
+			TEXTURE_ASSET_ID::INN_KEEPER
+		);
+		innkeeper.radius = {48., 64.};
 		town.npcs.push_back(tutInn);
+		town.npcs.push_back(innkeeper);
 
 		town.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 
@@ -2061,16 +2073,18 @@ private:
 			{ 128., 128. },
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
+		mail.radius = {128., 128.};
 		mail.interactText = "[V] Send mail";
 		inn_town.npcs.push_back(mail);
 
 		NPCData tutInn = defineNPC(
 			SPEAKER_ID::TUTORIAL_INN_INT,
 			"",
-			{ 971., 630. },
+			{ 800., 630. },
 			{ 64., 64. },
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
+		tutInn.radius = {64., 64.};
 		tutInn.interactText = "";
 		inn_town.npcs.push_back(tutInn);
 
@@ -2773,7 +2787,7 @@ private:
 		tInnDuring.primary.push_back(tInnDuring_P1);
 
 		DialogueStage& tInnEnd = tutorialInnInt.sequence[QUEST_STAGE::END];
-		tInnDuring.autoTrigger = true;
+		tInnEnd.autoTrigger = true;
 		DialogueLine tInnEnd_P1, tInnEnd_P2;
 		tInnEnd_P1.text = "If you have ongoing quests, you can finish quests by mailing items to people around Pureia.";
 		tInnEnd_P2.text = "Visit the mail counter to the left to give it a try.";
