@@ -65,6 +65,7 @@ class RenderSystem {
 			textures_path("bg_sewers.png"),
 
 			textures_path("bg_plaza.png"),
+			textures_path("bg_plaza_2.png"),
 			textures_path("bg_aristocrat.png"),
 			textures_path("bg_aristocrat_int.png"),
 			textures_path("bg_greenway.png"),
