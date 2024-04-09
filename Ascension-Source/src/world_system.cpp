@@ -90,7 +90,7 @@ GLFWwindow* WorldSystem::create_window() {
 	// window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
 
 	// windowed version of create window for debugging purposes
-	window = glfwCreateWindow(1600, 900, "Ascension", nullptr, nullptr);
+	window = glfwCreateWindow(1800, 720, "Ascension", nullptr, nullptr);
 
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
@@ -2179,13 +2179,13 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 
 		float posx = xmult * button.position.x;
 		float scalex = xmult * button.scale.x;
-		float posy = ymult * button.position.y;
+		float posy = ymult * (window_height_px - button.position.y);
 		float scaley = ymult * button.scale.y;
 
 		float minX = posx;
 		float maxX = posx + scalex;
-		float minY = posy;
-		float maxY = posy + scaley;
+		float minY = posy - scaley;
+		float maxY = posy;
 		if (button.function == BUTTON_FUNCTION::START_GAME) {
 			std::cout << "button area min max: " << minX << " " << maxX << " " << minY << " " << maxY << std::endl;
 		}
