@@ -443,7 +443,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	for (int i = (int)motions_registry.components.size() - 1; i >= 0; --i) {
 		Motion& motion = motions_registry.components[i];
 		if (motion.position.x + abs(motion.scale.x) < 0.f) {
-			if (!registry.players.has(motions_registry.entities[i])) // don't remove the player
+			if (!registry.players.has(motions_registry.entities[i]))// don't remove the player
 				registry.remove_all_components_of(motions_registry.entities[i]);
 		}
 	}
@@ -1678,32 +1678,35 @@ void WorldSystem::handle_collisions() {
 			if (registry.projectiles.has(entity_other)) {
 				Projectile& proj = registry.projectiles.get(entity_other);
 				if (!proj.noHurtEnemy && !proj.decoy && !proj.enemy || proj.boss) {
-					Deadly& enemy = registry.deadlys.get(entity);
-					Physics& physics = registry.physicsObjs.get(entity);
-					if (!registry.invincibilityTimers.has(entity)) {
-						if (enemy.health > 0) {
-							// decrement hp and knock back
-							registry.invincibilityTimers.insert(entity, InvincibilityTimer(500, 4));
-							physics.velocity.x = (physics.velocity.x > 0) ? -1000 : 1000;
-							enemy.hurt = true;
-							enemy.health--;
-							// if enemy hp is 0 we delete it
-							if (enemy.health <= 0) {
-								if (gm.enemiesInBattle.size() == 1 && gm.musicTimer <= 0) {
-									gm.musicTimer = 2000;
-								}
-								gm.enemiesInBattle.erase(entity);
-								if (enemy.type == ENEMY_TYPE_ID::GUARDSUMMON) {
-									if (!registry.boss.entities.empty()) {
-										Boss& boss = registry.boss.components[0];
-										boss.summonCount--;
+
+					if (registry.deadlys.has(entity)) {
+						Deadly& enemy = registry.deadlys.get(entity);
+						Physics& physics = registry.physicsObjs.get(entity);
+						if (!registry.invincibilityTimers.has(entity)) {
+							if (enemy.health > 0) {
+								// decrement hp and knock back
+								registry.invincibilityTimers.insert(entity, InvincibilityTimer(500, 4));
+								physics.velocity.x = (physics.velocity.x > 0) ? -1000 : 1000;
+								enemy.hurt = true;
+								enemy.health--;
+								// if enemy hp is 0 we delete it
+								if (enemy.health <= 0) {
+									if (gm.enemiesInBattle.size() == 1 && gm.musicTimer <= 0) {
+										gm.musicTimer = 2000;
 									}
-									Motion& motion = registry.motions.get(entity);
-									createProjectile(renderer, motion.position, motion.position, 0.f, PROJECTILE_TYPE_ID::HEART);
+									gm.enemiesInBattle.erase(entity);
+									if (enemy.type == ENEMY_TYPE_ID::GUARDSUMMON) {
+										if (!registry.boss.entities.empty()) {
+											Boss& boss = registry.boss.components[0];
+											boss.summonCount--;
+										}
+										Motion& motion = registry.motions.get(entity);
+										createProjectile(renderer, motion.position, motion.position, 0.f, PROJECTILE_TYPE_ID::HEART);
+									}
+									registry.remove_all_components_of(entity);
 								}
-								registry.remove_all_components_of(entity);
+								//std::cout << "Enemy health is currently: " << enemy.health << std::endl;
 							}
-							//std::cout << "Enemy health is currently: " << enemy.health << std::endl;
 						}
 					}
 				}
