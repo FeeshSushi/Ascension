@@ -932,21 +932,6 @@ Entity createHidingSpot(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID asset
 	return entity;
 }
 
-/* 
-Entity createButton(RenderSystem* renderer, vec2 pos, vec2 scale,  TEXTURE_ASSET_ID asset) {
-	auto entity = Entity();
-
-	auto& button = registry.buttons.emplace(entity);
-	button.texture = asset;
-	button.min_x = pos.x - scale.x / 2.0f;
-	button.max_x = pos.x + scale.x / 2.0f;
-	button.min_y = pos.y - scale.y / 2.0f;
-	button.max_y = pos.y + scale.y / 2.0f;
-
-	return entity;
-}
-*/
-
 void emitParticles(vec2 centre, int count, float magnitude, float size, vec3 colour) {
 	int maxParticles = 15;
 	if (registry.particles.size() < maxParticles) {

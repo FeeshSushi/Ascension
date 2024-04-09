@@ -509,10 +509,13 @@ void RenderSystem::draw()
 		renderText(pauseStr, center.x + 4, center.y - 4, 1.2f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 		renderText(pauseStr, center.x, center.y, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		for (Button& button : registry.buttons.components) {
-			if (button.is_mouse_over) {
-				drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, button.position, button.scale, glm::mat4(1));
-			} else {
-				drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
+			if (button.function == BUTTON_FUNCTION::RESUME_GAME || button.function == BUTTON_FUNCTION::QUIT_GAME) {
+				if (button.is_mouse_over) {
+					drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, button.position, button.scale, glm::mat4(1));
+				}
+				else {
+					drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
+				}
 			}
 		}
 		renderText("RESUME", window_width_px / 2 - 260, window_height_px * 1 / 2 + 35, 0.9f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
@@ -544,6 +547,19 @@ void RenderSystem::draw()
 	}
 	else if (gm.state == GAME_STATE::QUEST_MENU) {
 		drawQuests();
+	}
+	else if (gm.state == GAME_STATE::MENU) {
+		drawTitle();
+		for (Button& button : registry.buttons.components) {
+			if (button.function == BUTTON_FUNCTION::START_GAME) {
+				if (button.is_mouse_over) {
+					drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, button.position, button.scale, glm::mat4(1));
+				}
+				else {
+					drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
+				}
+			}
+		}
 	}
 	else { // PLAY
 		Player& player = registry.players.get(registry.players.entities[0]);
@@ -851,6 +867,11 @@ void RenderSystem::drawQuests() {
 			next_word = "";
 		}
 	}
+}
+
+void RenderSystem::drawTitle() {
+	drawSpriteToScreen(TEXTURE_ASSET_ID::ASCENSION_TITLE, { 0, 0 }, { registry.cameras.components[0].dims.x, registry.cameras.components[0].dims.y }, glm::mat4(1.0f));
+	return;
 }
 
 void RenderSystem::renderText(const std::string& text, float x, float y,
