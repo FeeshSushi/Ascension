@@ -286,7 +286,10 @@ enum class ITEM_CONDITION_ID {
 
 	SPAWN_SET = RING + 1,
 
-	ITEM_COUNT = SPAWN_SET + 1,
+	TALONS = SPAWN_SET + 1,
+	POLISHED_BROOCH = TALONS + 1,
+
+	ITEM_COUNT = POLISHED_BROOCH + 1,
 };
 const int item_count = (int) ITEM_CONDITION_ID::ITEM_COUNT;
 
@@ -583,9 +586,12 @@ enum class QUEST_INDEX {
 	GO_TO_SKYLANDS = GET_BROOCH + 1,
 	TRAVERSE_GREENWAY = GO_TO_SKYLANDS + 1,
 	COLOSSEUM = TRAVERSE_GREENWAY + 1,
-	ASTRONOMER = COLOSSEUM + 1,
+	ASTRONOMER_END = COLOSSEUM + 1,
+	ASTRONOMER_ENCHANT = ASTRONOMER_END + 1,
 
-	QUEST_COUNT = GIVE_GADGET + 1,
+	KINGDOM = ASTRONOMER_ENCHANT + 1,
+
+	QUEST_COUNT = KINGDOM + 1,
 };
 
 // QUESTS
@@ -679,7 +685,15 @@ enum class SPEAKER_ID {
 	LEO = ORION + 1,
 	APOTHECARY = LEO + 1,
 
-	RESPAWN_ANCHOR = APOTHECARY + 1,
+	INN_KEEPER = APOTHECARY + 1,
+	GREENWAY_GUARD = INN_KEEPER + 1,
+	POLARIS = GREENWAY_GUARD + 1,
+	ASTRONOMER = POLARIS + 1,
+	STARSEEKER_MONUMENT = ASTRONOMER + 1,
+	TOWN_FAMILY = STARSEEKER_MONUMENT + 1,
+	GOSSIP_GIRLS = TOWN_FAMILY + 1,
+
+	RESPAWN_ANCHOR = GOSSIP_GIRLS + 1,
 
 	TUTORIAL_WALK = RESPAWN_ANCHOR + 1,
 	TUTORIAL_JUMP = TUTORIAL_WALK + 1,
@@ -2500,6 +2514,9 @@ private:
 
 	void initGetBrooch() {
 		getBrooch = Quest();
+		getBrooch.requirements = {
+			{ITEM_CONDITION_ID::COIN, 5}
+		};
 		getBrooch.childQuests.push_back((int)QUEST_INDEX::GO_TO_SKYLANDS);
 		getBrooch.childQuests.push_back((int)QUEST_INDEX::TRAVERSE_GREENWAY);
 		getBrooch.name = "Unexpected Package";
@@ -2507,18 +2524,72 @@ private:
 		getBrooch.visible = true;
 	}
 
+	void initGoSkylands() {
+		// just put a speaker in the skylands to end the quest, don't have requirements
+		goSkylands = Quest();
+		goSkylands.childQuests.push_back((int) QUEST_INDEX::COLOSSEUM);
+		goSkylands.name = "Ascend";
+		goSkylands.description = "Orion is urging you to seek an audience with the king. You don’t know what for, but it seems important. Make your way upwards to the skylands.";
+		goSkylands.visible = true;
+	}
+
+	void initTraverseGreenway() {
+		traverseGreenway = Quest();
+		traverseGreenway.name = "The Guarded Greenways?";
+		traverseGreenway.description = "It looks like Orion neglected to warn the guards of your arrival. Find a way over the gate and make your way to the skyship landing.";
+		traverseGreenway.visible = true;
+	}
+
+	void initColosseum() {
+		colosseum = Quest();
+		colosseum.name = "Metal on Mettle";
+		colosseum.childQuests.push_back((int)QUEST_INDEX::ASTRONOMER_END);
+		colosseum.description = "The starseeker captain doesn’t think very highly of you and refuses to let you proceed to the castle. Defeat the enemies in the colosseum to change her mind.";
+		colosseum.visible = true;
+	}
+
+	void initAstronomer() {
+		// astronomerend and astronomerenchant
+		astronomer_end = Quest();
+		astronomer_end.childQuests.push_back((int)QUEST_INDEX::ASTRONOMER_ENCHANT);
+		astronomer_end.stage = QUEST_STAGE::END;
+		astronomer_end.visible = false;
+
+		astronomer_enchant = Quest();
+		astronomer_enchant.requirements = {
+			{ITEM_CONDITION_ID::TALONS, 7}
+		};
+		astronomer_enchant.name = "Wings and Talons";
+		astronomer_enchant.description = "Collect 7 talons for the astronomer to reenchant the skyship.";
+		astronomer_enchant.visible = true;
+	}
+
+	void initKingdom() {
+		kingdom = Quest();
+	}
+
 	void init() {
 		initTutorials();
+
 		initGatherFruits();
 		initFixBridge();
 		initFindBrooch();
+
 		initCoinsFromOrion();
 		initBuyMedicine();
 		initStealMoney();
+
 		initScaleForResearcher();
 		initScaleToOrion();
 		initNoScaleLeo();
 		initGiveGadget();
+
+		initGetBrooch();
+		initGoSkylands();
+		initTraverseGreenway();
+		initColosseum();
+		initAstronomer();
+		initKingdom();
 	}
 public:
 	std::vector<Quest*> quest_list;
@@ -2547,7 +2618,10 @@ public:
 	Quest goSkylands;
 	Quest traverseGreenway;
 	Quest colosseum;
-	Quest astronomer;
+	Quest astronomer_end;
+	Quest astronomer_enchant;
+
+	Quest kingdom;
 
 	QuestRegistry() {
 		quest_list.push_back(&tutorialMove);
@@ -2580,7 +2654,10 @@ public:
 		quest_list.push_back(&goSkylands);
 		quest_list.push_back(&traverseGreenway);
 		quest_list.push_back(&colosseum);
-		quest_list.push_back(&astronomer);
+		quest_list.push_back(&astronomer_end);
+		quest_list.push_back(&astronomer_enchant);
+
+		quest_list.push_back(&kingdom);
 
 		init();
 	}
@@ -3074,6 +3151,39 @@ private:
 
 		orionScaleEnd.noBranch.push_back(orionScaleEnd_N1);
 
+		/****************************/
+
+		DialogueSequence orionBroochSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& orionBroochStart = orionBroochSeq.sequence[QUEST_STAGE::START];
+		orionBroochStart.autoTrigger = true;
+
+		DialogueLine orionBroochStart_P1, orionBroochStart_P2, orionBroochStart_P3, orionBroochStart_P4, orionBroochStart_P5, orionBroochStart_P6;
+		orionBroochStart_P1.text = "... ..!!";
+		orionBroochStart_P2.text = "That emblem... Isn't that-";
+		orionBroochStart_P3.text = "I must report to the king immediately.";
+		orionBroochStart_P4.text = "Could you make your way to the skylands as well? I think you should seek an audience with the king";
+		orionBroochStart_P5.text = "Don't worry, you haven't done anything wrong. On the contrary, I think you might be able to get permission to move to the skylands with us.";
+		orionBroochStart_P6.text = "Please hurry on ahead. We'll explain things once you get there.";
+
+		orionBroochStart.primary.push_back(orionBroochStart_P1);
+		orionBroochStart.primary.push_back(orionBroochStart_P2);
+		orionBroochStart.primary.push_back(orionBroochStart_P3);
+		orionBroochStart.primary.push_back(orionBroochStart_P4);
+		orionBroochStart.primary.push_back(orionBroochStart_P5);
+		orionBroochStart.primary.push_back(orionBroochStart_P6);
+
+		/****************************/
+
+		DialogueStage& orionBroochDuring = orionBroochSeq.sequence[QUEST_STAGE::DURING];
+		
+		DialogueLine orionBroochDuring_P1;
+		orionBroochDuring_P1.text = "Please head up through the Gilded Greenway to the skyship landing."; // default line
+
+		orionBroochDuring.primary.push_back(orionBroochDuring_P1);
+
 	/*********** END ORION ***********/
 
 	/*********** APOTHECARY ***********/
@@ -3125,8 +3235,133 @@ private:
 
 		/****************************/
 
-
 	/*********** END APOTHECARY ***********/
+
+	/*********** INNKEEPER ***********/
+		// DEFINE DIALOGUE LINES
+		DialogueSequence innkeeperSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& innkeeperStart = innkeeperSeq.sequence[QUEST_STAGE::START];
+		innkeeperStart.autoTrigger = true;
+		
+		DialogueLine innkeeperStart_P1, innkeeperStart_P2, innkeeperStart_P3;
+		innkeeperStart_P1.text = "Wait, miss!";
+		innkeeperStart_P2.text = "A parcel meant for you arrived at the inn just a moment ago.";
+		innkeeperStart_P3.text = "Come on in! We'll hand it to you at the counter.";
+
+		innkeeperStart.primary.push_back(innkeeperStart_P1);
+		innkeeperStart.primary.push_back(innkeeperStart_P2);
+		innkeeperStart.primary.push_back(innkeeperStart_P3);
+
+	/*********** END INNKEEPER ***********/
+
+	/*********** GREENWAY GUARD ***********/
+		// DEFINE DIALOGUE LINES
+		DialogueSequence greenwayGuardSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& greenwayGuardStart = greenwayGuardSeq.sequence[QUEST_STAGE::START];
+		
+		DialogueLine greenwayGuardStart_P1, greenwayGuardStart_P2, greenwayGuardStart_P3, greenwayGuardStart_P4;
+		greenwayGuardStart_P1.text = "….hm? Who are you?";
+		greenwayGuardStart_P2.text = "…Oh. I don’t care what you think Orion has to say. I’m not letting a commoner through.";
+		greenwayGuardStart_P3.text = "(He seems sleepy. Maybe I can sneak around him somehow)";
+		greenwayGuardStart_P3.line_speaker = LINE_SPEAKER::PLAYER;
+
+		greenwayGuardStart.primary.push_back(greenwayGuardStart_P1);
+		greenwayGuardStart.primary.push_back(greenwayGuardStart_P2);
+		greenwayGuardStart.primary.push_back(greenwayGuardStart_P3);
+
+		/****************************/
+
+		DialogueStage& greenwayGuardDuring = greenwayGuardSeq.sequence[QUEST_STAGE::DURING];
+
+		DialogueLine greenwayGuardDuring_P1;
+		greenwayGuardDuring_P1.text = "Go away.";
+
+		greenwayGuardDuring.primary.push_back(greenwayGuardDuring_P1);
+
+	/*********** END GREENWAY GUARD ***********/
+
+	/*********** POLARIS ***********/
+
+		DialogueSequence polarisColosseumSeq = DialogueSequence();
+
+		DialogueStage& polarisColosseumStart = polarisColosseumSeq.sequence[QUEST_STAGE::START];
+
+		DialogueLine polarisColosseumStart_P1, polarisColosseumStart_P2, polarisColosseumStart_P3, polarisColosseumStart_P4, polarisColosseumStart_P5;
+		DialogueLine polarisColosseumStart_Y1, polarisColosseumStart_N1;
+		polarisColosseumStart_P1.text = "Halt.";
+		polarisColosseumStart_P2.text = "I don’t recognize you. State your purpose.";
+		polarisColosseumStart_P3.text = "...Is that so. I did receive a message of that sort from Orion.";
+		polarisColosseumStart_P4.text = "Unfortunately for you, I’m not as softhearted as he is.";
+		polarisColosseumStart_P5.text = "How about you prove yourself? We’ve got a few recruits who could learn from observing a battle or two. In other words, I won’t let you through unless your performance in the colosseum impresses me. So? Do you have what it takes to move forward?";
+
+		polarisColosseumStart_Y1.text = "That’s what I like to hear. Guards! Let the preparations begin!";
+
+		polarisColosseumStart_N1.text = "Didn’t take you for a coward. I’ll be waiting in case you change your mind.";
+
+		polarisColosseumStart.primary.push_back(polarisColosseumStart_P1);
+		polarisColosseumStart.primary.push_back(polarisColosseumStart_P2);
+		polarisColosseumStart.primary.push_back(polarisColosseumStart_P3);
+		polarisColosseumStart.primary.push_back(polarisColosseumStart_P4);
+		polarisColosseumStart.primary.push_back(polarisColosseumStart_P5);
+		
+		polarisColosseumStart.yesBranch.push_back(polarisColosseumStart_Y1);
+		
+		polarisColosseumStart.noBranch.push_back(polarisColosseumStart_N1);
+
+	/*********** END POLARIS ***********/
+	
+	/*********** ASTRONOMER ***********/
+
+		DialogueSequence astronomerEndSeq = DialogueSequence();
+
+		DialogueStage& astronomerEnd = astronomerEndSeq.sequence[QUEST_STAGE::END];
+
+		DialogueLine astronomerEnd_P1, astronomerEnd_P2, astronomerEnd_P3;
+		astronomerEnd_P1.text = "Hi.";
+		astronomerEnd_P2.text = "...You want a flight enchantment for the skyship? I think I'll pass.";
+		astronomerEnd_P3.text = "Bye.";
+
+		astronomerEnd.primary.push_back(astronomerEnd_P1);
+		astronomerEnd.primary.push_back(astronomerEnd_P2);
+		astronomerEnd.primary.push_back(astronomerEnd_P3);
+
+		DialogueSequence astronomerEnchantSeq = DialogueSequence();
+
+		DialogueStage& astronomerEnchantStart = astronomerEnchantSeq.sequence[QUEST_STAGE::START];
+		DialogueLine astronomerEnchantStart_P1, astronomerEnchantStart_P2, astronomerEnchantStart_P3;
+
+		astronomerEnchantStart_P1.text = "...By orders of Captain Polaris? Fine. I’ll do it if you do something for me first.";
+		astronomerEnchantStart_P2.text = "Go collect some black talons for me. I need them for a new spell I’m trying to develop.";
+		astronomerEnchantStart_P3.text = "You’ll find them around these islands. Be prepared to get your hands dirty.";
+
+		astronomerEnchantStart.primary.push_back(astronomerEnchantStart_P1);
+		astronomerEnchantStart.primary.push_back(astronomerEnchantStart_P2);
+		astronomerEnchantStart.primary.push_back(astronomerEnchantStart_P3);
+		
+		DialogueStage& astronomerEnchantDuring = astronomerEnchantSeq.sequence[QUEST_STAGE::DURING];
+		DialogueLine astronomerEnchantDuring_P1, astronomerEnchantDuring_P2, astronomerEnchantDuring_P3;
+
+		astronomerEnchantDuring_P1.text = "Hurry up and fetch me those talons. That dagger’s not just for show, is it?";
+
+		astronomerEnchantDuring.primary.push_back(astronomerEnchantDuring_P1);
+
+		DialogueStage& astronomerEnchantEnd = astronomerEnchantSeq.sequence[QUEST_STAGE::END];
+		DialogueLine astronomerEnchantEnd_P1, astronomerEnchantEnd_P2;
+
+		astronomerEnchantEnd_P1.text = "Thanks. I’ll be done by the time you reach the landing.";
+		astronomerEnchantEnd_P2.text = "Run along, then.";
+
+		astronomerEnchantEnd.primary.push_back(astronomerEnchantEnd_P1);
+		astronomerEnchantEnd.primary.push_back(astronomerEnchantEnd_P2);
+
+
+	/*********** END ASTRONOMER ***********/
 
 	/*********** BRIDGE ***********/
 		// DEFINE DIALOGUE LINES
@@ -3191,10 +3426,7 @@ private:
 		bridgeRightDuring.primary.push_back(bridgeRightDuring_P1);
 
 		/****************************/
-
-
 	/*********** END BRIDGE ***********/
-		
 		// ADD IT TO THE COMPLEX SEQUENCES
 		complexSequences = {
 			{ SPEAKER_ID::VENUS,
