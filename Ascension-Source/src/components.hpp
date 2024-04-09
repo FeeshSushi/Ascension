@@ -2451,9 +2451,27 @@ private:
 		scaleForResearcher.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK);
 		scaleForResearcher.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK_2);
 		scaleForResearcher.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK_3);
+		noScaleLeo.childQuests.push_back((int)QUEST_INDEX::GET_BROOCH);
 		scaleForResearcher.name = "The Researcher's Prize";
 		scaleForResearcher.description = "Find a starwyrm scale in the sewers and bring it back to Leo for his research.";
 		scaleForResearcher.visible = true;
+	}
+
+	void initNoScaleLeo() {
+		noScaleLeo = Quest();
+
+		noScaleLeo.stage = QUEST_STAGE::END;
+
+		noScaleLeo.rewards = {
+			{ITEM_CONDITION_ID::RING, 1}
+		};
+		noScaleLeo.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK);
+		noScaleLeo.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK_2);
+		noScaleLeo.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK_3);
+		noScaleLeo.childQuests.push_back((int)QUEST_INDEX::GET_BROOCH);
+		noScaleLeo.name = "The Researcher's Prize";
+		noScaleLeo.description = "Visit Leo in the town and inform him of the bad news.";
+		noScaleLeo.visible = true;
 	}
 
 	void initScaleToOrion() {
@@ -2461,6 +2479,7 @@ private:
 		scaleToOrion.requirements = {
 			{ITEM_CONDITION_ID::SCALE, 1}
 		};
+		scaleToOrion.childQuests.push_back((int) QUEST_INDEX::NO_SCALE_LEO);
 		scaleToOrion.questsToClose.push_back(QUEST_INDEX::SCALE_FOR_LEO);
 		scaleToOrion.name = "For Me?";
 		scaleToOrion.description = "Find something shiny and glimmery as a gift for Orion's daughter.";
@@ -2479,6 +2498,15 @@ private:
 		giveGadget.visible = true;
 	}
 
+	void initGetBrooch() {
+		getBrooch = Quest();
+		getBrooch.childQuests.push_back((int)QUEST_INDEX::GO_TO_SKYLANDS);
+		getBrooch.childQuests.push_back((int)QUEST_INDEX::TRAVERSE_GREENWAY);
+		getBrooch.name = "Unexpected Package";
+		getBrooch.description = "Check your mail in an inn.";
+		getBrooch.visible = true;
+	}
+
 	void init() {
 		initTutorials();
 		initGatherFruits();
@@ -2489,6 +2517,7 @@ private:
 		initStealMoney();
 		initScaleForResearcher();
 		initScaleToOrion();
+		initNoScaleLeo();
 		initGiveGadget();
 	}
 public:
@@ -2932,14 +2961,12 @@ private:
 
 		DialogueStage& leoScaleEnd = leoScaleSeq.sequence[QUEST_STAGE::END];
 
-		DialogueLine leoScaleEnd_P1, leoScaleEnd_P2, leoScaleEnd_P3, leoScaleEnd_P4, leoScaleEnd_P5, leoScaleEnd_P6;
+		DialogueLine leoScaleEnd_P1, leoScaleEnd_P2, leoScaleEnd_P3, leoScaleEnd_P4, leoScaleEnd_P5;
 		leoScaleEnd_P1.text = "Oh, you've returned! Would it be bad if I said I didn't expect you to?";
 		leoScaleEnd_P2.text = "Well, no matter. You're here now, and with that scale intact too.";
 		leoScaleEnd_P3.text = "Here, take these.";
 		leoScaleEnd_P4.text = "I fixed up something fun with that trinket you gave me earlier.";
 		leoScaleEnd_P5.text = "As thanks.";
-		leoScaleEnd_P6.text = "(TEMP TUTORIAL) Press [X] to levitate a rock. Press [X] again to solidify, or [Z] to throw it.";
-		leoScaleEnd_P6.line_speaker = LINE_SPEAKER::WORLD;
 		// TODO: add the no scale dialogue (check that the player has given the scale away)
 
 		leoScaleEnd.primary.push_back(leoScaleEnd_P1);
@@ -2947,7 +2974,24 @@ private:
 		leoScaleEnd.primary.push_back(leoScaleEnd_P3);
 		leoScaleEnd.primary.push_back(leoScaleEnd_P4);
 		leoScaleEnd.primary.push_back(leoScaleEnd_P5);
-		leoScaleEnd.primary.push_back(leoScaleEnd_P6);
+
+		/****************************/
+
+		DialogueSequence noScaleSeq = DialogueSequence();
+
+		DialogueStage& noScaleEnd = noScaleSeq.sequence[QUEST_STAGE::END];
+
+		DialogueLine noScaleEnd_P1, noScaleEnd_P2, noScaleEnd_P3, noScaleEnd_P4;
+		noScaleEnd_P1.text = "No luck? I see… a valiant effort nonetheless.";
+		noScaleEnd_P2.text = "I’ll just have to try again myself.";
+		noScaleEnd_P3.text = "By the by, I put that ring you gave me earlier to good use. I don’t really need this myself, so I’ll be giving it to you.";
+		noScaleEnd_P4.text = "Goodbye then.";
+		// TODO: add the no scale dialogue (check that the player has given the scale away)
+
+		noScaleEnd.primary.push_back(noScaleEnd_P1);
+		noScaleEnd.primary.push_back(noScaleEnd_P2);
+		noScaleEnd.primary.push_back(noScaleEnd_P3);
+		noScaleEnd.primary.push_back(noScaleEnd_P4);
 
 		/****************************/
 	/*********** END LEO ***********/
@@ -3165,6 +3209,7 @@ private:
 				{ //map
 					{ QUEST_INDEX::GIVE_GADGET, gadgetSeqLeo },
 					{ QUEST_INDEX::SCALE_FOR_LEO, leoScaleSeq },
+					{ QUEST_INDEX::NO_SCALE_LEO, noScaleSeq },
 				},
 			},
 			{ SPEAKER_ID::ORION,
