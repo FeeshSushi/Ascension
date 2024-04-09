@@ -417,6 +417,7 @@ struct Projectile {
 enum class BUTTON_FUNCTION {
 	RESUME_GAME = 0,
 	QUIT_GAME = RESUME_GAME + 1,
+	START_GAME = QUIT_GAME + 1,
 };
 
 struct Button  {
@@ -938,7 +939,9 @@ enum class TEXTURE_ASSET_ID {
 
 	EVIL_BIRD_EGG = EVIL_BIRD_FLY_12 + 1,
 
-	TEXTURE_COUNT = EVIL_BIRD_EGG + 1
+	ASCENSION_TITLE = EVIL_BIRD_EGG + 1,
+
+	TEXTURE_COUNT = ASCENSION_TITLE + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 

@@ -584,7 +584,7 @@ void PhysicsSystem::step(float elapsed_ms)
 
 	// template pause system
 	GameManager& gm = registry.gameManagers.components[0];
-	if (gm.state == GAME_STATE::PAUSE)
+	if (gm.state == GAME_STATE::PAUSE || gm.state == GAME_STATE::MENU)
 		return;
 
 	elapsed_ms = min(elapsed_ms, 16.6666667f);

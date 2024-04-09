@@ -17,10 +17,6 @@
 // Container for all our entities and game logic. Individual rendering / update is
 // deferred to the relative update() methods
 
-// buttons
-//extern Entity resume_game;
-//extern Entity quit_game;
-//extern Entity start_game;
 
 class WorldSystem
 {

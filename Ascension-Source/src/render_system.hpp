@@ -197,7 +197,9 @@ class RenderSystem {
 			evil_bird_fly_textures_path("Evil_Bird_11.png"),
 			evil_bird_fly_textures_path("Evil_Bird_12.png"),
 
-			textures_path("egg.png")
+			textures_path("egg.png"),
+
+			textures_path("ascension_title.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -254,6 +256,8 @@ public:
 
 	void drawMap();
 	void drawQuests();
+
+	void drawTitle();
 
 	double clockToMilliseconds(clock_t ticks);
 
