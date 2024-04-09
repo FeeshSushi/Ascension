@@ -1767,6 +1767,24 @@ private:
 		plaza.doors.push_back(toTown);
 		plaza.doors.push_back(toAristocrat);
 
+		NPCData monument = defineInspectable(
+			SPEAKER_ID::STARSEEKER_MONUMENT,
+			"",
+			{ 1320., 600. },
+			{ 200., 400. },
+			TEXTURE_ASSET_ID::STATUE
+		);
+		monument.interactText = "";
+		NPCData monumentInspectable = defineInspectable(
+			SPEAKER_ID::STARSEEKER_MONUMENT,
+			"",
+			{ 1320., 727. },
+			{ 300., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		plaza.npcs.push_back(monument);
+		plaza.npcs.push_back(monumentInspectable);
+
 		plaza.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 		plaza.second_background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 	}
@@ -3594,6 +3612,10 @@ private:
 			{
 				SPEAKER_ID::MAIL, 
 				{ "No new mail." }
+			},
+			{
+				SPEAKER_ID::STARSEEKER_MONUMENT, 
+				{ "In honour of the Starseekers, who brought us sanctuary and led us to prosperity in our time of need." }
 			},
 		};
 	}
