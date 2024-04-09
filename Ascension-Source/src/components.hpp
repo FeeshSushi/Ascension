@@ -1963,6 +1963,16 @@ private:
 		aristocrat_house.doors.push_back(toAristocratUpperWindow);
 		aristocrat_house.doors.push_back(toGreenway);
 
+		NPCData tutRock = defineNPC(
+			SPEAKER_ID::TUTORIAL_ROCK,
+			"",
+			{ 688, 2933. },
+			{ 64., 64. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		tutRock.interactText = "";
+		aristocrat_house.npcs.push_back(tutRock);
+
 		aristocrat_house.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 		aristocrat_house.second_background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 	}

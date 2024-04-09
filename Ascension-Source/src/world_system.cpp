@@ -2165,7 +2165,7 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 	(vec2)mouse_position; // dummy to avoid compiler warning
 	float mouse_x = mouse_position.x;
 	float mouse_y = mouse_position.y;
-	std::cout << "mouse position: " << mouse_x << ", " << mouse_y << std::endl;
+	// std::cout << "mouse position: " << mouse_x << ", " << mouse_y << std::endl;
 
 	//std::cout << "fb to window width ratio: " << frame_buffer_to_window_width_ratio << ", fb to window height ratio" << frame_buffer_to_window_height_ratio << std::endl;
 
