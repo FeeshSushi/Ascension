@@ -1822,6 +1822,13 @@ private:
 			TEXTURE_ASSET_ID::BG_SEWERS,
 			0.0f
 		);
+		Background background = defineBackground(
+			vec2(3392. - 64. - 640, 512. - 26. - 360),
+			vec2(6784. - 64. + 1280, 1024. - 8. + 720),
+			TEXTURE_ASSET_ID::BG_SEWERS_1,
+			1.0f
+		);
+		sewers.backgrounds.push_back(background);
 		sewers.backgrounds.push_back(foreground);
 
 		// define transitions
