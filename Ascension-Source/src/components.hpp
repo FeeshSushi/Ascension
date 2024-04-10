@@ -991,7 +991,9 @@ enum class TEXTURE_ASSET_ID {
 
 	INN_KEEPER = ASCENSION_TITLE + 1,
 
-	TEXTURE_COUNT = INN_KEEPER + 1
+	BG_PRIMARY_BACK_BLANK = INN_KEEPER + 1,
+
+	TEXTURE_COUNT = BG_PRIMARY_BACK_BLANK + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -1875,6 +1877,13 @@ private:
 		aristocrat.levelFile = "aristocrat.txt";
 		aristocrat.mapPos = { 4083., 9070. };
 
+		Background farBack = defineBackground(
+			vec2(960., 1504.),
+			vec2(4050., 1080.),
+			TEXTURE_ASSET_ID::BG_PRIMARY_BACK_BLANK,
+			0.98f
+		);
+		aristocrat.backgrounds.push_back(farBack);
 		Background foreground = defineBackground(
 			vec2(960., 1504.),
 			vec2(3264, 3792),
@@ -1969,7 +1978,7 @@ private:
 			{ 128., 128. },
 			{ 1126., 501. },
 			LEVEL_INDEX::ARISTOCRAT,
-			"",
+			"Escape",
 			true
 		);
 		toAristocratUpperWindow.visible = false;
@@ -2003,7 +2012,7 @@ private:
 			{ 64., 64. },
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
-		window.interactText = "[V] Escape";
+		window.interactText = "";
 		tutRock.interactText = "";
 		aristocrat_house.npcs.push_back(tutRock);
 		aristocrat_house.npcs.push_back(window);
@@ -2021,6 +2030,13 @@ private:
 		greenway.levelFile = "greenway.txt";
 		greenway.mapPos = { 7525., 4820. };
 
+		Background farBack = defineBackground(
+			vec2(1984., 1152.),
+			vec2(4050., 1080.),
+			TEXTURE_ASSET_ID::BG_PRIMARY_BACK_BLANK,
+			0.98f
+		);
+		greenway.backgrounds.push_back(farBack);
 		Background foreground = defineBackground(
 			vec2(1984., 1152.),
 			vec2(5312, 3088),
