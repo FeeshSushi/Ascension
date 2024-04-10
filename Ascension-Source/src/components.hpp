@@ -432,12 +432,14 @@ struct Button  {
 	bool is_mouse_over = false;
 	vec2 position;
 	vec2 scale;
+	std::string label;
 	TEXTURE_ASSET_ID texture;
 	BUTTON_FUNCTION function;
 
-	Button(vec2 position, vec2 scale, TEXTURE_ASSET_ID texture, BUTTON_FUNCTION function) {
+	Button(vec2 position, vec2 scale, std::string label, TEXTURE_ASSET_ID texture, BUTTON_FUNCTION function) {
 		this->texture = texture;
 		this->position = position;
+		this->label = label;
 		this->scale = scale;
 		this->function = function;
 	}
@@ -997,7 +999,9 @@ enum class TEXTURE_ASSET_ID {
 	BUSH = VASE + 1,
 	COIN = BUSH + 1,
 
-	TEXTURE_COUNT = COIN + 1
+	BUTTON_OVERLAY = COIN + 1,
+
+	TEXTURE_COUNT = BUTTON_OVERLAY + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 

@@ -1132,9 +1132,9 @@ void WorldSystem::init_game() {
 	// registry.levelElements.emplace(quit_game);
 	// registry.levelElements.emplace(start_game);
 
-	registry.buttons.insert(resume_game, Button({ registry.cameras.components[0].dims.x / 2.f - 300, registry.cameras.components[0].dims.y/2.f }, {200, 100}, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::RESUME_GAME));
-	registry.buttons.insert(quit_game, Button({ registry.cameras.components[0].dims.x / 2.f + 100, registry.cameras.components[0].dims.y / 2.f }, { 200, 100 }, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::QUIT_GAME));
-	registry.buttons.insert(start_game, Button({ registry.cameras.components[0].dims.x / 2.f - 400, registry.cameras.components[0].dims.y / 2.f - 300 }, { 200, 100 }, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::START_GAME));
+	registry.buttons.insert(resume_game, Button({ registry.cameras.components[0].dims.x / 2.f - 300, registry.cameras.components[0].dims.y/2.f }, {200, 100}, "Resume", TEXTURE_ASSET_ID::NOSPRITE, BUTTON_FUNCTION::RESUME_GAME));
+	registry.buttons.insert(quit_game, Button({ registry.cameras.components[0].dims.x / 2.f + 100, registry.cameras.components[0].dims.y / 2.f }, { 200, 100 }, "Quit", TEXTURE_ASSET_ID::NOSPRITE, BUTTON_FUNCTION::QUIT_GAME));
+	registry.buttons.insert(start_game, Button({ registry.cameras.components[0].dims.x / 2.f - 400, registry.cameras.components[0].dims.y / 2.f - 300 }, { 200, 100 }, "Start", TEXTURE_ASSET_ID::NOSPRITE, BUTTON_FUNCTION::START_GAME));
 
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).health = 5;

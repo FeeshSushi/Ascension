@@ -210,6 +210,8 @@ class RenderSystem {
 			textures_path("vase.png"),
 			textures_path("bush.png"),
 			textures_path("coins.png"),
+
+			textures_path("btn_overlay.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -258,6 +260,8 @@ public:
 	bool initScreenSpace();
 
 	void updateScreenSpace();
+
+	void renderButton(Button button);
 
 	void renderText(const std::string& text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans);
 	void drawSpriteToScreen(const TEXTURE_ASSET_ID texture, vec2 position, vec2 scale, const glm::mat4& trans);
