@@ -270,7 +270,7 @@ struct Interactable {
 	bool disappears = true;
 	bool changes = false;
 	INTERACTABLE_TYPE_ID type;
-	std::string interactText = "E to interact";
+	std::string interactText = "[V] to interact";
 };
 
 enum class ITEM_CONDITION_ID {
@@ -993,7 +993,10 @@ enum class TEXTURE_ASSET_ID {
 
 	BG_PRIMARY_BACK_BLANK = INN_KEEPER + 1,
 
-	TEXTURE_COUNT = BG_PRIMARY_BACK_BLANK + 1
+	VASE = BG_PRIMARY_BACK_BLANK + 1,
+	BUSH = VASE + 1,
+
+	TEXTURE_COUNT = BUSH + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
