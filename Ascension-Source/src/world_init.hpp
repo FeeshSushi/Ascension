@@ -34,7 +34,7 @@ Entity createHidingSpot(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID asset
 Entity createItem(RenderSystem* renderer, vec2 pos, bool disappears, bool changes);
 Entity createSpecificItem(RenderSystem* renderer, vec2 pos, vec2 scale, bool disappears, bool changes, TEXTURE_ASSET_ID sprite, ITEM_CONDITION_ID id);
 Entity createDoor(RenderSystem* renderer, vec2 createPosition, vec2 targetPlayerPosition, vec2 scale, Level targetLevel, 
-	LEVEL_INDEX targetLevelIndex, bool needsInteract, std::vector<QUEST_INDEX> requirements, std::string doorText);
+	LEVEL_INDEX targetLevelIndex, bool needsInteract, bool visible, std::vector<QUEST_INDEX> requirements, std::string doorText);
 Entity createRespawnTether(vec2 pos);
 // Entity renderDoor(Entity entity);
 

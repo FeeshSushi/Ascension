@@ -770,6 +770,7 @@ struct TransitionData {
 	vec2 createPosition;
 	vec2 scale;
 	bool needsInteract;
+	bool visible = true;
 	std::string doorText;
 	std::vector<QUEST_INDEX> requirements;
 };
@@ -1598,6 +1599,7 @@ private:
 			"Climb down to forest",
 			true
 		);
+		toForest_1.visible = false;
 		TransitionData toForest_2 = defineTransition(
 			{ 6912., 832. },
 			{ 64., 128. },
@@ -1606,6 +1608,7 @@ private:
 			"Climb down to forest",
 			true
 		);
+		toForest_2.visible = false;
 
 		canopy.doors.push_back(toForest_1);
 		canopy.doors.push_back(toForest_2);
@@ -1898,6 +1901,7 @@ private:
 			"Enter",
 			true
 		);
+		toAristocratInt.visible = false;
 		TransitionData toAristocratLowerWindow = defineTransition(
 			{ 1762., 1536. },
 			{ 128., 128. },
@@ -1906,6 +1910,7 @@ private:
 			"Climb in through window",
 			true
 		);
+		toAristocratLowerWindow.visible = false;
 		TransitionData toAristocratUpperWindow = defineTransition(
 			{ 1126., 512. },
 			{ 128., 128. },
@@ -1914,6 +1919,7 @@ private:
 			"Climb in through window",
 			true
 		);
+		toAristocratUpperWindow.visible = false;
 		toAristocratUpperWindow.requirements.push_back(QUEST_INDEX::UNLOCK_WINDOW);
 		// toAristocratUpperWindow.requirements = //
 		aristocrat.doors.push_back(toPlaza);
@@ -1957,14 +1963,16 @@ private:
 			"Climb out through window",
 			true
 		);
+		toAristocratLowerWindow.visible = false;
 		TransitionData toAristocratUpperWindow = defineTransition(
 			{ 160., 448. },
 			{ 128., 128. },
 			{ 1126., 501. },
 			LEVEL_INDEX::ARISTOCRAT,
-			"Climb out through window",
+			"",
 			true
 		);
+		toAristocratUpperWindow.visible = false;
 		// toAristocratUpperWindow.requirements = //
 		TransitionData toGreenway = defineTransition(
 			{ 1688., 64. },
@@ -1995,7 +2003,7 @@ private:
 			{ 64., 64. },
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
-		window.interactText = "[V] Unlock";
+		window.interactText = "[V] Escape";
 		tutRock.interactText = "";
 		aristocrat_house.npcs.push_back(tutRock);
 		aristocrat_house.npcs.push_back(window);
