@@ -2570,7 +2570,7 @@ private:
 		};
 		stealMoney.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_INN);
 		stealMoney.name = "Tipping the Scales";
-		stealMoney.description = "Find a way to get or steal 50 scales to buy medicine.";
+		stealMoney.description = "Find a way to get or steal 50 scales to buy medicine."; // remove the part about stealing later on once we add the thief npc
 		stealMoney.visible = true;
 	}
 
@@ -2588,7 +2588,7 @@ private:
 		scaleForResearcher.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK_3);
 		noScaleLeo.childQuests.push_back((int)QUEST_INDEX::GET_BROOCH);
 		scaleForResearcher.name = "The Researcher's Prize";
-		scaleForResearcher.description = "Find a starwyrm scale in the sewers and bring it back to Leo for his research.";
+		scaleForResearcher.description = "Find the glittering blue scale in the sewers and bring it back to Leo for his research.";
 		scaleForResearcher.visible = true;
 	}
 
@@ -2617,7 +2617,7 @@ private:
 		scaleToOrion.childQuests.push_back((int) QUEST_INDEX::NO_SCALE_LEO);
 		scaleToOrion.questsToClose.push_back(QUEST_INDEX::SCALE_FOR_LEO);
 		scaleToOrion.name = "For Me?";
-		scaleToOrion.description = "Find something shiny and glimmery as a gift for Orion's daughter.";
+		scaleToOrion.description = "Find something shiny as a gift for Orion's daughter.";
 		scaleToOrion.visible = true;
 
 	}
@@ -2641,7 +2641,7 @@ private:
 		getBrooch.childQuests.push_back((int)QUEST_INDEX::GO_TO_SKYLANDS);
 		getBrooch.childQuests.push_back((int)QUEST_INDEX::TRAVERSE_GREENWAY);
 		getBrooch.name = "Unexpected Package";
-		getBrooch.description = "Check your mail in an inn.";
+		getBrooch.description = "Check your mail at an inn.";
 		getBrooch.visible = true;
 	}
 
@@ -2650,7 +2650,7 @@ private:
 		goSkylands = Quest();
 		goSkylands.childQuests.push_back((int) QUEST_INDEX::COLOSSEUM);
 		goSkylands.name = "Ascend";
-		goSkylands.description = "Orion is urging you to seek an audience with the king. You don’t know what for, but it seems important. Make your way upwards to the skylands.";
+		goSkylands.description = "Orion is urging you to seek an audience with the king. You don't know what for, but it seems important. Make your way upwards to the skylands.";
 		goSkylands.visible = true;
 	}
 
@@ -2665,7 +2665,7 @@ private:
 		colosseum = Quest();
 		colosseum.name = "Metal on Mettle";
 		colosseum.childQuests.push_back((int)QUEST_INDEX::ASTRONOMER_END);
-		colosseum.description = "The starseeker captain doesn’t think very highly of you and refuses to let you proceed to the castle. Defeat the enemies in the colosseum to change her mind.";
+		colosseum.description = "The Starseeker captain doesn't think very highly of you and refuses to let you proceed to the castle. Defeat the enemies in the Colosseum to change her mind.";
 		colosseum.visible = true;
 	}
 
@@ -2681,7 +2681,7 @@ private:
 			{ITEM_CONDITION_ID::TALONS, 7}
 		};
 		astronomer_enchant.name = "Wings and Talons";
-		astronomer_enchant.description = "Collect 7 talons for the astronomer to reenchant the skyship.";
+		astronomer_enchant.description = "Collect 7 talons for the astronomer to re-enchant the skyship.";
 		astronomer_enchant.visible = true;
 	}
 
@@ -2928,24 +2928,29 @@ private:
 		DialogueStage& mailGadgetStart = mailGadgetSeq.sequence[QUEST_STAGE::START];
 		mailGadgetStart.autoTrigger = true;
 
-		DialogueLine mailGadgetStart_P1, mailGadgetStart_P2, mailGadgetStart_P3, mailGadgetStart_P4, mailGadgetStart_P5;
-		mailGadgetStart_P1.text = "(Hmm, looks like I got a letter.)";
+		DialogueLine mailGadgetStart_P1, mailGadgetStart_P2, mailGadgetStart_P3, mailGadgetStart_P4, mailGadgetStart_P5, mailGadgetStart_P6, mailGadgetStart_P7;
+		mailGadgetStart_P1.text = "(Hmm, looks like I received a letter.)";
 		mailGadgetStart_P1.line_speaker = LINE_SPEAKER::PLAYER;
 		mailGadgetStart_P2.text = "You open the letter and a ring falls out.";
 		mailGadgetStart_P2.line_speaker = LINE_SPEAKER::WORLD;
-		mailGadgetStart_P3.text = "'To my dearest,'";
+		mailGadgetStart_P3.text = "'I didn't think we'd run out of medicine so soon. Thank you'";
 		mailGadgetStart_P3.line_speaker = LINE_SPEAKER::WORLD;
-		mailGadgetStart_P4.text = "'I've found an old ring of yours while tidying the cabinets at home. Perhaps you could find someone in Town to fix it up for you?'";
+		mailGadgetStart_P4.text = "'Take a look at this, I found this ring while rummaging through the cabinets. I believe it used to be yours, so I wanted to return it to you.'";
 		mailGadgetStart_P4.line_speaker = LINE_SPEAKER::WORLD;
-		mailGadgetStart_P5.text = "'Love, Venus'";
+		mailGadgetStart_P5.text = "'It doesn't seem to be in the best shape, but maybe you'll be able to find someone in town who knows how to fix it.'";
 		mailGadgetStart_P5.line_speaker = LINE_SPEAKER::WORLD;
-		// selene: "(...I have nothing better to do. Might as well head into town)"
+		mailGadgetStart_P6.text = "'I'll be waiting at home as usual, but please don't feel pressured to hurry back.'";
+		mailGadgetStart_P6.line_speaker = LINE_SPEAKER::WORLD;
+		mailGadgetStart_P7.text = "'- Venus'";
+		mailGadgetStart_P7.line_speaker = LINE_SPEAKER::WORLD;
 
 		mailGadgetStart.primary.push_back(mailGadgetStart_P1);
 		mailGadgetStart.primary.push_back(mailGadgetStart_P2);
 		mailGadgetStart.primary.push_back(mailGadgetStart_P3);
 		mailGadgetStart.primary.push_back(mailGadgetStart_P4);
 		mailGadgetStart.primary.push_back(mailGadgetStart_P5);
+		mailGadgetStart.primary.push_back(mailGadgetStart_P6);
+		mailGadgetStart.primary.push_back(mailGadgetStart_P6);
 	/*********** END OF MAILBOX ***********/
 
 	/*********** VENUS ***********/
@@ -2958,7 +2963,7 @@ private:
 		berriesStart.autoTrigger = true;
 
 		DialogueLine berriesStart_P1, berriesStart_World, berriesStart_P2, berriesStart_P3;
-		berriesStart_P1.text = "Rise and shine. I�ve prepared bread and fruit on the table, if you�d like to join me for breakfast.";
+		berriesStart_P1.text = "Rise and shine. I've prepared bread and fruit on the table, if you'd like to join me for breakfast.";
 		// world dialogue after inspecting table: "You grab an apple and a loaf of bread off the table and start eating."
 		berriesStart_World.text = "(You grab an apple and a loaf of bread off the table and start eating.)";
 		berriesStart_World.line_speaker = LINE_SPEAKER::WORLD;
@@ -3001,7 +3006,7 @@ private:
 		broochStart_P1.text = "Oh, before you leave!";
 		broochStart_P2.text = "My brooch, I left it by the window for a moment, and a bird flew away with it.";
 		broochStart_P3.text = "It's a bit hefty for a bird of that size, so I can't imagine it got very far. Please let me know if you see it out there.";
-		broochStart_P4.text = "Here�s a map so you don�t get lost wandering around in the forest.";
+		broochStart_P4.text = "Here's a map so you don't get lost wandering around in the forest.";
 		broochStart_P5.text = "Press [M] to pull up a world map.";
 		broochStart_P5.line_speaker = LINE_SPEAKER::WORLD;
 
@@ -3016,7 +3021,7 @@ private:
 		DialogueStage& broochDuring = broochSeq.sequence[QUEST_STAGE::DURING];
 		
 		DialogueLine broochDuring_P1;
-		broochDuring_P1.text = "I hope it�s still nearby... Hm? Oh, I mean my brooch.";
+		broochDuring_P1.text = "I hope it's still nearby... Hm? Oh, I mean my brooch.";
 
 		broochDuring.primary.push_back(broochDuring_P1);
 
@@ -3045,7 +3050,7 @@ private:
 
 		DialogueLine medicineStart_P1;
 		medicineStart_P1.line_speaker = LINE_SPEAKER::PLAYER;
-		medicineStart_P1.text = "(Her condition seems to be worsening again. I'll have to go into Town and buy more medicine)";
+		medicineStart_P1.text = "(Her condition seems to be worsening again. I'll have to go into town and buy more medicine)";
 
 		medicineStart.primary.push_back(medicineStart_P1);
 
@@ -3080,9 +3085,8 @@ private:
 		gadgetStart.autoTrigger = true;
 
 		DialogueLine gadgetStart_P1, gadgetStart_P2;
-		gadgetStart_P1.text = "Look, I found this strange contraption while rummaging through the cabinets.";
-		gadgetStart_P2.text = "It looks interesting, but it has me stumped. Maybe you could find some use for it?";
-		// selene: "(...I have nothing better to do. Might as well head into town)"
+		gadgetStart_P1.text = "Take a look at this, I found this ring while rummaging through the cabinets. I believe it used to be yours, so I wanted to give it to you.";
+		gadgetStart_P2.text = "It doesn't seem to be in the best shape, but maybe you'll be able to find someone in town who knows how to fix it.";
 
 		gadgetStart.primary.push_back(gadgetStart_P1);
 		gadgetStart.primary.push_back(gadgetStart_P2);
@@ -3113,7 +3117,7 @@ private:
 
 		DialogueLine gadgetEndLeo_P1, gadgetEndLeo_P2, gadgetEndLeo_P3, gadgetEndLeo_P4, gadgetEndLeo_P5;
 		gadgetEndLeo_P1.text = "What's that you have with you?";
-		gadgetEndLeo_P2.text = "It looks like I might be able to use it on my newest invention. Would you let me have it?";
+		gadgetEndLeo_P2.text = "..I see. Yes, I do think I could fix it up for you. Would you let me have it?";
 		gadgetEndLeo_P3.text = "Name's Leo, by the way.";
 		gadgetEndLeo_P4.text = "I like interesting things.";
 		gadgetEndLeo_P5.text = "And also making interesting things.";
@@ -3136,7 +3140,7 @@ private:
 		DialogueLine leoScaleStart_P1, leoScaleStart_P2, leoScaleStart_P3, leoScaleStart_P4, leoScaleStart_P5, leoScaleStart_P6, leoScaleStart_P7, leoScaleStart_P8, leoScaleStart_P9;
 		leoScaleStart_P1.text = "Say, if you're not busy.";
 		leoScaleStart_P2.text = "Hear me out ?";
-		leoScaleStart_P3.text = "I was studying this, this glittering blue scale I found the other day.";
+		leoScaleStart_P3.text = "Your ring, it reminds me of this, this glittering blue scale I found the other day.";
 		leoScaleStart_P4.text = "But I dropped it.";
 		leoScaleStart_P5.text = "Down the drain.";
 		leoScaleStart_P6.text = "When I went to clean it.";
@@ -3158,26 +3162,29 @@ private:
 
 		DialogueStage& leoScaleDuring = leoScaleSeq.sequence[QUEST_STAGE::DURING];
 
-		DialogueLine leoScaleDuring_P1, leoScaleDuring_P2, leoScaleDuring_P3;
+		DialogueLine leoScaleDuring_P1, leoScaleDuring_P2, leoScaleDuring_P3, leoScaleDuring_P4;
 		leoScaleDuring_P1.text = "You find anything yet?";
 		leoScaleDuring_P2.text = "I know it might be a lost cause.";
 		leoScaleDuring_P3.text = "I liked that scale though.";
-		// selene, upon picking up the scale: (looks like I won�t be able to get out of here the same way I came in.)
+		leoScaleDuring_P4.text = "Seemed to have some strange properties.";
+		// selene, upon picking up the scale: (looks like I won't be able to get out of here the same way I came in.)
 
 		leoScaleDuring.primary.push_back(leoScaleDuring_P1);
 		leoScaleDuring.primary.push_back(leoScaleDuring_P2);
 		leoScaleDuring.primary.push_back(leoScaleDuring_P3);
+		leoScaleDuring.primary.push_back(leoScaleDuring_P4);
 
 		/****************************/
 
 		DialogueStage& leoScaleEnd = leoScaleSeq.sequence[QUEST_STAGE::END];
 
-		DialogueLine leoScaleEnd_P1, leoScaleEnd_P2, leoScaleEnd_P3, leoScaleEnd_P4, leoScaleEnd_P5;
+		DialogueLine leoScaleEnd_P1, leoScaleEnd_P2, leoScaleEnd_P3, leoScaleEnd_P4, leoScaleEnd_P5, leoScaleEnd_P6;
 		leoScaleEnd_P1.text = "Oh, you've returned! Would it be bad if I said I didn't expect you to?";
 		leoScaleEnd_P2.text = "Well, no matter. You're here now, and with that scale intact too.";
-		leoScaleEnd_P3.text = "Here, take these.";
-		leoScaleEnd_P4.text = "I fixed up something fun with that trinket you gave me earlier.";
-		leoScaleEnd_P5.text = "As thanks.";
+		leoScaleEnd_P3.text = "Here, take this.";
+		leoScaleEnd_P4.text = "I've fixed that ring you gave me.";
+		leoScaleEnd_P5.text = "And made it extra fun.";
+		leoScaleEnd_P6.text = "As thanks.";
 		// TODO: add the no scale dialogue (check that the player has given the scale away)
 
 		leoScaleEnd.primary.push_back(leoScaleEnd_P1);
@@ -3185,6 +3192,7 @@ private:
 		leoScaleEnd.primary.push_back(leoScaleEnd_P3);
 		leoScaleEnd.primary.push_back(leoScaleEnd_P4);
 		leoScaleEnd.primary.push_back(leoScaleEnd_P5);
+		leoScaleEnd.primary.push_back(leoScaleEnd_P6);
 
 		/****************************/
 
@@ -3192,17 +3200,22 @@ private:
 
 		DialogueStage& noScaleEnd = noScaleSeq.sequence[QUEST_STAGE::END];
 
-		DialogueLine noScaleEnd_P1, noScaleEnd_P2, noScaleEnd_P3, noScaleEnd_P4;
+		DialogueLine noScaleEnd_P1, noScaleEnd_P2, noScaleEnd_P3, noScaleEnd_P4, noScaleEnd_P5, noScaleEnd_P6, noScaleEnd_P7;
 		noScaleEnd_P1.text = "No luck? I see… a valiant effort nonetheless.";
-		noScaleEnd_P2.text = "I’ll just have to try again myself.";
-		noScaleEnd_P3.text = "By the by, I put that ring you gave me earlier to good use. I don’t really need this myself, so I’ll be giving it to you.";
-		noScaleEnd_P4.text = "Goodbye then.";
-		// TODO: add the no scale dialogue (check that the player has given the scale away)
+		noScaleEnd_P2.text = "I'll just have to try again myself.";
+		noScaleEnd_P3.text = "Oh, right.";
+		noScaleEnd_P4.text = "I've fixed your ring.";
+		noScaleEnd_P5.text = "Tinkered with it a little bit too.";
+		noScaleEnd_P6.text = "Here, take it.";
+		noScaleEnd_P7.text = "Goodbye then.";
 
 		noScaleEnd.primary.push_back(noScaleEnd_P1);
 		noScaleEnd.primary.push_back(noScaleEnd_P2);
 		noScaleEnd.primary.push_back(noScaleEnd_P3);
 		noScaleEnd.primary.push_back(noScaleEnd_P4);
+		noScaleEnd.primary.push_back(noScaleEnd_P5);
+		noScaleEnd.primary.push_back(noScaleEnd_P6);
+		noScaleEnd.primary.push_back(noScaleEnd_P7);
 
 		/****************************/
 	/*********** END LEO ***********/
@@ -3215,17 +3228,20 @@ private:
 
 		DialogueStage& coinsEndOrion = coinsOrion.sequence[QUEST_STAGE::END];
 
-		DialogueLine coinsEndOrion_P1, coinsEndOrion_P2, coinsEndOrion_P3, coinsEndOrion_P4;
+		DialogueLine coinsEndOrion_P1, coinsEndOrion_P2, coinsEndOrion_P3, coinsEndOrion_P4, coinsEndOrion_P5;
 		coinsEndOrion_P1.text = "Hey, don't believe I've seen your face 'round here before.";
 		coinsEndOrion_P2.text = "Well, I guess I don't come down here that often.";
-		coinsEndOrion_P3.text = "I'm Orion, a starseeker from up above. What might you be up to today?";
+		coinsEndOrion_P3.text = "I'm Orion, a Starseeker from Above. What might you be up to today?";
 		coinsEndOrion_P4.text = "...Medicine, is it? I'm afraid I don't have any on hand, but I can offer you a few scales.";
-		// world dialogue: "Orion hands you 10 scales."
+		coinsEndOrion_P5.text = "Orion hands you 10 scales.";
+		coinsEndOrion_P5.line_speaker = LINE_SPEAKER::WORLD;
+
 
 		coinsEndOrion.primary.push_back(coinsEndOrion_P1);
 		coinsEndOrion.primary.push_back(coinsEndOrion_P2);
 		coinsEndOrion.primary.push_back(coinsEndOrion_P3);
 		coinsEndOrion.primary.push_back(coinsEndOrion_P4);
+		coinsEndOrion.primary.push_back(coinsEndOrion_P5);
 
 		/****************************/
 
@@ -3269,7 +3285,7 @@ private:
 		orionScaleEnd_Y1.text = "You have my gratitude. Little Callie's going to be thrilled to receive this.";
 		orionScaleEnd_Y2.text = "Here, how about I give you this? It's something of a good luck charm to me.";
 		orionScaleEnd_Y3.text = "This is a small painting of our kingdom under the sun. Seems simple, but it's the story that captured my heart.";
-		orionScaleEnd_Y4.text = "They say that, in a time of despair, when the land was torn apart, the king himself held the kingdom together and rebuilt it from the ground up.";
+		orionScaleEnd_Y4.text = "In a time of despair, when the land was torn apart, they say that the king himself held the kingdom together and rebuilt it from the ground up.";
 		orionScaleEnd_Y5.text = "Anyways, what I'm saying is, mayhap it will bring you hope as well.";
 
 		orionScaleEnd_N1.text = "I see. That's a shame.";
@@ -3332,7 +3348,7 @@ private:
 		apothecaryStart_P1.text = "What can I do for you?";
 		apothecaryStart_P2.text = "Medicine, is that right? It'll be 50 scales. I hate to raise the price, but the woods have been getting real dangerous recently.";
 		apothecaryStart_P3.text = "As you can imagine, nobody is willing to chance it in there just for some herbs.";
-		apothecaryStart_P4.text = "(I really need that medicine. There must be something I can do around Town.)";
+		apothecaryStart_P4.text = "(I really need that medicine. There must be something I can do around town.)";
 		apothecaryStart_P4.line_speaker = LINE_SPEAKER::PLAYER;
 
 		apothecaryStart.primary.push_back(apothecaryStart_P1);
@@ -3357,15 +3373,17 @@ private:
 
 		DialogueStage& apothecaryEnd = apothecarySeq.sequence[QUEST_STAGE::END];
 
-		DialogueLine apothecaryEnd_P1, apothecaryEnd_P2, apothecaryEnd_P3;
+		DialogueLine apothecaryEnd_P1, apothecaryEnd_P2, apothecaryEnd_P3, apothecaryEnd_P4;
 		apothecaryEnd_P1.text = "Yep, that sure looks like 50 scales. Here you go.";
-		// world dialogue: "The apothecary hands you a small pouch."
-		apothecaryEnd_P2.text = "You don't seem like you're from very high up, so I didn't think you could afford it.";
-		apothecaryEnd_P3.text = "Won't ask you where you got it from though.";
+		apothecaryEnd_P2.text = "The apothecary hands you a small pouch.";
+		apothecaryEnd_P2.line_speaker = LINE_SPEAKER::WORLD;
+		apothecaryEnd_P3.text = "You don't seem like you're from very high up, so I didn't think you could afford it.";
+		apothecaryEnd_P4.text = "Won't ask you where you got it from though.";
 
 		apothecaryEnd.primary.push_back(apothecaryEnd_P1);
 		apothecaryEnd.primary.push_back(apothecaryEnd_P2);
 		apothecaryEnd.primary.push_back(apothecaryEnd_P3);
+		apothecaryEnd.primary.push_back(apothecaryEnd_P4);
 
 		/****************************/
 
@@ -3400,21 +3418,23 @@ private:
 		DialogueStage& greenwayGuardStart = greenwayGuardSeq.sequence[QUEST_STAGE::START];
 		
 		DialogueLine greenwayGuardStart_P1, greenwayGuardStart_P2, greenwayGuardStart_P3, greenwayGuardStart_P4;
-		greenwayGuardStart_P1.text = "….hm? Who are you?";
-		greenwayGuardStart_P2.text = "…Oh. I don’t care what you think Orion has to say. I’m not letting a commoner through.";
-		greenwayGuardStart_P3.text = "(He seems sleepy. Maybe I can sneak around him somehow)";
-		greenwayGuardStart_P3.line_speaker = LINE_SPEAKER::PLAYER;
+		greenwayGuardStart_P1.text = "... ..hm? Who are you?";
+		greenwayGuardStart_P2.text = "...Oh. I don't care what you think Orion has to say. I'm not letting a commoner through.";
+		greenwayGuardStart_P3.text = "..Zzz....";
+		greenwayGuardStart_P4.text = "(He seems sleepy. Maybe I can sneak around him somehow)";
+		greenwayGuardStart_P4.line_speaker = LINE_SPEAKER::PLAYER;
 
 		greenwayGuardStart.primary.push_back(greenwayGuardStart_P1);
 		greenwayGuardStart.primary.push_back(greenwayGuardStart_P2);
 		greenwayGuardStart.primary.push_back(greenwayGuardStart_P3);
+		greenwayGuardStart.primary.push_back(greenwayGuardStart_P4);
 
 		/****************************/
 
 		DialogueStage& greenwayGuardDuring = greenwayGuardSeq.sequence[QUEST_STAGE::DURING];
 
 		DialogueLine greenwayGuardDuring_P1;
-		greenwayGuardDuring_P1.text = "Go away.";
+		greenwayGuardDuring_P1.text = "Zzz...Go away.";
 
 		greenwayGuardDuring.primary.push_back(greenwayGuardDuring_P1);
 
@@ -3426,17 +3446,18 @@ private:
 
 		DialogueStage& polarisColosseumStart = polarisColosseumSeq.sequence[QUEST_STAGE::START];
 
-		DialogueLine polarisColosseumStart_P1, polarisColosseumStart_P2, polarisColosseumStart_P3, polarisColosseumStart_P4, polarisColosseumStart_P5;
+		DialogueLine polarisColosseumStart_P1, polarisColosseumStart_P2, polarisColosseumStart_P3, polarisColosseumStart_P4, polarisColosseumStart_P5, polarisColosseumStart_P6;
 		DialogueLine polarisColosseumStart_Y1, polarisColosseumStart_N1;
 		polarisColosseumStart_P1.text = "Halt.";
-		polarisColosseumStart_P2.text = "I don’t recognize you. State your purpose.";
+		polarisColosseumStart_P2.text = "I don't recognize you. State your purpose.";
 		polarisColosseumStart_P3.text = "...Is that so. I did receive a message of that sort from Orion.";
-		polarisColosseumStart_P4.text = "Unfortunately for you, I’m not as softhearted as he is.";
-		polarisColosseumStart_P5.text = "How about you prove yourself? We’ve got a few recruits who could learn from observing a battle or two. In other words, I won’t let you through unless your performance in the colosseum impresses me. So? Do you have what it takes to move forward?";
+		polarisColosseumStart_P4.text = "Unfortunately for you, I'm not as softhearted as he is.";
+		polarisColosseumStart_P5.text = "How about you prove yourself? We've got a few recruits who could learn from observing a battle or two. In other words, I won't let you through unless your performance in the Colosseum impresses me.";
+		polarisColosseumStart_P6.text = "So? Do you have what it takes to move forward?";
 
-		polarisColosseumStart_Y1.text = "That’s what I like to hear. Guards! Let the preparations begin!";
+		polarisColosseumStart_Y1.text = "That's what I like to hear. Guards! Let the preparations begin!";
 
-		polarisColosseumStart_N1.text = "Didn’t take you for a coward. I’ll be waiting in case you change your mind.";
+		polarisColosseumStart_N1.text = "Didn't take you for a coward. I'll be waiting in case you change your mind.";
 
 		polarisColosseumStart.primary.push_back(polarisColosseumStart_P1);
 		polarisColosseumStart.primary.push_back(polarisColosseumStart_P2);
@@ -3458,7 +3479,7 @@ private:
 
 		DialogueLine astronomerEnd_P1, astronomerEnd_P2, astronomerEnd_P3;
 		astronomerEnd_P1.text = "Hi.";
-		astronomerEnd_P2.text = "...You want a flight enchantment for the skyship? I think I'll pass.";
+		astronomerEnd_P2.text = "...You want a flight enchantment for the skyship? I don't really feel like it though.";
 		astronomerEnd_P3.text = "Bye.";
 
 		astronomerEnd.primary.push_back(astronomerEnd_P1);
@@ -3470,9 +3491,9 @@ private:
 		DialogueStage& astronomerEnchantStart = astronomerEnchantSeq.sequence[QUEST_STAGE::START];
 		DialogueLine astronomerEnchantStart_P1, astronomerEnchantStart_P2, astronomerEnchantStart_P3;
 
-		astronomerEnchantStart_P1.text = "...By orders of Captain Polaris? Fine. I’ll do it if you do something for me first.";
-		astronomerEnchantStart_P2.text = "Go collect some black talons for me. I need them for a new spell I’m trying to develop.";
-		astronomerEnchantStart_P3.text = "You’ll find them around these islands. Be prepared to get your hands dirty.";
+		astronomerEnchantStart_P1.text = "...By orders of Captain Polaris? Fine. I'll do it if you do something for me first.";
+		astronomerEnchantStart_P2.text = "Go collect some black talons for me. I need them for a new spell I'm trying to develop.";
+		astronomerEnchantStart_P3.text = "You'll find them around these islands. Be prepared to get your hands dirty.";
 
 		astronomerEnchantStart.primary.push_back(astronomerEnchantStart_P1);
 		astronomerEnchantStart.primary.push_back(astronomerEnchantStart_P2);
@@ -3481,14 +3502,14 @@ private:
 		DialogueStage& astronomerEnchantDuring = astronomerEnchantSeq.sequence[QUEST_STAGE::DURING];
 		DialogueLine astronomerEnchantDuring_P1, astronomerEnchantDuring_P2, astronomerEnchantDuring_P3;
 
-		astronomerEnchantDuring_P1.text = "Hurry up and fetch me those talons. That dagger’s not just for show, is it?";
+		astronomerEnchantDuring_P1.text = "Hurry up and fetch me those talons. That dagger's not just for show, is it?";
 
 		astronomerEnchantDuring.primary.push_back(astronomerEnchantDuring_P1);
 
 		DialogueStage& astronomerEnchantEnd = astronomerEnchantSeq.sequence[QUEST_STAGE::END];
 		DialogueLine astronomerEnchantEnd_P1, astronomerEnchantEnd_P2;
 
-		astronomerEnchantEnd_P1.text = "Thanks. I’ll be done by the time you reach the landing.";
+		astronomerEnchantEnd_P1.text = "Thanks. I'll be done by the time you reach the landing.";
 		astronomerEnchantEnd_P2.text = "Run along, then.";
 
 		astronomerEnchantEnd.primary.push_back(astronomerEnchantEnd_P1);
@@ -3717,6 +3738,30 @@ private:
 			{
 				SPEAKER_ID::APOTHECARY,
 				{ "What can I help you with?" }
+			},
+			{
+				SPEAKER_ID::GREENWAY_GUARD,
+				{ "Zzz...Go away." }
+			},
+			{
+				SPEAKER_ID::POLARIS,
+				{ "Back for another round in the Colosseum? ..Relax, I'm just joking. Mostly." }
+			},
+			{
+				SPEAKER_ID::ASTRONOMER,
+				{ "...I'm busy." }
+			},
+			{
+				SPEAKER_ID::TOWN_FAMILY,
+				{ "Mommy look! I can jump so high now! Hehe, I bet I can reach the skylands soon.",
+					"Of course you will, dear. Now come back down for dinner." }
+			},
+			{
+				SPEAKER_ID::GOSSIP_GIRLS,
+				{ "It looks like there's a request for 15 scales to fetch herbs from the forest.",
+					"Aren't there more monsters there than usual these days?",
+					"You know, I heard Leo say that monsters are attracted to irregularities in the flow of magical energy... Whatever that means.",
+					"Didn't that man come from Below? I don't know if we should trust him. Besides, there's nothing all that magical about this run-down place." }
 			},
 			{
 				SPEAKER_ID::BRIDGE,
