@@ -209,6 +209,7 @@ class RenderSystem {
 			textures_path("bg_central_no_islands.jpg"),
 			textures_path("vase.png"),
 			textures_path("bush.png"),
+			textures_path("coins.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;

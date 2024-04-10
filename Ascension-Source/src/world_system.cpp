@@ -936,6 +936,14 @@ void loadGeometryFile(RenderSystem* renderer, Level& level, bool loadFromNew) {
 						TEXTURE_ASSET_ID::APPLE,
 						ITEM_CONDITION_ID::FRUIT);
 				}
+				else if (c == 'c' && loadFromNew) {
+					createSpecificItem(renderer,
+						{ starting_x_coord, line_num * WALL_TILE_SIZE },
+						{ 64, 64 },
+						true, false,
+						TEXTURE_ASSET_ID::COIN,
+						ITEM_CONDITION_ID::COIN);
+				}
 				else if (c == '3' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::TREE);
 				}

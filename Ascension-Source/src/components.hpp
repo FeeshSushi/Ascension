@@ -995,8 +995,9 @@ enum class TEXTURE_ASSET_ID {
 
 	VASE = BG_PRIMARY_BACK_BLANK + 1,
 	BUSH = VASE + 1,
+	COIN = BUSH + 1,
 
-	TEXTURE_COUNT = BUSH + 1
+	TEXTURE_COUNT = COIN + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -1740,7 +1741,7 @@ private:
 		tutInn.interactText = "";
 		NPCData innkeeper = defineNPC(
 			SPEAKER_ID::INN_KEEPER,
-			"",
+			"Skye",
 			{ 1507., 1520. },
 			{ 96., 96. },
 			TEXTURE_ASSET_ID::INN_KEEPER
@@ -2529,6 +2530,7 @@ private:
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::BUY_MEDICINE);
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::STEAL_MONEY);
 		findBrooch.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_MAP);
+		findBrooch.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_INN);
 		findBrooch.name = "Nested and Nestled";
 		findBrooch.description = "Bring back Venus's brooch from the birds in the treetop canopies.";
 		findBrooch.visible = true;
@@ -2538,7 +2540,7 @@ private:
 		getCoinsFromOrion = Quest();
 		getCoinsFromOrion.stage = QUEST_STAGE::END;
 		getCoinsFromOrion.rewards = {
-			{ITEM_CONDITION_ID::COIN, 50}
+			{ITEM_CONDITION_ID::COIN, 1}
 		};
 		getCoinsFromOrion.childQuests.push_back((int)QUEST_INDEX::SCALE_TO_ORION);
 		getCoinsFromOrion.childQuests.push_back((int)QUEST_INDEX::STEAL_MONEY);
@@ -2563,12 +2565,11 @@ private:
 	void initStealMoney() {
 		stealMoney = Quest();
 		stealMoney.requirements = {
-			{ITEM_CONDITION_ID::COIN, 50}
+			{ITEM_CONDITION_ID::COIN, 2}
 		};
 		stealMoney.rewards = {
 			{ITEM_CONDITION_ID::MEDICINE, 1}
 		};
-		stealMoney.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_INN);
 		stealMoney.name = "Tipping the Scales";
 		stealMoney.description = "Find a way to get or steal 50 scales to buy medicine."; // remove the part about stealing later on once we add the thief npc
 		stealMoney.visible = true;
@@ -2586,7 +2587,7 @@ private:
 		scaleForResearcher.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK);
 		scaleForResearcher.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK_2);
 		scaleForResearcher.childQuests.push_back((int)QUEST_INDEX::TUTORIAL_ROCK_3);
-		noScaleLeo.childQuests.push_back((int)QUEST_INDEX::GET_BROOCH);
+		scaleForResearcher.childQuests.push_back((int)QUEST_INDEX::GET_BROOCH);
 		scaleForResearcher.name = "The Researcher's Prize";
 		scaleForResearcher.description = "Find the glittering blue scale in the sewers and bring it back to Leo for his research.";
 		scaleForResearcher.visible = true;
