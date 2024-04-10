@@ -1078,7 +1078,7 @@ void WorldSystem::loadLevel(Level& level, LEVEL_INDEX li) {
 	// load transitions
 	for (auto& t : level.doors) {
 		createDoor(renderer, t.createPosition, t.nextPos, t.scale, *levels.level_list[t.levelIndex], 
-			(LEVEL_INDEX) t.levelIndex, t.needsInteract, t.requirements, t.doorText);
+			(LEVEL_INDEX) t.levelIndex, t.needsInteract, t.visible, t.requirements, t.doorText);
 	}
 
 	for (auto& n : level.npcs) {

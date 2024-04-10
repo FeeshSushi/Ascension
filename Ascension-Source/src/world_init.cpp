@@ -387,6 +387,7 @@ Entity createDoor(RenderSystem* renderer,
 					Level targetLevel,
 					LEVEL_INDEX targetLevelIndex,
 					bool needsInteract,
+					bool visible,
 					std::vector<QUEST_INDEX> requirements,
 					std::string doorText
 				) {
@@ -401,14 +402,16 @@ Entity createDoor(RenderSystem* renderer,
 	 	interactable.changes = true;
 		interactable.type = INTERACTABLE_TYPE_ID::DOOR;
 		interactable.interactText = "[V] " + doorText;
-		registry.renderRequests.insert(
-			entity,
-			{
-				TEXTURE_ASSET_ID::DOOR,
-				EFFECT_ASSET_ID::TEXTURED,
-				GEOMETRY_BUFFER_ID::SPRITE
-			}
-		);
+		if (visible) {
+			registry.renderRequests.insert(
+				entity,
+				{
+					TEXTURE_ASSET_ID::DOOR,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				}
+			);
+		}
 	 }
 
 	auto& transition = registry.transitions.emplace(entity);

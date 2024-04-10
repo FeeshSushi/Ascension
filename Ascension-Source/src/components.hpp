@@ -770,6 +770,7 @@ struct TransitionData {
 	vec2 createPosition;
 	vec2 scale;
 	bool needsInteract;
+	bool visible = true;
 	std::string doorText;
 	std::vector<QUEST_INDEX> requirements;
 };
@@ -842,7 +843,9 @@ enum class TEXTURE_ASSET_ID {
 	BG_FOREST_2_1 = BG_FOREST_2_0 + 1,
 	BG_CANOPY = BG_FOREST_2_1 + 1,
 	BG_CABIN = BG_CANOPY + 1,
-	BG_TOWN = BG_CABIN + 1,
+	BG_INN = BG_CABIN + 1,
+
+	BG_TOWN = BG_INN + 1,
 	BG_TOWN_1 = BG_TOWN + 1,
 	BG_SEWERS = BG_TOWN_1 + 1,
 	BG_SEWERS_1 = BG_SEWERS + 1,
@@ -850,7 +853,9 @@ enum class TEXTURE_ASSET_ID {
 	BG_PLAZA = BG_SEWERS_1 + 1,
 	BG_PLAZA_2 = BG_PLAZA + 1,
 	BG_ARISTOCRAT = BG_PLAZA_2 + 1,
-	BG_ARISTOCRAT_HOUSE = BG_ARISTOCRAT + 1,
+	BG_ARISTOCRAT_1 = BG_ARISTOCRAT + 1,
+
+	BG_ARISTOCRAT_HOUSE = BG_ARISTOCRAT_1 + 1,
 	BG_GREENWAY = BG_ARISTOCRAT_HOUSE + 1,
 
 	DIALOGUE_BOX = BG_GREENWAY + 1,
@@ -986,7 +991,9 @@ enum class TEXTURE_ASSET_ID {
 
 	INN_KEEPER = ASCENSION_TITLE + 1,
 
-	TEXTURE_COUNT = INN_KEEPER + 1
+	BG_PRIMARY_BACK_BLANK = INN_KEEPER + 1,
+
+	TEXTURE_COUNT = BG_PRIMARY_BACK_BLANK + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -1594,6 +1601,7 @@ private:
 			"Climb down to forest",
 			true
 		);
+		toForest_1.visible = false;
 		TransitionData toForest_2 = defineTransition(
 			{ 6912., 832. },
 			{ 64., 128. },
@@ -1602,6 +1610,7 @@ private:
 			"Climb down to forest",
 			true
 		);
+		toForest_2.visible = false;
 
 		canopy.doors.push_back(toForest_1);
 		canopy.doors.push_back(toForest_2);
@@ -1822,6 +1831,13 @@ private:
 			TEXTURE_ASSET_ID::BG_SEWERS,
 			0.0f
 		);
+		Background background = defineBackground(
+			vec2(3392. - 64. - 640, 512. - 26. - 360),
+			vec2(6784. - 64. + 1280, 1024. - 8. + 720),
+			TEXTURE_ASSET_ID::BG_SEWERS_1,
+			1.0f
+		);
+		sewers.backgrounds.push_back(background);
 		sewers.backgrounds.push_back(foreground);
 
 		// define transitions
@@ -1861,6 +1877,13 @@ private:
 		aristocrat.levelFile = "aristocrat.txt";
 		aristocrat.mapPos = { 4083., 9070. };
 
+		Background farBack = defineBackground(
+			vec2(-2160., 1504.),
+			vec2(4050., 1440.),
+			TEXTURE_ASSET_ID::BG_PRIMARY_BACK_BLANK,
+			0.98f
+		);
+		aristocrat.backgrounds.push_back(farBack);
 		Background foreground = defineBackground(
 			vec2(960., 1504.),
 			vec2(3264, 3792),
@@ -1887,6 +1910,7 @@ private:
 			"Enter",
 			true
 		);
+		toAristocratInt.visible = false;
 		TransitionData toAristocratLowerWindow = defineTransition(
 			{ 1762., 1536. },
 			{ 128., 128. },
@@ -1895,6 +1919,7 @@ private:
 			"Climb in through window",
 			true
 		);
+		toAristocratLowerWindow.visible = false;
 		TransitionData toAristocratUpperWindow = defineTransition(
 			{ 1126., 512. },
 			{ 128., 128. },
@@ -1903,6 +1928,7 @@ private:
 			"Climb in through window",
 			true
 		);
+		toAristocratUpperWindow.visible = false;
 		toAristocratUpperWindow.requirements.push_back(QUEST_INDEX::UNLOCK_WINDOW);
 		// toAristocratUpperWindow.requirements = //
 		aristocrat.doors.push_back(toPlaza);
@@ -1946,14 +1972,16 @@ private:
 			"Climb out through window",
 			true
 		);
+		toAristocratLowerWindow.visible = false;
 		TransitionData toAristocratUpperWindow = defineTransition(
 			{ 160., 448. },
 			{ 128., 128. },
 			{ 1126., 501. },
 			LEVEL_INDEX::ARISTOCRAT,
-			"Climb out through window",
+			"Escape",
 			true
 		);
+		toAristocratUpperWindow.visible = false;
 		// toAristocratUpperWindow.requirements = //
 		TransitionData toGreenway = defineTransition(
 			{ 1688., 64. },
@@ -1984,7 +2012,7 @@ private:
 			{ 64., 64. },
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
-		window.interactText = "[V] Unlock";
+		window.interactText = "";
 		tutRock.interactText = "";
 		aristocrat_house.npcs.push_back(tutRock);
 		aristocrat_house.npcs.push_back(window);
@@ -2002,6 +2030,13 @@ private:
 		greenway.levelFile = "greenway.txt";
 		greenway.mapPos = { 7525., 4820. };
 
+		Background farBack = defineBackground(
+			vec2(1000., 1300.),
+			vec2(4050., 1480.),
+			TEXTURE_ASSET_ID::BG_PRIMARY_BACK_BLANK,
+			0.98f
+		);
+		greenway.backgrounds.push_back(farBack);
 		Background foreground = defineBackground(
 			vec2(1984., 1152.),
 			vec2(5312, 3088),
@@ -2072,7 +2107,7 @@ private:
 		Background foreground = defineBackground(
 			vec2(704., 384.),
 			vec2(2496., 1424.),
-			TEXTURE_ASSET_ID::BG_CABIN,
+			TEXTURE_ASSET_ID::BG_INN,
 			0.0f
 		);
 		// cabin.backgrounds.push_back(farBack);
@@ -2129,7 +2164,7 @@ private:
 		Background foreground = defineBackground(
 			vec2(704., 384.),
 			vec2(2496., 1424.),
-			TEXTURE_ASSET_ID::BG_CABIN,
+			TEXTURE_ASSET_ID::BG_INN,
 			0.0f
 		);
 		// cabin.backgrounds.push_back(farBack);
@@ -2164,7 +2199,7 @@ private:
 		Background foreground = defineBackground(
 			vec2(704., 384.),
 			vec2(2496., 1424.),
-			TEXTURE_ASSET_ID::BG_CABIN,
+			TEXTURE_ASSET_ID::BG_INN,
 			0.0f
 		);
 		// cabin.backgrounds.push_back(farBack);
@@ -2208,7 +2243,7 @@ private:
 		Background foreground = defineBackground(
 			vec2(704., 384.),
 			vec2(2496., 1424.),
-			TEXTURE_ASSET_ID::BG_CABIN,
+			TEXTURE_ASSET_ID::BG_INN,
 			0.0f
 		);
 		// cabin.backgrounds.push_back(farBack);
@@ -2756,9 +2791,11 @@ private:
 
 		DialogueStage& tWalkEnd = tutorialWalk.sequence[QUEST_STAGE::END];
 		tWalkEnd.autoTrigger = true;
-		DialogueLine tWalk_P1;
+		DialogueLine tWalk_P1, tWalk_P2;
 		tWalk_P1.text = "Use arrow keys [<][>] to walk.";
+		tWalk_P2.text = "Press [v] to drop down one-way platforms.";
 		tWalkEnd.primary.push_back(tWalk_P1);
+		tWalkEnd.primary.push_back(tWalk_P2);
 
 		DialogueStage& tJumpEnd = tutorialJump.sequence[QUEST_STAGE::END];
 		tJumpEnd.autoTrigger = true;
@@ -3050,7 +3087,6 @@ private:
 		/****************************/
 
 		DialogueStage& gadgetEndLeo = gadgetSeqLeo.sequence[QUEST_STAGE::END];
-		gadgetEndLeo.autoTrigger = true;
 
 		DialogueLine gadgetEndLeo_P1, gadgetEndLeo_P2, gadgetEndLeo_P3, gadgetEndLeo_P4, gadgetEndLeo_P5;
 		gadgetEndLeo_P1.text = "What's that you have with you?";
