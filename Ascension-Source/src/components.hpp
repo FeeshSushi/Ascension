@@ -1574,7 +1574,7 @@ private:
 			{ 64., 84. },
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
-		forest_2.npcs.push_back(orion);
+		// forest_2.npcs.push_back(orion);
 		forest_2.npcs.push_back(bridge);
 
 		forest_2.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
@@ -1714,6 +1714,15 @@ private:
 
 		ROOM.npcs.push_back(NPC);
 		*/
+		NPCData orion = defineNPC(
+			SPEAKER_ID::ORION,
+			"Orion",
+			{ 1096., 1526. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::ORION
+		);
+		town.npcs.push_back(orion);
+
 		NPCData leo = defineNPC(
 			SPEAKER_ID::LEO,
 			"Leo",
