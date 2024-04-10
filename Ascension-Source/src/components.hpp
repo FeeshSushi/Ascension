@@ -842,7 +842,9 @@ enum class TEXTURE_ASSET_ID {
 	BG_FOREST_2_1 = BG_FOREST_2_0 + 1,
 	BG_CANOPY = BG_FOREST_2_1 + 1,
 	BG_CABIN = BG_CANOPY + 1,
-	BG_TOWN = BG_CABIN + 1,
+	BG_INN = BG_CABIN + 1,
+
+	BG_TOWN = BG_INN + 1,
 	BG_TOWN_1 = BG_TOWN + 1,
 	BG_SEWERS = BG_TOWN_1 + 1,
 	BG_SEWERS_1 = BG_SEWERS + 1,
@@ -850,7 +852,9 @@ enum class TEXTURE_ASSET_ID {
 	BG_PLAZA = BG_SEWERS_1 + 1,
 	BG_PLAZA_2 = BG_PLAZA + 1,
 	BG_ARISTOCRAT = BG_PLAZA_2 + 1,
-	BG_ARISTOCRAT_HOUSE = BG_ARISTOCRAT + 1,
+	BG_ARISTOCRAT_1 = BG_ARISTOCRAT + 1,
+
+	BG_ARISTOCRAT_HOUSE = BG_ARISTOCRAT_1 + 1,
 	BG_GREENWAY = BG_ARISTOCRAT_HOUSE + 1,
 
 	DIALOGUE_BOX = BG_GREENWAY + 1,
@@ -2079,7 +2083,7 @@ private:
 		Background foreground = defineBackground(
 			vec2(704., 384.),
 			vec2(2496., 1424.),
-			TEXTURE_ASSET_ID::BG_CABIN,
+			TEXTURE_ASSET_ID::BG_INN,
 			0.0f
 		);
 		// cabin.backgrounds.push_back(farBack);
@@ -2136,7 +2140,7 @@ private:
 		Background foreground = defineBackground(
 			vec2(704., 384.),
 			vec2(2496., 1424.),
-			TEXTURE_ASSET_ID::BG_CABIN,
+			TEXTURE_ASSET_ID::BG_INN,
 			0.0f
 		);
 		// cabin.backgrounds.push_back(farBack);
@@ -2171,7 +2175,7 @@ private:
 		Background foreground = defineBackground(
 			vec2(704., 384.),
 			vec2(2496., 1424.),
-			TEXTURE_ASSET_ID::BG_CABIN,
+			TEXTURE_ASSET_ID::BG_INN,
 			0.0f
 		);
 		// cabin.backgrounds.push_back(farBack);
@@ -2215,7 +2219,7 @@ private:
 		Background foreground = defineBackground(
 			vec2(704., 384.),
 			vec2(2496., 1424.),
-			TEXTURE_ASSET_ID::BG_CABIN,
+			TEXTURE_ASSET_ID::BG_INN,
 			0.0f
 		);
 		// cabin.backgrounds.push_back(farBack);
@@ -2763,9 +2767,11 @@ private:
 
 		DialogueStage& tWalkEnd = tutorialWalk.sequence[QUEST_STAGE::END];
 		tWalkEnd.autoTrigger = true;
-		DialogueLine tWalk_P1;
+		DialogueLine tWalk_P1, tWalk_P2;
 		tWalk_P1.text = "Use arrow keys [<][>] to walk.";
+		tWalk_P2.text = "Press [v] to drop down one-way platforms.";
 		tWalkEnd.primary.push_back(tWalk_P1);
+		tWalkEnd.primary.push_back(tWalk_P2);
 
 		DialogueStage& tJumpEnd = tutorialJump.sequence[QUEST_STAGE::END];
 		tJumpEnd.autoTrigger = true;
@@ -3057,7 +3063,6 @@ private:
 		/****************************/
 
 		DialogueStage& gadgetEndLeo = gadgetSeqLeo.sequence[QUEST_STAGE::END];
-		gadgetEndLeo.autoTrigger = true;
 
 		DialogueLine gadgetEndLeo_P1, gadgetEndLeo_P2, gadgetEndLeo_P3, gadgetEndLeo_P4, gadgetEndLeo_P5;
 		gadgetEndLeo_P1.text = "What's that you have with you?";

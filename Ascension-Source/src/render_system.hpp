@@ -59,6 +59,8 @@ class RenderSystem {
 			textures_path("bg_forest_2_1.png"),
 			textures_path("bg_canopy_0.png"),
 			textures_path("bg_cabin_0.png"),
+			textures_path("bg_inn.png"),
+
 			textures_path("bg_town_0.png"),
 			textures_path("bg_town_1.png"),
 			textures_path("bg_sewers.png"),
@@ -67,6 +69,8 @@ class RenderSystem {
 			textures_path("bg_plaza.png"),
 			textures_path("bg_plaza_2.png"),
 			textures_path("bg_aristocrat.png"),
+			textures_path("bg_aristocrat_1.png"),
+
 			textures_path("bg_aristocrat_int.png"),
 			textures_path("bg_greenway.png"),
 			
