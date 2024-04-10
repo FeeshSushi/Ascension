@@ -2661,7 +2661,7 @@ private:
 		goSkylands = Quest();
 		goSkylands.childQuests.push_back((int) QUEST_INDEX::COLOSSEUM);
 		goSkylands.name = "Ascend";
-		goSkylands.description = "Orion is urging you to seek an audience with the king. You don't know what for, but it seems important. Make your way upwards to the skylands.";
+		goSkylands.description = "Orion is urging you to seek an audience with the king. You don't know what for, but it seems important. Make your way through the greenway to the skylands.";
 		goSkylands.visible = true;
 	}
 
@@ -3674,6 +3674,7 @@ private:
 				{ //map
 					{ QUEST_INDEX::COINS_FROM_ORION, coinsOrion },
 					{ QUEST_INDEX::SCALE_TO_ORION, orionScaleSeq },
+					{ QUEST_INDEX::GO_TO_SKYLANDS, orionBroochSeq },
 				},
 			},
 			{
