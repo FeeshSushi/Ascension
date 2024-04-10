@@ -937,7 +937,7 @@ void loadGeometryFile(RenderSystem* renderer, Level& level, bool loadFromNew) {
 						ITEM_CONDITION_ID::FRUIT);
 				}
 				else if (c == '3' && loadFromNew) {
-					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::BIRDO);
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::TREE);
 				}
 				else if (c == '4') {
 					createCameraTether(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 1080, 720 }, 1.4);
@@ -946,7 +946,10 @@ void loadGeometryFile(RenderSystem* renderer, Level& level, bool loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::BIRDO);
 				}
 				else if (c == 'b') {
-					createHidingSpot(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, TEXTURE_ASSET_ID::BLUEBERRY);
+					createHidingSpot(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, TEXTURE_ASSET_ID::BUSH);
+				}
+				else if (c == 'p') {
+					createHidingSpot(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, TEXTURE_ASSET_ID::VASE);
 				}
 				else if (c == '7' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::GUARD);

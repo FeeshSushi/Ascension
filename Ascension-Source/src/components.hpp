@@ -270,7 +270,7 @@ struct Interactable {
 	bool disappears = true;
 	bool changes = false;
 	INTERACTABLE_TYPE_ID type;
-	std::string interactText = "E to interact";
+	std::string interactText = "[V] to interact";
 };
 
 enum class ITEM_CONDITION_ID {
@@ -993,7 +993,10 @@ enum class TEXTURE_ASSET_ID {
 
 	BG_PRIMARY_BACK_BLANK = INN_KEEPER + 1,
 
-	TEXTURE_COUNT = BG_PRIMARY_BACK_BLANK + 1
+	VASE = BG_PRIMARY_BACK_BLANK + 1,
+	BUSH = VASE + 1,
+
+	TEXTURE_COUNT = BUSH + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -1314,7 +1317,7 @@ private:
 	void initForest_1() {
 		forest_1.levelFile = "forest_1.txt";
 		forest_1.startPos = { 1024., 1332. };
-		forest_1.mapPos = { 831., 8634 };
+		forest_1.mapPos = { 1618., 7200. };
 
 		// define backgrounds
 		Background farBack = defineBackground(
@@ -1420,7 +1423,7 @@ private:
 	void initCabin() {
 		cabin.startPos = {256., 308. };
 		cabin.levelFile = "cabin.txt";
-		cabin.mapPos = { 592., 8806. };
+		cabin.mapPos = { 937., 7364. };
 
 		// define backgrounds
 		Background farBack = defineBackground(
@@ -1478,7 +1481,7 @@ private:
 	void initForest_2() {
 		forest_2.startPos = { 640., 630. };
 		forest_2.levelFile = "forest_2.txt";
-		forest_2.mapPos = { 3363., 8527. };
+		forest_2.mapPos = { 3393., 7068. };
 
 		Background farBack = defineBackground(
 			vec2(6432. - 74., 390.),
@@ -1581,7 +1584,7 @@ private:
 	void initCanopy() {
 		canopy.startPos = { 200., 692. };
 		canopy.levelFile = "canopy.txt";
-		canopy.mapPos = { 2016., 8137. };
+		canopy.mapPos = { 2277., 7122. };
 
 		// define backgrounds
 		Background foreground = defineBackground(
@@ -1628,7 +1631,7 @@ private:
 	void initTown() {
 		town.startPos = { 192., 1500. };
 		town.levelFile = "town.txt";
-		town.mapPos = { 5557., 8011. };
+		town.mapPos = { 6294., 7210. };
 
 		// define backgrounds
 		Background farBack = defineBackground(
@@ -1753,7 +1756,7 @@ private:
 	void initPlaza() {
 		plaza.startPos = { 96., 757. };
 		plaza.levelFile = "plaza.txt";
-		plaza.mapPos = { 7040., 7437. };
+		plaza.mapPos = { 7230., 7013. };
 
 
 		Background farBack = defineBackground(
@@ -1822,7 +1825,7 @@ private:
 	void initSewers() {
 		sewers.startPos = { 3968., 0. };
 		sewers.levelFile = "sewers.txt";
-		sewers.mapPos = { 4083., 9070. };
+		sewers.mapPos = { 4527., 7842. };
 
 		// define backgrounds
 		Background foreground = defineBackground(
@@ -1875,7 +1878,7 @@ private:
 	void initAristocrat() {
 		aristocrat.startPos = { 96., 2804. };
 		aristocrat.levelFile = "aristocrat.txt";
-		aristocrat.mapPos = { 4083., 9070. };
+		aristocrat.mapPos = { 8434., 6622. };
 
 		Background farBack = defineBackground(
 			vec2(-2160., 1504.),
@@ -1946,7 +1949,7 @@ private:
 	void initAristocratHouse() {
 		aristocrat_house.startPos = { 160., 2933. };
 		aristocrat_house.levelFile = "aristocrat_int.txt";
-		aristocrat_house.mapPos = { 4083., 9070. };
+		aristocrat_house.mapPos = { 8434., 6622. };
 
 		Background foreground = defineBackground(
 			vec2(1344., 1568.),
@@ -2028,7 +2031,7 @@ private:
 	void initGreenway() {
 		greenway.startPos = { 3840., 2100. };
 		greenway.levelFile = "greenway.txt";
-		greenway.mapPos = { 7525., 4820. };
+		greenway.mapPos = { 7630., 5166. };
 
 		Background farBack = defineBackground(
 			vec2(1000., 1300.),
@@ -2080,7 +2083,27 @@ private:
 	}
 	
 	void initSkylands() {
+		skylands.startPos = { 3840., 2100. };
+		skylands.levelFile = "skylands.txt";
+		skylands.mapPos = { 3664., 3282. };
 
+		Background farBack = defineBackground(
+			vec2(0., 1300.),
+			vec2(4050., 1480.),
+			TEXTURE_ASSET_ID::BG_PRIMARY_BACK_BLANK,
+			1.0f
+		);
+		skylands.backgrounds.push_back(farBack);
+		// Background foreground = defineBackground(
+		// 	vec2(1984., 1152.),
+		// 	vec2(5312, 3088),
+		// 	TEXTURE_ASSET_ID::BG_GREENWAY,
+		// 	0.0f
+		// );
+		// skylands.backgrounds.push_back(foreground);
+
+		skylands.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+		skylands.second_background_track = "DANCE_OF_THE_PIXIES_-_CHASE.wav";
 	}
 	
 	void initPalaceExt() {
@@ -2102,7 +2125,7 @@ private:
 	void initInnTown() {
 		inn_town.startPos = { 640., 628. };
 		inn_town.levelFile = "inn.txt";
-		inn_town.mapPos = { 5557., 8011. };
+		inn_town.mapPos = { 6000., 7359. };
 
 		Background foreground = defineBackground(
 			vec2(704., 384.),
@@ -2194,7 +2217,7 @@ private:
 	void initInnCity() {
 		inn_city.startPos = { 640., 628. };
 		inn_city.levelFile = "inn.txt";
-		inn_city.mapPos = { 5557., 8011. };
+		inn_city.mapPos = { 8456., 7111. };
 
 		Background foreground = defineBackground(
 			vec2(704., 384.),
