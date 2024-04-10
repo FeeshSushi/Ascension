@@ -1476,7 +1476,7 @@ private:
 
 		// define music
 		cabin.background_track = "BEGINNINGS.wav";
-		cabin.second_background_track = "ASCENSION.wav";
+		cabin.second_background_track = "BEGINNINGS.wav";
 	}
 
 	void initForest_2() {
@@ -1578,7 +1578,7 @@ private:
 		forest_2.npcs.push_back(bridge);
 
 		forest_2.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
-		forest_2.second_background_track = "ASCENSION.wav";
+		forest_2.second_background_track = "DANCE_OF_THE_PIXIES_-_CHASE.wav";
 
 	}
 
@@ -1829,7 +1829,7 @@ private:
 		plaza.npcs.push_back(monumentInspectable);
 
 		plaza.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
-		plaza.second_background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+		plaza.second_background_track = "DANCE_OF_THE_PIXIES_-_CHASE.wav";
 	}
 
 	void initSewers() {
@@ -1878,7 +1878,7 @@ private:
 
 		// define music
 		sewers.background_track = "sewers.wav";
-		// sewers.second_background_track = "ASCENSION.wav";
+		sewers.second_background_track = "sewers.wav";
 	}
 	
 	void initUndercity() {
@@ -1953,7 +1953,7 @@ private:
 		aristocrat.inn_target_level = LEVEL_INDEX::INN_CITY;
 
 		aristocrat.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
-		aristocrat.second_background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+		aristocrat.second_background_track = "DANCE_OF_THE_PIXIES_-_CHASE.wav";
 	}
 	
 	void initAristocratHouse() {
@@ -2031,7 +2031,7 @@ private:
 		aristocrat_house.npcs.push_back(window);
 
 		aristocrat_house.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
-		aristocrat_house.second_background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+		aristocrat_house.second_background_track = "DANCE_OF_THE_PIXIES_-_CHASE.wav";
 	}
 	
 	void initLeoShop() {
@@ -2089,7 +2089,7 @@ private:
 		greenway.npcs.push_back(tutRock3);
 
 		greenway.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
-		greenway.second_background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
+		greenway.second_background_track = "DANCE_OF_THE_PIXIES_-_CHASE.wav";
 	}
 	
 	void initSkylands() {
@@ -2184,7 +2184,7 @@ private:
 
 		// define music
 		inn_town.background_track = "BEGINNINGS.wav";
-		inn_town.second_background_track = "ASCENSION.wav";
+		inn_town.second_background_track = "BEGINNINGS.wav";
 	
 
 	}
@@ -2220,7 +2220,7 @@ private:
 
 		// define music
 		inn_undercity.background_track = "BEGINNINGS.wav";
-		inn_undercity.second_background_track = "ASCENSION.wav";
+		inn_undercity.second_background_track = "BEGINNINGS.wav";
 
 	}
 	
@@ -2264,7 +2264,7 @@ private:
 
 		// define music
 		inn_city.background_track = "BEGINNINGS.wav";
-		inn_city.second_background_track = "ASCENSION.wav";
+		inn_city.second_background_track = "BEGINNINGS.wav";
 
 	}
 	
@@ -2308,7 +2308,7 @@ private:
 
 		// define music
 		inn_skylands.background_track = "BEGINNINGS.wav";
-		inn_skylands.second_background_track = "ASCENSION.wav";
+		inn_skylands.second_background_track = "BEGINNINGS.wav";
 
 	}
 
