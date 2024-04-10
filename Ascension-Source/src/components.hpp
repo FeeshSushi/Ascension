@@ -1878,8 +1878,8 @@ private:
 		aristocrat.mapPos = { 4083., 9070. };
 
 		Background farBack = defineBackground(
-			vec2(960., 1504.),
-			vec2(4050., 1080.),
+			vec2(-2160., 1504.),
+			vec2(4050., 1440.),
 			TEXTURE_ASSET_ID::BG_PRIMARY_BACK_BLANK,
 			0.98f
 		);
@@ -2031,8 +2031,8 @@ private:
 		greenway.mapPos = { 7525., 4820. };
 
 		Background farBack = defineBackground(
-			vec2(1984., 1152.),
-			vec2(4050., 1080.),
+			vec2(1000., 1300.),
+			vec2(4050., 1480.),
 			TEXTURE_ASSET_ID::BG_PRIMARY_BACK_BLANK,
 			0.98f
 		);
