@@ -296,10 +296,10 @@ void stepPlayerMovement(float elapsed_ms) {
 					physics.targetVelocity.y = mob.jumpSpeed;
 				}
 
-				if (player.key_down && physics.inAir) {
-					if (physics.velocity.y <= -mob.jumpSpeed)
-						physics.velocity.y = -mob.jumpSpeed * 1.1;
-				}
+				// if (player.key_down && physics.inAir) {
+				// 	if (physics.velocity.y <= -mob.jumpSpeed)
+				// 		physics.velocity.y = -mob.jumpSpeed * 1.1;
+				// }
 
 				if (player.hurt && !physics.inAir) {
 					std::cout << "player is hurt, make it jump" << std::endl;
