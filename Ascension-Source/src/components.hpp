@@ -30,7 +30,10 @@ enum class GAME_STATE {
 	TRANSITION = QUEST_MENU + 1,
 
 	END = TRANSITION + 1,
-	STATE_COUNT = END + 1,
+
+	HELP = END + 1, 
+
+	STATE_COUNT = HELP + 1,
 };
 const int state_count = (int) GAME_STATE::STATE_COUNT;
 
@@ -426,6 +429,7 @@ enum class BUTTON_FUNCTION {
 	RESUME_GAME = 0,
 	QUIT_GAME = RESUME_GAME + 1,
 	START_GAME = QUIT_GAME + 1,
+	DISPLAY_HELP = START_GAME + 1,
 };
 
 struct Button  {
@@ -986,7 +990,9 @@ enum class TEXTURE_ASSET_ID {
 
 	INN_KEEPER = ASCENSION_TITLE + 1,
 
-	TEXTURE_COUNT = INN_KEEPER + 1
+	HELP_SCREEN = INN_KEEPER + 1,
+
+	TEXTURE_COUNT = HELP_SCREEN + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 

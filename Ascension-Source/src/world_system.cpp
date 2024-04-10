@@ -1119,6 +1119,8 @@ void WorldSystem::init_game() {
 	resume_game = Entity();
 	quit_game = Entity();
 	start_game = Entity();
+	display_help = Entity();
+	pause_game = Entity();
 
 	// dont do this or else buttons will be cleared on level change
 	// registry.levelElements.emplace(resume_game);
@@ -1128,6 +1130,7 @@ void WorldSystem::init_game() {
 	registry.buttons.insert(resume_game, Button({ registry.cameras.components[0].dims.x / 2.f - 300, registry.cameras.components[0].dims.y/2.f }, {200, 100}, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::RESUME_GAME));
 	registry.buttons.insert(quit_game, Button({ registry.cameras.components[0].dims.x / 2.f + 100, registry.cameras.components[0].dims.y / 2.f }, { 200, 100 }, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::QUIT_GAME));
 	registry.buttons.insert(start_game, Button({ registry.cameras.components[0].dims.x / 2.f - 400, registry.cameras.components[0].dims.y / 2.f - 300 }, { 200, 100 }, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::START_GAME));
+	registry.buttons.insert(display_help, Button({ registry.cameras.components[0].dims.x - 80, registry.cameras.components[0].dims.y - 80 }, { 70, 70 }, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::DISPLAY_HELP));
 
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).health = 5;
@@ -1189,9 +1192,6 @@ void WorldSystem::restart_game() {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
-	// resume_game = Entity();
-	// quit_game = Entity();
-	// start_game = Entity();
 
 	// // dont do this or else buttons will be cleared on level change
 	// // registry.levelElements.emplace(resume_game);
@@ -2208,7 +2208,7 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 void WorldSystem::on_mouse_click(int button, int action, int mods)
 {
 	GameManager& gm = registry.gameManagers.components[0];
-	if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
+	if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE) {
 		if (gm.state == GAME_STATE::PAUSE) {
 			// if mouse_over, check function to determine what to do 
 			for (Button& button : registry.buttons.components) {
@@ -2222,6 +2222,11 @@ void WorldSystem::on_mouse_click(int button, int action, int mods)
 						saveData.saveGame();
 						glfwSetWindowShouldClose(window, 1);
 					}
+					if (button.function == BUTTON_FUNCTION::DISPLAY_HELP) {
+						std::cout << "changing to help" << std::endl;
+						gm.state = GAME_STATE::HELP;
+						return;
+					}
 					std::cout << "clicked on a button!" << std::endl;
 				}
 			}
@@ -2231,11 +2236,23 @@ void WorldSystem::on_mouse_click(int button, int action, int mods)
 			for (Button& button : registry.buttons.components) {
 				if (button.is_mouse_over) {
 					if (button.function == BUTTON_FUNCTION::START_GAME) {
+						std::cout << "changing to play" << std::endl;
 						gm.state = GAME_STATE::PLAY;
 					}
 				}
 			}
 		}
+		
+		if (gm.state == GAME_STATE::HELP) {
+			for (Button& button : registry.buttons.components) {
+				if (button.is_mouse_over) {
+					if (button.function == BUTTON_FUNCTION::DISPLAY_HELP) {
+						gm.state = GAME_STATE::PAUSE;
+					}
+				}
+			}
+		}
+		
 	}
 }
 

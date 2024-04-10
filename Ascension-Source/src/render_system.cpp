@@ -517,6 +517,9 @@ void RenderSystem::draw()
 					drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
 				}
 			}
+			if (button.function == BUTTON_FUNCTION::DISPLAY_HELP) {
+				drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
+			}
 		}
 		renderText("RESUME", window_width_px / 2 - 260, window_height_px * 1 / 2 + 35, 0.9f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 		renderText("QUIT", window_width_px / 2 + 165, window_height_px * 1 / 2 + 35, 0.9f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
@@ -558,6 +561,16 @@ void RenderSystem::draw()
 				else {
 					drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
 				}
+			}
+		}
+	}
+	else if (gm.state == GAME_STATE::HELP) {
+		std::cout << "drawing help screen" << std::endl;
+		drawHelpScreen();
+		for (Button& button : registry.buttons.components) {
+			if (button.function == BUTTON_FUNCTION::DISPLAY_HELP) {
+				drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
+
 			}
 		}
 	}
@@ -871,6 +884,11 @@ void RenderSystem::drawQuests() {
 
 void RenderSystem::drawTitle() {
 	drawSpriteToScreen(TEXTURE_ASSET_ID::ASCENSION_TITLE, { 0, 0 }, { registry.cameras.components[0].dims.x, registry.cameras.components[0].dims.y }, glm::mat4(1.0f));
+	return;
+}
+
+void RenderSystem::drawHelpScreen() {
+	drawSpriteToScreen(TEXTURE_ASSET_ID::HELP_SCREEN, { 0, 0 }, { registry.cameras.components[0].dims.x, registry.cameras.components[0].dims.y }, glm::mat4(1.0f));
 	return;
 }
 

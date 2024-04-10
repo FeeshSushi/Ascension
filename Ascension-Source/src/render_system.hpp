@@ -201,7 +201,9 @@ class RenderSystem {
 			textures_path("egg.png"),
 
 			textures_path("ascension_title.png"),
-			textures_path("inn_keeper.png")
+			textures_path("inn_keeper.png"),
+
+			textures_path("help_screen.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -260,6 +262,7 @@ public:
 	void drawQuests();
 
 	void drawTitle();
+	void drawHelpScreen();
 
 	double clockToMilliseconds(clock_t ticks);
 
