@@ -146,10 +146,12 @@ GLFWwindow* WorldSystem::create_window() {
 	run_stone = Mix_LoadWAV(sfx_audio_path("sfx_run_stone.wav").c_str());
 	break_box = Mix_LoadWAV(sfx_audio_path("sfx_break_box.wav").c_str());
 	stealth = Mix_LoadWAV(sfx_audio_path("sfx_stealth.wav").c_str());
+	create_rock = Mix_LoadWAV(sfx_audio_path("sfx_create_rock.wav").c_str());
 
 	// TODO: add other sound fx to printed string
 	if (door_open == nullptr || door_close == nullptr || door_shop == nullptr || sword_swing == nullptr || interactable_item == nullptr ||
-		landing == nullptr || damage_taken == nullptr || run_grass == nullptr || run_stone == nullptr || break_box == nullptr || stealth == nullptr) {
+		landing == nullptr || damage_taken == nullptr || run_grass == nullptr || run_stone == nullptr || break_box == nullptr || 
+		stealth == nullptr || create_rock == nullptr) {
 		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n %s\n make sure the data directory is present\n",
 			sfx_audio_path("sfx_door_open.wav").c_str(),
 			sfx_audio_path("sfx_door_close.wav").c_str(),
@@ -184,9 +186,10 @@ void WorldSystem::sfxOn() {
 	Mix_Volume(3, 32); // lower hurt volume
 	Mix_Volume(4, 32); // lower door volume
 	Mix_Volume(5, 128);
-	Mix_Volume(8, 128);
+	Mix_Volume(8, 64); // run_stone
 	Mix_Volume(9, 128);
 	Mix_Volume(10, 16); // break_box quieter
+	Mix_Volume(11, 16); // create_rock
 }
 
 void WorldSystem::sfxOff() {
@@ -200,6 +203,7 @@ void WorldSystem::sfxOff() {
 	Mix_Volume(8, 0);
 	Mix_Volume(9, 0);
 	Mix_Volume(10, 0);
+	Mix_Volume(11, 128);
 }
 
 void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
@@ -2045,6 +2049,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				vec2 createPos = registry.motions.get(player).position + vec2({0., 32.});
 				createSummonable(renderer, createPos);
 				emitParticles(createPos, 15, 600, 8, { .3f, .3f, .3f });
+				Mix_PlayChannel(11, create_rock, 0);
 			} else {
 				auto& summonable_registry = registry.summonables;
 				for (uint i = 0; i < summonable_registry.size(); i++) {

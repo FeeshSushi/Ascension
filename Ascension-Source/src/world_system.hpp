@@ -112,6 +112,7 @@ private:
 	Mix_Chunk* run_stone;
 	Mix_Chunk* break_box;
 	Mix_Chunk* stealth;
+	Mix_Chunk* create_rock;
 
 	void musicOn();
 	void musicOff();
