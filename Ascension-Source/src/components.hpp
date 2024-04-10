@@ -2635,8 +2635,9 @@ private:
 
 	void initGetBrooch() {
 		getBrooch = Quest();
-		getBrooch.requirements = {
-			{ITEM_CONDITION_ID::COIN, 5}
+		getBrooch.rewards = {
+			{ITEM_CONDITION_ID::COIN, 5},
+			{ITEM_CONDITION_ID::POLISHED_BROOCH, 5}
 		};
 		getBrooch.childQuests.push_back((int)QUEST_INDEX::GO_TO_SKYLANDS);
 		getBrooch.childQuests.push_back((int)QUEST_INDEX::TRAVERSE_GREENWAY);
@@ -2951,6 +2952,31 @@ private:
 		mailGadgetStart.primary.push_back(mailGadgetStart_P5);
 		mailGadgetStart.primary.push_back(mailGadgetStart_P6);
 		mailGadgetStart.primary.push_back(mailGadgetStart_P6);
+
+		/****************************/
+
+		DialogueSequence mailBroochSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& mailBroochEnd = mailBroochSeq.sequence[QUEST_STAGE::END];
+
+		DialogueLine mailBroochEnd_P1, mailBroochEnd_P2, mailBroochEnd_P3, mailBroochEnd_P4;
+		mailBroochEnd_P1.text = "It's a letter from Venus.";
+		mailBroochEnd_P2.text = "'Hey dear, are you still in town today? You know, I was cleaning my brooch earlier and thought that I should give it to you to wear instead.'";
+		mailBroochEnd_P3.text = "'I never really get the chance to go outside while you're always out and about, so I've also included a few scales in the parcel for you to spend.'";
+		mailBroochEnd_P4.text = "'Have fun and come home safe. - Venus'";
+
+		mailBroochEnd_P1.line_speaker = LINE_SPEAKER::WORLD;
+		mailBroochEnd_P2.line_speaker = LINE_SPEAKER::WORLD;
+		mailBroochEnd_P3.line_speaker = LINE_SPEAKER::WORLD;
+		mailBroochEnd_P4.line_speaker = LINE_SPEAKER::WORLD;
+
+		mailBroochEnd.primary.push_back(mailBroochEnd_P1);
+		mailBroochEnd.primary.push_back(mailBroochEnd_P2);
+		mailBroochEnd.primary.push_back(mailBroochEnd_P3);
+		mailBroochEnd.primary.push_back(mailBroochEnd_P4);
+		
 	/*********** END OF MAILBOX ***********/
 
 	/*********** VENUS ***********/
@@ -3407,6 +3433,24 @@ private:
 		innkeeperStart.primary.push_back(innkeeperStart_P2);
 		innkeeperStart.primary.push_back(innkeeperStart_P3);
 
+		/****************************/
+		
+		DialogueSequence innkeeperTipSeq = DialogueSequence();
+
+		/****************************/
+
+		DialogueStage& innkeeperTipDuring = innkeeperTipSeq.sequence[QUEST_STAGE::DURING];
+		innkeeperTipDuring.autoTrigger = true;
+		
+		DialogueLine innkeeperTipDuring_P1, innkeeperTipDuring_P2, innkeeperTipDuring_P3;
+		innkeeperTipDuring_P1.text = "I heard the old aristocrat living in the manor east of here has plenty of gold by the way...";
+		innkeeperTipDuring_P2.text = "More than he knows what to do with.";
+		innkeeperTipDuring_P3.text = "You didn't hear it from me though.";
+
+		innkeeperTipDuring.primary.push_back(innkeeperTipDuring_P1);
+		innkeeperTipDuring.primary.push_back(innkeeperTipDuring_P2);
+		innkeeperTipDuring.primary.push_back(innkeeperTipDuring_P3);
+
 	/*********** END INNKEEPER ***********/
 
 	/*********** GREENWAY GUARD ***********/
@@ -3711,12 +3755,20 @@ private:
 				{
 					{ QUEST_INDEX::BUY_MEDICINE, mailMedicineSeq },
 					{ QUEST_INDEX::GIVE_GADGET, mailGadgetSeq },
+					{ QUEST_INDEX::GET_BROOCH, mailBroochSeq },
 				}
 			},
 			{
 				SPEAKER_ID::WINDOW,
 				{
 					{ QUEST_INDEX::UNLOCK_WINDOW, windowSeq },
+				}
+			},
+			{
+				SPEAKER_ID::INN_KEEPER,
+				{
+					{ QUEST_INDEX::STEAL_MONEY, innkeeperTipSeq },
+					{ QUEST_INDEX::GET_BROOCH, innkeeperSeq },
 				}
 			},
 		};
