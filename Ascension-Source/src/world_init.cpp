@@ -145,6 +145,12 @@ Entity createNPC(RenderSystem* renderer, NPCData data) {
 		}
 	);
 
+	if (data.sprite == TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_1) {
+		if (!registry.sleepAnimations.has(entity)) {
+			registry.sleepAnimations.insert(entity, SleepAnimation(19, 14));
+		}
+	}
+
 	registry.levelElements.emplace(entity);
 
 	registry.backLevelObjs.emplace(entity);
@@ -674,6 +680,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 			deadly.alertDistance = 800;
 			mob.moveSpeed = 300.f;
 			mob.jumpSpeed = -1000.f;
+			motion.scale.x *= -1;
 			registry.gravityEntities.emplace(entity);
 			registry.patrols.emplace(entity);
 			registry.renderRequests.insert(
