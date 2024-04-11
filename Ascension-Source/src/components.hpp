@@ -4124,13 +4124,13 @@ private:
 			},
 			{
 				SPEAKER_ID::ARISTOCRAT_1, 
-				{ "I like watching the peasants skitter around like bugs. Heeheehee. They could never reach our level." }
-			},
-			{
-				SPEAKER_ID::ARISTOCRAT_2, 
 				{ "My, if it isn't a commoner.", 
 					"What brings you up here? Trying to climb the ranks?", 
 					"You'll find you won't get far on your own." }
+			},
+			{
+				SPEAKER_ID::ARISTOCRAT_2, 
+				{ "I like watching the peasants skitter around like bugs. Heeheehee. They could never reach our level." }
 			},
 		};
 	}
