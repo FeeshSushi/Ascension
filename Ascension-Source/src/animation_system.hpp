@@ -15,5 +15,6 @@ public:
     void step(float elapsed_ms, RenderSystem& renderer);
     void handleSparkleAnimation(float elapsed_ms, RenderSystem& renderer, ComponentContainer<SparkleAnimation>& sparkleAnimationContainer, ComponentContainer<RenderRequest>& renderRequestsContainer);
     void handleRunAnimation(float elapsed_ms, RenderSystem& renderer, ComponentContainer<RunAnimation>& runAnimationContainer, ComponentContainer<RenderRequest>& renderRequestsContainer);
+    void handleSleepAnimation(float elapsed_ms, RenderSystem& renderer, ComponentContainer<SleepAnimation>& sleepAnimationContainer, ComponentContainer<RenderRequest>& renderRequestsContainer);
 
 };

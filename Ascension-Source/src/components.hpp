@@ -63,6 +63,24 @@ struct GameManager
 	// vec2 mapPos = { 804., 8646. };
 };
 
+struct SleepAnimation {
+	int numFrames;
+	float frameSpeed = (1.f / 24.f) * 1000.f;
+	float currTime = 0.f;
+	int currentFrame = 0;
+	int runFrameVectorIndex;
+	int breathInHoldFrame = 10;
+	int breathOutHoldFrame = 1;
+	int holdNumFrames = 6;
+	int holdCounter = 0;
+	bool hold = false;
+
+	SleepAnimation(int numFrames, int index) {
+		this->numFrames = numFrames;
+		this->runFrameVectorIndex = index;
+	};
+};
+
 // Player component
 struct Player
 {

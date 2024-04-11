@@ -145,6 +145,12 @@ Entity createNPC(RenderSystem* renderer, NPCData data) {
 		}
 	);
 
+	if (data.sprite == TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_1) {
+		if (!registry.sleepAnimations.has(entity)) {
+			registry.sleepAnimations.insert(entity, SleepAnimation(19, 14));
+		}
+	}
+
 	registry.levelElements.emplace(entity);
 
 	registry.backLevelObjs.emplace(entity);
@@ -621,7 +627,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 				}
 			);
 			motion.scale = { BIRDO_BB_SIZE, BIRDO_BB_SIZE };
-			registry.runAnimations.insert(entity, RunAnimation(12, 9));
+			//registry.runAnimations.insert(entity, RunAnimation(12, 9));
 			break;
 		case ENEMY_TYPE_ID::DIVE_BIRDO:
 			deadly.aggroDistance = 500;
@@ -635,7 +641,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 					GEOMETRY_BUFFER_ID::SPRITE
 				}
 			);
-			registry.runAnimations.insert(entity, RunAnimation(12, 9));
+			//registry.runAnimations.insert(entity, RunAnimation(12, 9));
 			break;
 		case ENEMY_TYPE_ID::TREE:
 			deadly.aggroDistance = 300;
@@ -653,8 +659,10 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 			break;
 		case ENEMY_TYPE_ID::RAT:
 			deadly.aggroDistance = 200;
-			mob.moveSpeed = 400.f;
+			mob.moveSpeed = 150.f;
 			mob.jumpSpeed = -1000.f;
+			motion.scale = { 60, 60 };
+
 			registry.gravityEntities.emplace(entity);
 			registry.renderRequests.insert(
 				entity,
@@ -665,13 +673,14 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 				}
 			);
 
-			//registry.runAnimations.insert(entity, RunAnimation(9, 11));
+			registry.runAnimations.insert(entity, RunAnimation(9, 11));
 			break;
 		case ENEMY_TYPE_ID::GUARD:
 			deadly.aggroDistance = 300;
 			deadly.alertDistance = 800;
 			mob.moveSpeed = 300.f;
 			mob.jumpSpeed = -1000.f;
+			motion.scale.x *= -1;
 			registry.gravityEntities.emplace(entity);
 			registry.patrols.emplace(entity);
 			registry.renderRequests.insert(

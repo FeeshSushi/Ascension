@@ -11,6 +11,7 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 	auto& attackAnimationContainer = registry.attackAnimations;
 	auto& attackUpAnimationContainer = registry.attackUpAnimations;
 	auto& sparkleAnimationContainer = registry.sparkleAnimations;
+	auto& sleepAnimationContainer = registry.sleepAnimations;
 
 	for (Entity entity : deathAnimationContainer.entities) {
 		DeathAnimation& deathAnimation = deathAnimationContainer.get(entity);
@@ -172,60 +173,11 @@ void AnimationSystem::step(float elapsed_ms, RenderSystem& renderer) {
 		}
 	}
 
-	//for (Entity entity : jumpUpAnimationContainer.entities) {
-	//	JumpUpAnimation& jumpUpAnimation = jumpUpAnimationContainer.get(entity);
-	//	if (jumpUpAnimation.currTime >= jumpUpAnimation.frameSpeed) {
-	//		RenderRequest& request = renderRequestsContainer.get(entity);
-	//		request.used_texture = allAnimationsVector[jumpUpAnimation.runFrameVectorIndex][jumpUpAnimation.currentFrame];
-	//		/*std::cout << "current frame: " << runAnimation.currentFrame << std::endl;*/
-	//		/*renderRequestsContainer.remove(entity);
-	//		renderRequestsContainer.insert(entity, {
-	//			allAnimationsVector[jumpUpAnimation.runFrameVectorIndex][jumpUpAnimation.currentFrame],
-	//						EFFECT_ASSET_ID::TEXTURED,
-	//						GEOMETRY_BUFFER_ID::SPRITE
-	//			});*/
-
-	//		if (jumpUpAnimation.currentFrame + 1 >= jumpUpAnimation.numFrames) {
-	//			jumpUpAnimation.currentFrame = 0;
-	//		}
-	//		else {
-	//			jumpUpAnimation.currentFrame++;
-	//		}
-	//		jumpUpAnimation.currTime = 0;
-	//	}
-	//	else {
-	//		jumpUpAnimation.currTime += elapsed_ms;
-	//	}
-	//}
-
-	//for (Entity entity : runAnimationContainer.entities) {
-	//	RunAnimation& runAnimation = runAnimationContainer.get(entity);
-	//	if (runAnimation.currTime >= runAnimation.frameSpeed) {
-	//		RenderRequest& request = renderRequestsContainer.get(entity);
-	//		request.used_texture = allAnimationsVector[runAnimation.runFrameVectorIndex][runAnimation.currentFrame];
-	//		/*renderRequestsContainer.remove(entity);
-	//		renderRequestsContainer.insert(entity, {
-	//			allAnimationsVector[runAnimation.runFrameVectorIndex][runAnimation.currentFrame],
-	//			EFFECT_ASSET_ID::TEXTURED,
-	//			GEOMETRY_BUFFER_ID::SPRITE
-	//			});*/
-
-	//		if (runAnimation.currentFrame + 1 >= runAnimation.numFrames) {
-	//			runAnimation.currentFrame = 0;
-	//		}
-	//		else {
-	//			runAnimation.currentFrame++;
-	//		}
-	//		runAnimation.currTime = 0;
-	//	}
-	//	else {
-	//		runAnimation.currTime += elapsed_ms;
-	//	}
-	//}
-
 	handleRunAnimation(elapsed_ms, renderer, runAnimationContainer, renderRequestsContainer);
 
 	handleSparkleAnimation(elapsed_ms, renderer, sparkleAnimationContainer, renderRequestsContainer);
+
+	handleSleepAnimation(elapsed_ms, renderer, sleepAnimationContainer, renderRequestsContainer);
 }
 
 void AnimationSystem::handleSparkleAnimation(float elapsed_ms, RenderSystem& renderer, ComponentContainer<SparkleAnimation>& sparkleAnimationContainer, ComponentContainer<RenderRequest>& renderRequestsContainer) {
@@ -288,6 +240,39 @@ void AnimationSystem::handleRunAnimation(float elapsed_ms, RenderSystem& rendere
 		}
 		else {
 			runAnimation.currTime += elapsed_ms;
+		}
+	}
+}
+
+void AnimationSystem::handleSleepAnimation(float elapsed_ms, RenderSystem& renderer, ComponentContainer<SleepAnimation>& sleepAnimationContainer, ComponentContainer<RenderRequest>& renderRequestsContainer) {
+	for (Entity entity : sleepAnimationContainer.entities) {
+		SleepAnimation& sleepAnimation = sleepAnimationContainer.get(entity);
+		if (sleepAnimation.currTime >= sleepAnimation.frameSpeed) {
+			//RenderRequest& request = renderRequestsContainer.get(entity);
+			//request.used_texture = allAnimationsVector[runAnimation.runFrameVectorIndex][runAnimation.currentFrame];
+			renderRequestsContainer.remove(entity);
+			renderRequestsContainer.insert(entity, {
+				allAnimationsVector[sleepAnimation.runFrameVectorIndex][sleepAnimation.currentFrame],
+				EFFECT_ASSET_ID::TEXTURED,
+				GEOMETRY_BUFFER_ID::SPRITE
+				});
+
+			if (sleepAnimation.holdCounter < 7 && ((sleepAnimation.currentFrame == sleepAnimation.breathInHoldFrame) || (sleepAnimation.currentFrame == sleepAnimation.breathOutHoldFrame))) {
+				sleepAnimation.holdCounter++;
+			}
+			else {
+				sleepAnimation.holdCounter = 0;
+				if (sleepAnimation.currentFrame + 1 >= sleepAnimation.numFrames) {
+					sleepAnimation.currentFrame = 0;
+				}
+				else {
+					sleepAnimation.currentFrame++;
+				}
+			}
+			sleepAnimation.currTime = 0;
+		}
+		else {
+			sleepAnimation.currTime += elapsed_ms;
 		}
 	}
 }

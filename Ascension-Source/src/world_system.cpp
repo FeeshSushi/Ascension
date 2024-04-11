@@ -685,17 +685,17 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 								}
 							);
 							break;
-						case ENEMY_TYPE_ID::RAT:
-							registry.runAnimations.remove(entity);
-							registry.renderRequests.remove(entity);
-							registry.renderRequests.insert(
-								entity,
-								{
-									TEXTURE_ASSET_ID::SEWER_SLIME_1,
-									EFFECT_ASSET_ID::TEXTURED,
-									GEOMETRY_BUFFER_ID::SPRITE
-								}
-							);
+						//case ENEMY_TYPE_ID::RAT:
+						//	registry.runAnimations.remove(entity);
+						//	registry.renderRequests.remove(entity);
+						//	registry.renderRequests.insert(
+						//		entity,
+						//		{
+						//			TEXTURE_ASSET_ID::SEWER_SLIME_1,
+						//			EFFECT_ASSET_ID::TEXTURED,
+						//			GEOMETRY_BUFFER_ID::SPRITE
+						//		}
+						//	);
 					}
 				}
 			}
@@ -1069,6 +1069,9 @@ void loadGeometryFile(RenderSystem* renderer, Level& level, bool loadFromNew) {
 				else if (c == 'I') {
 					// create inn
 					createInn(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, level.inn_sprite, level.inn_target_level);
+				}
+				else if (c == 'N' && loadFromNew) {
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::RAT);
 				}
 				starting_x_coord += WALL_TILE_SIZE;
 			}
@@ -1882,7 +1885,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			if (!playerCt.is_dead) {
 				playerCt.key_left = true;
 				playerCt.key_left_release_timer = 0;
-				if (!registry.runAnimations.has(player)) {
+				if (!registry.runAnimations.has(player) && !registry.attackAnimations.has(player) && !registry.attackUpAnimations.has(player)) {
 					registry.runAnimations.insert(player, RunAnimation(10, 0));
 				}
 			}
@@ -1917,7 +1920,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				playerCt.key_right = true;
 				playerCt.key_right_release_timer = 0;
 
-				if (!registry.runAnimations.has(player)) {
+				if (!registry.runAnimations.has(player) && !registry.attackAnimations.has(player) && !registry.attackUpAnimations.has(player)) {
 					registry.runAnimations.insert(player, RunAnimation(10, 0));
 				}
 			}
