@@ -514,11 +514,8 @@ void RenderSystem::draw()
 		renderText(pauseStr, center.x + 4, center.y - 4, 1.2f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 		renderText(pauseStr, center.x, center.y, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		for (Button& button : registry.buttons.components) {
-			if (button.function == BUTTON_FUNCTION::RESUME_GAME || button.function == BUTTON_FUNCTION::QUIT_GAME) {
+			if (button.function == BUTTON_FUNCTION::RESUME_GAME || button.function == BUTTON_FUNCTION::QUIT_GAME || button.function == BUTTON_FUNCTION::DISPLAY_HELP) {
 				renderButton(button);
-			}
-			if (button.function == BUTTON_FUNCTION::DISPLAY_HELP) {
-				drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
 			}
 		}
 		// add buttons
@@ -562,8 +559,7 @@ void RenderSystem::draw()
 		drawHelpScreen();
 		for (Button& button : registry.buttons.components) {
 			if (button.function == BUTTON_FUNCTION::DISPLAY_HELP) {
-				drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
-
+				renderButton(button);
 			}
 		}
 	}
@@ -622,7 +618,7 @@ void RenderSystem::renderButton(Button button) {
 		renderText(button.label, textCenter.x, textCenter.y, 0.9f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	}
 	else {
-		drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
+		// drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
 		renderText(button.label, textCenter.x, textCenter.y, 0.9f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 	}
 }
