@@ -1,16 +1,16 @@
 # Group-5-Ascension
 
 Milestone 4 - New Features
-Numerous sophisticated integrated assets
-- Every character, level, and background in our game has been handdrawn and painted
-- We also used music mixing to mix between a combat and a default track for each of our regions, each of which having unique tracks for the different states. 
-Particle System
-- Implemented a rudimentary particle system for footsteps, breaking boxes, and summoning rocks
-Game Balance
-- Game was shared with multiple people and asked for their feedback
-- Updated the combat system and quest system to make controls as well as movement more clear
-- Updated the way quests are displayed (to make it more legible) and added a map of the world
-- Added a user control screen with the buttons in case the player forgets which key does what
+- Numerous sophisticated integrated assets
+    - Every character, level, and background in our game has been handdrawn and painted
+    - We also used music mixing to mix between a combat and a default track for each of our regions, each of which having unique tracks for the different states. 
+- Particle System
+    - Implemented a rudimentary particle system for footsteps, breaking boxes, and summoning rocks
+- Game Balance
+    - Game was shared with multiple people and asked for their feedback
+    - Updated the combat system and quest system to make controls as well as movement more clear
+    - Updated the way quests are displayed (to make it more legible) and added a map of the world
+    - Added a user control screen with the buttons in case the player forgets which key does what
 
 Milestone 3 - New Features
 - Sound effects: landing (after jumping high enough), interacting with objects, attacking enemies, getting hurt, etc.
