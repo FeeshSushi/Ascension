@@ -2065,7 +2065,6 @@ private:
 			{ 84., 84. },
 			TEXTURE_ASSET_ID::ARISTOCRAT_1
 		);
-		aristocrat_1.interactText = "[V] Listen";
 
 		plaza.npcs.push_back(monument);
 		plaza.npcs.push_back(gossiper_1);
