@@ -87,10 +87,10 @@ GLFWwindow* WorldSystem::create_window() {
 	int height_px = mode->height;
 
 	// set 4th parameter to "glfwGetPrimaryMonitor()" to make it full screen
-	// window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
+	window = glfwCreateWindow(width_px, height_px, "Ascension", glfwGetPrimaryMonitor(), nullptr);
 
 	// windowed version of create window for debugging purposes
-	window = glfwCreateWindow(1280, 720, "Ascension", nullptr, nullptr);
+	// window = glfwCreateWindow(1280, 720, "Ascension", nullptr, nullptr);
 
 	if (window == nullptr) {
 		fprintf(stderr, "Failed to glfwCreateWindow");
@@ -940,8 +940,16 @@ void loadGeometryFile(RenderSystem* renderer, Level& level, bool loadFromNew) {
 						TEXTURE_ASSET_ID::APPLE,
 						ITEM_CONDITION_ID::FRUIT);
 				}
+				else if (c == 'c' && loadFromNew) {
+					createSpecificItem(renderer,
+						{ starting_x_coord, line_num * WALL_TILE_SIZE },
+						{ 64, 64 },
+						true, false,
+						TEXTURE_ASSET_ID::COIN,
+						ITEM_CONDITION_ID::COIN);
+				}
 				else if (c == '3' && loadFromNew) {
-					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::BIRDO);
+					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::TREE);
 				}
 				else if (c == '4') {
 					createCameraTether(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, { 1080, 720 }, 1.4);
@@ -950,7 +958,10 @@ void loadGeometryFile(RenderSystem* renderer, Level& level, bool loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::BIRDO);
 				}
 				else if (c == 'b') {
-					createHidingSpot(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, TEXTURE_ASSET_ID::BLUEBERRY);
+					createHidingSpot(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, TEXTURE_ASSET_ID::BUSH);
+				}
+				else if (c == 'p') {
+					createHidingSpot(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, TEXTURE_ASSET_ID::VASE);
 				}
 				else if (c == '7' && loadFromNew) {
 					createEnemy(renderer, { starting_x_coord, line_num * WALL_TILE_SIZE }, ENEMY_TYPE_ID::GUARD);
@@ -1082,7 +1093,7 @@ void WorldSystem::loadLevel(Level& level, LEVEL_INDEX li) {
 	// load transitions
 	for (auto& t : level.doors) {
 		createDoor(renderer, t.createPosition, t.nextPos, t.scale, *levels.level_list[t.levelIndex], 
-			(LEVEL_INDEX) t.levelIndex, t.needsInteract, t.requirements, t.doorText);
+			(LEVEL_INDEX) t.levelIndex, t.needsInteract, t.visible, t.requirements, t.doorText);
 	}
 
 	for (auto& n : level.npcs) {
@@ -1127,10 +1138,10 @@ void WorldSystem::init_game() {
 	// registry.levelElements.emplace(quit_game);
 	// registry.levelElements.emplace(start_game);
 
-	registry.buttons.insert(resume_game, Button({ registry.cameras.components[0].dims.x / 2.f - 300, registry.cameras.components[0].dims.y/2.f }, {200, 100}, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::RESUME_GAME));
-	registry.buttons.insert(quit_game, Button({ registry.cameras.components[0].dims.x / 2.f + 100, registry.cameras.components[0].dims.y / 2.f }, { 200, 100 }, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::QUIT_GAME));
-	registry.buttons.insert(start_game, Button({ registry.cameras.components[0].dims.x / 2.f - 400, registry.cameras.components[0].dims.y / 2.f - 300 }, { 200, 100 }, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::START_GAME));
-	registry.buttons.insert(display_help, Button({ registry.cameras.components[0].dims.x - 80, registry.cameras.components[0].dims.y - 80 }, { 70, 70 }, TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::DISPLAY_HELP));
+	registry.buttons.insert(resume_game, Button({ registry.cameras.components[0].dims.x / 2.f - 300, registry.cameras.components[0].dims.y/2.f }, {200, 100}, "Resume", TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::RESUME_GAME));
+	registry.buttons.insert(quit_game, Button({ registry.cameras.components[0].dims.x / 2.f + 100, registry.cameras.components[0].dims.y / 2.f }, { 200, 100 }, "Quit", TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::QUIT_GAME));
+	registry.buttons.insert(start_game, Button({ registry.cameras.components[0].dims.x / 2.f - 400, registry.cameras.components[0].dims.y / 2.f - 300 }, { 200, 100 }, "Start", TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::START_GAME));
+	registry.buttons.insert(display_help, Button({ registry.cameras.components[0].dims.x - 80, registry.cameras.components[0].dims.y - 80 }, { 70, 70 }, "?", TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::DISPLAY_HELP));
 
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).health = 5;

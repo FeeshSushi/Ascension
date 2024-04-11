@@ -59,14 +59,18 @@ class RenderSystem {
 			textures_path("bg_forest_2_1.png"),
 			textures_path("bg_canopy_0.png"),
 			textures_path("bg_cabin_0.png"),
+			textures_path("bg_inn.png"),
+
 			textures_path("bg_town_0.png"),
 			textures_path("bg_town_1.png"),
 			textures_path("bg_sewers.png"),
-			textures_path("bg_sewers.png"),
+			textures_path("bg_sewers_1.png"),
 
 			textures_path("bg_plaza.png"),
 			textures_path("bg_plaza_2.png"),
 			textures_path("bg_aristocrat.png"),
+			textures_path("bg_aristocrat_1.png"),
+
 			textures_path("bg_aristocrat_int.png"),
 			textures_path("bg_greenway.png"),
 			
@@ -202,8 +206,14 @@ class RenderSystem {
 
 			textures_path("ascension_title.png"),
 			textures_path("inn_keeper.png"),
-
 			textures_path("help_screen.png"),
+      
+			textures_path("bg_central_no_islands.jpg"),
+			textures_path("vase.png"),
+			textures_path("bush.png"),
+			textures_path("coins.png"),
+
+			textures_path("btn_overlay.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -252,6 +262,8 @@ public:
 	bool initScreenSpace();
 
 	void updateScreenSpace();
+
+	void renderButton(Button button);
 
 	void renderText(const std::string& text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans);
 	void drawSpriteToScreen(const TEXTURE_ASSET_ID texture, vec2 position, vec2 scale, const glm::mat4& trans);

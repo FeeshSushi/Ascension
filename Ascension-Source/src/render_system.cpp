@@ -505,24 +505,22 @@ void RenderSystem::draw()
 
 	if (gm.state == GAME_STATE::PAUSE) {
 		std::string pauseStr = "GAME PAUSED";
+		
+		int width_px, height_px;
+		glfwGetWindowSize(window, &width_px, &height_px);
+
+		drawSpriteToScreen(TEXTURE_ASSET_ID::BUTTON_OVERLAY, {0, 0}, {width_px, height_px}, glm::mat4(1.0f));
 		vec2 center = halignText(pauseStr, 1.2f, { registry.cameras.components[0].dims.x / 2, registry.cameras.components[0].dims.y * 3 / 4 });
 		renderText(pauseStr, center.x + 4, center.y - 4, 1.2f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 		renderText(pauseStr, center.x, center.y, 1.2f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
 		for (Button& button : registry.buttons.components) {
 			if (button.function == BUTTON_FUNCTION::RESUME_GAME || button.function == BUTTON_FUNCTION::QUIT_GAME) {
-				if (button.is_mouse_over) {
-					drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, button.position, button.scale, glm::mat4(1));
-				}
-				else {
-					drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
-				}
+				renderButton(button);
 			}
 			if (button.function == BUTTON_FUNCTION::DISPLAY_HELP) {
 				drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
 			}
 		}
-		renderText("RESUME", window_width_px / 2 - 260, window_height_px * 1 / 2 + 35, 0.9f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
-		renderText("QUIT", window_width_px / 2 + 165, window_height_px * 1 / 2 + 35, 0.9f, glm::vec3(0.0f, 0.0f, 0.0f), glm::mat4(1.0f));
 		// add buttons
 		//drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, {registry.cameras.components[0].dims.x / 2.f - 250, registry.cameras.components[0].dims.y / 2}, {200, 100}, glm::mat4(1));
 		//drawSpriteToScreen(TEXTURE_ASSET_ID::BREAKABLE_BOX, { 0, 0 }, { 200, 100 }, glm::mat4(1));
@@ -555,12 +553,7 @@ void RenderSystem::draw()
 		drawTitle();
 		for (Button& button : registry.buttons.components) {
 			if (button.function == BUTTON_FUNCTION::START_GAME) {
-				if (button.is_mouse_over) {
-					drawSpriteToScreen(TEXTURE_ASSET_ID::DIALOGUE_BOX, button.position, button.scale, glm::mat4(1));
-				}
-				else {
-					drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
-				}
+				renderButton(button);
 			}
 		}
 	}
@@ -620,6 +613,18 @@ void RenderSystem::draw()
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
 	gl_has_errors();
+}
+
+void RenderSystem::renderButton(Button button) {
+	vec2 textCenter = halignText(button.label, 0.9f, {button.position.x + button.scale.x / 2, button.position.y + 0.35 * button.scale.y});
+	if (button.is_mouse_over) {
+		drawSpriteToScreen(TEXTURE_ASSET_ID::BUTTON_OVERLAY, button.position, button.scale, glm::mat4(1));
+		renderText(button.label, textCenter.x, textCenter.y, 0.9f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+	}
+	else {
+		drawSpriteToScreen(button.texture, button.position, button.scale, glm::mat4(1));
+		renderText(button.label, textCenter.x, textCenter.y, 0.9f, glm::vec3(1.0f, 1.0f, 1.0f), glm::mat4(1.0f));
+	}
 }
 
 bool inRangeOfTether(CameraTether& tether, Motion& motion) {

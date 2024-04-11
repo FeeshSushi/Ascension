@@ -117,7 +117,7 @@ void AISystem::handleTreeAI(Entity& entity) {
 		physics.targetVelocity.x = 0;
 		physics.targetVelocity.y = 0;
 		if (adjustedAggroDistance > dist && !gm.stealth && dotProduct > 0 && !gm.stealth) { // CHASE
-			physics.targetVelocity.x = -dir.x * (mob.moveSpeed + 100);
+			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
 			deadly.state = ENEMY_STATE_ID::CHASE;
 			if (gm.enemiesInBattle.size() == 0 && gm.musicTimer <= 0) {
 				gm.musicTimer = 2000;
@@ -142,7 +142,7 @@ void AISystem::handleTreeAI(Entity& entity) {
 		physics.targetVelocity.x = 0;
 		physics.targetVelocity.y = 0;
 		if (deadly.aggroDistance > dist && !stealth) {
-			physics.targetVelocity.x = -dir.x * (mob.moveSpeed + 100);
+			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
 			deadly.state = ENEMY_STATE_ID::CHASE;
 		}
 		else if (deadly.alertTimer <= 0) {
@@ -546,7 +546,7 @@ void AISystem::handleBirdmanAI(Entity& entity, RenderSystem* renderer) {
 		physics.targetVelocity.x = 0;
 		physics.targetVelocity.y = 0;
 		if (deadly.aggroDistance / 1.3 > dist && !gm.stealth) { // CHASE
-			physics.targetVelocity.x = -dir.x * (mob.moveSpeed + 100);
+			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
 			deadly.state = ENEMY_STATE_ID::CHASE;
 			if (gm.enemiesInBattle.size() == 0 && gm.musicTimer <= 0) {
 				gm.musicTimer = 2000;
@@ -574,7 +574,7 @@ void AISystem::handleBirdmanAI(Entity& entity, RenderSystem* renderer) {
 		physics.targetVelocity.x = 0;
 		physics.targetVelocity.y = 0;
 		if (deadly.aggroDistance > dist && !stealth) {
-			physics.targetVelocity.x = -dir.x * (mob.moveSpeed + 100);
+			physics.targetVelocity.x = dir.x * (mob.moveSpeed + 100);
 			deadly.state = ENEMY_STATE_ID::CHASE;
 			gm.enemiesInBattle.insert(entity);
 		}

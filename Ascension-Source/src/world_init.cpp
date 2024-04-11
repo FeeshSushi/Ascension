@@ -387,6 +387,7 @@ Entity createDoor(RenderSystem* renderer,
 					Level targetLevel,
 					LEVEL_INDEX targetLevelIndex,
 					bool needsInteract,
+					bool visible,
 					std::vector<QUEST_INDEX> requirements,
 					std::string doorText
 				) {
@@ -401,14 +402,16 @@ Entity createDoor(RenderSystem* renderer,
 	 	interactable.changes = true;
 		interactable.type = INTERACTABLE_TYPE_ID::DOOR;
 		interactable.interactText = "[V] " + doorText;
-		registry.renderRequests.insert(
-			entity,
-			{
-				TEXTURE_ASSET_ID::DOOR,
-				EFFECT_ASSET_ID::TEXTURED,
-				GEOMETRY_BUFFER_ID::SPRITE
-			}
-		);
+		if (visible) {
+			registry.renderRequests.insert(
+				entity,
+				{
+					TEXTURE_ASSET_ID::DOOR,
+					EFFECT_ASSET_ID::TEXTURED,
+					GEOMETRY_BUFFER_ID::SPRITE
+				}
+			);
+		}
 	 }
 
 	auto& transition = registry.transitions.emplace(entity);
@@ -907,26 +910,23 @@ Entity createHidingSpot(RenderSystem* renderer, vec2 pos, TEXTURE_ASSET_ID asset
 
 	auto& motion = registry.motions.emplace(entity);
 	auto& interactable = registry.interactables.emplace(entity);
-	motion.position = pos;
+	interactable.interactText = "[V] Hide";
+	motion.position = pos - vec2({ 0., WALL_TILE_SIZE / 2});
 	motion.angle = 0.0f;
-	motion.scale = { WALL_TILE_SIZE, WALL_TILE_SIZE };
+	motion.scale = { 2 * WALL_TILE_SIZE, 2 * WALL_TILE_SIZE };
 	interactable.type = INTERACTABLE_TYPE_ID::STEALTH;
 
 	Collider& collider = registry.colliders.emplace(entity);
 	collider.hull = Collider::getSquareHull(motion);
 
-	switch (asset) {
-		case TEXTURE_ASSET_ID:: BLUEBERRY:
-			registry.renderRequests.insert(
-				entity,
-				{
-					TEXTURE_ASSET_ID::BLUEBERRY,
-					EFFECT_ASSET_ID::TEXTURED,
-					GEOMETRY_BUFFER_ID::SPRITE
-				}
-			);
-			break;
-	}
+	registry.renderRequests.insert(
+		entity,
+		{
+			asset,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		}
+	);
 
 	registry.backLevelObjs.emplace(entity);
 	registry.levelElements.emplace(entity);
