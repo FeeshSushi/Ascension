@@ -34,6 +34,8 @@ entering stealth: https://pixabay.com/sound-effects/swoosh-swish-5855/
 
 breaking box: https://pixabay.com/sound-effects/wood-smash-1-170410/
 
+creating rock: https://pixabay.com/sound-effects/small-rock-break-194553/
+
 
 
 

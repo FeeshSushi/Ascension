@@ -30,7 +30,10 @@ enum class GAME_STATE {
 	TRANSITION = QUEST_MENU + 1,
 
 	END = TRANSITION + 1,
-	STATE_COUNT = END + 1,
+
+	HELP = END + 1, 
+
+	STATE_COUNT = HELP + 1,
 };
 const int state_count = (int) GAME_STATE::STATE_COUNT;
 
@@ -444,6 +447,7 @@ enum class BUTTON_FUNCTION {
 	RESUME_GAME = 0,
 	QUIT_GAME = RESUME_GAME + 1,
 	START_GAME = QUIT_GAME + 1,
+	DISPLAY_HELP = START_GAME + 1,
 };
 
 struct Button  {
@@ -734,6 +738,8 @@ enum class SPEAKER_ID {
 
 	MAIL = TUTORIAL_INN_INT + 1,
 	WINDOW = MAIL + 1,
+	ARISTOCRAT_1 = WINDOW + 1,
+	ARISTOCRAT_2 = ARISTOCRAT_1 + 1,
 };
 
 // END NON COMPONENT HELPER STRUCTS FOR DIALOGUE
@@ -1011,7 +1017,8 @@ enum class TEXTURE_ASSET_ID {
 
 	INN_KEEPER = ASCENSION_TITLE + 1,
 
-	BG_PRIMARY_BACK_BLANK = INN_KEEPER + 1,
+	HELP_SCREEN = INN_KEEPER + 1,
+	BG_PRIMARY_BACK_BLANK = HELP_SCREEN + 1,
 
 	VASE = BG_PRIMARY_BACK_BLANK + 1,
 	BUSH = VASE + 1,
@@ -1971,6 +1978,16 @@ private:
 		town.npcs.push_back(mom);
 		town.npcs.push_back(family);
 
+		NPCData aristocrat_2 = defineNPC(
+			SPEAKER_ID::ARISTOCRAT_2,
+			"",
+			{ 5248., 885. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::ARISTOCRAT_2
+		);
+		aristocrat_2.interactText = "[V] Listen";
+		town.npcs.push_back(aristocrat_2);
+
 		town.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 
 	}
@@ -2064,11 +2081,20 @@ private:
 			{ 300., 64. },
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
+		NPCData aristocrat_1 = defineNPC(
+			SPEAKER_ID::ARISTOCRAT_1,
+			"",
+			{ 1659., 757. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::ARISTOCRAT_1
+		);
+
 		plaza.npcs.push_back(monument);
 		plaza.npcs.push_back(gossiper_1);
 		plaza.npcs.push_back(gossiper_2);
 		plaza.npcs.push_back(gossiper_mid);
 		plaza.npcs.push_back(monumentInspectable);
+		plaza.npcs.push_back(aristocrat_1);
 
 		plaza.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 		plaza.second_background_track = "DANCE_OF_THE_PIXIES_-_CHASE.wav";
@@ -4113,6 +4139,20 @@ private:
 			{
 				SPEAKER_ID::STARSEEKER_MONUMENT, 
 				{ "In honour of the Starseekers, who brought us sanctuary and led us to prosperity in our time of need." }
+			},
+			{
+				SPEAKER_ID::STARSEEKER_MONUMENT, 
+				{ "In honour of the Starseekers, who brought us sanctuary and led us to prosperity in our time of need." }
+			},
+			{
+				SPEAKER_ID::ARISTOCRAT_1, 
+				{ "My, if it isn't a commoner.", 
+					"What brings you up here? Trying to climb the ranks?", 
+					"You'll find you won't get far on your own." }
+			},
+			{
+				SPEAKER_ID::ARISTOCRAT_2, 
+				{ "I like watching the peasants skitter around like bugs. Heeheehee. They could never reach our level." }
 			},
 		};
 	}

@@ -146,10 +146,12 @@ GLFWwindow* WorldSystem::create_window() {
 	run_stone = Mix_LoadWAV(sfx_audio_path("sfx_run_stone.wav").c_str());
 	break_box = Mix_LoadWAV(sfx_audio_path("sfx_break_box.wav").c_str());
 	stealth = Mix_LoadWAV(sfx_audio_path("sfx_stealth.wav").c_str());
+	create_rock = Mix_LoadWAV(sfx_audio_path("sfx_create_rock.wav").c_str());
 
 	// TODO: add other sound fx to printed string
 	if (door_open == nullptr || door_close == nullptr || door_shop == nullptr || sword_swing == nullptr || interactable_item == nullptr ||
-		landing == nullptr || damage_taken == nullptr || run_grass == nullptr || run_stone == nullptr || break_box == nullptr || stealth == nullptr) {
+		landing == nullptr || damage_taken == nullptr || run_grass == nullptr || run_stone == nullptr || break_box == nullptr || 
+		stealth == nullptr || create_rock == nullptr) {
 		fprintf(stderr, "Failed to load sounds\n %s\n %s\n %s\n %s\n make sure the data directory is present\n",
 			sfx_audio_path("sfx_door_open.wav").c_str(),
 			sfx_audio_path("sfx_door_close.wav").c_str(),
@@ -184,9 +186,10 @@ void WorldSystem::sfxOn() {
 	Mix_Volume(3, 32); // lower hurt volume
 	Mix_Volume(4, 32); // lower door volume
 	Mix_Volume(5, 128);
-	Mix_Volume(8, 128);
+	Mix_Volume(8, 64); // run_stone
 	Mix_Volume(9, 128);
 	Mix_Volume(10, 16); // break_box quieter
+	Mix_Volume(11, 16); // create_rock
 }
 
 void WorldSystem::sfxOff() {
@@ -200,6 +203,7 @@ void WorldSystem::sfxOff() {
 	Mix_Volume(8, 0);
 	Mix_Volume(9, 0);
 	Mix_Volume(10, 0);
+	Mix_Volume(11, 128);
 }
 
 void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
@@ -1183,15 +1187,18 @@ void WorldSystem::init_game() {
 	resume_game = Entity();
 	quit_game = Entity();
 	start_game = Entity();
+	display_help = Entity();
+	pause_game = Entity();
 
 	// dont do this or else buttons will be cleared on level change
 	// registry.levelElements.emplace(resume_game);
 	// registry.levelElements.emplace(quit_game);
 	// registry.levelElements.emplace(start_game);
 
-	registry.buttons.insert(resume_game, Button({ registry.cameras.components[0].dims.x / 2.f - 300, registry.cameras.components[0].dims.y/2.f }, {200, 100}, "Resume", TEXTURE_ASSET_ID::NOSPRITE, BUTTON_FUNCTION::RESUME_GAME));
-	registry.buttons.insert(quit_game, Button({ registry.cameras.components[0].dims.x / 2.f + 100, registry.cameras.components[0].dims.y / 2.f }, { 200, 100 }, "Quit", TEXTURE_ASSET_ID::NOSPRITE, BUTTON_FUNCTION::QUIT_GAME));
-	registry.buttons.insert(start_game, Button({ registry.cameras.components[0].dims.x / 2.f - 400, registry.cameras.components[0].dims.y / 2.f - 300 }, { 200, 100 }, "Start", TEXTURE_ASSET_ID::NOSPRITE, BUTTON_FUNCTION::START_GAME));
+	registry.buttons.insert(resume_game, Button({ registry.cameras.components[0].dims.x / 2.f - 300, registry.cameras.components[0].dims.y/2.f }, {200, 100}, "Resume", TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::RESUME_GAME));
+	registry.buttons.insert(quit_game, Button({ registry.cameras.components[0].dims.x / 2.f + 100, registry.cameras.components[0].dims.y / 2.f }, { 200, 100 }, "Quit", TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::QUIT_GAME));
+	registry.buttons.insert(start_game, Button({ registry.cameras.components[0].dims.x / 2.f - 400, registry.cameras.components[0].dims.y / 2.f - 300 }, { 200, 100 }, "Start", TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::START_GAME));
+	registry.buttons.insert(display_help, Button({ registry.cameras.components[0].dims.x - 80, registry.cameras.components[0].dims.y - 80 }, { 70, 70 }, "?", TEXTURE_ASSET_ID::BREAKABLE_BOX, BUTTON_FUNCTION::DISPLAY_HELP));
 
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).health = 5;
@@ -1253,9 +1260,6 @@ void WorldSystem::restart_game() {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
-	// resume_game = Entity();
-	// quit_game = Entity();
-	// start_game = Entity();
 
 	// // dont do this or else buttons will be cleared on level change
 	// // registry.levelElements.emplace(resume_game);
@@ -2113,6 +2117,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 				vec2 createPos = registry.motions.get(player).position + vec2({0., 32.});
 				createSummonable(renderer, createPos);
 				emitParticles(createPos, 15, 600, 8, { .3f, .3f, .3f });
+				Mix_PlayChannel(11, create_rock, 0);
 			} else {
 				auto& summonable_registry = registry.summonables;
 				for (uint i = 0; i < summonable_registry.size(); i++) {
@@ -2213,10 +2218,10 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	Camera& camera = registry.cameras.components[0];
 
-	if ((action == GLFW_RELEASE || action == GLFW_REPEAT) && (mod & GLFW_MOD_SHIFT) && key == GLFW_KEY_EQUAL) {
+	if ((action == GLFW_RELEASE || action == GLFW_REPEAT) && (mod & GLFW_MOD_CONTROL) && key == GLFW_KEY_EQUAL) {
 		camera.zoom -= 0.05f;
 	}
-	if ((action == GLFW_RELEASE || action == GLFW_REPEAT) && (mod & GLFW_MOD_SHIFT) && key == GLFW_KEY_MINUS) {
+	if ((action == GLFW_RELEASE || action == GLFW_REPEAT) && (mod & GLFW_MOD_CONTROL) && key == GLFW_KEY_MINUS) {
 		camera.zoom += 0.05f;
 	}
 	//camera.zoom = fmax(0.7f, camera.zoom);
@@ -2271,7 +2276,7 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 void WorldSystem::on_mouse_click(int button, int action, int mods)
 {
 	GameManager& gm = registry.gameManagers.components[0];
-	if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
+	if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_RELEASE) {
 		if (gm.state == GAME_STATE::PAUSE) {
 			// if mouse_over, check function to determine what to do 
 			for (Button& button : registry.buttons.components) {
@@ -2285,6 +2290,11 @@ void WorldSystem::on_mouse_click(int button, int action, int mods)
 						saveData.saveGame();
 						glfwSetWindowShouldClose(window, 1);
 					}
+					if (button.function == BUTTON_FUNCTION::DISPLAY_HELP) {
+						std::cout << "changing to help" << std::endl;
+						gm.state = GAME_STATE::HELP;
+						return;
+					}
 					std::cout << "clicked on a button!" << std::endl;
 				}
 			}
@@ -2294,11 +2304,23 @@ void WorldSystem::on_mouse_click(int button, int action, int mods)
 			for (Button& button : registry.buttons.components) {
 				if (button.is_mouse_over) {
 					if (button.function == BUTTON_FUNCTION::START_GAME) {
+						std::cout << "changing to play" << std::endl;
 						gm.state = GAME_STATE::PLAY;
 					}
 				}
 			}
 		}
+		
+		if (gm.state == GAME_STATE::HELP) {
+			for (Button& button : registry.buttons.components) {
+				if (button.is_mouse_over) {
+					if (button.function == BUTTON_FUNCTION::DISPLAY_HELP) {
+						gm.state = GAME_STATE::PAUSE;
+					}
+				}
+			}
+		}
+		
 	}
 }
 

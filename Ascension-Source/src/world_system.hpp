@@ -90,9 +90,13 @@ private:
 	Entity gameManager;
 	Entity consumable;
 	Entity changingItem;
+
+	// buttons
 	Entity resume_game;
 	Entity quit_game;
 	Entity start_game;
+	Entity display_help;
+	Entity pause_game;
 
 	// music references
 	Mix_Chunk* background_music;
@@ -112,6 +116,7 @@ private:
 	Mix_Chunk* run_stone;
 	Mix_Chunk* break_box;
 	Mix_Chunk* stealth;
+	Mix_Chunk* create_rock;
 
 	void musicOn();
 	void musicOff();
