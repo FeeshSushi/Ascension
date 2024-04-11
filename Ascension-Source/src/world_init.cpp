@@ -659,11 +659,13 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 			registry.renderRequests.insert(
 				entity,
 				{
-					TEXTURE_ASSET_ID::BLUEBERRY,
+					TEXTURE_ASSET_ID::SEWER_SLIME_1,
 					EFFECT_ASSET_ID::TEXTURED,
 					GEOMETRY_BUFFER_ID::SPRITE
 				}
 			);
+
+			//registry.runAnimations.insert(entity, RunAnimation(9, 11));
 			break;
 		case ENEMY_TYPE_ID::GUARD:
 			deadly.aggroDistance = 300;
@@ -675,7 +677,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 			registry.renderRequests.insert(
 				entity,
 				{
-					TEXTURE_ASSET_ID::APPLE,
+					TEXTURE_ASSET_ID::GUARD,
 					EFFECT_ASSET_ID::TEXTURED,
 					GEOMETRY_BUFFER_ID::SPRITE
 				}
@@ -691,7 +693,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 			registry.renderRequests.insert(
 				entity,
 				{
-					TEXTURE_ASSET_ID::APPLE,
+					TEXTURE_ASSET_ID::GUARD_CAPTAIN,
 					EFFECT_ASSET_ID::TEXTURED,
 					GEOMETRY_BUFFER_ID::SPRITE
 				}
@@ -714,7 +716,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 			registry.renderRequests.insert(
 				entity,
 				{
-					TEXTURE_ASSET_ID::PLAYER,
+					TEXTURE_ASSET_ID::KING,
 					EFFECT_ASSET_ID::TEXTURED,
 					GEOMETRY_BUFFER_ID::SPRITE
 				}

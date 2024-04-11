@@ -720,6 +720,8 @@ enum class SPEAKER_ID {
 
 	MAIL = TUTORIAL_INN_INT + 1,
 	WINDOW = MAIL + 1,
+	ARISTOCRAT_1 = WINDOW + 1,
+	ARISTOCRAT_2 = ARISTOCRAT_1 + 1,
 };
 
 // END NON COMPONENT HELPER STRUCTS FOR DIALOGUE
@@ -1006,8 +1008,87 @@ enum class TEXTURE_ASSET_ID {
 
 	BUTTON_OVERLAY = COIN + 1,
 
-	TEXTURE_COUNT = BUTTON_OVERLAY + 1
-  
+	SEWER_SLIME_1 = BUTTON_OVERLAY + 1,
+	SEWER_SLIME_2 = SEWER_SLIME_1 + 1,
+	SEWER_SLIME_3 = SEWER_SLIME_2 + 1,
+	SEWER_SLIME_4 = SEWER_SLIME_3 + 1,
+	SEWER_SLIME_5 = SEWER_SLIME_4 + 1,
+	SEWER_SLIME_6 = SEWER_SLIME_5 + 1,
+	SEWER_SLIME_7 = SEWER_SLIME_6 + 1,
+	SEWER_SLIME_8 = SEWER_SLIME_7 + 1,
+	SEWER_SLIME_9 = SEWER_SLIME_8 + 1,
+
+	SLIME_BOUNCE_1 = SEWER_SLIME_9 + 1,
+	SLIME_BOUNCE_2 = SLIME_BOUNCE_1 + 1,
+	SLIME_BOUNCE_3 = SLIME_BOUNCE_2 + 1,
+	SLIME_BOUNCE_4 = SLIME_BOUNCE_3 + 1,
+	SLIME_BOUNCE_5 = SLIME_BOUNCE_4 + 1,
+	SLIME_BOUNCE_6 = SLIME_BOUNCE_5 + 1,
+	SLIME_BOUNCE_7 = SLIME_BOUNCE_6 + 1,
+	SLIME_BOUNCE_8 = SLIME_BOUNCE_7 + 1,
+	SLIME_BOUNCE_9 = SLIME_BOUNCE_8 + 1,
+	SLIME_BOUNCE_10 = SLIME_BOUNCE_9 + 1,
+	SLIME_BOUNCE_11 = SLIME_BOUNCE_10 + 1,
+	SLIME_BOUNCE_12 = SLIME_BOUNCE_11 + 1,
+	SLIME_BOUNCE_13 = SLIME_BOUNCE_12 + 1,
+	SLIME_BOUNCE_14 = SLIME_BOUNCE_13 + 1,
+
+	STARSEEKER_CAPTAIN = SLIME_BOUNCE_14 + 1,
+	STANDING_STARSEEKER = STARSEEKER_CAPTAIN + 1,
+	MOM = STANDING_STARSEEKER + 1,
+	KING = MOM + 1,
+	GUARD_CAPTAIN = KING + 1,
+	GUARD = GUARD_CAPTAIN + 1,
+	TOWN_GOSSIPER_1 = GUARD + 1,
+	TOWN_GOSSIPER_2 = TOWN_GOSSIPER_1 + 1,
+	CHILD = TOWN_GOSSIPER_2 + 1,
+	ASTRONOMER = CHILD + 1,
+	ARISTOCRAT_1 = ASTRONOMER + 1,
+	ARISTOCRAT_2 = ARISTOCRAT_1 + 1,
+
+	GUARD_RUN_1 = ARISTOCRAT_2 + 1,
+	GUARD_RUN_2 = GUARD_RUN_1 + 1,
+	GUARD_RUN_3 = GUARD_RUN_2 + 1,
+	GUARD_RUN_4 = GUARD_RUN_3 + 1,
+	GUARD_RUN_5 = GUARD_RUN_4 + 1,
+	GUARD_RUN_6 = GUARD_RUN_5 + 1,
+	GUARD_RUN_7 = GUARD_RUN_6 + 1,
+	GUARD_RUN_8 = GUARD_RUN_7 + 1,
+	GUARD_RUN_9 = GUARD_RUN_8 + 1,
+	GUARD_RUN_10 = GUARD_RUN_9 + 1,
+
+	GUARD_CAPTAIN_RUN_1 = GUARD_RUN_10 + 1,
+	GUARD_CAPTAIN_RUN_2 = GUARD_CAPTAIN_RUN_1 + 1,
+	GUARD_CAPTAIN_RUN_3 = GUARD_CAPTAIN_RUN_2 + 1,
+	GUARD_CAPTAIN_RUN_4 = GUARD_CAPTAIN_RUN_3 + 1,
+	GUARD_CAPTAIN_RUN_5 = GUARD_CAPTAIN_RUN_4 + 1,
+	GUARD_CAPTAIN_RUN_6 = GUARD_CAPTAIN_RUN_5 + 1,
+	GUARD_CAPTAIN_RUN_7 = GUARD_CAPTAIN_RUN_6 + 1,
+	GUARD_CAPTAIN_RUN_8 = GUARD_CAPTAIN_RUN_7 + 1,
+	GUARD_CAPTAIN_RUN_9 = GUARD_CAPTAIN_RUN_8 + 1,
+	GUARD_CAPTAIN_RUN_10 = GUARD_CAPTAIN_RUN_9 + 1,
+
+	SLEEPING_STARSEEKER_1 = GUARD_CAPTAIN_RUN_10 + 1,
+	SLEEPING_STARSEEKER_2 = SLEEPING_STARSEEKER_1 + 1,
+	SLEEPING_STARSEEKER_3 = SLEEPING_STARSEEKER_2 + 1,
+	SLEEPING_STARSEEKER_4 = SLEEPING_STARSEEKER_3 + 1,
+	SLEEPING_STARSEEKER_5 = SLEEPING_STARSEEKER_4 + 1,
+	SLEEPING_STARSEEKER_6 = SLEEPING_STARSEEKER_5 + 1,
+	SLEEPING_STARSEEKER_7 = SLEEPING_STARSEEKER_6 + 1,
+	SLEEPING_STARSEEKER_8 = SLEEPING_STARSEEKER_7 + 1,
+	SLEEPING_STARSEEKER_9 = SLEEPING_STARSEEKER_8 + 1,
+	SLEEPING_STARSEEKER_10 = SLEEPING_STARSEEKER_9 + 1,
+	SLEEPING_STARSEEKER_11 = SLEEPING_STARSEEKER_10 + 1, 
+	SLEEPING_STARSEEKER_12 = SLEEPING_STARSEEKER_11 + 1,
+	SLEEPING_STARSEEKER_13 = SLEEPING_STARSEEKER_12 + 1,
+	SLEEPING_STARSEEKER_14 = SLEEPING_STARSEEKER_13 + 1,
+	SLEEPING_STARSEEKER_15 = SLEEPING_STARSEEKER_14 + 1,
+	SLEEPING_STARSEEKER_16 = SLEEPING_STARSEEKER_15 + 1,
+	SLEEPING_STARSEEKER_17 = SLEEPING_STARSEEKER_16 + 1,
+	SLEEPING_STARSEEKER_18 = SLEEPING_STARSEEKER_17 + 1,
+	SLEEPING_STARSEEKER_19 = SLEEPING_STARSEEKER_18 + 1,
+
+	TEXTURE_COUNT = SLEEPING_STARSEEKER_19 + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -1126,20 +1207,101 @@ const std::vector<TEXTURE_ASSET_ID> evilBirdFlyFrames{
 	TEXTURE_ASSET_ID::EVIL_BIRD_FLY_12,
 };
 
+const std::vector<TEXTURE_ASSET_ID> slimeBounceFrames{
+	TEXTURE_ASSET_ID::SLIME_BOUNCE_1,
+	TEXTURE_ASSET_ID::SLIME_BOUNCE_2,
+	TEXTURE_ASSET_ID::SLIME_BOUNCE_3,
+	TEXTURE_ASSET_ID::SLIME_BOUNCE_4,
+	TEXTURE_ASSET_ID::SLIME_BOUNCE_5,
+	TEXTURE_ASSET_ID::SLIME_BOUNCE_6,
+	TEXTURE_ASSET_ID::SLIME_BOUNCE_7,
+	TEXTURE_ASSET_ID::SLIME_BOUNCE_8,
+	TEXTURE_ASSET_ID::SLIME_BOUNCE_9,
+	TEXTURE_ASSET_ID::SLIME_BOUNCE_10,
+	TEXTURE_ASSET_ID::SLIME_BOUNCE_11,
+	TEXTURE_ASSET_ID::SLIME_BOUNCE_12,
+	TEXTURE_ASSET_ID::SLIME_BOUNCE_13,
+	TEXTURE_ASSET_ID::SLIME_BOUNCE_14
+};
+
+const std::vector<TEXTURE_ASSET_ID> sewerSlimeFrames{
+	TEXTURE_ASSET_ID::SEWER_SLIME_1,
+	TEXTURE_ASSET_ID::SEWER_SLIME_2,
+	TEXTURE_ASSET_ID::SEWER_SLIME_3,
+	TEXTURE_ASSET_ID::SEWER_SLIME_4,
+	TEXTURE_ASSET_ID::SEWER_SLIME_5,
+	TEXTURE_ASSET_ID::SEWER_SLIME_6,
+	TEXTURE_ASSET_ID::SEWER_SLIME_7,
+	TEXTURE_ASSET_ID::SEWER_SLIME_8,
+	TEXTURE_ASSET_ID::SEWER_SLIME_9
+};
+
+const std::vector<TEXTURE_ASSET_ID> guardRunFrames{
+	TEXTURE_ASSET_ID::GUARD_RUN_1,
+	TEXTURE_ASSET_ID::GUARD_RUN_2,
+	TEXTURE_ASSET_ID::GUARD_RUN_3,
+	TEXTURE_ASSET_ID::GUARD_RUN_4,
+	TEXTURE_ASSET_ID::GUARD_RUN_5,
+	TEXTURE_ASSET_ID::GUARD_RUN_6,
+	TEXTURE_ASSET_ID::GUARD_RUN_7,
+	TEXTURE_ASSET_ID::GUARD_RUN_8,
+	TEXTURE_ASSET_ID::GUARD_RUN_9,
+	TEXTURE_ASSET_ID::GUARD_RUN_10,
+};
+
+const std::vector<TEXTURE_ASSET_ID> guardCaptainRunFrames{
+	TEXTURE_ASSET_ID::GUARD_CAPTAIN_RUN_1,
+	TEXTURE_ASSET_ID::GUARD_CAPTAIN_RUN_2,
+	TEXTURE_ASSET_ID::GUARD_CAPTAIN_RUN_3,
+	TEXTURE_ASSET_ID::GUARD_CAPTAIN_RUN_4,
+	TEXTURE_ASSET_ID::GUARD_CAPTAIN_RUN_5,
+	TEXTURE_ASSET_ID::GUARD_CAPTAIN_RUN_6,
+	TEXTURE_ASSET_ID::GUARD_CAPTAIN_RUN_7,
+	TEXTURE_ASSET_ID::GUARD_CAPTAIN_RUN_8,
+	TEXTURE_ASSET_ID::GUARD_CAPTAIN_RUN_9,
+	TEXTURE_ASSET_ID::GUARD_CAPTAIN_RUN_10,
+};
+
+const std::vector<TEXTURE_ASSET_ID> sleepingStarseekerFrames{
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_1,
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_2,
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_3,
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_4,	
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_5,
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_6,
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_7,
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_8,
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_9,
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_10,
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_11,
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_12,
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_13,
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_14,
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_15,
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_16,
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_17,
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_18,
+	TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_19,
+};
 
 const std::vector< std::vector<TEXTURE_ASSET_ID>> allAnimationsVector{
 	//when initializing an animation component for an entity, make sure the vector number corresponds
 	// to the index here
-	playerRunFrames,
-	evilTreeRunFrames,
-	playerJumpUpFrames,
-	playerFallFrames,
-	playerDeathFrames,
-	playerAttackFrames,
-	playerAttackUpFrames,
-	attackSlashFrames,
-	itemSparkleFrames,
-	evilBirdFlyFrames
+	playerRunFrames, //0
+	evilTreeRunFrames, //1
+	playerJumpUpFrames, //2
+	playerFallFrames, //3
+	playerDeathFrames, //4
+	playerAttackFrames, //5
+	playerAttackUpFrames, //6
+	attackSlashFrames, //7
+	itemSparkleFrames, //8
+	evilBirdFlyFrames, //9
+	slimeBounceFrames, //10
+	sewerSlimeFrames, //11
+	guardRunFrames, //12
+	guardCaptainRunFrames, //13
+	sleepingStarseekerFrames //14
 };
 
 enum class EFFECT_ASSET_ID {
@@ -1768,6 +1930,45 @@ private:
 		innkeeper.radius = {48., 64.};
 		town.npcs.push_back(tutInn);
 		town.npcs.push_back(innkeeper);
+		
+		NPCData child = defineNPC(
+			SPEAKER_ID::NO_SPEAKER,
+			"",
+			{ 3042., 1333. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::CHILD
+		);
+		child.interactText = "";
+		NPCData mom = defineNPC(
+			SPEAKER_ID::NO_SPEAKER,
+			"",
+			{ 3162., 1525. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::MOM
+		);
+		mom.interactText = "";
+		NPCData family = defineNPC(
+			SPEAKER_ID::TOWN_FAMILY,
+			"",
+			{ 3120., 1500. },
+			{ 128., 128. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		family.radius = {128., 128.};
+		family.interactText = "[V] Listen";
+		town.npcs.push_back(child);
+		town.npcs.push_back(mom);
+		town.npcs.push_back(family);
+
+		NPCData aristocrat_2 = defineNPC(
+			SPEAKER_ID::ARISTOCRAT_2,
+			"",
+			{ 5248., 885. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::ARISTOCRAT_2
+		);
+		aristocrat_2.interactText = "[V] Listen";
+		town.npcs.push_back(aristocrat_2);
 
 		town.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 
@@ -1820,6 +2021,33 @@ private:
 		plaza.doors.push_back(toTown);
 		plaza.doors.push_back(toAristocrat);
 
+		NPCData gossiper_1 = defineNPC(
+			SPEAKER_ID::NO_SPEAKER,
+			"",
+			{ 893., 757. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::TOWN_GOSSIPER_1
+		);
+		gossiper_1.interactText = "";
+
+		NPCData gossiper_2 = defineNPC(
+			SPEAKER_ID::NO_SPEAKER,
+			"",
+			{ 832., 757. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::TOWN_GOSSIPER_2
+		);
+		gossiper_2.interactText = "";
+
+		NPCData gossiper_mid = defineNPC(
+			SPEAKER_ID::GOSSIP_GIRLS,
+			"",
+			{ 864., 757. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		gossiper_mid.interactText = "[V] Listen";
+
 		NPCData monument = defineInspectable(
 			SPEAKER_ID::STARSEEKER_MONUMENT,
 			"",
@@ -1835,8 +2063,20 @@ private:
 			{ 300., 64. },
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
+		NPCData aristocrat_1 = defineNPC(
+			SPEAKER_ID::ARISTOCRAT_1,
+			"",
+			{ 1659., 757. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::ARISTOCRAT_1
+		);
+
 		plaza.npcs.push_back(monument);
+		plaza.npcs.push_back(gossiper_1);
+		plaza.npcs.push_back(gossiper_2);
+		plaza.npcs.push_back(gossiper_mid);
 		plaza.npcs.push_back(monumentInspectable);
+		plaza.npcs.push_back(aristocrat_1);
 
 		plaza.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 		plaza.second_background_track = "DANCE_OF_THE_PIXIES_-_CHASE.wav";
@@ -2097,6 +2337,14 @@ private:
 		);
 		tutRock3.interactText = "";
 		greenway.npcs.push_back(tutRock3);
+		NPCData greenwayGuard = defineNPC(
+			SPEAKER_ID::GREENWAY_GUARD,
+			"",
+			{ 3403., 2230. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_1
+		);
+		greenway.npcs.push_back(greenwayGuard);
 
 		greenway.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 		greenway.second_background_track = "DANCE_OF_THE_PIXIES_-_CHASE.wav";
@@ -3873,6 +4121,20 @@ private:
 			{
 				SPEAKER_ID::STARSEEKER_MONUMENT, 
 				{ "In honour of the Starseekers, who brought us sanctuary and led us to prosperity in our time of need." }
+			},
+			{
+				SPEAKER_ID::STARSEEKER_MONUMENT, 
+				{ "In honour of the Starseekers, who brought us sanctuary and led us to prosperity in our time of need." }
+			},
+			{
+				SPEAKER_ID::ARISTOCRAT_1, 
+				{ "My, if it isn't a commoner.", 
+					"What brings you up here? Trying to climb the ranks?", 
+					"You'll find you won't get far on your own." }
+			},
+			{
+				SPEAKER_ID::ARISTOCRAT_2, 
+				{ "I like watching the peasants skitter around like bugs. Heeheehee. They could never reach our level." }
 			},
 		};
 	}

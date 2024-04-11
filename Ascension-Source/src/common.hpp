@@ -36,6 +36,12 @@ inline std::string attack_slash_textures_path(const std::string& name) { return 
 inline std::string evil_tree_run_textures_path(const std::string& name) { return data_path() + "/textures/evil_tree_run/" + std::string(name); };
 inline std::string sparkle_textures_path(const std::string& name) { return data_path() + "/textures/item_sparkle/" + std::string(name); };
 inline std::string evil_bird_fly_textures_path(const std::string& name) { return data_path() + "/textures/evil_bird_fly/" + std::string(name); };
+inline std::string slime_bounce_textures_path(const std::string& name) { return data_path() + "/textures/slime_bounce/" + std::string(name); };
+inline std::string sewer_slime_textures_path(const std::string& name) { return data_path() + "/textures/sewer_slime/" + std::string(name); };
+inline std::string guard_run_textures_path(const std::string& name) { return data_path() + "/textures/guard_run/" + std::string(name); };
+inline std::string guard_captain_run_textures_path(const std::string& name) { return data_path() + "/textures/guard_captain_run/" + std::string(name); };
+inline std::string sleeping_starseeker_textures_path(const std::string& name) { return data_path() + "/textures/sleeping_starseeker/" + std::string(name); };
+
 inline std::string audio_path(const std::string& name) {return data_path() + "/audio/" + std::string(name);};
 inline std::string sfx_audio_path(const std::string& name) { return data_path() + "/audio/sfx/" + std::string(name);};
 inline std::string mesh_path(const std::string& name) {return data_path() + "/meshes/" + std::string(name);};
