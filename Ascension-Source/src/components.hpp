@@ -196,15 +196,22 @@ enum class SOLID_TYPE {
 enum class MATERIAL {
 	STONE = 0,
 	GRASSY = STONE + 1,
+<<<<<<< Updated upstream
 	MATERIAL_COUNT = GRASSY + 1
 };
 const int material_count = (int) MATERIAL::MATERIAL_COUNT;
 
+=======
+	MATERIAL_COUNT = GRASS + 1,
+};
+const int material_count = (int) MATERIAL::MATERIAL_COUNT;
+>>>>>>> Stashed changes
 // all things that the player can platform with or collide on
 struct Solid
 {
 	vec2 position = { 0, 0 };
 	bool topFaceOnly = false;
+<<<<<<< Updated upstream
 	SOLID_TYPE type; // UNUSED
 	MATERIAL mat;
 };
@@ -212,6 +219,9 @@ struct Solid
 struct Particle
 {
 	float ttl = 3000;
+=======
+	MATERIAL mat;
+>>>>>>> Stashed changes
 };
 
 struct InvincibilityTimer {
