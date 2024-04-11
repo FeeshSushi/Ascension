@@ -206,6 +206,8 @@ class RenderSystem {
 
 			textures_path("ascension_title.png"),
 			textures_path("inn_keeper.png"),
+			textures_path("help_screen.png"),
+      
 			textures_path("bg_central_no_islands.jpg"),
 			textures_path("vase.png"),
 			textures_path("bush.png"),
@@ -272,6 +274,7 @@ public:
 	void drawQuests();
 
 	void drawTitle();
+	void drawHelpScreen();
 
 	double clockToMilliseconds(clock_t ticks);
 
