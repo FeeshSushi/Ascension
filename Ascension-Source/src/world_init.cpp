@@ -665,7 +665,7 @@ Entity createEnemy(RenderSystem* renderer, vec2 pos, ENEMY_TYPE_ID enemyType) {
 				}
 			);
 
-			registry.runAnimations.insert(entity, RunAnimation(9, 11));
+			//registry.runAnimations.insert(entity, RunAnimation(9, 11));
 			break;
 		case ENEMY_TYPE_ID::GUARD:
 			deadly.aggroDistance = 300;

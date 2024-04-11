@@ -624,21 +624,72 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 			if (deadly.type != ENEMY_TYPE_ID::BIRDO) {
 				if (physics.velocity.x != 0) {
 					if (!registry.runAnimations.has(entity)) {
-						registry.runAnimations.insert(entity, RunAnimation(8, 1));
+						switch (deadly.type) {
+							case ENEMY_TYPE_ID::TREE:
+								registry.runAnimations.insert(entity, RunAnimation(8, 1));
+								break;
+							case ENEMY_TYPE_ID::GUARD:
+								registry.runAnimations.insert(entity, RunAnimation(10, 12));
+							case ENEMY_TYPE_ID::GUARDCAPTAIN:
+								registry.runAnimations.insert(entity, RunAnimation(10, 13));
+							case ENEMY_TYPE_ID::RAT:
+								registry.runAnimations.insert(entity, RunAnimation(9, 11));
+
+						}
+						//registry.runAnimations.insert(entity, RunAnimation(8, 1));
 					}
 		
-		}
+				}
 				else {
-					registry.runAnimations.remove(entity);
-					registry.renderRequests.remove(entity);
-					registry.renderRequests.insert(
-						entity,
-						{
-							TEXTURE_ASSET_ID::ENEMY,
-							EFFECT_ASSET_ID::TEXTURED,
-							GEOMETRY_BUFFER_ID::SPRITE
-						}
-					);
+					switch (deadly.type) {
+						case ENEMY_TYPE_ID::TREE:
+							registry.runAnimations.remove(entity);
+							registry.renderRequests.remove(entity);
+							registry.renderRequests.insert(
+								entity,
+								{
+									TEXTURE_ASSET_ID::ENEMY,
+									EFFECT_ASSET_ID::TEXTURED,
+									GEOMETRY_BUFFER_ID::SPRITE
+								}
+							);
+							break;
+						case ENEMY_TYPE_ID::GUARD:
+							registry.runAnimations.remove(entity);
+							registry.renderRequests.remove(entity);
+							registry.renderRequests.insert(
+								entity,
+								{
+									TEXTURE_ASSET_ID::GUARD,
+									EFFECT_ASSET_ID::TEXTURED,
+									GEOMETRY_BUFFER_ID::SPRITE
+								}
+							);
+							break;
+						case ENEMY_TYPE_ID::GUARDCAPTAIN:
+							registry.runAnimations.remove(entity);
+							registry.renderRequests.remove(entity);
+							registry.renderRequests.insert(
+								entity,
+								{
+									TEXTURE_ASSET_ID::GUARD_CAPTAIN,
+									EFFECT_ASSET_ID::TEXTURED,
+									GEOMETRY_BUFFER_ID::SPRITE
+								}
+							);
+							break;
+						case ENEMY_TYPE_ID::RAT:
+							registry.runAnimations.remove(entity);
+							registry.renderRequests.remove(entity);
+							registry.renderRequests.insert(
+								entity,
+								{
+									TEXTURE_ASSET_ID::SEWER_SLIME_1,
+									EFFECT_ASSET_ID::TEXTURED,
+									GEOMETRY_BUFFER_ID::SPRITE
+								}
+							);
+					}
 				}
 			}
 
@@ -2197,13 +2248,13 @@ void WorldSystem::on_mouse_move(vec2 mouse_position) {
 		float maxX = posx + scalex;
 		float minY = posy - scaley;
 		float maxY = posy;
-		if (button.function == BUTTON_FUNCTION::START_GAME) {
-			std::cout << "button area min max: " << minX << " " << maxX << " " << minY << " " << maxY << std::endl;
-		}
+		//if (button.function == BUTTON_FUNCTION::START_GAME) {
+		//	std::cout << "button area min max: " << minX << " " << maxX << " " << minY << " " << maxY << std::endl;
+		//}
 		// std::cout << "button area min max: " << minX << " " << maxX << " " << minY << " " << maxY << std::endl;
 
 		if (minX <= mouse_x && mouse_x <= maxX && minY <= mouse_y && mouse_y <= maxY) {
-			std::cout << "WITHIN BOUNDS!!! w function: " << (int)button.function << std::endl;
+			//std::cout << "WITHIN BOUNDS!!! w function: " << (int)button.function << std::endl;
 			button.is_mouse_over = true;
 		} else {
 			button.is_mouse_over = false;
