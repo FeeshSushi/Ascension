@@ -213,6 +213,7 @@ void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 	musicOn();
 	sfxOn();
 	fprintf(stderr, "Loaded music\n");
+	// Playing background music indefinitely
 
 	initPlayer();
 	gameManager = createGameManager();
