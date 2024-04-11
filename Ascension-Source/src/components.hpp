@@ -716,6 +716,8 @@ enum class SPEAKER_ID {
 
 	MAIL = TUTORIAL_INN_INT + 1,
 	WINDOW = MAIL + 1,
+	ARISTOCRAT_1 = WINDOW + 1,
+	ARISTOCRAT_2 = ARISTOCRAT_1 + 1,
 };
 
 // END NON COMPONENT HELPER STRUCTS FOR DIALOGUE
@@ -1953,6 +1955,16 @@ private:
 		town.npcs.push_back(mom);
 		town.npcs.push_back(family);
 
+		NPCData aristocrat_2 = defineNPC(
+			SPEAKER_ID::ARISTOCRAT_2,
+			"",
+			{ 5248., 885. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::ARISTOCRAT_2
+		);
+		aristocrat_2.interactText = "[V] Listen";
+		town.npcs.push_back(aristocrat_2);
+
 		town.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 
 	}
@@ -2046,11 +2058,21 @@ private:
 			{ 300., 64. },
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
+		NPCData aristocrat_1 = defineNPC(
+			SPEAKER_ID::ARISTOCRAT_1,
+			"",
+			{ 1659., 757. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::ARISTOCRAT_1
+		);
+		aristocrat_1.interactText = "[V] Listen";
+
 		plaza.npcs.push_back(monument);
 		plaza.npcs.push_back(gossiper_1);
 		plaza.npcs.push_back(gossiper_2);
 		plaza.npcs.push_back(gossiper_mid);
 		plaza.npcs.push_back(monumentInspectable);
+		plaza.npcs.push_back(aristocrat_1);
 
 		plaza.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 		plaza.second_background_track = "DANCE_OF_THE_PIXIES_-_CHASE.wav";
@@ -4095,6 +4117,20 @@ private:
 			{
 				SPEAKER_ID::STARSEEKER_MONUMENT, 
 				{ "In honour of the Starseekers, who brought us sanctuary and led us to prosperity in our time of need." }
+			},
+			{
+				SPEAKER_ID::STARSEEKER_MONUMENT, 
+				{ "In honour of the Starseekers, who brought us sanctuary and led us to prosperity in our time of need." }
+			},
+			{
+				SPEAKER_ID::ARISTOCRAT_1, 
+				{ "I like watching the peasants skitter around like bugs. Heeheehee. They could never reach our level." }
+			},
+			{
+				SPEAKER_ID::ARISTOCRAT_2, 
+				{ "My, if it isn't a commoner.", 
+					"What brings you up here? Trying to climb the ranks?", 
+					"You'll find you won't get far on your own." }
 			},
 		};
 	}
