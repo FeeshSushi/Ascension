@@ -630,10 +630,13 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 								break;
 							case ENEMY_TYPE_ID::GUARD:
 								registry.runAnimations.insert(entity, RunAnimation(10, 12));
+								break;
 							case ENEMY_TYPE_ID::GUARDCAPTAIN:
 								registry.runAnimations.insert(entity, RunAnimation(10, 13));
+								break;
 							case ENEMY_TYPE_ID::RAT:
 								registry.runAnimations.insert(entity, RunAnimation(9, 11));
+								break;
 
 						}
 						//registry.runAnimations.insert(entity, RunAnimation(8, 1));
