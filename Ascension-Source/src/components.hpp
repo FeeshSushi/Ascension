@@ -1923,6 +1923,35 @@ private:
 		innkeeper.radius = {48., 64.};
 		town.npcs.push_back(tutInn);
 		town.npcs.push_back(innkeeper);
+		
+		NPCData child = defineNPC(
+			SPEAKER_ID::NO_SPEAKER,
+			"",
+			{ 3042., 1333. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::CHILD
+		);
+		child.interactText = "";
+		NPCData mom = defineNPC(
+			SPEAKER_ID::NO_SPEAKER,
+			"",
+			{ 3162., 1525. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::MOM
+		);
+		mom.interactText = "";
+		NPCData family = defineNPC(
+			SPEAKER_ID::TOWN_FAMILY,
+			"",
+			{ 3120., 1500. },
+			{ 128., 128. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		family.radius = {128., 128.};
+		family.interactText = "[V] Listen";
+		town.npcs.push_back(child);
+		town.npcs.push_back(mom);
+		town.npcs.push_back(family);
 
 		town.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 
@@ -1975,6 +2004,33 @@ private:
 		plaza.doors.push_back(toTown);
 		plaza.doors.push_back(toAristocrat);
 
+		NPCData gossiper_1 = defineNPC(
+			SPEAKER_ID::NO_SPEAKER,
+			"",
+			{ 893., 757. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::TOWN_GOSSIPER_1
+		);
+		gossiper_1.interactText = "";
+
+		NPCData gossiper_2 = defineNPC(
+			SPEAKER_ID::NO_SPEAKER,
+			"",
+			{ 832., 757. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::TOWN_GOSSIPER_2
+		);
+		gossiper_2.interactText = "";
+
+		NPCData gossiper_mid = defineNPC(
+			SPEAKER_ID::GOSSIP_GIRLS,
+			"",
+			{ 864., 757. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::NOSPRITE
+		);
+		gossiper_mid.interactText = "[V] Listen";
+
 		NPCData monument = defineInspectable(
 			SPEAKER_ID::STARSEEKER_MONUMENT,
 			"",
@@ -1991,6 +2047,9 @@ private:
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
 		plaza.npcs.push_back(monument);
+		plaza.npcs.push_back(gossiper_1);
+		plaza.npcs.push_back(gossiper_2);
+		plaza.npcs.push_back(gossiper_mid);
 		plaza.npcs.push_back(monumentInspectable);
 
 		plaza.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
@@ -2252,6 +2311,14 @@ private:
 		);
 		tutRock3.interactText = "";
 		greenway.npcs.push_back(tutRock3);
+		NPCData greenwayGuard = defineNPC(
+			SPEAKER_ID::GREENWAY_GUARD,
+			"",
+			{ 3403., 2230. },
+			{ 84., 84. },
+			TEXTURE_ASSET_ID::SLEEPING_STARSEEKER_1
+		);
+		greenway.npcs.push_back(greenwayGuard);
 
 		greenway.background_track = "DANCE_OF_THE_PIXIES_-_IDLE.wav";
 		greenway.second_background_track = "DANCE_OF_THE_PIXIES_-_CHASE.wav";
