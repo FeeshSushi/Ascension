@@ -2161,10 +2161,10 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	Camera& camera = registry.cameras.components[0];
 
-	if ((action == GLFW_RELEASE || action == GLFW_REPEAT) && (mod & GLFW_MOD_SHIFT) && key == GLFW_KEY_EQUAL) {
+	if ((action == GLFW_RELEASE || action == GLFW_REPEAT) && (mod & GLFW_MOD_CONTROL) && key == GLFW_KEY_EQUAL) {
 		camera.zoom -= 0.05f;
 	}
-	if ((action == GLFW_RELEASE || action == GLFW_REPEAT) && (mod & GLFW_MOD_SHIFT) && key == GLFW_KEY_MINUS) {
+	if ((action == GLFW_RELEASE || action == GLFW_REPEAT) && (mod & GLFW_MOD_CONTROL) && key == GLFW_KEY_MINUS) {
 		camera.zoom += 0.05f;
 	}
 	//camera.zoom = fmax(0.7f, camera.zoom);
