@@ -78,12 +78,13 @@ Entity createPlayer(RenderSystem* renderer, vec2 pos)
 	auto& physics = registry.physicsObjs.emplace(entity);
 
 	Collider& collider = registry.colliders.emplace(entity);
-	std::vector<vec2> initialVertices = collider.getConvexHull(mesh);
+	// std::vector<vec2> initialVertices = collider.getConvexHull(mesh);
+	std::vector<vec2> initialVertices = collider.getSquareHull(motion);
 
 	for (vec2& cv : initialVertices) {
-		cv.x *= 0.4;
+		cv.x *= 0.3;
 		if (cv.y < 0) {
-			cv.y *= 0.8;
+			cv.y = cv.y * 0.65 + 0.16;
 		}
 	}
 

@@ -210,9 +210,6 @@ void WorldSystem::init(RenderSystem* renderer_arg, LevelRegistry levels) {
 	this->renderer = renderer_arg;
 	// allocating max audio channels to 20
 	Mix_AllocateChannels(20);
-	// Playing background music indefinitely
-	Mix_PlayChannel(6, background_music, -1); //CHANNEL 6: normal theme
-	Mix_PlayChannel(7, second_background_music, -1); //CHANNEL 7: battle theme 
 	musicOn();
 	sfxOn();
 	fprintf(stderr, "Loaded music\n");
@@ -906,7 +903,7 @@ void WorldSystem::checkQuests(bool canComplete, int curQuest) {
 		if ( (it = std::find(qm.openQuests.begin(), qm.openQuests.end(), qtc)) != qm.openQuests.end() ) {
 			qm.openQuests.erase(it);
 			// unlock new quests
-			if ((QUEST_INDEX) qtc == QUEST_INDEX::GATHER_FRUITS) {
+			if ((QUEST_INDEX) qtc == QUEST_INDEX::GATHER_FRUITS || (QUEST_INDEX)qtc == QUEST_INDEX::FIND_BROOCH) {
 				saveData.setSpawn();
 			}
 		}
@@ -1210,6 +1207,13 @@ void WorldSystem::init_game() {
 	registry.players.get(player).is_dead = false;
 	registry.players.get(player).in_battle = false;
 
+	background_music = Mix_LoadWAV(audio_path(levelToLoad.background_track).c_str());
+	second_background_music = Mix_LoadWAV(audio_path(levelToLoad.second_background_track).c_str());
+
+	// Playing background music indefinitely
+	Mix_PlayChannel(6, background_music, -1); //CHANNEL 6: normal theme
+	Mix_PlayChannel(7, second_background_music, -1); //CHANNEL 7: battle theme 
+
 	// reset player position
 	if (data.contains("player")) {
 		json playerData = data["player"];
@@ -1433,6 +1437,8 @@ void WorldSystem::doDialogue(Entity entity, Entity entity_other) {
 		registry.players.get(player).key_interact &&
 		gm.state == GAME_STATE::DIALOGUE) {
 		gm.state = GAME_STATE::PLAY;
+		registry.players.get(player).key_decline = false;
+		registry.players.get(player).key_interact = false;
 	}
 	else {
 		for (int q : qm.openQuests) {

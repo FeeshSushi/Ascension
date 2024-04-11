@@ -1938,6 +1938,7 @@ private:
 			TEXTURE_ASSET_ID::NOSPRITE
 		);
 		tutInn.interactText = "";
+		tutInn.radius = { 64., 64. };
 		NPCData innkeeper = defineNPC(
 			SPEAKER_ID::INN_KEEPER,
 			"Skye",
@@ -3237,7 +3238,7 @@ private:
 		mailGadgetStart.primary.push_back(mailGadgetStart_P4);
 		mailGadgetStart.primary.push_back(mailGadgetStart_P5);
 		mailGadgetStart.primary.push_back(mailGadgetStart_P6);
-		mailGadgetStart.primary.push_back(mailGadgetStart_P6);
+		mailGadgetStart.primary.push_back(mailGadgetStart_P7);
 
 		/****************************/
 

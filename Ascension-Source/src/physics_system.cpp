@@ -481,7 +481,7 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 							physics.velocity.y = -(physics.elasticity * physics.velocity.y);
 
 							for (int i = 0; i < 2 * abs(vsp); i++) {
-								if (SATCollidesAt(entity, entity_j, { 0., svsp })) break;
+								if (SATCollidesAt(entity, entity_j, { 0., svsp + 1 })) break;
 								motion.position[1] += svsp;
 							}
 							vsp = 0;
@@ -529,7 +529,7 @@ void doPhysicsCollisions(float elapsed_ms, ECSRegistry& registry) {
 
 		// physics.inAir = vsp != 0;
 
-		motion.position += vec2({ hsp, vsp });
+		motion.position += vec2({ (int) hsp, (int) vsp });
 	}
 
 }
