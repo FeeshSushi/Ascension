@@ -1,53 +1,27 @@
-# Group-5-Ascension
+# Ascension
+Made by: Johnny Lau, Andy Zhao, Karen Shao, Shirley Qi, Christopher Lew, Kelsey Chua
 
-Milestone 4 - New Features
-- Numerous sophisticated integrated assets
-    - Every character, level, and background in our game has been handdrawn and painted
-    - We also used music mixing to mix between a combat and a default track for each of our regions, each of which having unique tracks for the different states. 
-- Particle System
-    - Implemented a rudimentary particle system for footsteps, breaking boxes, and summoning rocks
-- Game Balance
-    - Game was shared with multiple people and asked for their feedback
-    - Updated the combat system and quest system to make controls as well as movement more clear
-    - Updated the way quests are displayed (to make it more legible) and added a map of the world
-    - Added a user control screen with the buttons in case the player forgets which key does what
+## What is Ascension?
+Ascension is a 2D side-scrolling game where you control Edelynn on her adventure to save her sick sister.
 
-Milestone 3 - New Features
-- Sound effects: landing (after jumping high enough), interacting with objects, attacking enemies, getting hurt, etc.
-- Self-composed background music
-- Serialization: persistence between levels, progression, saving and loading the game. 
-- Complex, branching quest and dialogue system: 
-    - Quests have 3 stages; a beginning stage, when the quest is initiated; a during stage, while the quest is ongoing; and an end stage, when the requirements for the quest is complete. Our quests use a directed graph structure, so completing quests unlock new quests that can be started either directly afterwards, or by exploring and interacting with different people around town.
-    - Auto-triggered dialogue to play small cut-scenes, for forced interactions with certain NPCs or characters
-    - Decisive quests, in which a player’s choice locks down the later progression of the game. Branching outcomes allow us to sculpt and shape the game and story based on the player’s actions in the game.
-- Enemy AI:
-    - Bird-type Enemy, automatically spaces itself above the player and patrolling above. Occasionally drops projectiles on the player that lasts for a bit before disappearing.
-    - Guard-type Enemy, with a detection system that will investigate any decoys thrown within a wider radius than its chase-detection radius.
+Developed as a academic project for CPSC 427 at the University of British Columbia, we used CMake 3.1+ with C++14 to build this game from scratch. 
 
-credit for sound effects:
+## Technical Details
+- CMake 3.1+ with C++14 standard
+- OpenGL used to render game graphics
+- SDL2 used to integrate audio with self-composed music
 
-wooden door: https://pixabay.com/sound-effects/open-and-closed-door-156814/
+## Our Journey
+### Milestone 1/4:
+In our first version of Ascension, we implemented basic sprites, 2D transformations such as sprite flipping and image scaling, and basic physics interpolation. We laid the foundation for our project with our custom Entity Component System. We also implemented the player movement controls, platform/interactable collisions, and simple enemy AI pathfinding algorithms. 
 
-shop door: https://pixabay.com/sound-effects/shop-door-bell-6405/
+### Milestone 2/4:
+We implemented a basic tutorial system to guide the player to learn the game's mechanics and improved on our sprite animations and assets. Our major improvements here was the improvement for our game AI, implementing decision tree AI for our enemies, and mesh-based collision detection using convex hull-wrapping. We also implemented parallax background rendering to increase immersion.
 
-interacting with objects: https://pixabay.com/sound-effects/pop-or-bloop-7008/
+### Milestone 3/4:
+We added a progression system in our game, with simple quests that take you around the several biomes and maps. We also added new Enemy types, each with different behaviors, and a combat system to let the player fight back against the enemy. We reworked the physics and movement systems to be more robust with the new additions to our game. 
 
-damage: https://pixabay.com/sound-effects/punch-140236/
-
-attack: https://pixabay.com/sound-effects/whoosh-6316/
-
-landing: https://pixabay.com/sound-effects/jump-landing-30946/
-
-grass steps: https://pixabay.com/sound-effects/running-in-grass-6237/
-
-stone steps: https://pixabay.com/sound-effects/running-sounds-6003/
-
-entering stealth: https://pixabay.com/sound-effects/swoosh-swish-5855/
-
-breaking box: https://pixabay.com/sound-effects/wood-smash-1-170410/
-
-creating rock: https://pixabay.com/sound-effects/small-rock-break-194553/
-
-
+### Milestone 4/4:
+For the final build of our game, we implemented a basic particle system and improved our game assets. We finished with the final polishing of Ascension.
 
 
